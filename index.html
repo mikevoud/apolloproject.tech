@@ -994,10 +994,33 @@ header p { font-size: clamp(1.1rem, 2.4vw, 1.8rem); }
     <button class="menu-btn" id="menuBtn" onclick="toggleNav()" aria-label="Menu">☰</button>
 
     <div id="mySidebar" class="sidebar">
-        <div class="sidebar-title">
+        
+        <!-- ADVERTISEMENT (πάνω στη sidebar)
+             Όταν αποκτήσεις affiliate link, άλλαξε ΜΟΝΟ το href παρακάτω.
+             rel="sponsored" = σωστή σήμανση πληρωμένων/affiliate συνδέσμων. -->
+        <div style="padding: 0 20px 14px 20px; box-sizing: border-box;">
+            <a id="adEEL" href="https://eelbattery.myshopify.com/?ref=oywrayfz" target="_blank" rel="sponsored noopener noreferrer"
+                aria-label="EEL BATTERY"
+                style="background: rgba(255, 255, 255, 0.10); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); border: 1px dashed #e0f2fe; border-radius: 8px; padding: 14px 10px; text-align: center; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; text-decoration: none; cursor: pointer; transition: transform 0.2s, background-color 0.2s, box-shadow 0.2s;"
+                onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 4px 12px rgba(0,0,0,0.18)';"
+                onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none';">
+                <div
+                    style="font-family: 'Segoe UI', sans-serif; font-size: 0.65em; font-weight: 700; color: var(--sidebar-text); letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 8px; opacity: 0.85;">
+                    <span class="lang-en">Energy Storage Systems</span><span class="lang-el">Συστήματα αποθήκευσης ενέργειας ESS</span>
+                </div>
+                <!-- Λογότυπο EEL BATTERY από Cloudinary -->
+                <img id="EELLogo" src="https://res.cloudinary.com/dt0szquq/image/upload/v1791968920/channels4_profile.jpg" alt="EEL BATTERY"
+                 style="max-width: 100%; aspect-ratio: 2 / 1; object-fit: cover;"
+                  onerror="this.style.display='none'; document.getElementById('adEELText').style.display='block';">
+              <span id="adEELText"
+                    style="display: none; font-family: 'Segoe UI', sans-serif; font-size: 1.15em; font-weight: 800; letter-spacing: 1.5px; color: #fff;">EEL BATTERY</span>
+                </a>
+            <div class="sidebar-title">
             <span class="lang-en">Project Map</span>
             <span class="lang-el">Χάρτης Έργου</span>
         </div>
+        </div>
+
         <a href="index.html" class="active">
             <svg class="sidebar-logo" viewBox="0 0 24 24" fill="currentColor" stroke="none">
                 <path
@@ -1118,7 +1141,7 @@ header p { font-size: clamp(1.1rem, 2.4vw, 1.8rem); }
         </a>
 
         <!-- TOTAL PROGRESS -->
-        <div style="padding: 20px 25px 15px 25px; border-top: 1px solid var(--border-color); box-sizing: border-box;">
+        <div style="padding: 20px 25px 15px 25px; border-top: 1px solid var(--border-color); box-sizing: border-box; margin-top: auto;">
             <div
                 style="display: flex; justify-content: space-between; align-items: center; font-family: 'Segoe UI', sans-serif; font-size: 0.75em; font-weight: 700; color: var(--victron-orange) !important; margin-bottom: 6px; letter-spacing: 1px;">
                 <span class="lang-en">TOTAL PROGRESS</span>
@@ -1131,34 +1154,6 @@ header p { font-size: clamp(1.1rem, 2.4vw, 1.8rem); }
                     style="height: 100%; background-color: var(--victron-orange); width: 0%; transition: width 0.5s ease-in-out;">
                 </div>
             </div>
-        </div>
-
-                <!-- ADVERTISEMENT -->
-        <div
-            style="padding: 10px 20px 20px 20px; flex-grow: 1; display: flex; flex-direction: column; box-sizing: border-box;">
-            <a href="https://victronenergy.com" target="_blank"
-                style="background: rgba(56, 189, 248, 0.04); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); border: 1px dashed #38bdf8; border-radius: 8px; padding: 25px 10px; text-align: center; box-sizing: border-box; flex-grow: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-decoration: none; cursor: pointer; transition: transform 0.2s, background-color 0.2s, box-shadow 0.2s;"
-                onmouseover="this.style.transform='translateY(-2px)'; this.style.background='rgba(56, 189, 248, 0.07)'; this.style.boxShadow='0 4px 12px rgba(56, 189, 248, 0.1)';"
-                onmouseout="this.style.transform='translateY(0)'; this.style.background='rgba(56, 189, 248, 0.04)'; this.style.boxShadow='none';">
-                <svg viewBox="0 0 24 24"
-                    style="width: 32px; height: 32px; fill: none; stroke: #38bdf8; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; opacity: 0.9; margin-bottom: 8px;">
-                    <rect x="2" y="2" width="20" height="20" rx="2" />
-                    <path d="M7 8h10M7 12h10M7 16h6" />
-                </svg>
-                <div
-                    style="font-family: 'Segoe UI', sans-serif; font-size: 0.75em; font-weight: 700; color: #38bdf8; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 8px;">
-                    <span class="lang-en">Advertisement Gateway</span><span class="lang-el">Πύλη Διαφήμισης</span>
-                </div>
-                <div
-                    style="font-family: 'Segoe UI', sans-serif; font-size: 0.9em; color: #ffffff !important; font-weight: 700; margin-bottom: 4px; letter-spacing: 0.5px;">
-                    <span class="lang-en">Advertisement</span><span class="lang-el">Διαφήμιση</span>
-                </div>
-                <div
-                    style="font-family: 'Segoe UI', sans-serif; font-size: 0.8em; color: #e2e8f0 !important; opacity: 0.85; font-weight: 500; line-height: 1.4; max-width: 200px;">
-                    <span class="lang-en">Premium off-grid power systems.</span><span class="lang-el">Premium συστήματα
-                        αυτόνομης ισχύος.</span>
-                </div>
-            </a>
         </div>
     </div>
 
@@ -1183,6 +1178,38 @@ header p { font-size: clamp(1.1rem, 2.4vw, 1.8rem); }
         </div>
     </header>
 
+
+    <!-- ΟΡΑΜΑ / VISION -->
+    <div class="progress-section" style="margin-top: 30px; margin-bottom: 0;">
+        <div class="progress-card" style="border-left: 5px solid var(--victron-orange);">
+            <div class="vault-title"><svg class="title-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><span class="lang-en">Vision</span><span class="lang-el">Όραμα</span></div>
+            <p style="margin: 12px 0 0; line-height: 1.6; color: var(--card-text);">
+<p style="margin: 16px 0 0; line-height: 1.7; color: var(--card-text); font-family: 'Segoe UI', sans-serif;">
+    <!-- ΕΛΛΗΝΙΚΟ ΠΟΙΗΜΑ -->
+    <span class="lang-el" style="display: block; font-style: italic; white-space: pre-line; padding-left: 150px; border-left: 2px solid rgba(255, 106, 0, 0.3);">
+        "Η γη μας γη των άφθαρτων αερικών και ειδώλων,
+        πασίχαρος και υπέρτατος θεός μας είν’ ο Απόλλων.
+        Στα εντάφια λευκά σάβανα γειρτός ο Εσταυρωμένος
+        είν’ ολόμορφος Άδωνις ροδοπεριχυμένος.
+        Η αρχαία ψυχή ζει μέσα μας αθέλητα κρυμμένη·
+        ο Μέγας Παν δεν πέθανεν, όχι· ο Παν δεν πεθαίνει!"
+        <span style="display: block; font-style: normal; font-size: 0.9em; color: var(--card-text-muted, #666); margin-top: 8px; font-weight: 600;">— μας θυμίζει ο Κ. Παλαμάς</span>
+    </span>
+
+    <!-- ΑΓΓΛΙΚΟ ΠΟΙΗΜΑ -->
+    <span class="lang-en" style="display: block; font-style: italic; white-space: pre-line; padding-left: 150px; border-left: 2px solid rgba(255, 106, 0, 0.3);">
+        "Our land, a land of imperishable spirits and phantoms,
+        has Apollo as its supreme and ever-joyful god.
+        The Crucified One, reclining in white burial shrouds,
+        is the radiant Adonis, bathed in a shower of roses.
+        The ancient soul lives on within us, hidden against our will;
+        Great Pan has not died, no, Pan does not die!"
+        <span style="display: block; font-style: normal; font-size: 0.9em; color: var(--card-text-muted, #666); margin-top: 8px; font-weight: 600;">— As K. Palamas reminds us</span>
+    </span>
+</p>
+
+        </div>
+    </div>
 
     <div class="progress-section" style="margin-top: 30px; margin-bottom: 0;">
         <div class="progress-card" style="border-left: 5px solid var(--victron-blue);">
@@ -1799,6 +1826,33 @@ header p { font-size: clamp(1.1rem, 2.4vw, 1.8rem); }
         </div>
 
     </div> <!-- ΚΛΕΙΣΙΜΟ ΤΟΥ CONTAINER -->
+<div class="progress-section" style="position: relative; z-index: 9999; margin-top: 20px; margin-bottom: 20px; clear: both; display: block; text-align: center;">
+    
+<!-- ΣΥΝΔΕΣΜΟΣ AFFILIATE ΧΩΡΙΣ ΠΛΑΙΣΙΟ -->
+<a href="https://www.gobelpower.com/?ref=xabqgjkt" target="_blank" rel="noopener noreferrer" 
+   style="display: inline-flex; align-items: center; justify-content: center; text-decoration: none; width: auto; height: auto; transition: transform 0.2s;"
+   onmouseover="this.style.transform='scale(1.03)';"
+   onmouseout="this.style.transform='scale(1)';">
+    
+    <!-- ΕΝΣΩΜΑΤΩΣΗ ΤΗΣ ΑΥΘЕНΤΙΚΗΣ ΕΙΚΟΝΑΣ ΜΕΣΑ ΣΤΟ SVG CONTAINER ΓΙΑ ΤΕΛΕΙΑ ΑΝΑΛΟΓΙΑ -->
+    <svg viewBox="0 0 450 162" style="width: 100%; max-width: 600px; height: auto;" xmlns="http://www.w3.org/2000/svg">
+        <image href="https://res.cloudinary.com/dt0szquq/image/upload/v1792038310/images.png" 
+               x="0" y="0" width="450" height="162" preserveAspectRatio="xMidYMid meet" />
+
+    </svg>
+    <div style="display: block; width: 100%; text-align: center; font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;">
+        <!-- Ελληνικά -->
+        <div class="lang-el" style="font-size: 1.15em; color: var(--card-text, #333); font-weight: 600; letter-spacing: 0.3px; margin-bottom: 4px;">
+            Συστήματα αποθήκευσης ενέργειας
+        </div>
+        <!-- Αγγλικά -->
+        <div class="lang-en" style="font-size: 1.1em; color: var(--card-text-muted, #666); font-weight: 500; letter-spacing: 0.2px;">
+            Energy Storage Systems
+        </div>
+</a>
+
+</div>
+
 
     <footer style="margin-top: 50px; margin-bottom: 20px; text-align: center; clear: both;">
         <p
@@ -1821,29 +1875,7 @@ header p { font-size: clamp(1.1rem, 2.4vw, 1.8rem); }
         </div>
     </footer>
 
-    <div class="progress-section" style="margin-top: 10px; margin-bottom: 30px; clear: both;">
-        <a href="https://victronenergy.com" target="_blank" class="progress-card"
-            style="display: block; background: rgba(22, 55, 94, 0.02); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); border: 1px dashed var(--border-color); padding: 12px; text-align: center; border-radius: 8px; box-sizing: border-box; max-width: 728px; margin-left: auto; margin-right: auto; opacity: 0.6; text-decoration: none; transition: opacity 0.2s, transform 0.2s;"
-            onmouseover="this.style.opacity='0.95'; this.style.transform='scale(1.01)';"
-            onmouseout="this.style.opacity='0.6'; this.style.transform='scale(1)';">
-            <div
-                style="display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; box-sizing: border-box;">
-                <svg viewBox="0 0 24 24"
-                    style="width: 20px; height: 20px; fill: none; stroke: var(--victron-blue); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; opacity: 0.7; flex-shrink: 0;">
-                    <rect x="2" y="3" width="20" height="14" rx="2" />
-                    <path d="M8 21h8M12 17v4" />
-                </svg>
-                <div style="text-align: left; font-family: 'Segoe UI', sans-serif;">
-                    <span
-                        style="font-size: 0.7em; font-weight: 700; color: var(--victron-blue); letter-spacing: 1px; text-transform: uppercase;"><span
-                            class="lang-en">Advertisement Gateway</span><span class="lang-el">Πύλη
-                            Διαφήμισης</span></span>
-                    <span style="font-size: 0.8em; color: var(--card-text); font-weight: 500; margin-left: 5px;"><span
-                            class="lang-en">Advertisement</span><span class="lang-el">Διαφήμιση</span></span>
-                </div>
-            </div>
-        </a>
-    </div>
+
 
     <script>
         // 0. Λειτουργία Εναλλαγής Γλώσσας (Toggle Language)
