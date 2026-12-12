@@ -1,0 +1,56 @@
+{
+  "model": "JK BMS JK-PB2A16S20P",
+  "sources": {
+    "ogg": { "name": "Off-Grid Garage (Andy)", "url": "https://off-grid-garage.com/my-settings/" },
+    "wiki": { "name": "Akkudoktor wiki (FW xx.35+)", "url": "https://www.akkudoktor.net/t/jk-inverter-bms-dokumentation-der-einstellungen-ab-fw-xx-35/30073" }
+  },
+  "groups": [
+    { "el": "Βασικά", "en": "Basics", "rows": [
+      { "k": "Cell Count", "v": "16", "el": "Κελιά σε σειρά (16S, 48 V).", "en": "Cells in series (16S, 48 V).", "s": "wiki" },
+      { "k": "Battery Capacity (Ah)", "v": "314", "el": "Ονομαστική χωρητικότητα των κελιών σας (π.χ. 280, 304, 314).", "en": "Nominal capacity of your cells (e.g. 280, 304, 314).", "s": "wiki" },
+      { "k": "Calibrating Voltage (V)", "v": "πολύμετρο / multimeter", "el": "Ρυθμίστε ώστε η τάση της εφαρμογής να συμφωνεί με ακριβές πολύμετρο.", "en": "Set so the app voltage matches an accurate multimeter.", "s": "wiki" }
+    ]},
+    { "el": "Τάσεις κελιού (προστασία)", "en": "Cell voltages (protection)", "rows": [
+      { "k": "Cell OVP (V)", "v": "3.620", "el": "Κόβει τη φόρτιση αν ένα κελί φτάσει εδώ. Είναι η τελευταία γραμμή άμυνας, όχι ο στόχος φόρτισης.", "en": "Cuts charging if a cell reaches this. Last line of defence, not the charge target.", "s": "wiki" },
+      { "k": "Cell OVPR (V)", "v": "3.450", "el": "Η φόρτιση ξαναενεργοποιείται όταν το κελί πέσει εδώ.", "en": "Charging re-enables once the cell falls to this.", "s": "wiki" },
+      { "k": "Cell UVP (V)", "v": "2.800", "el": "Κόβει την εκφόρτιση αν ένα κελί πέσει εδώ.", "en": "Cuts discharging if a cell drops to this.", "s": "wiki" },
+      { "k": "Cell UVPR (V)", "v": "3.100", "el": "Η εκφόρτιση ξαναενεργοποιείται όταν το κελί ανέβει εδώ.", "en": "Discharging re-enables once the cell rises to this.", "s": "wiki" },
+      { "k": "Power Off Vol. (V)", "v": "2.500", "el": "Το BMS σβήνει εντελώς· χρειάζεται χειροκίνητη επανεκκίνηση.", "en": "The BMS shuts down completely; manual restart needed.", "s": "wiki" }
+    ]},
+    { "el": "Φόρτιση και SOC (επικοινωνία με τον inverter)", "en": "Charging and SOC (inverter communication)", "rows": [
+      { "k": "Vol. Cell RCV (V)", "v": "3.450", "el": "Τάση φόρτισης που ζητά το BMS από τον φορτιστή (16 × 3,45 = 55,2 V).", "en": "Charge voltage the BMS requests from the charger (16 × 3.45 = 55.2 V).", "s": "ogg" },
+      { "k": "SOC-100% Volt (V)", "v": "3.449", "el": "Μηδενίζει τον μετρητή στο 100%. Λίγο κάτω από το RCV ώστε να επιτυγχάνεται.", "en": "Resets the counter to 100%. Just below RCV so it is reached.", "s": "ogg" },
+      { "k": "RCV Time (h)", "v": "1.0", "el": "Πόση ώρα κρατιέται το RCV ώστε να εξισορροπηθούν τα κελιά.", "en": "How long RCV is held so the cells can balance.", "s": "ogg" },
+      { "k": "Vol. Cell RFV (V)", "v": "3.350", "el": "Τάση συντήρησης μετά το RCV (16 × 3,35 = 53,6 V)· η «φυσική» τάση ενός γεμάτου κελιού.", "en": "Float voltage after RCV (16 × 3.35 = 53.6 V); the 'natural' voltage of a full cell.", "s": "ogg" },
+      { "k": "RFV Time (h)", "v": "12", "el": "Πόση ώρα κρατιέται το RFV πριν ξαναζητήσει RCV.", "en": "How long RFV is held before RCV is requested again.", "s": "wiki" },
+      { "k": "SOC-0% Volt (V)", "v": "3.000", "el": "Τάση στην οποία ο μετρητής πηγαίνει στο 0%.", "en": "Voltage at which the counter goes to 0%.", "s": "wiki" }
+    ]},
+    { "el": "Εξισορρόπηση", "en": "Balancing", "rows": [
+      { "k": "Balance Trig. Volt (V)", "v": "0.010", "el": "Η εξισορρόπηση ξεκινά όταν η διαφορά των κελιών ξεπεράσει τα 10 mV.", "en": "Balancing starts when the cell spread exceeds 10 mV.", "s": "ogg" },
+      { "k": "Start Balance Volt (V)", "v": "3.450", "el": "Και μόνο όταν το ψηλότερο κελί είναι πάνω από αυτή την τάση (στο «γόνατο» της καμπύλης).", "en": "And only when the highest cell is above this voltage (at the knee of the curve).", "s": "ogg" },
+      { "k": "Max Balance Cur. (A)", "v": "2.0", "el": "Μέγιστο ρεύμα του ενεργού balancer.", "en": "Maximum current of the active balancer.", "s": "wiki" }
+    ]},
+    { "el": "Ρεύματα", "en": "Currents", "rows": [
+      { "k": "Continued Charge Cur. (A)", "v": "≤ 0.5C", "el": "Μέγιστο ρεύμα φόρτισης που στέλνει στον inverter· π.χ. έως 150 A για κελιά 314 Ah (όριο BMS 200 A).", "en": "Max charge current sent to the inverter; e.g. up to 150 A for 314 Ah cells (BMS limit 200 A).", "s": "wiki" },
+      { "k": "Continued Discharge Cur. (A)", "v": "≤ 200", "el": "Μέγιστο ρεύμα εκφόρτισης· τουλάχιστον όσο τραβά ο inverter (π.χ. ~100 A για 5 kVA στα 48 V).", "en": "Max discharge current; at least what the inverter draws (e.g. ~100 A for 5 kVA at 48 V).", "s": "wiki" },
+      { "k": "Charge OCP Delay (s) / OCPR Time (s)", "v": "3 / 60", "el": "Ανοχή υπερέντασης φόρτισης και χρόνος επαναφοράς.", "en": "Charge overcurrent tolerance and recovery time.", "s": "wiki" },
+      { "k": "Discharge OCP Delay (s) / OCPR Time (s)", "v": "10 / 60", "el": "Ανοχή υπερέντασης εκφόρτισης και χρόνος επαναφοράς.", "en": "Discharge overcurrent tolerance and recovery time.", "s": "wiki" },
+      { "k": "SCP Delay (µs) / SCPR Time (s)", "v": "1500 / 30", "el": "Προστασία βραχυκυκλώματος και αναμονή πριν από νέα προσπάθεια.", "en": "Short-circuit protection and wait before retrying.", "s": "wiki" }
+    ]},
+    { "el": "Θερμοκρασίες", "en": "Temperatures", "rows": [
+      { "k": "Charge OTP / OTPR (°C)", "v": "50 / 45", "el": "Διακοπή φόρτισης σε υψηλή θερμοκρασία και επαναφορά.", "en": "Charge cutoff at high temperature and recovery.", "s": "wiki" },
+      { "k": "Charge UTP / UTPR (°C)", "v": "10 / 12", "el": "Διακοπή φόρτισης στο κρύο· τα LiFePO4 δεν φορτίζονται κάτω από 0 °C.", "en": "Charge cutoff in the cold; LiFePO4 must not charge below 0 °C.", "s": "wiki" },
+      { "k": "Discharge OTP / OTPR (°C)", "v": "50 / 45", "el": "Διακοπή εκφόρτισης σε υψηλή θερμοκρασία και επαναφορά.", "en": "Discharge cutoff at high temperature and recovery.", "s": "wiki" },
+      { "k": "MOS OTP / OTPR (°C)", "v": "80 / 70", "el": "Προστασία των MOSFET του BMS.", "en": "Protection of the BMS MOSFETs.", "s": "wiki" }
+    ]},
+    { "el": "Επικοινωνία και λοιπά", "en": "Communication and other", "rows": [
+      { "k": "CAN Protocol No.", "v": "4", "el": "Για Victron (Cerbo GX: CAN-bus BMS LV, 500 kbit/s).", "en": "For Victron (Cerbo GX: CAN-bus BMS LV, 500 kbit/s).", "s": "wiki" },
+      { "k": "Device Address", "v": "0", "el": "Με DIP switches· 0 για μία μπαταρία.", "en": "Set by DIP switches; 0 for a single battery.", "s": "wiki" },
+      { "k": "Smart Sleep Volt (V) / Time (h)", "v": "3.500 / 24", "el": "Το BMS «κοιμάται» αν όλα τα κελιά μείνουν πάνω από την τάση για τόσες ώρες.", "en": "The BMS sleeps if all cells stay above the voltage for this many hours.", "s": "wiki" }
+    ]}
+  ],
+  "victron": [
+    { "el": "Απορρόφηση (absorption)", "en": "Absorption", "v": "55.2 V (3.45 V/κελί · per cell), ~1 h", "s": "ogg" },
+    { "el": "Συντήρηση (float)", "en": "Float", "v": "53.6 V (3.35 V/κελί · per cell)", "s": "ogg" }
+  ]
+}
