@@ -1,6 +1,9 @@
 ---
 import Base from '../../layouts/Base.astro';
 import '../../styles/calculator.css';
+import '../../styles/tools.css';
+import ToolDisclaimer from '../../components/ToolDisclaimer.astro';
+import PartnerBanner from '../../components/PartnerBanner.astro';
 import { langPaths, toLang, t } from '../../i18n';
 import calcHtml from '../../legacy/calculator.html?raw';
 import calcJs from '../../legacy/calculator.js?raw';
@@ -18,6 +21,8 @@ const lang = toLang(Astro.params.lang);
     )}
   </section>
   <Fragment set:html={calcHtml} />
+  <ToolDisclaimer lang={lang} />
+  <PartnerBanner lang={lang} />
   <script is:inline src="/pv_model.js"></script>
   <script is:inline set:html={calcJs}></script>
 </Base>
