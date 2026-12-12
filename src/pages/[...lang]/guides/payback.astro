@@ -3,6 +3,7 @@
 import Base from '../../../layouts/Base.astro';
 import { langPaths, toLang, url } from '../../../i18n';
 import '../../../styles/tools.css';
+import ToolDisclaimer from '../../../components/ToolDisclaimer.astro';
 
 export const getStaticPaths = langPaths;
 const lang = toLang(Astro.params.lang);
@@ -24,9 +25,9 @@ const S = {
       <div class="pv-row">
         <label>{L('Κόστος εγκατάστασης', 'Installed cost')} <span class="unit">(€)</span><input id="cost" type="number" step="100" min="0" value="6000" /></label>
         <label>{L('Ισχύς', 'Power')} <span class="unit">(kWp)</span><input id="kwp" type="number" step="0.1" min="0.1" value="5" /></label>
-        <label>{L('Παραγωγή ανά kWp', 'Yield per kWp')} <span class="unit">(kWh)</span><input id="yld" type="number" step="10" min="100" value="1450" /></label>
+        <label>{L('Εκτίμηση παραγωγής', 'Estimated production')} <span class="unit">(kWh/{L('έτος', 'yr')})</span><input id="yld" type="number" step="50" min="100" value="7750" /></label>
       </div>
-      <p class="tl-note">{L('Τυπικά 1.350–1.600 kWh/kWp τον χρόνο στην Ελλάδα. Για τη δική σας τοποθεσία δείτε τον ', 'Typically 1,350–1,600 kWh/kWp a year in Greece. For your own location use the ')}<a href={url(lang, '/guides/pvgis/')}>{L('υπολογιστή PVGIS', 'PVGIS calculator')}</a>.</p>
+      <p class="tl-note">{L('Προεπιλογή: εκτίμηση για Αθήνα, περίπου 1.550 kWh ανά kWp τον χρόνο (πάνελ στον νότο, κλίση 30°, PVGIS). Αν αλλάξετε την ισχύ, η εκτίμηση προσαρμόζεται μόνη της, μέχρι να γράψετε δική σας τιμή. Για τη δική σας τοποθεσία δείτε τον ', 'Default: estimate for Athens, about 1,550 kWh per kWp a year (south-facing, 30° tilt, PVGIS). If you change the power, the estimate follows until you type your own value. For your own location use the ')}<a href={url(lang, '/guides/pvgis/')}>{L('υπολογιστή PVGIS', 'PVGIS calculator')}</a>.</p>
 
       <div class="card-title" style="margin-top:22px"><svg class="title-icon" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>{L('2 · Τιμές ενέργειας', '2 · Energy prices')}</div>
       <div class="pv-row">
@@ -41,7 +42,7 @@ const S = {
       </div>
       <div class="pv-row">
         <label>{L('Αντικατάσταση inverter/μπαταρίας στο έτος', 'Inverter/battery replacement in year')}<input id="ry" type="number" step="1" min="0" max="30" value="12" /></label>
-        <label>{L('Κόστος αντικατάστασης', 'Replacement cost')} <span class="unit">(€)</span><input id="rc" type="number" step="100" min="0" value="1000" /></label>
+        <label>{L('Κόστος αντικατάστασης', 'Replacement cost')} <span class="unit">(€)</span><input id="rc" type="number" step="100" min="0" value="3000" /></label>
         <label>{L('Περίοδος', 'Period')} <span class="unit">({L('έτη', 'years')})</span><input id="yrs" type="number" step="1" min="5" max="35" value="25" /></label>
       </div>
       <p class="tl-note">{L('Αυτόνομο σύστημα χωρίς σύνδεση στο δίκτυο: βάλτε ιδιοκατανάλωση 100% και ως τιμή ρεύματος ό,τι θα πληρώνατε (ή το κόστος γεννήτριας).', 'Off-grid system: set self-consumption to 100% and use what you would otherwise pay (or the generator cost) as the price.')}</p>
@@ -64,12 +65,14 @@ const S = {
     </section>
   </div>
 
+  <ToolDisclaimer lang={lang} />
+
   <script is:inline src="/js/pv-tools.js"></script>
   <script is:inline define:vars={{ S }}>
     (function () {
       var $ = function (id) { return document.getElementById(id); };
       var nf = function (v, d) { return Number(v).toLocaleString(S.locale, { maximumFractionDigits: d || 0, minimumFractionDigits: d || 0 }); };
-      var KEY = 'apollo_payback_v1', F = ['cost', 'kwp', 'yld', 'self', 'price', 'feed', 'rise', 'degr', 'maint', 'ry', 'rc', 'yrs'];
+      var KEY = 'apollo_payback_v2', ATH = 1550, own = false, F = ['cost', 'kwp', 'yld', 'self', 'price', 'feed', 'rise', 'degr', 'maint', 'ry', 'rc', 'yrs'];
       function chart(rows, cost) {
         var svg = $('chart'), W = svg.clientWidth || 600, H = 280, p = { l: 62, r: 10, t: 16, b: 26 };
         svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
@@ -87,7 +90,7 @@ const S = {
       }
       function calc() {
         var o = {}; F.forEach(function (k) { o[k] = +$(k).value || 0; });
-        var r = PVT.payback({ cost: o.cost, kwp: o.kwp, yieldKwp: o.yld, selfUse: o.self / 100, price: o.price, feed: o.feed, rise: o.rise, degr: o.degr, maint: o.maint, years: Math.round(o.yrs), battYear: o.ry, battCost: o.rc });
+        var r = PVT.payback({ cost: o.cost, kwp: o.kwp, yieldKwp: o.yld / (o.kwp || 1), selfUse: o.self / 100, price: o.price, feed: o.feed, rise: o.rise, degr: o.degr, maint: o.maint, years: Math.round(o.yrs), battYear: o.ry, battCost: o.rc });
         $('rPb').innerHTML = r.payback != null ? nf(r.payback, 1) + '<small>' + S.years + '</small>' : S.never;
         $('rPbs').textContent = r.payback != null ? (S.locale === 'el-GR' ? 'περίπου το ' : 'around ') + (new Date().getFullYear() + Math.ceil(r.payback)) : '';
         $('rE').innerHTML = nf(r.rows[0].prod) + '<small>kWh</small>';
@@ -99,11 +102,15 @@ const S = {
         var energy = r.rows.reduce(function (a, x) { return a + x.prod; }, 0), costs = o.cost + o.maint * o.yrs + (o.ry && o.ry <= o.yrs ? o.rc : 0);
         $('rL').innerHTML = nf(costs / energy, 3) + '<small>€/kWh</small>';
         chart(r.rows, o.cost);
-        try { var sv = {}; F.forEach(function (k) { sv[k] = $(k).value; }); localStorage.setItem(KEY, JSON.stringify(sv)); } catch (e) {}
+        try { var sv = { own: own }; F.forEach(function (k) { sv[k] = $(k).value; }); localStorage.setItem(KEY, JSON.stringify(sv)); } catch (e) {}
       }
       var sv = null; try { sv = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
-      if (sv) F.forEach(function (k) { if (sv[k] != null) $(k).value = sv[k]; });
-      F.forEach(function (k) { $(k).addEventListener('input', calc); });
+      if (sv) { F.forEach(function (k) { if (sv[k] != null) $(k).value = sv[k]; }); own = sv.own === true; }
+      F.forEach(function (k) { $(k).addEventListener('input', function () {
+        if (k === 'yld') own = true;
+        if (k === 'kwp' && !own) $('yld').value = Math.round(+$('kwp').value * ATH / 10) * 10;
+        calc();
+      }); });
       window.addEventListener('resize', calc);
       calc();
     })();

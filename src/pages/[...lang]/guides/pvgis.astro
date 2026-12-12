@@ -3,6 +3,7 @@
 import Base from '../../../layouts/Base.astro';
 import { langPaths, toLang, url } from '../../../i18n';
 import '../../../styles/tools.css';
+import ToolDisclaimer from '../../../components/ToolDisclaimer.astro';
 
 export const getStaticPaths = langPaths;
 const lang = toLang(Astro.params.lang);
@@ -86,6 +87,8 @@ const S = {
       <p class="hint" id="src">{S.src}</p>
     </section>
   </div>
+
+  <ToolDisclaimer lang={lang} />
 
   <script is:inline src="/vendor/leaflet/leaflet.js"></script>
   <script is:inline define:vars={{ S }}>

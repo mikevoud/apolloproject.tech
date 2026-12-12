@@ -74,7 +74,7 @@
       var par = n / s, a = stringCalc(p, s, par, tMin, tMax);
       var chk = mpptCheck(a, vbat), pick = mpptBest(chk);
       if (!pick) continue;
-      var score = pick.nominal + (pick.status === 'warn' ? 1e5 : 0);
+      var score = pick.nominal + (par - 1) * 400 + (pick.status === 'warn' ? 1e5 : 0); // λιγότερα παράλληλα strings = λιγότερα καλώδια και ασφάλειες
       if (!best || score < best.score) best = { series: s, parallel: par, arr: a, pick: pick, score: score };
     }
     return best;
@@ -95,8 +95,11 @@
     var byDrop = SIZES.filter(function (s) { return s >= aDrop; })[0] || null;
     var byAmp = SIZES.filter(function (s) { return AMP[s] >= o.i * 1.25; })[0] || null;
     var pick = byDrop && byAmp ? Math.max(byDrop, byAmp) : null;
+    var fuseFor = function (sz) { return FUSES.filter(function (f) { return f >= o.i * 1.25 && f <= AMP[sz]; })[0] || null; };
+    // Η ασφάλεια πρέπει να χωρά στο επιτρεπόμενο ρεύμα του καλωδίου· αλλιώς μεγαλύτερη διατομή
+    while (pick && !fuseFor(pick)) pick = SIZES[SIZES.indexOf(pick) + 1] || null;
     var dv = pick ? k * o.len * o.i * RHO / pick : null;
-    var fuse = pick ? FUSES.filter(function (f) { return f >= o.i * 1.25 && f <= AMP[pick]; })[0] || null : null;
+    var fuse = pick ? fuseFor(pick) : null;
     return { minDrop: aDrop, byDrop: byDrop, byAmp: byAmp, size: pick, dv: dv, dropPct: dv != null ? dv / o.v * 100 : null,
       loss: dv != null ? dv * o.i * (o.kind === 'ac3' ? Math.sqrt(3) : 1) : null, amp: pick ? AMP[pick] : null, fuse: fuse };
   }
@@ -112,16 +115,39 @@
   }
 
   /* ---------- Inverter/φορτιστής Victron (MultiPlus-II) ---------- */
+  /* idle: κατανάλωση χωρίς φορτίο (zero-load power, κανονική λειτουργία) από το datasheet της Victron */
   var INV = [
-    { m: 'MultiPlus-II 12/3000/120', va: 3000, w: 2400, v: 12 },
-    { m: 'MultiPlus-II 24/3000/70', va: 3000, w: 2400, v: 24 },
-    { m: 'MultiPlus-II 24/5000/120', va: 5000, w: 4000, v: 24 },
-    { m: 'MultiPlus-II 48/3000/35', va: 3000, w: 2400, v: 48 },
-    { m: 'MultiPlus-II 48/5000/70', va: 5000, w: 4000, v: 48 },
-    { m: 'MultiPlus-II 48/8000/110', va: 8000, w: 6400, v: 48 },
-    { m: 'MultiPlus-II 48/10000/140', va: 10000, w: 8000, v: 48 },
-    { m: 'MultiPlus-II 48/15000/200', va: 15000, w: 12000, v: 48 }
+    { m: 'MultiPlus-II 12/3000/120', va: 3000, w: 2400, v: 12, idle: 13 },
+    { m: 'MultiPlus-II 24/3000/70', va: 3000, w: 2400, v: 24, idle: 13 },
+    { m: 'MultiPlus-II 24/5000/120', va: 5000, w: 4000, v: 24, idle: 18 },
+    { m: 'MultiPlus-II 48/3000/35', va: 3000, w: 2400, v: 48, idle: 11 },
+    { m: 'MultiPlus-II 48/5000/70', va: 5000, w: 4000, v: 48, idle: 18 },
+    { m: 'MultiPlus-II 48/8000/110', va: 8000, w: 6400, v: 48, idle: 29 },
+    { m: 'MultiPlus-II 48/10000/140', va: 10000, w: 8000, v: 48, idle: 38 },
+    { m: 'MultiPlus-II 48/15000/200', va: 15000, w: 12000, v: 48, idle: 55 }
   ];
+
+  /* Σύνδεσμοι κατασκευαστή */
+  var LINKS = {
+    mpptPage: 'https://www.victronenergy.com/solar-charge-controllers',
+    mpptPage150: 'https://www.victronenergy.com/solar-charge-controllers/smartsolar-150-35',
+    mpptDs: 'https://www.victronenergy.com/upload/documents/Datasheet-BlueSolar-and-SmartSolar-charge-controller-overview-EN.pdf',
+    mpptDs150: 'https://www.victronenergy.com/upload/documents/Datasheet-SmartSolar-charge-controller-MPPT-150-35-&-150-45-EN.pdf',
+    invDs: 'https://www.victronenergy.com/upload/documents/Datasheet-MultiPlus-II-inverter-charger-EN.pdf',
+    invPage: 'https://www.victronenergy.com/media/pg/MultiPlus-II_230V/en/technical-specifications-mp-ii-230v.html'
+  };
+  function mpptLinks(m) { var x = m.m === '150/35' || m.m === '150/45'; return { page: x ? LINKS.mpptPage150 : LINKS.mpptPage, ds: x ? LINKS.mpptDs150 : LINKS.mpptDs }; }
+  function invLinks() { return { page: LINKS.invPage, ds: LINKS.invDs }; }
+  /* HTML: «Datasheet ↗ · Victron ↗» */
+  function linkHtml(l, dsTxt, pageTxt) {
+    return '<span class="tl-links"><a href="' + l.ds + '" target="_blank" rel="noopener">' + (dsTxt || 'Datasheet') + ' ↗</a> · <a href="' + l.page + '" target="_blank" rel="noopener">' + (pageTxt || 'Victron') + ' ↗</a></span>';
+  }
+
+  /* Δικό μου πάνελ: κοινό για MPPT και σχεδιασμό (localStorage) */
+  var MYKEY = 'apollo_mypanel_v1';
+  function myPanel() { try { return JSON.parse(localStorage.getItem(MYKEY) || 'null'); } catch (e) { return null; } }
+  function saveMyPanel(p) { try { localStorage.setItem(MYKEY, JSON.stringify(p)); } catch (e) {} }
+
   function inverterPick(peakW, vbat) {
     var need = peakW * 1.25;
     var list = INV.filter(function (x) { return x.v === vbat; });
@@ -144,7 +170,7 @@
     return { rows: rows, payback: pb, total: cum };
   }
 
-  W.PVT = { MPPT: MPPT, INV: INV, SIZES: SIZES, AMP: AMP, mpptNominal: mpptNominal, stringCalc: stringCalc, mpptCheck: mpptCheck,
+  W.PVT = { MPPT: MPPT, INV: INV, LINKS: LINKS, mpptLinks: mpptLinks, invLinks: invLinks, linkHtml: linkHtml, myPanel: myPanel, saveMyPanel: saveMyPanel, SIZES: SIZES, AMP: AMP, mpptNominal: mpptNominal, stringCalc: stringCalc, mpptCheck: mpptCheck,
     mpptBest: mpptBest, bestLayout: bestLayout, cableSize: cableSize, batterySize: batterySize, inverterPick: inverterPick,
     suggestVoltage: suggestVoltage, payback: payback };
 })(window);

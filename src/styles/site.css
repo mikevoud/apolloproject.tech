@@ -354,3 +354,5 @@ a.feature:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); 
 /* αρχική: όλο το πλάτος, 1 cm περιθώριο από το μενού και την άκρη της οθόνης */
 .page-main.page-wide { max-width: none; padding-left: 1cm; padding-right: 1cm; }
 @media (max-width: 700px) { .page-main.page-wide { padding-left: 16px; padding-right: 16px; } }
+
+.footer-aff { font-size: 0.76rem; opacity: 0.7; max-width: 760px; margin: 10px auto 0; padding: 0 16px; }

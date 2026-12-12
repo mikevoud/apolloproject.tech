@@ -9,4 +9,7 @@ const { lang } = Astro.props;
   <img class="footer-logo only-dark" src="/logo-dark.svg" alt="" width="1135" height="301" />
   <p class="footer-copy">&copy; {new Date().getFullYear()} Pean to Apollo &bull; {SITE.author}</p>
   <p class="footer-note">{t(lang, 'footerPaean')} <a href="https://en.wikipedia.org/wiki/Paean" target="_blank" rel="noopener">{t(lang, 'footerWiki')} ➔</a></p>
+  <p class="footer-aff">{lang === 'el'
+    ? 'Ορισμένοι σύνδεσμοι προς καταστήματα και χορηγούς είναι συνεργατικοί (affiliate): αν αγοράσετε μέσω αυτών, ο ιστότοπος μπορεί να λάβει μια μικρή προμήθεια, χωρίς επιπλέον κόστος για εσάς.'
+    : 'Some links to shops and sponsors are affiliate links: if you buy through them, this site may earn a small commission at no extra cost to you.'}</p>
 </footer>

@@ -1,0 +1,16 @@
+---
+/* Αποποίηση ευθύνης στο τέλος κάθε εργαλείου των Οδηγών */
+import type { Lang } from '../i18n';
+interface Props { lang: Lang; materials?: boolean }
+const { lang, materials = false } = Astro.props;
+const el = lang === 'el';
+---
+<aside class="tl-disclaimer" role="note">
+  <b>{el ? 'Σημαντικό' : 'Important'}</b>
+  <p>{el
+    ? 'Τα αποτελέσματα είναι ενδεικτικά, για αρχικό σχεδιασμό και ενημέρωση. Βασίζονται σε απλοποιημένα μοντέλα και σε στοιχεία κατασκευαστών που μπορεί να αλλάξουν. Δεν αντικαθιστούν τη μελέτη αδειούχου ηλεκτρολόγου ή μηχανικού, ούτε τα datasheets και τα εγχειρίδια των υλικών. Η εγκατάσταση πρέπει να γίνεται από αδειούχο ηλεκτρολόγο, σύμφωνα με τους ισχύοντες κανονισμούς (ΕΛΟΤ HD 384). Το apolloproject.tech δεν φέρει ευθύνη για ζημιές ή απώλειες από τη χρήση των εργαλείων.'
+    : 'Results are indicative, for early planning and information. They rely on simplified models and manufacturer data that may change. They do not replace a study by a licensed electrician or engineer, nor the datasheets and manuals of the equipment. Installation must be carried out by a licensed electrician according to the applicable regulations. apolloproject.tech accepts no liability for damage or loss from using these tools.'}</p>
+  {materials && <p>{el
+    ? 'Τα υλικά και τα μοντέλα που αναφέρονται είναι προτεινόμενα. Μπορούν να χρησιμοποιηθούν ισοδύναμα υλικά άλλων κατασκευαστών, αφού ελεγχθεί η συμβατότητά τους.'
+    : 'The equipment and models listed are suggestions. Equivalent equipment from other manufacturers can be used once its compatibility has been checked.'}</p>}
+</aside>

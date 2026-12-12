@@ -5,6 +5,7 @@ import Base from '../../../layouts/Base.astro';
 import { langPaths, toLang, url } from '../../../i18n';
 import panels from '../../../data/panels.json';
 import '../../../styles/tools.css';
+import ToolDisclaimer from '../../../components/ToolDisclaimer.astro';
 
 export const getStaticPaths = langPaths;
 const lang = toLang(Astro.params.lang);
@@ -35,6 +36,16 @@ const S = {
     shunt: L('Μέτρηση μπαταρίας', 'Battery monitor'),
     lynx: L('Διανομή DC με ασφάλειες', 'DC distribution with fuses'),
     pvIso: L('Διακόπτης DC φωτοβολταϊκών', 'PV DC isolator'),
+    mount: L('Βάση στήριξης πάνελ', 'Panel mounting structure'),
+    mountN: L('αλουμίνιο, για', 'aluminium, for'),
+    acBoard: L('Ηλεκτρολογικός πίνακας AC', 'AC distribution board'),
+    acBoardN: L('διακόπτης μεταγωγής (bypass) δίκτυο/γεννήτρια ↔ inverter, ΡΔΡ 30 mA, αντικεραυνική προστασία, ασφαλειοδιακόπτες', 'changeover (bypass) switch grid/generator ↔ inverter, 30 mA RCD, surge protection, breakers'),
+    dcBoard: L('Ηλεκτρολογικός πίνακας DC (φωτοβολταϊκών)', 'DC board (solar)'),
+    dcBoardN: L('ασφάλειες gPV ανά string, αντικεραυνική προστασία DC, διακόπτης', 'gPV fuses per string, DC surge protection, isolator'),
+    panelsW: L('πάνελ', 'panels'),
+    mineName: L('Δικό μου πάνελ', 'My own panel'),
+    ds: 'Datasheet', page: L('Σελίδα Victron', 'Victron page'),
+    idle: L('με ιδιοκατανάλωση inverter', 'incl. inverter self-consumption'),
     cPV: L('Καλώδιο φωτοβολταϊκών (H1Z2Z2-K)', 'Solar cable (H1Z2Z2-K)'),
     cBat: L('Καλώδιο MPPT → μπαταρία', 'Cable MPPT → battery'),
     cInv: L('Καλώδιο μπαταρία → inverter', 'Cable battery → inverter'),
@@ -45,7 +56,7 @@ const S = {
     perMppt: L('πάνελ ανά MPPT', 'panels per MPPT'),
     meters: L('μ.', 'm'),
   },
-  sch: { panels: L('Πάνελ', 'Panels'), loads: L('Φορτία AC', 'AC loads'), grid: L('Δίκτυο / γεννήτρια', 'Grid / generator'), bus: L('Ζυγός DC', 'DC bus'), bat: L('Μπαταρία', 'Battery') },
+  sch: { mount: L('Βάση στήριξης', 'Mounting structure'), dc: L('Πίνακας DC', 'DC board'), dcs: L('ασφάλειες string', 'string fuses'), ac: L('Πίνακας AC', 'AC board'), acs: L('μεταγωγή · ΡΔΡ', 'changeover · RCD'), ser: L('σε σειρά', 'in series'), par: L('παράλληλα', 'in parallel'), panels: L('Πάνελ', 'Panels'), loads: L('Φορτία AC', 'AC loads'), grid: L('Δίκτυο / γεννήτρια', 'Grid / generator'), bus: L('Ζυγός DC', 'DC bus'), bat: L('Μπαταρία', 'Battery') },
 };
 const FALLBACK = [80, 90, 125, 145, 165, 170, 182, 178, 150, 120, 88, 74];
 ---
@@ -69,12 +80,12 @@ const FALLBACK = [80, 90, 125, 145, 165, 170, 182, 178, 150, 120, 88, 74];
         </label>
       </div>
       <div class="pv-row">
-        <label>{L('Κλίση πάνελ', 'Panel tilt')} <span class="unit">(°)</span><input id="ang" type="number" min="0" max="90" step="1" value="45" /></label>
+        <label>{L('Κλίση πάνελ', 'Panel tilt')} <span class="unit">(°)</span><input id="ang" type="number" min="0" max="90" step="1" value="30" /></label>
         <label>{L('Προσανατολισμός', 'Orientation')}
           <select id="asp"><option value="0">{L('Νότος', 'South')}</option><option value="-45">{L('Νοτιοανατολικά', 'South-east')}</option><option value="45">{L('Νοτιοδυτικά', 'South-west')}</option><option value="-90">{L('Ανατολή', 'East')}</option><option value="90">{L('Δύση', 'West')}</option></select>
         </label>
       </div>
-      <p class="tl-note">{L('Αυτόνομο: τα πάνελ διαστασιολογούνται για τον χειμώνα (πιο απότομη κλίση, ~45°). Υβριδικό: για τον μέσο όρο του έτους (~30°).', 'Off-grid: panels are sized for winter (steeper tilt, ~45°). Hybrid: for the yearly average (~30°).')}</p>
+      <p class="tl-note">{L('Αυτόνομο: τα πάνελ διαστασιολογούνται για τον χειρότερο μήνα του χειμώνα. Υβριδικό: για τον μέσο όρο του έτους. Σε αυτόνομο, μεγαλύτερη κλίση (40–50°) δίνει περισσότερη ενέργεια τον χειμώνα.', 'Off-grid: panels are sized for the worst winter month. Hybrid: for the yearly average. For off-grid, a steeper tilt (40–50°) gives more energy in winter.')}</p>
 
       <div class="card-title" style="margin-top:22px"><svg class="title-icon" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg>{L('2 · Κατανάλωση', '2 · Consumption')}</div>
       <div class="pv-row">
@@ -82,15 +93,28 @@ const FALLBACK = [80, 90, 125, 145, 165, 170, 182, 178, 150, 120, 88, 74];
         <label>{L('Μέγιστη ταυτόχρονη ισχύς', 'Peak simultaneous power')} <span class="unit">(W)</span><input id="peak" type="number" min="100" step="100" value="3000" /></label>
       </div>
       <div class="pv-row">
-        <label>{L('Μερίδιο χωρίς ήλιο', 'Share without sun')} <span class="unit">(%)</span><input id="night" type="number" min="10" max="100" step="5" value="60" /></label>
+        <label>{L('Κατανάλωση βράδυ και νύχτα', 'Evening and night use')} <span class="unit">(%)</span><input id="night" type="number" min="10" max="100" step="5" value="60" /></label>
         <label>{L('Ημέρες αυτονομίας', 'Days of autonomy')}<input id="days" type="number" min="1" max="5" step="0.5" value="1.5" /></label>
       </div>
-      <p class="tl-note">{L('Δεν ξέρετε την κατανάλωση; Υπολογίστε τη συσκευή-συσκευή στο ', 'Don’t know your consumption? Add it up appliance by appliance in the ')}<a href={url(lang, '/guides/battery/')}>{L('εργαλείο μπαταρίας', 'battery tool')}</a>.</p>
+      <p class="tl-note">{L('«Βράδυ και νύχτα» είναι το ποσοστό της ημερήσιας κατανάλωσης που γίνεται χωρίς ήλιο και πρέπει να το δώσει η μπαταρία (συνήθως 50–80%). ', '“Evening and night” is the share of daily consumption used without sun, which the battery must supply (usually 50–80%). ')}{L('Δεν ξέρετε την κατανάλωση; Υπολογίστε τη συσκευή-συσκευή στο ', 'Don’t know your consumption? Add it up appliance by appliance in the ')}<a href={url(lang, '/guides/battery/')}>{L('εργαλείο μπαταρίας', 'battery tool')}</a>.</p>
 
       <div class="card-title" style="margin-top:22px"><svg class="title-icon" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="1"/><path d="M2 12h20M9 6v12M15 6v12"/></svg>{L('3 · Υλικά', '3 · Equipment')}</div>
       <label>{L('Πάνελ', 'Panel')}
-        <select id="pnl">{panels.map((p) => <option value={p.id}>{p.brand} {p.model} · {p.pmax} W</option>)}</select>
+        <select id="pnl">{panels.map((p) => <option value={p.id}>{p.brand} {p.model} · {p.pmax} W{p.bifacial ? ' · bifacial' : ''}</option>)}<option value="custom">{L('Δικό μου πάνελ (συμπληρώστε τα στοιχεία)', 'My own panel (fill in the values)')}</option></select>
       </label>
+      <div class="tl-mine" id="mine" hidden>
+        <label>{L('Όνομα', 'Name')} <span class="unit">({L('προαιρετικά', 'optional')})</span><input id="m_name" type="text" maxlength="60" /></label>
+        <div class="pv-row">
+          <label>Pmax <span class="unit">(W)</span><input id="m_pmax" type="number" step="1" min="10" /></label>
+          <label>Voc <span class="unit">(V)</span><input id="m_voc" type="number" step="0.01" min="1" /></label>
+          <label>Isc <span class="unit">(A)</span><input id="m_isc" type="number" step="0.01" min="0.1" /></label>
+          <label>Vmp <span class="unit">(V)</span><input id="m_vmp" type="number" step="0.01" min="1" /></label>
+          <label>Imp <span class="unit">(A)</span><input id="m_imp" type="number" step="0.01" min="0.1" /></label>
+          <label>{L('Συντ. Voc', 'Voc coeff.')} <span class="unit">(%/°C)</span><input id="m_bvoc" type="number" step="0.01" /></label>
+          <label>{L('Συντ. Pmax', 'Pmax coeff.')} <span class="unit">(%/°C)</span><input id="m_gpmax" type="number" step="0.01" /></label>
+        </div>
+        <p class="tl-note">{L('Γράψτε τις τιμές STC από το datasheet του πάνελ. Αποθηκεύονται και εμφανίζονται και στην επιλογή MPPT.', 'Type the STC values from the panel datasheet. They are saved and also appear in the MPPT selector.')}</p>
+      </div>
       <div class="pv-row">
         <label>{L('Τάση μπαταρίας', 'Battery voltage')}
           <select id="vb"><option value="auto">{L('Αυτόματα', 'Automatic')}</option><option value="12">12 V</option><option value="24">24 V</option><option value="48">48 V</option></select>
@@ -137,12 +161,15 @@ const FALLBACK = [80, 90, 125, 145, 165, 170, 182, 178, 150, 120, 88, 74];
     <svg id="sch" class="tl-schem" viewBox="0 0 1000 380" role="img" aria-label={L('Σχέδιο συστήματος', 'System diagram')}></svg>
   </section>
 
+  <ToolDisclaimer lang={lang} materials />
+
   <script is:inline src="/js/pv-tools.js"></script>
   <script is:inline define:vars={{ S, panels, cities, FALLBACK }}>
     (function () {
       var $ = function (id) { return document.getElementById(id); };
       var nf = function (v, d) { return Number(v).toLocaleString(S.locale, { maximumFractionDigits: d || 0, minimumFractionDigits: d || 0 }); };
-      var KEY = 'apollo_design_v1', F = ['city', 'type', 'ang', 'asp', 'kwh', 'peak', 'night', 'days', 'pnl', 'vb', 'cell', 'tmin', 'tmax', 'lpv', 'lac'];
+      var MF = ['name', 'pmax', 'voc', 'isc', 'vmp', 'imp', 'bvoc', 'gpmax'];
+      var KEY = 'apollo_design_v2', F = ['city', 'type', 'ang', 'asp', 'kwh', 'peak', 'night', 'days', 'pnl', 'vb', 'cell', 'tmin', 'tmax', 'lpv', 'lac'];
       var cache = {};
 
       function monthly(cb) {
@@ -169,23 +196,38 @@ const FALLBACK = [80, 90, 125, 145, 165, 170, 182, 178, 150, 120, 88, 74];
         return null;
       }
 
+      function getPanel() {
+        if ($('pnl').value !== 'custom') return panels.find(function (x) { return x.id === $('pnl').value; });
+        var q = { brand: $('m_name').value.trim() || S.bom.mineName, model: '', pmax: +$('m_pmax').value, voc: +$('m_voc').value, isc: +$('m_isc').value, vmp: +$('m_vmp').value, imp: +$('m_imp').value, bVoc: +$('m_bvoc').value || -0.3, gPmax: +$('m_gpmax').value || -0.35 };
+        return q.pmax > 0 && q.voc > 0 && q.isc > 0 && q.vmp > 0 && q.imp > 0 ? q : null;
+      }
+      function loadMine() { var m = PVT.myPanel(); if (!m) return; $('m_name').value = m.name || ''; $('m_pmax').value = m.pmax; $('m_voc').value = m.voc; $('m_isc').value = m.isc; $('m_vmp').value = m.vmp; $('m_imp').value = m.imp; $('m_bvoc').value = m.bVoc; $('m_gpmax').value = m.gPmax; }
+      function saveMine() { PVT.saveMyPanel({ name: $('m_name').value.trim(), pmax: +$('m_pmax').value, voc: +$('m_voc').value, isc: +$('m_isc').value, vmp: +$('m_vmp').value, imp: +$('m_imp').value, bVoc: +$('m_bvoc').value, gPmax: +$('m_gpmax').value }); }
+      function toggleMine() { $('mine').hidden = $('pnl').value !== 'custom'; }
+
       function design(m) {
         $('out').classList.remove('loading'); $('msg').textContent = '';
-        var p = panels.find(function (x) { return x.id === $('pnl').value; });
-        var kwh = +$('kwh').value, peak = +$('peak').value, off = $('type').value === 'off';
+        var p = getPanel();
+        if (!p) { $('msg').textContent = S.locale === 'el-GR' ? 'Συμπληρώστε όλα τα στοιχεία του πάνελ σας.' : 'Fill in all the values of your panel.'; return; }
+        var kwhLoads = +$('kwh').value, peak = +$('peak').value, off = $('type').value === 'off';
         var tmin = +$('tmin').value, tmax = +$('tmax').value, days = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
         var perDay = m.e.map(function (e, i) { return e / days[i]; }), year = m.e.reduce(function (a, b) { return a + b; }, 0);
         var worst = Math.min.apply(0, perDay), wi = perDay.indexOf(worst);
         // Αυτόνομο: κάλυψη του χειρότερου μήνα (απόδοση μπαταρίας/inverter 0,9). Υβριδικό: κάλυψη του έτους.
-        var kwp = off ? kwh / (worst * 0.9) : kwh * 365 / year;
-        var n = Math.max(1, Math.ceil(kwp * 1000 / p.pmax));
-        var vb = $('vb').value === 'auto' ? PVT.suggestVoltage(n * p.pmax, peak) : +$('vb').value;
-        var pl = plan(p, n, vb, tmin, tmax);
-        if (!pl && $('vb').value === 'auto' && vb < 48) { vb = 48; pl = plan(p, n, vb, tmin, tmax); }
-        if (!pl) { $('msg').textContent = S.noFit; return; }
+        // Δύο περάσματα: το 2ο προσθέτει την ιδιοκατανάλωση του inverter (λειτουργεί 24 ώρες)
+        var kwh = kwhLoads, inv = null, vb, pl, n;
+        for (var pass = 0; pass < 2; pass++) {
+          var kwp = off ? kwh / (worst * 0.9) : kwh * 365 / year;
+          n = Math.max(1, Math.ceil(kwp * 1000 / p.pmax));
+          vb = $('vb').value === 'auto' ? PVT.suggestVoltage(n * p.pmax, peak) : +$('vb').value;
+          pl = plan(p, n, vb, tmin, tmax);
+          if (!pl && $('vb').value === 'auto' && vb < 48) { vb = 48; pl = plan(p, n, vb, tmin, tmax); }
+          if (!pl) { $('msg').textContent = S.noFit; return; }
+          inv = PVT.inverterPick(peak, vb);
+          kwh = kwhLoads + (inv ? inv.idle * 24 / 1000 : 0);
+        }
         var nTot = pl.total, kwpReal = nTot * p.pmax / 1000, mp = pl.layout.pick.model;
         var bat = PVT.batterySize({ kwhDay: kwh, nightShare: +$('night').value / 100, days: +$('days').value, dod: 0.9, eff: 0.95, v: vb, cellAh: +$('cell').value });
-        var inv = PVT.inverterPick(peak, vb);
         var arr = pl.layout.arr;
         var cPV = PVT.cableSize({ kind: 'dc', v: arr.vmpHot, i: arr.isc / pl.layout.parallel, len: +$('lpv').value, drop: 2 });
         var cBat = PVT.cableSize({ kind: 'dc', v: vb, i: mp.i, len: 2, drop: 1 });
@@ -196,11 +238,11 @@ const FALLBACK = [80, 90, 125, 145, 165, 170, 182, 178, 150, 120, 88, 74];
         $('rPV').innerHTML = nf(kwpReal, 2) + '<small>kWp</small>';
         $('rPVs').textContent = nTot + ' × ' + p.brand + ' ' + p.pmax + ' W · ' + pl.groups + ' × (' + pl.layout.series + ' ' + S.bom.series + ' × ' + pl.layout.parallel + ')';
         $('rM').textContent = pl.groups + ' × SmartSolar ' + mp.m;
-        $('rMs').textContent = vb + ' V · Voc ' + nf(arr.vocCold, 0) + ' / ' + mp.voc + ' V';
+        $('rMs').innerHTML = vb + ' V · Voc ' + nf(arr.vocCold, 0) + ' / ' + mp.voc + ' V<br>' + PVT.linkHtml(PVT.mpptLinks(mp), S.bom.ds, S.bom.page);
         $('rB').innerHTML = nf(bat.packs * bat.packKwh, 1) + '<small>kWh</small>';
-        $('rBs').textContent = bat.packs + ' × ' + nf(bat.packKwh, 1) + ' kWh (' + vb + ' V ' + $('cell').value + ' Ah)';
+        $('rBs').textContent = bat.packs + ' × ' + nf(bat.packKwh, 1) + ' kWh (' + vb + ' V ' + $('cell').value + ' Ah) · ' + nf(kwh, 1) + ' kWh/' + (S.locale === 'el-GR' ? 'ημ. ' : 'day ') + S.bom.idle;
         $('rI').textContent = inv ? inv.m : '–';
-        $('rIs').textContent = inv ? nf(inv.w) + ' W' : '';
+        $('rIs').innerHTML = inv ? nf(inv.w) + ' W · ' + (S.locale === 'el-GR' ? 'ιδιοκατανάλωση ' : 'self-use ') + inv.idle + ' W<br>' + PVT.linkHtml(PVT.invLinks(), S.bom.ds, S.bom.page) : '';
         $('rY').innerHTML = nf(year * kwpReal) + '<small>kWh</small>';
         $('rYs').textContent = nf(year * kwpReal / 365, 1) + ' kWh/' + (S.locale === 'el-GR' ? 'ημέρα' : 'day');
         $('rW').innerHTML = nf(worst * kwpReal, 1) + '<small>kWh/' + (S.locale === 'el-GR' ? 'ημ.' : 'day') + '</small>';
@@ -211,7 +253,7 @@ const FALLBACK = [80, 90, 125, 145, 165, 170, 182, 178, 150, 120, 88, 74];
         chart(m.e.map(function (e) { return e * kwpReal; }), days.map(function (d) { return d * kwh; }));
         bom(p, nTot, pl, mp, bat, vb, inv, cPV, cBat, cInv, cAc);
         schem(p, nTot, pl, mp, bat, vb, inv, cPV, cBat, cInv, cAc);
-        try { var sv = {}; F.forEach(function (k) { sv[k] = $(k).value; }); localStorage.setItem(KEY, JSON.stringify(sv)); } catch (e) {}
+        try { var sv = {}; F.forEach(function (k) { sv[k] = $(k).value; }); localStorage.setItem(KEY, JSON.stringify(sv)); if ($('pnl').value === 'custom') saveMine(); } catch (e) {}
       }
 
       function chart(prod, cons) {
@@ -232,59 +274,103 @@ const FALLBACK = [80, 90, 125, 145, 165, 170, 182, 178, 150, 120, 88, 74];
 
       function mm(c) { return c.size ? nf(c.size, c.size % 1 ? 1 : 0) + ' mm²' : '> 240 mm²'; }
       function bom(p, nTot, pl, mp, bat, vb, inv, cPV, cBat, cInv, cAc) {
-        var B = S.bom, lpv = +$('lpv').value, lac = +$('lac').value;
+        var B = S.bom, lpv = +$('lpv').value, lac = +$('lac').value, strings = pl.groups * pl.layout.parallel, el = S.locale === 'el-GR';
+        var pname = (p.brand + ' ' + (p.model || '')).trim();
         var rows = [
-          [B.panel, p.brand + ' ' + p.model, nTot, pl.groups + ' × ' + pl.per + ' ' + B.perMppt + ' (' + pl.layout.series + ' ' + B.series + ' × ' + pl.layout.parallel + ' ' + B.strings + ')'],
-          [B.mppt, 'Victron SmartSolar MPPT ' + mp.m, pl.groups, mp.voc + ' V / ' + mp.i + ' A'],
-          [B.bat, vb + ' V ' + $('cell').value + ' Ah', bat.packs, nf(bat.packKwh, 1) + ' kWh ' + (S.locale === 'el-GR' ? 'η καθεμία' : 'each')],
-          [B.inv, inv ? 'Victron ' + inv.m : '–', 1, inv ? nf(inv.w) + ' W' : ''],
+          [B.panel, pname, nTot, pl.groups + ' × ' + pl.per + ' ' + B.perMppt + ' (' + pl.layout.series + ' ' + B.series + ' × ' + pl.layout.parallel + ' ' + B.strings + ')'],
+          [B.mount, el ? 'Αλουμίνιο / ανοξείδωτα' : 'Aluminium / stainless', 1, B.mountN + ' ' + nTot + ' ' + B.panelsW],
+          [B.mppt, 'Victron SmartSolar MPPT ' + mp.m + ' ' + PVT.linkHtml(PVT.mpptLinks(mp), B.ds, B.page), pl.groups, mp.voc + ' V / ' + mp.i + ' A'],
+          [B.bat, vb + ' V ' + $('cell').value + ' Ah', bat.packs, nf(bat.packKwh, 1) + ' kWh ' + (el ? 'η καθεμία' : 'each')],
+          [B.inv, inv ? 'Victron ' + inv.m + ' ' + PVT.linkHtml(PVT.invLinks(), B.ds, B.page) : '–', 1, inv ? nf(inv.w) + ' W' : ''],
           [B.gx, 'Victron Cerbo GX', 1, ''],
           [B.shunt, 'Victron SmartShunt 500 A', 1, ''],
           [B.lynx, 'Victron Lynx Distributor', 1, ''],
-          [B.pvIso, (S.locale === 'el-GR' ? 'Διακόπτης DC ≥ ' : 'DC switch ≥ ') + mp.voc + ' V', pl.groups, ''],
-          [B.cPV, mm(cPV), nf(lpv * 2 * pl.groups) + ' ' + B.meters, (S.locale === 'el-GR' ? 'κόκκινο + μαύρο' : 'red + black')],
-          [B.cBat, mm(cBat), nf(4 * pl.groups) + ' ' + B.meters, B.fuse + ' ' + (cBat.fuse || '–') + ' A ' + B.per],
-          [B.cInv, mm(cInv), '4 ' + B.meters, B.fuse + ' ' + (cInv.fuse || '–') + ' A'],
-          [B.cAc, mm(cAc) + ' (3 ' + (S.locale === 'el-GR' ? 'αγωγοί' : 'cores') + ')', nf(lac) + ' ' + B.meters, (S.locale === 'el-GR' ? 'ασφαλειοδιακόπτης ' : 'breaker ') + (cAc.fuse || '–') + ' A'],
         ];
-        $('bom').innerHTML = '<thead><tr><th>' + B.item + '</th><th></th><th class="n">' + B.qty + '</th><th>' + B.note + '</th></tr></thead><tbody>'
+        if (strings > 2) rows.push([B.dcBoard, strings + ' strings', 1, B.dcBoardN]);
+        else rows.push([B.pvIso, (el ? 'Διακόπτης DC ≥ ' : 'DC switch ≥ ') + mp.voc + ' V', pl.groups, '']);
+        rows.push([B.acBoard, el ? 'Με διακόπτη μεταγωγής' : 'With changeover switch', 1, B.acBoardN]);
+        rows.push([B.cPV, mm(cPV), nf(lpv * 2 * strings) + ' ' + B.meters, el ? 'κόκκινο + μαύρο' : 'red + black']);
+        rows.push([B.cBat, mm(cBat), nf(4 * pl.groups) + ' ' + B.meters, B.fuse + ' ' + (cBat.fuse || '–') + ' A ' + B.per]);
+        rows.push([B.cInv, mm(cInv), '4 ' + B.meters, B.fuse + ' ' + (cInv.fuse || '–') + ' A']);
+        rows.push([B.cAc, mm(cAc) + ' (3 ' + (el ? 'αγωγοί' : 'cores') + ')', nf(lac) + ' ' + B.meters, (el ? 'ασφαλειοδιακόπτης ' : 'breaker ') + (cAc.fuse || '–') + ' A']);
+        $('bom').innerHTML = '<thead><tr><th>' + B.item + '</th><th>' + (el ? 'Προτεινόμενο' : 'Suggested') + '</th><th class="n">' + B.qty + '</th><th>' + B.note + '</th></tr></thead><tbody>'
           + rows.map(function (r) { return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td><td class="n">' + r[2] + '</td><td class="tl-why">' + r[3] + '</td></tr>'; }).join('') + '</tbody>';
       }
 
       function schem(p, nTot, pl, mp, bat, vb, inv, cPV, cBat, cInv, cAc) {
-        var Sx = S.sch, blue = '#235a99', org = '#ff7420', g = '';
+        var Sx = S.sch, blue = '#235a99', org = '#ff7420', grey = '#64748b', sky = '#3b8ebb', g = '', el = S.locale === 'el-GR';
+        var strings = pl.groups * pl.layout.parallel, ns = pl.layout.series, np = pl.layout.parallel;
         function box(x, y, w, h, t, s, fill) {
           return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="10" fill="' + (fill || blue) + '"/><text x="' + (x + w / 2) + '" y="' + (y + h / 2 - (s ? 4 : -5)) + '" text-anchor="middle" fill="#fff" font-weight="800" font-size="' + Math.min(15, (w - 16) / (t.length * 0.62)).toFixed(1) + '">' + t + '</text>'
-            + (s ? '<text x="' + (x + w / 2) + '" y="' + (y + h / 2 + 15) + '" text-anchor="middle" fill="#fff" opacity=".85" font-size="12">' + s + '</text>' : '');
+            + (s ? '<text x="' + (x + w / 2) + '" y="' + (y + h / 2 + 15) + '" text-anchor="middle" fill="#fff" opacity=".85" font-size="' + Math.min(12, (w - 10) / (s.length * 0.55)).toFixed(1) + '">' + s + '</text>' : '');
         }
-        function wire(d, c, lbl, lx, ly) { return '<path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="4" stroke-linecap="round"/>' + (lbl ? '<text x="' + lx + '" y="' + ly + '" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">' + lbl + '</text>' : ''); }
-        // Πάνελ (μικρά τετράγωνα)
-        var cols = Math.min(nTot, 6);
-        for (var i = 0; i < Math.min(nTot, 12); i++) { var cx = 30 + (i % cols) * 34, cy = 30 + Math.floor(i / cols) * 46; g += '<rect x="' + cx + '" y="' + cy + '" width="30" height="42" rx="3" fill="' + blue + '" opacity=".9"/><path d="M' + (cx + 15) + ' ' + cy + 'v42M' + cx + ' ' + (cy + 21) + 'h30" stroke="#fff" stroke-width="1" opacity=".5"/>'; }
-        g += '<text x="30" y="140" font-weight="800" font-size="15" fill="currentColor">' + Sx.panels + ': ' + nTot + ' × ' + p.pmax + ' W</text><text x="30" y="158" font-size="12" fill="currentColor" opacity=".75">' + nf(nTot * p.pmax / 1000, 2) + ' kWp</text>';
-        g += wire('M240 75 H330', org, mm(cPV), 285, 66);
-        g += box(330, 40, 170, 70, (pl.groups > 1 ? pl.groups + ' × ' : '') + 'MPPT ' + mp.m, 'SmartSolar');
-        g += wire('M415 110 V190', org, mm(cBat), 460, 155);
-        g += '<rect x="300" y="190" width="340" height="16" rx="5" fill="' + org + '"/><text x="430" y="228" text-anchor="start" font-size="12" font-weight="700" fill="currentColor">' + Sx.bus + ' ' + vb + ' V · Lynx + SmartShunt</text>';
-        g += wire('M415 206 V280', org, '', 0, 0);
-        g += box(330, 280, 170, 80, Sx.bat, nf(bat.packs * bat.packKwh, 1) + ' kWh · ' + vb + ' V', '#16375e');
-        g += wire('M620 190 V110', org, mm(cInv), 668, 155);
-        g += box(540, 40, 200, 70, inv ? inv.m : 'Inverter', inv ? nf(inv.w) + ' W' : '');
-        g += wire('M740 75 H830', '#64748b', mm(cAc), 785, 66);
-        g += box(830, 40, 150, 70, Sx.loads, '230 V AC', '#3b8ebb');
-        g += '<path d="M905 175 V110" stroke="#64748b" stroke-width="3" stroke-dasharray="6 5"/>';
-        g += box(830, 175, 150, 56, Sx.grid, $('type').value === 'off' ? (S.locale === 'el-GR' ? 'προαιρετικά' : 'optional') : 'AC in', '#64748b');
-        g += '<path d="M830 203 H760 V110" fill="none" stroke="#64748b" stroke-width="3" stroke-dasharray="6 5"/>';
-        g += box(560, 300, 160, 56, 'Cerbo GX', 'VRM', '#3b8ebb');
-        g += '<path d="M640 300 V250 M500 320 H560" stroke="#3b8ebb" stroke-width="2.5" stroke-dasharray="4 4"/>';
+        function wire(d, c, lbl, lx, ly, dash) { return '<path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="' + (dash ? 3 : 4) + '" stroke-linecap="round"' + (dash ? ' stroke-dasharray="6 5"' : '') + '/>' + (lbl ? '<text x="' + lx + '" y="' + ly + '" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">' + lbl + '</text>' : ''); }
+        function txt(x, y, t, o) { o = o || {}; return '<text x="' + x + '" y="' + y + '" text-anchor="' + (o.a || 'start') + '" font-size="' + (o.s || 12) + '" font-weight="' + (o.w || 600) + '" fill="currentColor"' + (o.op ? ' opacity="' + o.op + '"' : '') + '>' + t + '</text>'; }
+
+        // Πάνελ: κάθε γραμμή = ένα string (σειρά), οι γραμμές ενώνονται παράλληλα
+        var showS = Math.min(ns, 6), showP = Math.min(np, 4), x0 = 34, y0 = 30, pw = 26, ph = 32, gap = 8, rowH = 44;
+        var xEnd = x0 + showS * (pw + gap) - gap;
+        for (var r = 0; r < showP; r++) {
+          var yy = y0 + r * rowH;
+          g += '<line x1="' + (x0 - 12) + '" y1="' + (yy + ph / 2) + '" x2="' + (xEnd + 12) + '" y2="' + (yy + ph / 2) + '" stroke="' + org + '" stroke-width="2"/>';
+          for (var c = 0; c < showS; c++) {
+            var cx = x0 + c * (pw + gap);
+            g += '<rect x="' + cx + '" y="' + yy + '" width="' + pw + '" height="' + ph + '" rx="3" fill="' + blue + '"/><path d="M' + (cx + pw / 2) + ' ' + yy + 'v' + ph + 'M' + cx + ' ' + (yy + ph / 2) + 'h' + pw + '" stroke="#fff" stroke-width="1" opacity=".45"/>';
+          }
+          if (ns > showS) g += txt(xEnd + 16, yy + ph / 2 + 4, '+' + (ns - showS), { s: 11 });
+        }
+        var yTop = y0 + ph / 2, yBot = y0 + (showP - 1) * rowH + ph / 2, xL = x0 - 12, xR = xEnd + 12 + (ns > showS ? 22 : 0);
+        if (showP > 1) {
+          g += '<path d="M' + xL + ' ' + yTop + 'V' + yBot + '" stroke="' + org + '" stroke-width="3"/>';
+          g += '<path d="M' + xR + ' ' + yTop + 'V' + yBot + '" stroke="' + org + '" stroke-width="3"/>';
+        }
+        if (np > showP) g += txt(x0, yBot + ph / 2 + 16, '+' + (np - showP) + ' strings', { s: 11 });
+        // Βάση στήριξης
+        var yB = yBot + ph / 2 + (np > showP ? 26 : 12);
+        g += '<path d="M' + (x0 - 6) + ' ' + yB + 'H' + (xEnd + 6) + '" stroke="' + grey + '" stroke-width="4"/>';
+        for (var k = 0; k <= 4; k++) { var bx = x0 + k * (xEnd - x0) / 4; g += '<path d="M' + bx + ' ' + yB + 'l-7 12h14z" fill="' + grey + '"/>'; }
+        g += txt(x0 - 6, yB + 28, Sx.mount, { s: 11, op: .8 });
+        g += txt(x0 - 6, yB + 48, (pl.groups > 1 ? pl.groups + ' × [' : '') + ns + ' ' + Sx.ser + ' × ' + np + ' ' + Sx.par + (pl.groups > 1 ? ']' : ''), { s: 13, w: 800 });
+        g += txt(x0 - 6, yB + 66, nTot + ' × ' + p.pmax + ' W = ' + nf(nTot * p.pmax / 1000, 2) + ' kWp', { s: 12, op: .8 });
+
+        var yMid = (yTop + yBot) / 2, xM = 380, wM = 160;
+        if (strings > 2) {
+          g += wire('M' + xR + ' ' + yMid + 'H270', org, mm(cPV), (xR + 270) / 2, yMid - 8);
+          g += box(270, yMid - 30, 86, 60, Sx.dc, Sx.dcs, grey);
+          g += wire('M356 ' + yMid + 'H' + xM, org, '', 0, 0);
+        } else g += wire('M' + xR + ' ' + yMid + 'H' + xM, org, mm(cPV), (xR + xM) / 2, yMid - 8);
+        g += box(xM, yMid - 35, wM, 70, (pl.groups > 1 ? pl.groups + ' × ' : '') + 'MPPT ' + mp.m, 'SmartSolar');
+        var yBus = 230;
+        g += wire('M460 ' + (yMid + 35) + 'V' + yBus, org, mm(cBat), 500, (yMid + 35 + yBus) / 2);
+        g += '<rect x="300" y="' + yBus + '" width="400" height="16" rx="5" fill="' + org + '"/>' + txt(560, yBus + 36, Sx.bus + ' ' + vb + ' V · Lynx + SmartShunt', { w: 700 });
+        g += wire('M460 ' + (yBus + 16) + 'V320', org, '', 0, 0);
+        g += box(380, 320, 160, 76, Sx.bat, nf(bat.packs * bat.packKwh, 1) + ' kWh · ' + vb + ' V', '#16375e');
+        g += wire('M690 ' + yBus + 'V' + (yMid + 35), org, mm(cInv), 730, (yMid + 35 + yBus) / 2);
+        g += box(600, yMid - 35, 170, 70, inv ? inv.m : 'Inverter', inv ? nf(inv.w) + ' W' : '');
+        g += box(600, 326, 160, 56, 'Cerbo GX', 'VRM', sky);
+        g += '<path d="M680 326 V' + (yBus + 40) + ' M540 354 H600" stroke="' + sky + '" stroke-width="2.5" stroke-dasharray="4 4"/>';
+        // Πίνακας AC με μεταγωγή
+        var yA = yMid - 45;
+        g += box(830, yA, 150, 90, Sx.ac, Sx.acs, grey);
+        g += wire('M770 ' + (yMid - 14) + 'H830', grey, 'AC out', 800, yMid - 20);
+        g += wire('M830 ' + (yMid + 16) + 'H770', grey, 'AC in', 800, yMid + 32, true);
+        g += wire('M905 ' + (yA + 90) + 'V' + 200, grey, mm(cAc), 940, yA + 90 + (200 - yA - 90) / 2 + 4);
+        g += box(830, 200, 150, 56, Sx.loads, '230 V AC', sky);
+        g += box(830, 300, 150, 56, Sx.grid, $('type').value === 'off' ? (el ? 'προαιρετικά' : 'optional') : 'AC in', grey);
+        g +=  '<path d="M980 328 H994 V' + (yA + 70) + ' H980" fill="none" stroke="' + grey + '" stroke-width="3" stroke-dasharray="6 5"/>';
+        $('sch').setAttribute('viewBox', '0 0 1000 ' + Math.max(410, yB + 80));
         $('sch').innerHTML = g;
       }
 
       function run() { monthly(design); }
-      $('type').addEventListener('change', function () { $('ang').value = this.value === 'off' ? 45 : 30; });
+      $('pnl').addEventListener('change', function () { toggleMine(); if (this.value === 'custom') loadMine(); });
+      MF.forEach(function (k) { $('m_' + k).addEventListener('change', saveMine); });
+      if (PVT.myPanel()) { var mm0 = PVT.myPanel(); $('pnl').querySelector('option[value=custom]').textContent = S.bom.mineName + (mm0.name ? ': ' + mm0.name : '') + ' · ' + mm0.pmax + ' W'; }
       $('go').addEventListener('click', run);
       var sv = null; try { sv = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
       if (sv) F.forEach(function (k) { if (sv[k] != null) $(k).value = sv[k]; });
+      if (!$('pnl').value) $('pnl').selectedIndex = 0;
+      toggleMine(); if ($('pnl').value === 'custom') loadMine();
       window.addEventListener('resize', function () { if (cache && Object.keys(cache).length) run(); });
       run();
     })();

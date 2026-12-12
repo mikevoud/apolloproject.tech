@@ -33,7 +33,10 @@
 | Υπολογιστής σκιάσεων | `src/legacy/calculator.html`, `src/legacy/calculator.js`, `public/pv_model.js` |
 | Υπολογιστής PVGIS (Οδηγοί) | `src/pages/[...lang]/guides/pvgis.astro`, API: `api/pvgis.js` (χωρίς κλειδί, cache 7 ημέρες) |
 | Εργαλεία Οδηγών: σχεδιασμός συστήματος, MPPT, σύγκριση πάνελ, μπαταρία, καλώδια, απόσβεση | `src/pages/[...lang]/guides/{design,mppt,panels,battery,cables,payback}.astro` · κοινοί υπολογισμοί (μοντέλα MPPT/MultiPlus, πίνακες καλωδίων): `public/js/pv-tools.js` · κοινό στυλ: `src/styles/tools.css` |
-| Πάνελ για σύγκριση/MPPT/σχεδιασμό (στοιχεία datasheet) | `src/data/panels.json` |
+| Πάνελ για σύγκριση/MPPT/σχεδιασμό (στοιχεία datasheet, `bifacial`: συντελεστής πίσω όψης % ή `null`) | `src/data/panels.json` |
+| Αποποίηση ευθύνης στο τέλος των εργαλείων | `src/components/ToolDisclaimer.astro` (`materials` = και η γραμμή «προτεινόμενα υλικά») |
+| Σύνδεσμοι Victron (datasheet / σελίδα) και ιδιοκατανάλωση MultiPlus-II | `LINKS` και `INV` στο `public/js/pv-tools.js` |
+| Γραμμή affiliate στο footer | `src/components/Footer.astro` |
 | Ενέργεια Ελλάδας live (αυτόνομη σελίδα 16:9) | `public/greece_energy.html`, API: `api/greece.js` |
 | Ο ήλιος της Ελλάδας σήμερα (16:9, kWh/m² ημέρας σε 30 πόλεις: μέχρι τώρα + πρόβλεψη) | `public/greece_sun.html` (Open-Meteo απευθείας από τον browser), χάρτης: `public/js/greece-map.js` |
 | Λογότυπα / favicon | `public/logo-dark.svg` (σκούρο φόντο), `public/logo-light.svg` (ανοιχτό), `public/logo-mark.svg`, `public/favicon.svg` |

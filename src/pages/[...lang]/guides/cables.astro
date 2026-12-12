@@ -3,6 +3,7 @@
 import Base from '../../../layouts/Base.astro';
 import { langPaths, toLang, url } from '../../../i18n';
 import '../../../styles/tools.css';
+import ToolDisclaimer from '../../../components/ToolDisclaimer.astro';
 
 export const getStaticPaths = langPaths;
 const lang = toLang(Astro.params.lang);
@@ -11,10 +12,10 @@ const L = <T,>(el: T, en: T) => (lang === 'el' ? el : en);
 const S = {
   locale: lang === 'el' ? 'el-GR' : 'en-GB',
   presets: [
-    { k: 'pv', t: L('Πάνελ → MPPT', 'Panels → MPPT'), kind: 'dc', v: 100, i: 15, len: 15, drop: 1 },
-    { k: 'bat', t: L('MPPT → μπαταρία', 'MPPT → battery'), kind: 'dc', v: 48, i: 45, len: 2, drop: 1 },
-    { k: 'inv', t: L('Μπαταρία → inverter', 'Battery → inverter'), kind: 'dc', v: 48, i: 120, len: 2, drop: 1 },
-    { k: 'ac', t: L('Έξοδος AC', 'AC output'), kind: 'ac1', v: 230, i: 25, len: 20, drop: 3 },
+    { k: 'pv', t: L('Πάνελ → MPPT', 'Panels → MPPT'), kind: 'dc', v: 100, i: 15, len: 15 },
+    { k: 'bat', t: L('MPPT → μπαταρία', 'MPPT → battery'), kind: 'dc', v: 48, i: 45, len: 2 },
+    { k: 'inv', t: L('Μπαταρία → inverter', 'Battery → inverter'), kind: 'dc', v: 48, i: 120, len: 2 },
+    { k: 'ac', t: L('Έξοδος AC', 'AC output'), kind: 'ac1', v: 230, i: 25, len: 20 },
   ],
   tooBig: L('Χρειάζεται διατομή μεγαλύτερη από 240 mm². Μικρύνετε την απόσταση, ανεβάστε την τάση ή μοιράστε το ρεύμα σε δύο καλώδια.', 'A cross-section above 240 mm² is needed. Shorten the run, raise the voltage or split the current over two cables.'),
   byDrop: L('λόγω πτώσης τάσης', 'due to voltage drop'),
@@ -45,9 +46,8 @@ const S = {
       </div>
       <div class="pv-row">
         <label>{L('Μήκος (μία διαδρομή)', 'Length (one way)')} <span class="unit">(m)</span><input id="len" type="number" step="0.5" min="0.1" /></label>
-        <label>{L('Μέγιστη πτώση τάσης', 'Max voltage drop')} <span class="unit">(%)</span><input id="drop" type="number" step="0.5" min="0.1" max="10" /></label>
       </div>
-      <p class="tl-note">{L('Συνήθη όρια: 1% για τα DC καλώδια μπαταρίας και πάνελ, 3% για AC. Χαλκός σε 70 °C (ρ = 0,0225 Ω·mm²/m). Επιτρεπόμενο ρεύμα κατά IEC 60364-5-52, μέθοδος C, PVC, 30 °C, με περιθώριο 25%.', 'Common limits: 1% for DC battery and panel cables, 3% for AC. Copper at 70 °C (ρ = 0.0225 Ω·mm²/m). Current rating per IEC 60364-5-52, method C, PVC, 30 °C, with a 25% margin.')}</p>
+      <p class="tl-note">{L('Η προτεινόμενη διατομή κρατά την πτώση τάσης έως 1% στο DC και έως 3% στο AC. Στον πίνακα διατομών φαίνεται η πτώση για κάθε διατομή· όσες ξεπερνούν το όριο εμφανίζονται αχνές. Χαλκός σε 70 °C (ρ = 0,0225 Ω·mm²/m). Επιτρεπόμενο ρεύμα κατά IEC 60364-5-52, μέθοδος C, PVC, 30 °C, με περιθώριο 25%.', 'The suggested size keeps the voltage drop up to 1% for DC and up to 3% for AC. The table shows the drop for every size; sizes over the limit are greyed out. Copper at 70 °C (ρ = 0.0225 Ω·mm²/m). Current rating per IEC 60364-5-52, method C, PVC, 30 °C, with a 25% margin.')}</p>
     </section>
 
     <section class="card pv-out" aria-live="polite">
@@ -64,12 +64,15 @@ const S = {
     </section>
   </div>
 
+  <ToolDisclaimer lang={lang} />
+
   <script is:inline src="/js/pv-tools.js"></script>
   <script is:inline define:vars={{ S }}>
     (function () {
       var $ = function (id) { return document.getElementById(id); };
       var nf = function (v, d) { return Number(v).toLocaleString(S.locale, { maximumFractionDigits: d || 0, minimumFractionDigits: d || 0 }); };
-      var KEY = 'apollo_cable_v1', F = ['kind', 'v', 'i', 'len', 'drop'];
+      var KEY = 'apollo_cable_v2', F = ['kind', 'v', 'i', 'len'];
+      var lim = function () { return $('kind').value === 'dc' ? 1 : 3; };
       function setPreset(i) {
         var p = S.presets[i]; F.forEach(function (k) { $(k).value = p[k]; }); $('p').value = '';
         [].forEach.call(document.querySelectorAll('#pre button'), function (b) { b.classList.toggle('on', +b.dataset.i === i); });
@@ -80,7 +83,7 @@ const S = {
         return +$('i').value;
       }
       function calc() {
-        var o = { kind: $('kind').value, v: +$('v').value, i: current(), len: +$('len').value, drop: +$('drop').value };
+        var o = { kind: $('kind').value, v: +$('v').value, i: current(), len: +$('len').value, drop: lim() };
         if (!(o.v > 0 && o.i > 0 && o.len > 0 && o.drop > 0)) return;
         var r = PVT.cableSize(o);
         if (!r.size) { $('rA').textContent = '> 240 mm²'; $('rAs').textContent = S.tooBig; ['rDv', 'rW', 'rF'].forEach(function (k) { $(k).textContent = '–'; }); }
@@ -96,7 +99,7 @@ const S = {
           var dv = k * o.len * o.i * 0.0225 / s, pct = dv / o.v * 100, okD = pct <= o.drop, okA = PVT.AMP[s] >= o.i * 1.25;
           if (s > (r.size || 240) * 4 || (s < (r.size || 0) / 6)) return;
           var st = okD && okA ? 'ok' : (okA ? 'warn' : 'bad');
-          h += '<tr' + (s === r.size ? ' class="best"' : '') + '><td><b>' + nf(s, s < 2 ? 1 : 0) + '</b></td><td class="n">' + nf(dv, 2) + ' V</td><td class="n">' + nf(pct, 2) + '%</td><td class="n">' + nf(dv * o.i * (o.kind === 'ac3' ? Math.sqrt(3) : 1)) + ' W</td><td class="n">' + PVT.AMP[s] + ' A</td><td><span class="tl-st ' + st + '">' + (st === 'ok' ? '✓' : st === 'warn' ? '!' : '✕') + '</span></td></tr>';
+          h += '<tr class="' + (s === r.size ? 'best' : '') + (pct > o.drop ? ' faint' : '') + '"><td><b>' + nf(s, s < 2 ? 1 : 0) + '</b></td><td class="n">' + nf(dv, 2) + ' V</td><td class="n">' + nf(pct, 2) + '%</td><td class="n">' + nf(dv * o.i * (o.kind === 'ac3' ? Math.sqrt(3) : 1)) + ' W</td><td class="n">' + PVT.AMP[s] + ' A</td><td><span class="tl-st ' + st + '">' + (st === 'ok' ? '✓' : st === 'warn' ? '!' : '✕') + '</span></td></tr>';
         });
         $('tbl').innerHTML = h + '</tbody>';
         try { var sv = { p: $('p').value }; F.forEach(function (k) { sv[k] = $(k).value; }); localStorage.setItem(KEY, JSON.stringify(sv)); } catch (e) {}

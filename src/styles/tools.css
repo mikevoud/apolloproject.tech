@@ -76,5 +76,14 @@
 .tl-form label > input, .tl-form label > select { display: block; margin-top: 6px; }
 .tl-form label.inline { display: flex; }
 .tl-panels label { display: flex !important; }
-#tbl td:first-child { min-width: 170px; }
-#tbl td.n, #tbl th.n { white-space: normal; min-width: 110px; }
+#tbl.cmp td:first-child { min-width: 170px; }
+#tbl.cmp td.n, #tbl.cmp th.n { white-space: normal; min-width: 110px; }
+.tl-disclaimer { margin: 24px 0 0; padding: 14px 18px; border: 1px dashed var(--border-color); border-left: 4px solid var(--victron-orange); border-radius: 10px; font-size: 0.82rem; color: var(--muted); background: color-mix(in srgb, var(--card-bg) 50%, transparent); }
+.tl-disclaimer b { color: var(--text-color); }
+.tl-disclaimer p { margin: 6px 0 0; }
+.tl-links { font-size: 0.82rem; font-weight: 600; white-space: nowrap; }
+.tl-links a { color: var(--victron-blue); }
+.tl-table tr.faint td { opacity: 0.45; }
+.tl-mine { margin-top: 12px; padding: 12px; border: 1.5px dashed var(--victron-orange); border-radius: 10px; }
+.tl-mine[hidden] { display: none; }
+.pv-tile .tl-links { white-space: normal; display: inline-block; margin-top: 3px; }
