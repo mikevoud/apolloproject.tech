@@ -124,7 +124,7 @@ const features = [
         <button class="gallery-trigger" type="button" data-images={cld(d.image, { w: 2400 })} aria-label={tr(lang, d.caption)}>
           <img src={cld((d as any).preview ?? d.image, { w: 900 })} alt={tr(lang, d.caption)} loading="lazy" />
         </button>
-        <figcaption>{tr(lang, d.caption)}{(d as any).link && <> · <a class="link-arrow" href={(d as any).link.url} target="_blank" rel="noopener">{tr(lang, (d as any).link.label)} ➔</a></>}</figcaption>
+        <figcaption>{tr(lang, d.caption)} · <a class="link-arrow" href={d.image} target="_blank" rel="noopener">{L('Πλήρες μέγεθος', 'Full size')} ⤢</a>{(d as any).link && <> · <a class="link-arrow" href={(d as any).link.url} target="_blank" rel="noopener">{tr(lang, (d as any).link.label)} ➔</a></>}</figcaption>
       </figure>
     ))}
   </div>

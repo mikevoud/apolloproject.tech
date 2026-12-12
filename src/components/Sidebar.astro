@@ -27,6 +27,13 @@ const sideAds = partners.filter((p) => p.placement.includes('sidebar'));
     <img src="/logo-dark.svg" alt={SITE.name} width="1135" height="301" />
   </a>
 
+  {sideAds.map((p) => (
+    <a class="nav-partner" href={p.url} target="_blank" rel="sponsored noopener noreferrer" aria-label={p.name}>
+      <span class="nav-partner-k">{t(lang, 'sponsored')} · {tr(lang, p.label)}</span>
+      <img src={cld(p.logo, { w: 400 })} alt={p.name} loading="lazy" />
+    </a>
+  ))}
+
   <a href={url(lang, '/')} class:list={['nav-link', { active: here('/') }]}><Icon icon={I.home} class="nav-ico" />{t(lang, 'home')}</a>
 
   <div class="nav-group">{t(lang, 'guides')}</div>
@@ -52,10 +59,4 @@ const sideAds = partners.filter((p) => p.placement.includes('sidebar'));
     </>
   )}
 
-  {sideAds.map((p) => (
-    <a class="nav-partner" href={p.url} target="_blank" rel="sponsored noopener noreferrer" aria-label={p.name}>
-      <span class="nav-partner-k">{t(lang, 'sponsored')} · {tr(lang, p.label)}</span>
-      <img src={cld(p.logo, { w: 400 })} alt={p.name} loading="lazy" />
-    </a>
-  ))}
 </nav>

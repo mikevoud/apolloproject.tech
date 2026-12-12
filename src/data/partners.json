@@ -3,16 +3,26 @@
     "id": "eel-battery",
     "name": "EEL BATTERY",
     "url": "https://eelbattery.myshopify.com/?ref=oywrayfz",
-    "logo": "https://res.cloudinary.com/dt0szquq/image/upload/v1791968920/channels4_profile.jpg",
-    "label": { "el": "Συστήματα αποθήκευσης ενέργειας", "en": "Energy storage systems" },
-    "placement": ["sidebar"]
+    "logo": "https://res.cloudinary.com/dt0szquq/image/upload/v1791970843/channels4_profile1.jpg",
+    "label": {
+      "el": "Συστήματα αποθήκευσης ενέργειας",
+      "en": "Energy storage systems"
+    },
+    "placement": [
+      "sidebar"
+    ]
   },
   {
     "id": "gobel-power",
     "name": "Gobel Power",
     "url": "https://www.gobelpower.com/?ref=xabqgjkt",
     "logo": "https://res.cloudinary.com/dt0szquq/image/upload/v1792038310/images.png",
-    "label": { "el": "Συστήματα αποθήκευσης ενέργειας", "en": "Energy storage systems" },
-    "placement": ["home"]
+    "label": {
+      "el": "Συστήματα αποθήκευσης ενέργειας",
+      "en": "Energy storage systems"
+    },
+    "placement": [
+      "home"
+    ]
   }
 ]

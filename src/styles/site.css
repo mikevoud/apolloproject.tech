@@ -97,7 +97,7 @@ html[lang='en'] .lang-el, html[lang='el'] .lang-en { display: none !important; }
 .nav-ico { width: 19px; height: 19px; flex: none; opacity: 0.95; }
 .nav-sub .nav-ico { width: 16px; height: 16px; opacity: 0.85; }
 .nav-partner {
-  display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 22px 20px 0; padding: 12px;
+  display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 6px 20px 12px; padding: 10px 12px;
   border: 1px dashed rgba(255,255,255,0.6); border-radius: 10px; background: rgba(255,255,255,0.1);
   text-decoration: none; color: #fff; transition: transform 0.2s, box-shadow 0.2s;
 }
@@ -107,7 +107,7 @@ html[lang='en'] .lang-el, html[lang='el'] .lang-en { display: none !important; }
 .nav-scrim { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5); z-index: 40; }
 
 .page { margin-left: var(--nav-w); min-height: 100vh; display: flex; flex-direction: column; }
-.page-main { flex: 1; width: 100%; max-width: var(--content-w); margin: 0 auto; padding: 8px 28px 40px; }
+.page-main { flex: 1; width: 100%; max-width: none; margin: 0 auto; padding: 8px 1cm 40px; }
 
 /* ---------- header ---------- */
 .site-header {
