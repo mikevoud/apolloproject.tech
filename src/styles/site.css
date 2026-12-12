@@ -409,3 +409,10 @@ a.feature:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); 
 .tl-disclaimer p { margin: 2px 0 0; }
 .footer-box { max-width: 760px; margin: 12px auto 0; padding: 8px 12px; border: 1px solid var(--border-color); border-radius: 10px; font-size: 0.7rem; line-height: 1.45; opacity: 0.85; }
 .nav-partner-bottom { margin-top: auto !important; margin-bottom: 4px; }
+.poems { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 26px; align-items: start; }
+.poem.hymn p { margin: 0; font-size: 0.9rem; line-height: 1.65; text-align: justify; hyphens: auto; }
+@media (max-width: 1100px) { .poems { grid-template-columns: 1fr; } }
+.poems { grid-template-columns: max-content minmax(0, 1fr); }
+.poems > .poem:first-child { font-size: 1rem; }
+.poems + .vision { margin-top: 22px; }
+@media (max-width: 1250px) { .poems { grid-template-columns: 1fr; } }

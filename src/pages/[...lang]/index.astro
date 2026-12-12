@@ -12,6 +12,10 @@ export const getStaticPaths = langPaths;
 const lang = toLang(Astro.params.lang);
 const L = <T,>(el: T, en: T) => (lang === 'el' ? el : en);
 const stages = (await getCollection('stages')).sort((a, b) => a.data.order - b.data.order);
+const hymn = {
+  el: 'Έλθε, μάκαρ, Παιάν, Τιτυοκτόνε, Φοίβε, Λυκωρέα, Μέμφιτε, αγλαότιμε, ἰήιε, ολβιοδώτα, χρυσολύρη, σπέρμειε, αρότριε, Πύθιε, Τιτάν, Γρύνειε, Σμινθέα, Πυθοκτόνε, Δελφικέ, μάντι, άγριε, φωσφόρε Δαίμονα, εράσμιε, ένδοξε κούρε, μουσαγέτα, χοροποιέ, εκηβόλε, τοξοβέλεμνε, Βράγχιε και Διδυμεύ, εκάεργε, Λοξία, αγνέ, άνακτα της Δήλου, εσύ που έχεις όμμα που δέρκει τα πάντα και φωτίζει τους βροτούς, χρυσοκόμη, που αναφαίνεις καθαρές φήμες και χρησμούς. Έλα σε εμένα που εύχομαι υπέρ των λαών έχοντας εύφρονα ψυχή. Εσύ οράς ολόκληρο τούτον τον άπειρο αιθέρα υπέρθεν της ολβιόμοιρης γαίας και διά του σκότους, της νύχτας εν ησυχία υπό αστερόμματο όρφνη δέρκεις τις ρίζες από κάτωθεν, κατέχεις δε τα πέρατα όλου του Κόσμου. Σε εσένα ανήκει η αρχή και το τέλος που πρόκειται να έρθει, είσαι παντοθαλής και αρμόζεις κάθε πόλο με την πολύηχη κιθάρα· άλλοτε βαίνεις προς τα τέρματα της νεάτης, άλλοτε προς την υπάτη, άλλοτε, μιγνύοντας κάθε πόλο σε Δωρικό διάκοσμο, κρίνεις τα βιοθρέμμονα φύλα, συγκερνώντας την παγκόσμια μοίρα των ανθρώπων. Και μιγνύοντας τον χειμώνα με το θέρος με ισότητα μεταξύ τους, διέκρινες τον χειμώνα σε υπάτες και το θέρος σε νεάτες, και το πολυεράσμιο έαρ στο ωραίο Δωρικό άνθος. Γι’ αυτό οι βροτοί σε καλούν με την επωνυμία άνακτα Πάνα, δίκερο θεό που στέλνεις τους συριγμούς των ανέμων. Και γι’ αυτό έχεις τη σφραγίδα που τυπώνει τον Κόσμο. Εισάκουσέ μας, μάκαρ, και σώζε τους μύστες με την ικετήρια φωνή.',
+  en: 'Come, blessed Paean, slayer of Tityos, Phoebus, Lycoreus, lord of Memphis, splendidly honoured, Ieios, giver of prosperity, god of the golden lyre, of the seed and the plough, Pythian, Titan, Grynean, Smintheus, slayer of Python, Delphian, seer, wild, light-bringing Daemon, beloved, glorious youth, leader of the Muses, maker of the dance, far-shooter, archer, Branchian and Didymean, worker from afar, Loxias, pure, king of Delos; you whose eye sees all and brings light to mortals, golden-haired, who reveal pure oracles. Hear me as I pray for the people with a kindly soul. You behold the whole boundless aether above the blessed earth, and through the darkness, in the quiet of the star-eyed night, you see its roots below and hold the limits of the whole Cosmos. Yours are the beginning and the end to come; you make all things flourish and tune every pole of the world with your many-voiced lyre, now rising to the highest string, now to the lowest, now blending every pole in Dorian harmony, judging the races that live and shaping the common fate of mankind. Mixing winter and summer in equal measure, you gave winter the lowest notes and summer the highest, and the much-loved spring the fair Dorian bloom. So mortals call you lord Pan, the two-horned god who sends the whistling of the winds, and so you hold the seal that stamps the Cosmos. Hear us, blessed one, and save your initiates who call with a suppliant voice.',
+};
 const poem = {
   el: ['«Η γη μας γη των άφθαρτων αερικών και ειδώλων,', 'πασίχαρος και υπέρτατος θεός μας είν’ ο Απόλλων.', 'Στα εντάφια λευκά σάβανα γειρτός ο Εσταυρωμένος', 'είν’ ολόμορφος Άδωνις ροδοπεριχυμένος.', 'Η αρχαία ψυχή ζει μέσα μας αθέλητα κρυμμένη·', 'ο Μέγας Παν δεν πέθανεν, όχι· ο Παν δεν πεθαίνει!»'],
   elV: ['Η φύση μάς παρέχει τα πάντα δωρεάν· ο άνθρωπος συμβατικά θεωρεί ότι κάτι είναι πιο πολύτιμο από κάτι άλλο.', 'Σήμερα η τεχνολογία μάς επιτρέπει να αυτονομηθούμε με πιο προσιτό κόστος.', 'Ενεργειακή Αυτονομία για Όλους!'],
@@ -46,10 +50,16 @@ const features = [
   <div class="home-stack" style="margin-top:28px">
     <section class="card accent">
       <div class="card-title"><svg class="title-icon" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>{L('Όραμα', 'Vision')}</div>
-      <blockquote class="poem">
-        {poem[lang].map((line) => <>{line}<br /></>)}
-        <cite>{L('— Κωστής Παλαμάς', '— Kostis Palamas')}</cite>
-      </blockquote>
+      <div class="poems">
+        <blockquote class="poem">
+          {poem[lang].map((line) => <>{line}<br /></>)}
+          <cite>{L('— Κωστής Παλαμάς', '— Kostis Palamas')}</cite>
+        </blockquote>
+        <blockquote class="poem hymn">
+          <p>{hymn[lang]}</p>
+          <cite>{L('— Ορφικός Ύμνος στον Απόλλωνα', '— Orphic Hymn to Apollo')}</cite>
+        </blockquote>
+      </div>
       <p class="vision">{(lang === 'el' ? poem.elV : poem.enV).map((line, i, a) => <>{i === a.length - 1 ? <strong>{line}</strong> : line}{i < a.length - 1 && <br />}</>)}</p>
     </section>
     <section class="card">
