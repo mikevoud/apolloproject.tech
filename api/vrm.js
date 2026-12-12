@@ -104,13 +104,13 @@ function findSeries(node) {
   return null;
 }
 
-// Find the temperature of the three named devices: match the device name from VRM "system-overview"
-// (custom names like "Left 150/45", "Right 150/45", "Multiplus 6k5"), then read its temperature
-// attribute from the diagnostics list (joined by device instance).
+// Temperatures of the three named sensors. Matched by the custom name given in VRM
+// ("T/S Left 150/45", "T/S Right 150/45", "T/S Multiplus 6k5"). Custom names win over product names,
+// so the MultiPlus-II inverter itself ("Flying Dutchman") is never picked by mistake.
 const TEMP_TARGETS = [
-  { key: 'temp_left',  re: /left/i },
-  { key: 'temp_right', re: /right/i },
-  { key: 'temp_multi', re: /multi/i }
+  { key: 'temp_left',  re: /left\s*150\/45/i },
+  { key: 'temp_right', re: /right\s*150\/45/i },
+  { key: 'temp_multi', re: /multi\s*plus(-?ii)?\s*6k5/i }
 ];
 
 function pickTemps(list, overview) {
@@ -120,7 +120,8 @@ function pickTemps(list, overview) {
 
   TEMP_TARGETS.forEach(function (t) {
     // 1) device by its VRM name (custom name, then product name)
-    const dev = devices.find(function (d) { return t.re.test(String(d.customName || d.name || '')) || t.re.test(String(d.productName || '')); });
+    const dev = devices.find(function (d) { return t.re.test(String(d.customName || d.name || '')); }) ||
+                devices.find(function (d) { return t.re.test(String(d.productName || '')); });
     let cands = [];
     if (dev && dev.instance !== undefined) {
       cands = records.filter(function (r) { return String(r.instance) === String(dev.instance); });
@@ -129,8 +130,12 @@ function pickTemps(list, overview) {
     if (!cands.length) {
       cands = records.filter(function (r) { return t.re.test(String(r.Device || r.deviceName || r.customName || '')); });
     }
+    // only real readings: never alarm paths (/Alarms/...) or text values like "Ok"
     const temps = cands.filter(function (r) {
-      return /temp/i.test(String(r.description || r.dataAttributeName || '')) || /Temperature$/.test(String(r.dbusPath || ''));
+      const p = String(r.dbusPath || '');
+      if (/^\/Alarms\//.test(p)) return false;
+      if (num(r.rawValue !== undefined ? r.rawValue : r.value) === null) return false;
+      return /Temperature$/.test(p) || /temp/i.test(String(r.description || r.dataAttributeName || ''));
     });
     if (!temps.length) return;
     const score = function (r) {
