@@ -268,6 +268,7 @@ export default async function handler(req, res) {
       // solar kWh per month since the start of the logs → this month, this year, total
       const end = Math.floor(Date.now() / 1000), start = end - 6 * 365 * 24 * 3600;
       const r = await vrm('/stats?type=kwh&interval=months&start=' + start + '&end=' + end, token, id, 15000);
+      if (req.query.debug) return send(200, { status: r.status, head: String(r.text || '').slice(0, 1500) }, false);
       if (!r.ok || !r.json) return send(r.status || 502, { success: false, error: 'VRM kwh stats failed', status: r.status }, false);
       const rec = r.json.records || {};
       const m = {};
