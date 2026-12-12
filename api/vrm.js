@@ -266,14 +266,18 @@ export default async function handler(req, res) {
     }
     if (type === 'energy') {
       // solar kWh per month since the start of the logs → this month, this year, total
-      const end = Math.floor(Date.now() / 1000), start = end - 6 * 365 * 24 * 3600;
-      const r = await vrm('/stats?type=kwh&interval=months&start=' + start + '&end=' + end, token, id, 15000);
-      if (req.query.debug) return send(200, { status: r.status, head: String(r.text || '').slice(0, 1500) }, false);
+      // VRM returns nothing for interval=months, so daily values for the last ~3 years are summed
+      const end = Math.floor(Date.now() / 1000), start = end - 3 * 366 * 24 * 3600;
+      const r = await vrm('/stats?type=kwh&interval=days&start=' + start + '&end=' + end, token, id, 20000);
+      if (req.query.debug) return send(200, { status: r.status, head: String(r.text || '').slice(0, 600) }, false);
       if (!r.ok || !r.json) return send(r.status || 502, { success: false, error: 'VRM kwh stats failed', status: r.status }, false);
       const rec = r.json.records || {};
       const m = {};
       ['Pc', 'Pb', 'Pg'].forEach(function (c) {
-        (Array.isArray(rec[c]) ? rec[c] : []).forEach(function (p) { const v = num(p[1]) || 0; m[p[0]] = (m[p[0]] || 0) + v; });
+        (Array.isArray(rec[c]) ? rec[c] : []).forEach(function (p) {
+          const d = new Date(p[0]); const key = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1);
+          m[key] = (m[key] || 0) + (num(p[1]) || 0);
+        });
       });
       const months = Object.keys(m).map(Number).sort(function (a, b) { return a - b; }).map(function (t) { return { ts: t, solar: Math.round(m[t] * 100) / 100 }; }).filter(function (x) { return x.solar > 0; });
       const now = new Date(), y = now.getFullYear(), mo = now.getMonth();
