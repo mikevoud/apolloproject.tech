@@ -151,7 +151,7 @@ function pickTemps(list, overview) {
   return { values: values, info: info, devices: devices.map(function (d) { return { name: d.customName || d.name, product: d.productName, instance: d.instance }; }) };
 }
 
-module.exports = async function handler(req, res) {
+export default async function handler(req, res) {
   if (req.method !== 'GET') { res.setHeader('Allow', 'GET'); return res.status(405).json({ error: 'Method not allowed' }); }
 
   const token = process.env.VRM_TOKEN;

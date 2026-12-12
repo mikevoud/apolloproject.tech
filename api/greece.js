@@ -116,7 +116,7 @@ async function build() {
 }
 
 let memo = null, inflight = null; // per warm instance
-module.exports = async function handler(req, res) {
+export default async function handler(req, res) {
   try {
     if (!TOKEN()) throw new Error('ENTSOE_TOKEN / ENTSIO_API_TOKEN is not set');
     if (!memo || Date.now() - memo.at > CACHE_S * 1000) {
@@ -132,4 +132,4 @@ module.exports = async function handler(req, res) {
   }
 }
 
-module.exports.config = { maxDuration: 120 }; // ENTSO-E answers can take 10-40 s
+export const config = { maxDuration: 120 }; // ENTSO-E answers can take 10-40 s
