@@ -10,6 +10,11 @@ interface Props { lang: Lang; current: string }
 const { lang, current } = Astro.props;
 const stages = (await getCollection('stages')).sort((a, b) => a.data.order - b.data.order);
 const here = (p: string) => current.replace(/\/$/, '') === url(lang, p).replace(/\/$/, '');
+const toolKeys = ['design', 'mppt', 'panels', 'battery', 'cables', 'payback', 'pvgis'];
+const norm = (p: string) => p.replace(/\/$/, '');
+const cur = norm(current);
+const inTools = here('/tools/') || here('/calculator/') || toolKeys.some((k) => cur === norm(url(lang, `/guides/${k}/`)));
+const inGuides = !inTools && cur.startsWith(norm(url(lang, '/guides/')));
 
 const I = {
   home: { attrs: { fill: 'currentColor', stroke: 'none' }, inner: '<path d="M12 3 2 11h3v9h6v-6h2v6h6v-9h3z"/>' },
@@ -41,18 +46,9 @@ const sideAds = partners.filter((p) => p.placement.includes('sidebar'));
 
   <a href={url(lang, '/')} class:list={['nav-link', { active: here('/') }]}><Icon icon={I.home} class="nav-ico" />{t(lang, 'home')}</a>
 
-  <div class="nav-group">{t(lang, 'guides')}</div>
-  <a href={url(lang, '/guides/')} class:list={['nav-link', { active: here('/guides/') }]}><Icon icon={I.guides} class="nav-ico" />{t(lang, 'allGuides')}</a>
-  <a href="/greece_energy.html" class="nav-link" data-live={t(lang, 'greeceLive')}><Icon icon={I.live} class="nav-ico" />{t(lang, 'greeceLive')}</a>
-  <a href="/greece_sun.html" class="nav-link" data-live={t(lang, 'greeceSun')}><Icon icon={I.sun} class="nav-ico" />{t(lang, 'greeceSun')}</a>
-  <a href={url(lang, '/guides/design/')} class:list={['nav-link', 'nav-sub', { active: here('/guides/design/') }]}><Icon icon={I.design} class="nav-ico" />{t(lang, 'design')}</a>
-  <a href={url(lang, '/guides/mppt/')} class:list={['nav-link', 'nav-sub', { active: here('/guides/mppt/') }]}><Icon icon={I.mppt} class="nav-ico" />{t(lang, 'mppt')}</a>
-  <a href={url(lang, '/guides/panels/')} class:list={['nav-link', 'nav-sub', { active: here('/guides/panels/') }]}><Icon icon={I.panels} class="nav-ico" />{t(lang, 'panels')}</a>
-  <a href={url(lang, '/guides/battery/')} class:list={['nav-link', 'nav-sub', { active: here('/guides/battery/') }]}><Icon icon={I.battery} class="nav-ico" />{t(lang, 'battery')}</a>
-  <a href={url(lang, '/guides/cables/')} class:list={['nav-link', 'nav-sub', { active: here('/guides/cables/') }]}><Icon icon={I.cables} class="nav-ico" />{t(lang, 'cables')}</a>
-  <a href={url(lang, '/guides/payback/')} class:list={['nav-link', 'nav-sub', { active: here('/guides/payback/') }]}><Icon icon={I.payback} class="nav-ico" />{t(lang, 'payback')}</a>
-  <a href={url(lang, '/calculator/')} class:list={['nav-link', { active: here('/calculator/') }]}><Icon icon={I.calc} class="nav-ico" />{t(lang, 'calculator')}</a>
-  <a href={url(lang, '/guides/pvgis/')} class:list={['nav-link', { active: here('/guides/pvgis/') }]}><Icon icon={I.sun} class="nav-ico" />{t(lang, 'pvgis')}</a>
+  <a href={url(lang, '/guides/')} class:list={['nav-link', { active: inGuides }]}><Icon icon={I.guides} class="nav-ico" />{t(lang, 'guides')}</a>
+  <a href={url(lang, '/tools/')} class:list={['nav-link', { active: inTools }]}><Icon icon={I.calc} class="nav-ico" />{t(lang, 'tools')}</a>
+  <a href={url(lang, '/greece/')} class:list={['nav-link', { active: here('/greece/') }]}><Icon icon={I.live} class="nav-ico" />{t(lang, 'greeceCat')}</a>
 
   <div class="nav-group">{t(lang, 'myProject')}</div>
   <a href={lang === 'en' ? '/apollo_live.html?lang=en' : '/apollo_live.html'} class="nav-link" data-live="apolloproject live"><Icon icon={I.live} class="nav-ico" />{t(lang, 'apolloLive')}</a>

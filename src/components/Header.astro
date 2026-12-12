@@ -9,6 +9,13 @@ const other: Lang = lang === 'el' ? 'en' : 'el';
   <button class="menu-toggle" type="button" aria-controls="site-nav" aria-expanded="false" aria-label={t(lang, 'menu')}>
     <span></span><span></span><span></span>
   </button>
+  <div class="header-actions">
+    <a class="lang-switch" href={swapLang(Astro.url.pathname, other)} hreflang={other} lang={other} title={t(lang, 'switchLangLabel')}>{t(lang, 'switchLang')}</a>
+    <label class="theme-switch" title={t(lang, 'darkMode')}>
+      <input type="checkbox" id="theme-toggle" aria-label={t(lang, 'darkMode')} />
+      <span class="theme-track"><span class="theme-thumb"></span></span>
+    </label>
+  </div>
   <div class="site-header-inner">
     {home ? (
       <h1 class="header-logo-h1"><img src="/logo-dark.svg" alt={SITE.name} width="1135" height="301" /></h1>
@@ -18,12 +25,5 @@ const other: Lang = lang === 'el' ? 'en' : 'el';
     {kicker && <div class="header-kicker">{kicker}</div>}
     {!home && title && <h1 class="header-title">{title}</h1>}
     {subtitle && <p class="header-sub">{subtitle}</p>}
-    <div class="header-actions">
-      <a class="lang-switch" href={swapLang(Astro.url.pathname, other)} hreflang={other} lang={other} title={t(lang, 'switchLangLabel')}>{t(lang, 'switchLang')}</a>
-      <label class="theme-switch" title={t(lang, 'darkMode')}>
-        <input type="checkbox" id="theme-toggle" aria-label={t(lang, 'darkMode')} />
-        <span class="theme-track"><span class="theme-thumb"></span></span>
-      </label>
-    </div>
   </div>
 </header>

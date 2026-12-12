@@ -26,7 +26,9 @@
 | Μενού (sidebar) | `src/components/Sidebar.astro` |
 | Header με λογότυπο / footer | `src/components/Header.astro`, `Footer.astro` |
 | Στυλ | `src/styles/site.css` (νέο), `src/styles/legacy.css` (παλιά κοινά στυλ), `src/styles/calculator.css` |
-| Αρχική σελίδα | `src/pages/[...lang]/index.astro` |
+| Αρχική σελίδα (Όραμα, DIY, YouTube, διαγράμματα, χορηγός) | `src/pages/[...lang]/index.astro` |
+| Σελίδες κατηγοριών του μενού: Οδηγοί / Εργαλεία / Ενέργεια στην Ελλάδα | `src/pages/[...lang]/guides/index.astro`, `tools/index.astro`, `greece/index.astro` |
+| Αποτέλεσμα σχεδιασμού που προ-συμπληρώνει MPPT και καλώδια | `localStorage apollo_design_out` (γράφεται στο `design.astro`) |
 | Live οθόνη του συστήματος (16:9, VRM + καιρός) | `public/apollo_live.html` (`?lang=en` για αγγλικά), API: `api/vrm.js` |
 | Μικρογραφίες live στην αρχική | `screens` στο `src/pages/[...lang]/index.astro` |
 | YouTube live στην αρχική (κανάλι) | `youtubeChannelId` στο `src/config/site.ts` |

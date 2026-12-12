@@ -31,6 +31,7 @@ const S = {
   panelsW: L('πάνελ', 'panels'),
   inSeries: L('σε σειρά ×', 'in series ×'),
   strings: L('παράλληλες σειρές', 'parallel strings'),
+  fromD: L('Από τον σχεδιασμό συστήματος', 'From the system design'), fromD2: L('μπορείτε να τα αλλάξετε', 'you can change them'),
   noLayout: L('Δεν βρέθηκε διάταξη για ένα MPPT. Μοιράστε τα πάνελ σε δύο ρυθμιστές.', 'No layout found for one MPPT. Split the panels over two controllers.'),
 };
 ---
@@ -49,7 +50,8 @@ const S = {
         <button class="btn secondary" type="button" id="auto" style="padding:8px 10px;font-size:.82rem">{L('Καλύτερη διάταξη', 'Best layout')}</button>
       </div>
       <p class="tl-note" id="autoMsg"></p>
-      <p class="tl-note">{L('Με «Αυτόματα» στην τάση μπαταρίας ο έλεγχος γίνεται για 48 V.', 'With “Automatic” battery voltage the check uses 48 V.')}</p>
+      <p class="tl-note" id="fromD"></p>
+      <p class="tl-note">{L('Με «Αυτόματα» στην τάση μπαταρίας χρησιμοποιείται η τάση του σχεδιασμού, αλλιώς 48 V.', 'With “Automatic” battery voltage the design’s voltage is used, otherwise 48 V.')}</p>
     </Fragment>
 
     <div class="pv-tiles">
@@ -75,8 +77,9 @@ const S = {
     (function () {
       var $ = function (id) { return document.getElementById(id); };
       var nf = function (v, d) { return Number(v).toLocaleString(S.locale, { maximumFractionDigits: d || 0, minimumFractionDigits: d || 0 }); };
-      var KEY = 'apollo_mppt_v2', F = ['ns', 'np', 'nt'];
-      function vbat() { var v = PVS.get().vb; return v === 'auto' ? 48 : +v; }
+      var KEY = 'apollo_mppt_v3', F = ['ns', 'np', 'nt'];
+      var D = null; try { D = JSON.parse(localStorage.getItem('apollo_design_out') || 'null'); } catch (e) {}
+      function vbat() { var v = PVS.get().vb; return v === 'auto' ? (D && D.vb ? D.vb : 48) : +v; }
       function calc() {
         var V = PVS.get(), p = PVS.panel(panels);
         if (!p) { $('rBest').textContent = '–'; $('rBestS').textContent = S.custom; return; }
@@ -104,19 +107,23 @@ const S = {
             + '<td><span class="tl-st ' + c.status + '" title="' + lbl[c.status] + '">' + ico[c.status] + '</span></td></tr>';
         });
         $('tbl').innerHTML = h + '</tbody>';
-        try { var o = {}; F.forEach(function (k) { o[k] = $(k).value; }); localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {}
+        
       }
       $('auto').addEventListener('click', function () {
         var V = PVS.get(), n = Math.max(1, +$('nt').value || 1), p = PVS.panel(panels); if (!p) return;
         var b = PVT.bestLayout(p, n, vbat(), V.tmin, V.tmax);
         if (!b) { $('autoMsg').textContent = S.noLayout; return; }
-        $('ns').value = b.series; $('np').value = b.parallel;
+        $('ns').value = b.series; $('np').value = b.parallel; save(); $('fromD').textContent = '';
         $('autoMsg').textContent = S.layout + ' ' + n + ' ' + S.panelsW + ': ' + b.series + ' ' + S.inSeries + ' ' + b.parallel + ' ' + S.strings + ' → MPPT ' + b.pick.model.m;
         calc();
       });
+      function save() { try { var o = { t: Date.now() }; F.forEach(function (k) { o[k] = $(k).value; }); localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
       var sv = null; try { sv = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
-      if (sv) F.forEach(function (k) { if (sv[k] != null) $(k).value = sv[k]; });
-      F.forEach(function (k) { $(k).addEventListener('input', calc); });
+      if (D && (!sv || !sv.t || D.t > sv.t)) {
+        $('nt').value = D.per; $('ns').value = D.series; $('np').value = D.parallel;
+        $('fromD').textContent = S.fromD + ': ' + D.per + ' ' + S.panelsW + (D.groups > 1 ? ' × ' + D.groups + ' MPPT' : '') + ', ' + D.series + ' ' + S.inSeries + ' ' + D.parallel + ' ' + S.strings + ', ' + D.vb + ' V (' + S.fromD2 + ').';
+      } else if (sv) F.forEach(function (k) { if (sv[k] != null) $(k).value = sv[k]; });
+      F.forEach(function (k) { $(k).addEventListener('input', function () { save(); $('fromD').textContent = ''; calc(); }); });
       PVS.on(calc);
       calc();
     })();

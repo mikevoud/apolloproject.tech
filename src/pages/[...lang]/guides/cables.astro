@@ -13,6 +13,8 @@ const L = <T,>(el: T, en: T) => (lang === 'el' ? el : en);
 
 const S = {
   locale: lang === 'el' ? 'el-GR' : 'en-GB',
+  mfr: L('Για τον inverter ισχύει η σύσταση του κατασκευαστή, γιατί δέχεται και αιχμές· Victron', 'For the inverter the manufacturer’s recommendation applies, because it also takes peaks; Victron'), fuse: L('ασφάλεια', 'fuse'), breaker: L('ασφαλειοδιακόπτης', 'breaker'),
+  fromD: L('Οι τιμές προέρχονται από τον σχεδιασμό συστήματος· μπορείτε να τις αλλάξετε.', 'Values come from the system design; you can change them.'),
   presets: [
     { k: 'pv', t: L('Πάνελ → MPPT', 'Panels → MPPT'), kind: 'dc', v: 100, i: 15, len: 15 },
     { k: 'bat', t: L('MPPT → μπαταρία', 'MPPT → battery'), kind: 'dc', v: 48, i: 45, len: 2 },
@@ -31,6 +33,8 @@ const S = {
   <ToolShell lang={lang} active="cables" uses={[]}>
     <Fragment slot="inputs">
       <div class="card-title"><svg class="title-icon" viewBox="0 0 24 24"><path d="M4 18c4 0 4-12 8-12s4 12 8 12"/><circle cx="4" cy="18" r="1.5"/><circle cx="20" cy="18" r="1.5"/></svg>{L('1 · Γραμμή', '1 · Run')}</div>
+      <p class="tl-note" id="fromD"></p>
+      <p class="tl-note" id="mfr" style="color:#ffb27a"></p>
       <div class="tl-seg" id="pre">{S.presets.map((p, i) => <button type="button" data-i={i} class={i === 0 ? 'on' : ''}>{p.t}</button>)}</div>
       <div class="pv-row">
         <label>{L('Είδος', 'Type')}
@@ -72,10 +76,24 @@ const S = {
     (function () {
       var $ = function (id) { return document.getElementById(id); };
       var nf = function (v, d) { return Number(v).toLocaleString(S.locale, { maximumFractionDigits: d || 0, minimumFractionDigits: d || 0 }); };
-      var KEY = 'apollo_cable_v2', F = ['kind', 'v', 'i', 'len'];
+      var KEY = 'apollo_cable_v3', F = ['kind', 'v', 'i', 'len'];
       var lim = function () { return $('kind').value === 'dc' ? 1 : 3; };
+      var D = null; try { D = JSON.parse(localStorage.getItem('apollo_design_out') || 'null'); } catch (e) {}
+      function fromDesign(i) {
+        if (!D) return null;
+        var r = function (x, d) { return Math.round(x * Math.pow(10, d || 0)) / Math.pow(10, d || 0); };
+        return [
+          { kind: 'dc', v: r(D.vmpHot), i: r(D.iscString, 1), len: D.lpv || 15 },
+          { kind: 'dc', v: D.vb, i: D.mpptI, len: 2 },
+          { kind: 'dc', v: D.vb, i: r(D.invW / (D.vb * 0.9), 1), len: 2 },
+          { kind: 'ac1', v: 230, i: r(D.invW / 230, 1), len: D.lac || 10 },
+        ][i];
+      }
       function setPreset(i) {
-        var p = S.presets[i]; F.forEach(function (k) { $(k).value = p[k]; }); $('p').value = '';
+        var p = fromDesign(i) || S.presets[i];
+        $('fromD').textContent = D ? S.fromD : '';
+        $('mfr').textContent = D && D.inv && D.invDcMm && i === 2 ? S.mfr + ' ' + D.inv + ': ' + D.invDcMm + ' mm², ' + S.fuse + ' ' + D.invDcFuse + ' A (0–5 m).'
+          : D && D.inv && D.invAcA && i === 3 ? S.mfr + ' ' + D.inv + ': ' + (PVT.AC_MM[D.invAcA] || 10) + ' mm², ' + S.breaker + ' ' + D.invAcA + ' A.' : ''; F.forEach(function (k) { $(k).value = p[k]; }); $('p').value = '';
         [].forEach.call(document.querySelectorAll('#pre button'), function (b) { b.classList.toggle('on', +b.dataset.i === i); });
       }
       function current() {
@@ -103,13 +121,13 @@ const S = {
           h += '<tr class="' + (s === r.size ? 'best' : '') + (pct > o.drop ? ' faint' : '') + '"><td><b>' + nf(s, s < 2 ? 1 : 0) + '</b></td><td class="n">' + nf(dv, 2) + ' V</td><td class="n">' + nf(pct, 2) + '%</td><td class="n">' + nf(dv * o.i * (o.kind === 'ac3' ? Math.sqrt(3) : 1)) + ' W</td><td class="n">' + PVT.AMP[s] + ' A</td><td><span class="tl-st ' + st + '">' + (st === 'ok' ? '✓' : st === 'warn' ? '!' : '✕') + '</span></td></tr>';
         });
         $('tbl').innerHTML = h + '</tbody>';
-        try { var sv = { p: $('p').value }; F.forEach(function (k) { sv[k] = $(k).value; }); localStorage.setItem(KEY, JSON.stringify(sv)); } catch (e) {}
       }
       [].forEach.call(document.querySelectorAll('#pre button'), function (b) { b.addEventListener('click', function () { setPreset(+b.dataset.i); calc(); }); });
-      F.forEach(function (k) { $(k).addEventListener('input', function () { if (k === 'i') $('p').value = ''; calc(); }); });
-      $('p').addEventListener('input', calc);
+      function save() { try { var o = { t: Date.now(), p: $('p').value }; F.forEach(function (k) { o[k] = $(k).value; }); localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
+      F.forEach(function (k) { $(k).addEventListener('input', function () { if (k === 'i') $('p').value = ''; save(); calc(); }); });
+      $('p').addEventListener('input', function () { save(); calc(); });
       var sv = null; try { sv = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
-      if (sv) { F.forEach(function (k) { if (sv[k] != null) $(k).value = sv[k]; }); $('p').value = sv.p || ''; [].forEach.call(document.querySelectorAll('#pre button'), function (b) { b.classList.remove('on'); }); }
+      if (sv && !(D && (!sv.t || D.t > sv.t))) { F.forEach(function (k) { if (sv[k] != null) $(k).value = sv[k]; }); $('p').value = sv.p || ''; [].forEach.call(document.querySelectorAll('#pre button'), function (b) { b.classList.remove('on'); }); }
       else setPreset(0);
       calc();
     })();

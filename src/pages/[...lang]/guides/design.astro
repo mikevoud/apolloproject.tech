@@ -200,6 +200,9 @@ const FALLBACK = [80, 90, 125, 145, 165, 170, 182, 178, 150, 120, 88, 74];
         bom(p, nTot, pl, mp, bat, vb, inv, cPV, cBat, cInv, cAc);
         schem(p, nTot, pl, mp, bat, vb, inv, cPV, cBat, cInv, cAc);
         try { var sv = {}; F.forEach(function (k) { sv[k] = $(k).value; }); localStorage.setItem(KEY, JSON.stringify(sv)); } catch (e) {}
+        // Αποτέλεσμα για τα άλλα εργαλεία (MPPT, καλώδια): προεπιλογές με δυνατότητα αλλαγής
+        try { localStorage.setItem('apollo_design_out', JSON.stringify({ t: Date.now(), per: pl.per, series: pl.layout.series, parallel: pl.layout.parallel, groups: pl.groups, vb: vb,
+          mppt: mp.m, mpptI: mp.i, vmpHot: arr.vmpHot, iscString: arr.isc / pl.layout.parallel, inv: inv ? inv.m : null, invW: inv ? inv.w : peak, invDcMm: inv ? inv.dcMm : null, invDcFuse: inv ? inv.dcFuse : null, invAcA: inv ? inv.acA : null, lpv: +$('lpv').value, lac: +$('lac').value })); } catch (e) {}
       }
 
       function chart(prod, cons) {

@@ -43,15 +43,7 @@ const features = [
   subtitle={L('Εγκατάσταση & θέση σε λειτουργία οικιακού φωτοβολταϊκού', 'Home solar system installation & commissioning')}
   description={L('Ημερολόγιο κατασκευής ενός αυτόνομου φωτοβολταϊκού συστήματος Victron, με ζωντανή τηλεμετρία, εργαλεία και οδηγούς.', 'Build log of an off-grid Victron solar system, with live telemetry, tools and guides.')}>
 
-  <div class="grid grid-2" style="margin-top:28px">
-    <section class="card">
-      <div class="card-title"><svg class="title-icon" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>Do It Yourself</div>
-      <p class="lead">{L('Αυτόνομη φωτοβολταϊκή εγκατάσταση από έναν ερασιτέχνη τεχνικό', 'Off-grid solar installation by an amateur handyman')}</p>
-      <p>{L(
-        'Καλώς ήρθατε στο Apollo Project. Εδώ καταγράφω όλη την πορεία ενός πλήρως αυτόνομου συστήματος αποθήκευσης ηλιακής ενέργειας: τον σχεδιασμό, την κατασκευή και τη λειτουργία του σε πραγματικό χρόνο. Το σύστημα συνδυάζει βιομηχανική διανομή AC/DC, έξυπνη θερμική διαχείριση, συστοιχίες μπαταριών LiFePO4 και τηλεμετρία Victron Energy.',
-        'Welcome to the Apollo Project. This site documents the full journey of a fully autonomous solar storage system: its design, its build and its real-time operation. It combines industrial AC/DC distribution, smart thermal management, LiFePO4 battery banks and Victron Energy telemetry.')}</p>
-      <p style="font-size:.85rem;color:var(--muted)">{t(lang, 'disclaimer')}</p>
-    </section>
+  <div class="home-stack" style="margin-top:28px">
     <section class="card accent">
       <div class="card-title"><svg class="title-icon" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>{L('Όραμα', 'Vision')}</div>
       <blockquote class="poem">
@@ -60,63 +52,33 @@ const features = [
       </blockquote>
       <p class="vision">{(lang === 'el' ? poem.elV : poem.enV).map((line, i, a) => <>{i === a.length - 1 ? <strong>{line}</strong> : line}{i < a.length - 1 && <br />}</>)}</p>
     </section>
-  </div>
-
-  <div class="section-head">
-    <div><div class="eyebrow"><span class="live-dot"></span>{L('Ζωντανά', 'Live')}</div><h2>{L('Κέντρο ελέγχου & τηλεμετρίας', 'Control & telemetry centre')}</h2>
-      <p>{L('Τα δεδομένα ανανεώνονται μόνα τους. Πατήστε σε μια οθόνη για να ανοίξει σε πλήρες μέγεθος.', 'Data refreshes on its own. Tap a screen to open it full size.')}</p></div>
-  </div>
-  <div class="grid grid-2 live-grid">
-    {screens.map((x) => (
-      <a class="card live-card" href={x.href} target="_blank" rel="noopener" data-live={x.title}>
-        <div class="live-frame">
-          <iframe src={x.href} title={x.title} loading="lazy" tabindex="-1" aria-hidden="true"></iframe>
-        </div>
-        <div class="live-meta">
-          <div><h3>{x.title}</h3><p>{x.text}</p></div>
-          <span class="link-arrow">{L('Πλήρης οθόνη', 'Full screen')} ⤢</span>
-        </div>
-      </a>
-    ))}
+    <section class="card">
+      <div class="card-title"><svg class="title-icon" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>Do It Yourself</div>
+      <p class="lead">{L('Αυτόνομη φωτοβολταϊκή εγκατάσταση από έναν ερασιτέχνη τεχνικό', 'Off-grid solar installation by an amateur handyman')}</p>
+      <p>{L(
+        'Καλώς ήρθατε στο Apollo Project. Εδώ καταγράφω όλη την πορεία ενός πλήρως αυτόνομου συστήματος αποθήκευσης ηλιακής ενέργειας: τον σχεδιασμό, την κατασκευή και τη λειτουργία του σε πραγματικό χρόνο. Το σύστημα συνδυάζει βιομηχανική διανομή AC/DC, έξυπνη θερμική διαχείριση, συστοιχίες μπαταριών LiFePO4 και τηλεμετρία Victron Energy.',
+        'Welcome to the Apollo Project. This site documents the full journey of a fully autonomous solar storage system: its design, its build and its real-time operation. It combines industrial AC/DC distribution, smart thermal management, LiFePO4 battery banks and Victron Energy telemetry.')}</p>
+      <p style="font-size:.85rem;color:var(--muted)">{t(lang, 'disclaimer')}</p>
+    </section>
   </div>
 
   {SITE.youtubeChannelId && (
-    <section class="card yt-card">
-      <div class="yt-head">
-        <div>
-          <div class="eyebrow"><span class="live-dot"></span>YouTube live</div>
-          <h3>{L('Δείτε το και στο YouTube', 'Watch it on YouTube too')}</h3>
-          <p>{L('Η ίδια οθόνη μεταδίδεται ζωντανά στο κανάλι. Αν η μετάδοση είναι εκτός, οι μικρογραφίες παραπάνω δείχνουν πάντα τα τρέχοντα δεδομένα.', 'The same screen is streamed live on the channel. If the stream is off, the thumbnails above always show current data.')}</p>
-        </div>
-        <a class="btn" href={`https://www.youtube.com/channel/${SITE.youtubeChannelId}?sub_confirmation=1`} target="_blank" rel="noopener">{L('Εγγραφή στο κανάλι', 'Subscribe')}</a>
+    <section class="card yt-card yt-plain">
+      <a class="yt-logo" href={`https://www.youtube.com/channel/${SITE.youtubeChannelId}`} target="_blank" rel="noopener" aria-label="YouTube apolloproject.tech">
+        <img src="/logo-mark.svg" alt="" width="120" height="120" />
+        <span class="yt-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+      </a>
+      <div class="yt-text">
+        <div class="eyebrow">YouTube</div>
+        <h3>apolloproject.tech</h3>
+        <p>{L('Βίντεο από την κατασκευή, οδηγοί και ζωντανές μεταδόσεις του συστήματος.', 'Build videos, guides and live streams of the system.')}</p>
       </div>
-      <div class="yt-frame">
-        <iframe src={`https://www.youtube.com/embed/live_stream?channel=${SITE.youtubeChannelId}&mute=1&autoplay=1`}
-          title="YouTube live – apolloproject.tech" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      <div class="yt-actions">
+        <a class="btn secondary" href={`https://www.youtube.com/channel/${SITE.youtubeChannelId}`} target="_blank" rel="noopener">{L('Το κανάλι', 'Channel')} ↗</a>
+        <a class="btn" href={`https://www.youtube.com/channel/${SITE.youtubeChannelId}?sub_confirmation=1`} target="_blank" rel="noopener">{L('Εγγραφή', 'Subscribe')}</a>
       </div>
     </section>
   )}
-
-  <div class="section-head">
-    <div><div class="eyebrow">{L('Ξεκινήστε εδώ', 'Start here')}</div><h2>{L('Εργαλεία & οδηγοί', 'Tools & guides')}</h2></div>
-  </div>
-  <div class="grid grid-auto">
-    {features.map((f) => (
-      <a class="card feature" href={f.href}>
-        <h3><svg class="title-icon" viewBox="0 0 24 24" set:html={f.icon} />{f.title}</h3>
-        <p>{f.text}</p>
-        <span class="link-arrow">{t(lang, 'open')} ➔</span>
-      </a>
-    ))}
-  </div>
-
-  <div class="section-head">
-    <div><div class="eyebrow">{t(lang, 'myProject')}</div><h2>{t(lang, 'buildStages')}</h2>
-      <p>{L('Τα έντεκα στάδια της κατασκευής, από τα πάνελ μέχρι την απομακρυσμένη παρακολούθηση.', 'The eleven stages of the build, from the panels to remote monitoring.')}</p></div>
-  </div>
-  <div class="grid grid-3">
-    {stages.map((s) => <StageCard lang={lang} stage={s} />)}
-  </div>
 
   <div class="section-head">
     <div><div class="eyebrow">{L('Σχέδια', 'Drawings')}</div><h2>{L('Διαγράμματα συστήματος', 'System diagrams')}</h2></div>

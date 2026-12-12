@@ -382,3 +382,23 @@ a.feature:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); 
 .live-dlg-btn:hover { background: #ff7420; }
 .live-dlg-frame { aspect-ratio: 16 / 9; width: 100%; }
 .live-dlg-frame iframe { width: 100%; height: 100%; border: 0; display: block; }
+
+/* header: γλώσσα και θέμα πάνω δεξιά (θέμα τελευταίο), ακόμη πιο χαμηλό */
+.site-header .header-actions { position: absolute; top: 10px; right: 14px; margin: 0; z-index: 2; }
+.site-header-inner { padding: 10px 150px 14px; }
+.header-logo img { width: min(150px, 40vw); margin-bottom: 0; }
+.header-title { margin-top: 0; font-size: clamp(1.45rem, 3vw, 2.1rem); }
+.header-sub { margin-top: 2px; font-size: clamp(0.9rem, 1.4vw, 1.02rem); }
+.header-logo-h1 img { width: min(400px, 70%); }
+@media (max-width: 700px) { .site-header-inner { padding: 54px 16px 14px; } }
+.live-grid-even > .live-card:first-child { grid-column: auto; }
+.home-stack { display: grid; grid-template-columns: 1fr; gap: 20px; }
+.yt-plain { display: flex; align-items: center; gap: 22px; margin-top: 28px; flex-wrap: wrap; }
+.yt-logo { position: relative; flex: none; width: 120px; height: 120px; border-radius: 50%; background: #fff; display: grid; place-items: center; box-shadow: 0 0 0 4px #ff7420; }
+.yt-logo img { width: 84px; height: 84px; }
+.yt-play { position: absolute; right: -6px; bottom: -6px; width: 40px; height: 40px; border-radius: 50%; background: #ff0033; display: grid; place-items: center; box-shadow: 0 2px 8px rgba(0,0,0,.3); }
+.yt-play svg { width: 20px; height: 20px; fill: #fff; }
+.yt-text { flex: 1 1 260px; }
+.yt-text h3 { margin: 2px 0 4px; font-size: 1.35rem; color: var(--victron-blue); }
+.yt-text p { margin: 0; color: var(--card-text); }
+.yt-actions { display: flex; gap: 10px; flex-wrap: wrap; }
