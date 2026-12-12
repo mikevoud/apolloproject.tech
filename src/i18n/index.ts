@@ -41,6 +41,7 @@ export const UI = {
   calculator: { el: 'Υπολογιστής σκιάσεων & παραγωγής', en: 'Shade & production calculator' },
   apolloLive: { el: 'apolloproject live', en: 'apolloproject live' },
   drawings: { el: 'Σχέδια συστήματος', en: 'System drawings' },
+  youtube: { el: 'Κανάλι YouTube', en: 'YouTube channel' },
   systemLive: { el: 'Το σύστημά μου live', en: 'My system live' },
   greeceSun: { el: 'Ο ήλιος της Ελλάδας σήμερα', en: 'Greece sunshine today' },
   greeceLive: { el: 'Ενέργεια Ελλάδας live', en: 'Greece energy live' },
