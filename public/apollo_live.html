@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Apollo live · apolloproject.tech</title>
+<title>apolloproject live</title>
 <meta name="description" content="Το φωτοβολταϊκό του Apollo Project ζωντανά: παραγωγή, κατανάλωση, μπαταρία, θερμοκρασίες και πρόβλεψη παραγωγής.">
 <link rel="stylesheet" href="/fonts/commissioner.css">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -67,6 +67,16 @@ h2{margin:0}
 .rot>section.on{opacity:1}
 .bms-big{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 14px;margin-top:6px}
 .bms-big .cell{background:#0f223bcc;border:1px solid var(--line);border-top:3px solid var(--batt);border-radius:6px;padding:12px 16px}
+.today2{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px;margin-top:6px}
+.today2 .cell{background:#0f223bcc;border:1px solid var(--line);border-top:3px solid var(--solar);border-radius:6px;padding:12px 16px}
+.today2 .l{font-size:16px;color:var(--mute)}.today2 .v{font-size:44px;font-weight:700;line-height:1.15}.today2 .v small{font-size:18px;color:var(--mute);font-weight:500;margin-left:4px}
+.cmp{margin-top:16px}.cmpb{height:14px;border-radius:7px;background:#1e3a5f;overflow:hidden}.cmpb b{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--solar),var(--orange));border-radius:7px;transition:width 1s}
+table.eco{width:100%;border-collapse:collapse;margin-top:8px;font-size:24px}
+table.eco th{font-size:16px;color:var(--mute);font-weight:500;text-align:right;padding:4px 8px}
+table.eco td{padding:12px 8px;border-bottom:1px solid var(--line);text-align:right;font-weight:700}
+table.eco td:first-child{text-align:left;font-weight:600;color:#cfdceb}
+table.eco td:nth-child(3){color:var(--solar)}table.eco td:nth-child(4){color:var(--batt)}
+.bms-big .v.sm{font-size:28px;white-space:nowrap}
 .bms-big .l{font-size:16px;color:var(--mute)}.bms-big .v{font-size:40px;font-weight:700;line-height:1.15}.bms-big .v small{font-size:17px;color:var(--mute);font-weight:500;margin-left:4px}
 .panel{display:flex;flex-direction:column;min-height:0}
 svg.ch{flex:1;width:100%;min-height:0;display:block;margin-top:8px}
@@ -91,7 +101,7 @@ footer .src{font-size:16px;opacity:.85}
 <div id="wrap"><div id="stage">
 <header>
   <span class="live"><i></i>LIVE</span>
-  <h1 id="title">Το φωτοβολταϊκό μου, ζωντανά</h1>
+  <h1 id="title">apolloproject live</h1>
   <span class="chip" id="status">…</span>
   <span class="clock" id="clock">--:--:--</span>
   <span class="date" id="date"></span>
@@ -122,6 +132,10 @@ footer .src{font-size:16px;opacity:.85}
           <svg class="ch" id="week"></svg>
           <div class="keys"><span><i style="background:var(--solar)"></i><b data-t="kS">Ήλιος απευθείας</b></span><span><i style="background:var(--batt)"></i><b data-t="kB">Μπαταρία</b></span><span><i style="background:var(--grid)"></i><b data-t="kG">Δίκτυο</b></span></div>
         </section>
+        <section data-title="d24T" data-sub="d24S">
+          <svg class="ch" id="day"></svg>
+          <div class="keys"><span><i style="background:var(--solar)"></i><b data-t="kPv">Παραγωγή Φ/Β</b></span><span><i style="background:var(--load)"></i><b data-t="kLd">Κατανάλωση</b></span><span><i style="background:var(--batt)"></i><b data-t="kSoc">Μπαταρία % (δεξιά κλίμακα)</b></span></div>
+        </section>
         <section data-title="bmsT" data-sub="bmsS">
           <div class="bms-big">
             <div class="cell"><div class="l">SOC</div><div class="v" id="bSoc">–</div></div>
@@ -136,6 +150,20 @@ footer .src{font-size:16px;opacity:.85}
           </div>
           <div class="note" id="bmsSub" style="margin-top:auto">LiFePO4 · 16S · JK BMS</div>
         </section>
+        <section data-title="bhT" data-sub="bhS">
+          <div class="bms-big">
+            <div class="cell"><div class="l" data-t="hC">Φορτίστηκαν</div><div class="v" id="hC">–</div></div>
+            <div class="cell"><div class="l" data-t="hD">Αποδόθηκαν</div><div class="v" id="hD">–</div></div>
+            <div class="cell"><div class="l" data-t="hE">Απόδοση</div><div class="v" id="hE">–</div></div>
+            <div class="cell"><div class="l" data-t="hCyc">Κύκλοι φόρτισης</div><div class="v" id="hCyc">–</div></div>
+            <div class="cell"><div class="l" data-t="hDeep">Βαθύτερη εκφόρτιση</div><div class="v" id="hDeep">–</div></div>
+            <div class="cell"><div class="l" data-t="hFull">Πλήρεις εκφορτίσεις</div><div class="v" id="hFull">–</div></div>
+            <div class="cell"><div class="l" data-t="hCell">Στοιχείο ελάχ. / μέγ.</div><div class="v sm" id="hCell">–</div></div>
+            <div class="cell"><div class="l" data-t="hVolt">Τάση ελάχ. / μέγ.</div><div class="v sm" id="hVolt">–</div></div>
+            <div class="cell"><div class="l" data-t="hCap">Χωρητικότητα</div><div class="v" id="hCap">–</div></div>
+          </div>
+          <div class="note" data-t="hN" style="margin-top:auto">Από τον BMS της μπαταρίας, από την πρώτη σύνδεση</div>
+        </section>
       </div>
     </div>
     <div class="panel">
@@ -144,6 +172,28 @@ footer .src{font-size:16px;opacity:.85}
         <section data-title="fc" data-sub="fcs">
           <div id="wx"></div>
           <div class="note" id="wxNow" style="margin-top:auto"></div>
+        </section>
+        <section data-title="tdT" data-sub="tdS">
+          <div class="today2">
+            <div class="cell"><div class="l" data-t="tdNow">Ισχύς τώρα</div><div class="v" id="tdNow">–</div></div>
+            <div class="cell"><div class="l" data-t="tdAct">Παραγωγή σήμερα</div><div class="v" id="tdAct">–</div></div>
+            <div class="cell"><div class="l" data-t="tdFc">Πρόβλεψη σήμερα</div><div class="v" id="tdFc">–</div></div>
+            <div class="cell"><div class="l" data-t="tdTm">Πρόβλεψη αύριο</div><div class="v" id="tdTm">–</div></div>
+          </div>
+          <div class="cmp"><div class="cmpb"><b id="tdBar"></b></div><div class="note" id="tdTxt" style="margin-top:6px"></div></div>
+          <div class="note" data-t="tdN" style="margin-top:auto">Ανατολικό + δυτικό πεδίο μαζί (5,1 kWp)</div>
+        </section>
+        <section data-title="ecT" data-sub="ecS">
+          <table class="eco">
+            <thead><tr><th></th><th>kWh</th><th>€</th><th>CO₂</th></tr></thead>
+            <tbody>
+              <tr><td data-t="ecD">Σήμερα</td><td id="eDk">–</td><td id="eDe">–</td><td id="eDc">–</td></tr>
+              <tr><td data-t="ecM">Μήνας</td><td id="eMk">–</td><td id="eMe">–</td><td id="eMc">–</td></tr>
+              <tr><td data-t="ecY">Έτος</td><td id="eYk">–</td><td id="eYe">–</td><td id="eYc">–</td></tr>
+              <tr><td data-t="ecA">Από την αρχή</td><td id="eAk">–</td><td id="eAe">–</td><td id="eAc">–</td></tr>
+            </tbody>
+          </table>
+          <div class="note" id="ecN" style="margin-top:auto"></div>
         </section>
         <section data-title="tmT" data-sub="tmS">
           <div class="temps">
@@ -193,7 +243,7 @@ var EN = /(?:^|[?&])lang=en\b/.test(location.search);
 document.documentElement.lang = EN ? 'en' : 'el';
 var LOCAL = location.protocol === 'file:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 var TX = {
-  title: ['Το φωτοβολταϊκό μου, ζωντανά', 'My solar system, live'],
+  title: ['apolloproject live', 'apolloproject live'],
   pv: ['Παραγωγή Φ/Β', 'Solar power'], load: ['Κατανάλωση σπιτιού', 'House load'], batt: ['Μπαταρία', 'Battery'],
   y7: ['Παραγωγή 7 ημερών', 'Solar, 7 days'], c7: ['Κατανάλωση 7 ημερών', 'Consumption, 7 days'],
   auto: ['Αυτονομία από τον ήλιο', 'Solar share'], autos: ['της κατανάλωσης, 7 ημέρες', 'of consumption, 7 days'],
@@ -212,11 +262,22 @@ var TX = {
   balOn: ['ενεργή', 'active'], balOff: ['όχι', 'off'],
   bmsT: ['Μπαταρία EEL V6-Pro', 'Battery EEL V6-Pro'], bmsS: ['16 στοιχεία LiFePO4', '16 LiFePO4 cells'],
   tmT: ['Θερμοκρασίες', 'Temperatures'], tmS: ['αισθητήρες Cerbo GX', 'Cerbo GX sensors'],
+  d24T: ['Τελευταίες 24 ώρες', 'Last 24 hours'], d24S: ['ανά 15 λεπτά', '15-minute steps'],
+  kPv: ['Παραγωγή Φ/Β', 'Solar'], kLd: ['Κατανάλωση', 'Consumption'], kSoc: ['Μπαταρία % (δεξιά κλίμακα)', 'Battery % (right scale)'],
+  bhT: ['Ιστορικό μπαταρίας', 'Battery history'], bhS: ['EEL V6-Pro', 'EEL V6-Pro'],
+  hC: ['Φορτίστηκαν', 'Charged'], hD: ['Αποδόθηκαν', 'Discharged'], hE: ['Απόδοση', 'Efficiency'], hCyc: ['Κύκλοι φόρτισης', 'Charge cycles'],
+  hDeep: ['Βαθύτερη εκφόρτιση', 'Deepest discharge'], hFull: ['Πλήρεις εκφορτίσεις', 'Full discharges'], hCell: ['Στοιχείο ελάχ. / μέγ.', 'Cell min / max'],
+  hVolt: ['Τάση ελάχ. / μέγ.', 'Voltage min / max'], hCap: ['Χωρητικότητα', 'Capacity'], hN: ['Από τον BMS της μπαταρίας, από την πρώτη σύνδεση', 'From the battery BMS, since first connection'],
+  tdT: ['Παραγωγή σήμερα', 'Solar today'], tdS: ['πραγματική και πρόβλεψη', 'actual vs forecast'],
+  tdNow: ['Ισχύς τώρα', 'Power now'], tdAct: ['Παραγωγή σήμερα', 'Produced today'], tdFc: ['Πρόβλεψη σήμερα', 'Forecast today'], tdTm: ['Πρόβλεψη αύριο', 'Forecast tomorrow'],
+  tdN: ['Ανατολικό + δυτικό πεδίο μαζί (5,1 kWp)', 'East + west fields combined (5.1 kWp)'],
+  ecT: ['Οικονομία & περιβάλλον', 'Savings & environment'], ecS: ['από την ηλιακή παραγωγή', 'from solar production'],
+  ecD: ['Σήμερα', 'Today'], ecM: ['Μήνας', 'Month'], ecY: ['Έτος', 'Year'], ecA: ['Από την αρχή', 'All time'],
   tLeft: ['αριστερά', 'left'], tRight: ['δεξιά', 'right'],
   tmN: ['Πράσινο έως 60 °C · πορτοκαλί από 60 °C · κόκκινο από 75 °C', 'Green below 60 °C · orange from 60 °C · red from 75 °C'], normal: ['κανονικές', 'normal']
 };
 var T = function (k) { return TX[k] ? TX[k][EN ? 1 : 0] : k; };
-document.title = (EN ? 'Apollo live' : 'Apollo live') + ' · apolloproject.tech';
+document.title = 'apolloproject live';
 $('title').textContent = T('title');
 document.querySelectorAll('[data-t]').forEach(function (e) { e.textContent = T(e.getAttribute('data-t')); });
 
@@ -238,7 +299,8 @@ var big = function (id, w) { var x = kw(w); $(id).innerHTML = x.v + '<small>' + 
 /* ---------- δεδομένα ---------- */
 var LIVE = null, STATS = null, WX = null, MODE = 'demo';
 var SAMPLE_LIVE = { soc: 78, battery_voltage: 52.9, battery_current: 21.4, solar_power: 2380, total_solar_yield: 9.4, consumption: 960, grid_power: 0, temp_left: 41.2, temp_right: 39.8, temp_multi: 47.5,
-  cell_min: 3.312, cell_max: 3.327, cell_delta_mv: 15, cell_min_id: 'C2', cell_max_id: 'C9', battery_power: 1132, time_to_go: 34.7, cell_temp_min: 16.9, cell_temp_max: 17.2, balancing: 'Inactive', charge_cycles: 4 };
+  cell_min: 3.312, cell_max: 3.327, cell_delta_mv: 15, cell_min_id: 'C2', cell_max_id: 'C9', battery_power: 1132, time_to_go: 34.7, cell_temp_min: 16.9, cell_temp_max: 17.2, balancing: 'Inactive', charge_cycles: 4,
+  battery_capacity: 252.2, hist_charged_kwh: 72.93, hist_discharged_kwh: 70.02, hist_deepest_ah: -255.9, hist_full_discharges: 0, hist_cell_min: 3.16, hist_cell_max: 3.48, hist_vmin: 50.8, hist_vmax: 55.59 };
 function sampleStats() {
   var d = [], now = new Date(); now.setHours(0, 0, 0, 0);
   for (var i = 6; i >= 0; i--) { var s = 4 + Math.sin(i) * 1.5 + 2; d.push({ ts: now.getTime() / 1000 - i * 86400, solar: +s.toFixed(2), battery: +(3 + Math.cos(i) * 1.2).toFixed(2), grid: i % 3 ? 0 : 0.6 }); }
@@ -346,6 +408,9 @@ function render() {
   var v = num(d.battery_voltage), a = num(d.battery_current);
   $('kSocD').textContent = v != null ? fmt(v, 1) + ' V · ' + (a != null ? fmt(a, 1) + ' A' : '') : '';
   renderBms(d, v, a);
+  renderHist(d);
+  renderToday();
+  renderEco();
   temp('tL', d.temp_left); temp('tR', d.temp_right); temp('tM', d.temp_multi);
   $('src').textContent = 'Victron VRM · Open-Meteo · ' + T('updated') + ' ' + hm(new Date());
 }
@@ -427,6 +492,7 @@ function renderWx() {
       '<div class="k">' + fmt(tot, 1) + '<small>kWh</small></div></div>';
   }
   $('wx').innerHTML = html;
+  if (typeof renderToday === 'function') renderToday();
   var c = d.current;
   if (c) $('wxNow').textContent = T('now') + ': ' + wmo(c.weather_code)[0] + ' ' + fmt(c.temperature_2m, 1) + ' °C · ' + T('clouds') + ' ' + Math.round(c.cloud_cover) + '% · ' + T('rad') + ' ' + Math.round(c.shortwave_radiation) + ' W/m² · ' + (EN ? 'East / West fields' : 'πεδία Ανατολή / Δύση');
 }
@@ -448,6 +514,116 @@ function ticker() {
   setTimeout(function () { el.textContent = a[TI++ % a.length]; el.classList.remove('out'); }, 450);
 }
 
+
+/* ---------- 24 ώρες, ενέργεια, τιμή/CO2 ---------- */
+var DAY = null, ENERGY = null, GR = null;
+function sampleDay() {
+  var out = { Pdc: [], consumption: [], bs: [] }, now = Date.now();
+  for (var i = 96; i > 0; i--) {
+    var t = now - i * 9e5, h = new Date(t).getHours() + new Date(t).getMinutes() / 60;
+    var sun = Math.max(0, Math.sin((h - 7.5) / 9.5 * Math.PI)) * 2600;
+    out.Pdc.push([t, sun]); out.consumption.push([t, 300 + 250 * Math.abs(Math.sin(h / 3)) + (h > 18 && h < 22 ? 500 : 0)]);
+    out.bs.push([t, 60 + 30 * Math.max(0, Math.sin((h - 9) / 10 * Math.PI))]);
+  }
+  return out;
+}
+async function loadDay() {
+  if (LOCAL) { DAY = sampleDay(); return renderDay(); }
+  try { var j = await getJSON('/api/vrm?type=day', 20000); if (j && j.records) DAY = j.records; } catch (e) {}
+  renderDay();
+}
+async function loadEnergy() {
+  if (LOCAL) { ENERGY = { month: 98.4, year: 1460.2, total: 1688.9, since: Date.now() - 400 * 864e5 }; return renderEco(); }
+  try { var j = await getJSON('/api/vrm?type=energy', 25000); if (j && j.records) ENERGY = j.records; } catch (e) {}
+  renderEco();
+}
+async function loadGreece() {
+  try {
+    var j = await getJSON('/api/greece', 60000);
+    if (j && j.series && j.series.length) {
+      var d0 = new Date(); d0.setHours(0, 0, 0, 0);
+      var EF = { lignite: 1150, gas: 400, hydro: 0, wind: 0, solar: 0, other: 450 };
+      var today = j.series.filter(function (x) { return x.t >= d0.getTime(); });
+      if (!today.length) today = j.series.slice(-24);
+      var g = 0, n = 0;
+      today.forEach(function (x) { var tot = 0, em = 0; Object.keys(x.gen).forEach(function (k) { tot += x.gen[k]; em += x.gen[k] * (EF[k] || 0); }); if (tot > 0) { g += em / tot; n++; } });
+      var pr = (j.prices || []).filter(function (x) { return x.t >= d0.getTime() && x.t < d0.getTime() + 864e5; });
+      GR = { co2: n ? g / n : null, price: pr.length ? pr.reduce(function (a, b) { return a + b.p; }, 0) / pr.length / 1000 : null, sample: !!j.sample };
+    }
+  } catch (e) {}
+  if (!GR && LOCAL) GR = { co2: 380, price: 0.121, sample: true };
+  renderEco();
+}
+
+function renderDay() {
+  var svg = $('day'); if (!svg || !DAY || !DAY.Pdc) return;
+  var W = svg.clientWidth || 800, H = svg.clientHeight || 300, m = { l: 52, r: 44, t: 12, b: 30 };
+  var pv = DAY.Pdc || [], ld = DAY.consumption || [], bs = DAY.bs || [];
+  var all = pv.concat(ld); if (!all.length) return;
+  var t0 = Math.min.apply(null, all.map(function (p) { return p[0]; })), t1 = Math.max.apply(null, all.map(function (p) { return p[0]; }));
+  var mx = Math.max.apply(null, all.map(function (p) { return p[1] || 0; }).concat([500]));
+  mx = Math.ceil(mx / 500) * 500;
+  var iw = W - m.l - m.r, ih = H - m.t - m.b;
+  var X = function (t) { return m.l + (t - t0) / Math.max(1, t1 - t0) * iw; }, Y = function (v) { return m.t + ih - (v || 0) / mx * ih; }, Ys = function (v) { return m.t + ih - (v || 0) / 100 * ih; };
+  var g = '';
+  for (var k = 0; k <= 4; k++) {
+    var y = m.t + ih * k / 4;
+    g += '<line x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + y + '" y2="' + y + '" stroke="#1e3a5f"/>';
+    g += '<text x="' + (m.l - 8) + '" y="' + (y + 5) + '" text-anchor="end">' + fmt(mx * (4 - k) / 4, 0) + '</text>';
+    g += '<text x="' + (W - m.r + 8) + '" y="' + (y + 5) + '" style="fill:#34d399">' + (100 - k * 25) + '%</text>';
+  }
+  var path = function (arr, f) { return arr.filter(function (p) { return p[1] != null; }).map(function (p, i) { return (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + f(p[1]).toFixed(1); }).join(' '); };
+  if (pv.length) g += '<path d="' + path(pv, Y) + ' L' + X(pv[pv.length - 1][0]).toFixed(1) + ' ' + (m.t + ih) + ' L' + X(pv[0][0]).toFixed(1) + ' ' + (m.t + ih) + ' Z" fill="#fbbf2455" stroke="var(--solar)" stroke-width="2"/>';
+  if (ld.length) g += '<path d="' + path(ld, Y) + '" fill="none" stroke="var(--load)" stroke-width="3"/>';
+  if (bs.length) g += '<path d="' + path(bs, Ys) + '" fill="none" stroke="var(--batt)" stroke-width="3" stroke-dasharray="8 6"/>';
+  for (var h = Math.ceil(t0 / 108e5) * 108e5; h <= t1; h += 108e5) {
+    g += '<text x="' + X(h).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle">' + new Date(h).toLocaleTimeString(EN ? 'en-GB' : 'el-GR', { hour: '2-digit', minute: '2-digit', hour12: false }) + '</text>';
+  }
+  svg.innerHTML = g;
+}
+function renderHist(d) {
+  var u = function (x, unit) { return x + '<small>' + unit + '</small>'; };
+  var c = num(d.hist_charged_kwh), dis = num(d.hist_discharged_kwh), deep = num(d.hist_deepest_ah), cap = num(d.battery_capacity);
+  $('hC').innerHTML = c != null ? u(fmt(c, 1), 'kWh') : '–';
+  $('hD').innerHTML = dis != null ? u(fmt(dis, 1), 'kWh') : '–';
+  $('hE').innerHTML = c && dis != null ? u(fmt(Math.min(100, dis / c * 100), 1), '%') : '–';
+  $('hCyc').innerHTML = num(d.charge_cycles) != null ? fmt(num(d.charge_cycles), 0) : '–';
+  $('hDeep').innerHTML = deep != null ? u(fmt(Math.abs(deep), 0), 'Ah') : '–';
+  $('hFull').innerHTML = num(d.hist_full_discharges) != null ? fmt(num(d.hist_full_discharges), 0) : '–';
+  $('hCell').innerHTML = num(d.hist_cell_min) != null ? u(fmt(num(d.hist_cell_min), 2) + ' / ' + fmt(num(d.hist_cell_max), 2), 'V') : '–';
+  $('hVolt').innerHTML = num(d.hist_vmin) != null ? u(fmt(num(d.hist_vmin), 1) + ' / ' + fmt(num(d.hist_vmax), 1), 'V') : '–';
+  $('hCap').innerHTML = cap != null ? u(fmt(cap, 0), 'Ah') : '–';
+}
+function renderToday() {
+  var d = LIVE, u = function (x, unit) { return x + '<small>' + unit + '</small>'; };
+  var act = d ? num(d.total_solar_yield) : null, pv = d ? num(d.solar_power) : null;
+  $('tdNow').innerHTML = pv != null ? u(kw(pv).v, kw(pv).u) : '–';
+  $('tdAct').innerHTML = act != null ? u(fmt(act, 1), 'kWh') : '–';
+  $('tdFc').innerHTML = FC.length ? u(fmt(FC[0], 1), 'kWh') : '–';
+  $('tdTm').innerHTML = FC.length > 1 ? u(fmt(FC[1], 1), 'kWh') : '–';
+  if (act != null && FC.length && FC[0] > 0) {
+    var r = act / FC[0] * 100;
+    $('tdBar').style.width = Math.min(100, r) + '%';
+    $('tdTxt').textContent = (EN ? 'So far ' : 'Μέχρι τώρα ') + fmt(r, 0) + (EN ? '% of today’s forecast' : '% της σημερινής πρόβλεψης');
+  }
+}
+function renderEco() {
+  var price = GR && GR.price, co2 = GR && GR.co2;
+  var today = LIVE ? num(LIVE.total_solar_yield) : null;
+  var rows = [['eD', today], ['eM', ENERGY && ENERGY.month], ['eY', ENERGY && ENERGY.year], ['eA', ENERGY && ENERGY.total]];
+  rows.forEach(function (r) {
+    var k = r[1];
+    $(r[0] + 'k').textContent = k != null ? fmt(k, 1) : '–';
+    $(r[0] + 'e').textContent = k != null && price != null ? fmt(k * price, k * price < 100 ? 2 : 0) + ' €' : '–';
+    $(r[0] + 'c').textContent = k != null && co2 != null ? (k * co2 / 1000 >= 1000 ? fmt(k * co2 / 1e6, 2) + ' t' : fmt(k * co2 / 1000, k * co2 / 1000 < 10 ? 1 : 0) + ' kg') : '–';
+  });
+  var since = ENERGY && ENERGY.since ? new Date(ENERGY.since).toLocaleDateString(EN ? 'en-GB' : 'el-GR', { month: 'long', year: 'numeric' }) : null;
+  $('ecN').textContent = price != null || co2 != null
+    ? (EN ? 'At today’s average wholesale price ' : 'Με τη μέση χονδρική τιμή της ημέρας ') + (price != null ? fmt(price, 3) + ' €/kWh' : '–') +
+      (EN ? ' and grid intensity ' : ' και ένταση δικτύου ') + (co2 != null ? fmt(co2, 0) + ' g CO₂/kWh' : '–') + ' (ENTSO-E)' + (since ? (EN ? ' · logs since ' : ' · καταγραφές από ') + since : '')
+    : '';
+}
+
 /* ---------- καρτέλες που εναλλάσσονται ---------- */
 function rotator(id, ms, delay) {
   var box = $(id), secs = box.querySelectorAll('section'), dots = $(id + 'D'), i = -1;
@@ -458,6 +634,7 @@ function rotator(id, ms, delay) {
     $(id + 'T').textContent = T(secs[i].getAttribute('data-title'));
     $(id + 'S').textContent = T(secs[i].getAttribute('data-sub'));
     if (secs[i].querySelector('#week')) renderWeek();
+    if (secs[i].querySelector('#day')) renderDay();
   }
   show();
   setTimeout(function () { setInterval(show, ms); }, delay || 0);
@@ -465,8 +642,9 @@ function rotator(id, ms, delay) {
 rotator('rotA', 15e3, 0);
 rotator('rotB', 15e3, 7500);
 
-loadLive(); loadStats(); loadWx();
+loadLive(); loadStats(); loadWx(); loadDay(); loadEnergy(); loadGreece();
 setInterval(loadLive, 10e3); setInterval(loadStats, 5 * 60e3); setInterval(loadWx, 30 * 60e3);
+setInterval(loadDay, 5 * 60e3); setInterval(loadEnergy, 30 * 60e3); setInterval(loadGreece, 15 * 60e3);
 setTimeout(ticker, 1500); setInterval(ticker, 9e3);
 addEventListener('resize', function () { renderWeek(); });
 })();

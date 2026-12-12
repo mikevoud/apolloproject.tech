@@ -92,7 +92,9 @@ function normalizeLive(records) {
   if (cminId) out.cell_min_id = cminId;
   if (cmaxId) out.cell_max_id = cmaxId;
   const extra = { battery_power: 'bp', battery_capacity: 'ca', consumed_ah: 'CE', time_to_go: 'TTG', charge_cycles: 'H4',
-                  cell_temp_min: 'mcT', cell_temp_max: 'McT', cells: 'NrC' };
+                  cell_temp_min: 'mcT', cell_temp_max: 'McT', cells: 'NrC',
+                  hist_charged_kwh: 'H22', hist_discharged_kwh: 'H21', hist_deepest_ah: 'H1', hist_full_discharges: 'H5',
+                  hist_cell_min: 'liH1', hist_cell_max: 'liH2', hist_vmin: 'H7', hist_vmax: 'H8' };
   Object.keys(extra).forEach((k) => { const v = code(extra[k]); if (v !== null) out[k] = v; });
   const bal = codeStr('B'); if (bal) out.balancing = bal;
   return out;
@@ -256,10 +258,34 @@ export default async function handler(req, res) {
       if (!r.ok || !r.json) return send(r.status || 502, { success: false, error: 'VRM venus stats failed', status: r.status }, false);
       const rec = r.json.records || {};
       const out = {};
-      Object.keys(rec).forEach(function (k) {
-        if (Array.isArray(rec[k])) out[k] = rec[k].map(function (p) { return [p[0], num(p[1])]; });
+      // Pdc = solar W, consumption = house W, bs = battery SOC %, from_to_grid = grid W
+      ['Pdc', 'consumption', 'bs', 'from_to_grid'].forEach(function (k) {
+        if (Array.isArray(rec[k])) out[k] = rec[k].map(function (p) { return [p[0], num(p[1]) === null ? null : Math.round(num(p[1]) * 10) / 10]; });
       });
-      return send(200, { success: true, keys: Object.keys(out), records: out }, true);
+      return send(200, { success: true, records: out }, true);
+    }
+    if (type === 'energy') {
+      // solar kWh per month since the start of the logs → this month, this year, total
+      const end = Math.floor(Date.now() / 1000), start = end - 6 * 365 * 24 * 3600;
+      const r = await vrm('/stats?type=kwh&interval=months&start=' + start + '&end=' + end, token, id, 15000);
+      if (!r.ok || !r.json) return send(r.status || 502, { success: false, error: 'VRM kwh stats failed', status: r.status }, false);
+      const rec = r.json.records || {};
+      const m = {};
+      ['Pc', 'Pb', 'Pg'].forEach(function (c) {
+        (Array.isArray(rec[c]) ? rec[c] : []).forEach(function (p) { const v = num(p[1]) || 0; m[p[0]] = (m[p[0]] || 0) + v; });
+      });
+      const months = Object.keys(m).map(Number).sort(function (a, b) { return a - b; }).map(function (t) { return { ts: t, solar: Math.round(m[t] * 100) / 100 }; }).filter(function (x) { return x.solar > 0; });
+      const now = new Date(), y = now.getFullYear(), mo = now.getMonth();
+      const inMonth = function (x) { const d = new Date(x.ts); return d.getFullYear() === y && d.getMonth() === mo; };
+      const inYear = function (x) { return new Date(x.ts).getFullYear() === y; };
+      const r2 = function (v) { return Math.round(v * 10) / 10; };
+      return send(200, { success: true, records: {
+        month: r2(sum(months.filter(inMonth).map(function (x) { return x.solar; }))),
+        year: r2(sum(months.filter(inYear).map(function (x) { return x.solar; }))),
+        total: r2(sum(months.map(function (x) { return x.solar; }))),
+        since: months.length ? months[0].ts : null,
+        months: months
+      } }, true);
     }
     if (type === 'temps') {
       const pair = await Promise.all([vrm('/diagnostics?count=1000', token, id, 8000), vrm('/system-overview', token, id, 6000)]);

@@ -32,7 +32,7 @@ export const UI = {
   shop: { el: 'Κατάστημα', en: 'Shop' },
   components: { el: 'Εξαρτήματα συστήματος', en: 'System components' },
   calculator: { el: 'Υπολογιστής σκιάσεων & παραγωγής', en: 'Shade & production calculator' },
-  apolloLive: { el: 'Το σύστημά μου live', en: 'My system live' },
+  apolloLive: { el: 'apolloproject live', en: 'apolloproject live' },
   greeceLive: { el: 'Ενέργεια Ελλάδας live', en: 'Greece energy live' },
   darkMode: { el: 'Σκοτεινό θέμα', en: 'Dark mode' },
   switchLang: { el: 'English', en: 'Ελληνικά' },
