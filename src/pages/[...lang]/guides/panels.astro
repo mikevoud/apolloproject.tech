@@ -1,0 +1,106 @@
+---
+/* Σύγκριση πάνελ. Δεδομένα: src/data/panels.json (από datasheets κατασκευαστών) */
+import Base from '../../../layouts/Base.astro';
+import { langPaths, toLang, url } from '../../../i18n';
+import panels from '../../../data/panels.json';
+import '../../../styles/tools.css';
+
+export const getStaticPaths = langPaths;
+const lang = toLang(Astro.params.lang);
+const L = <T,>(el: T, en: T) => (lang === 'el' ? el : en);
+
+const S = {
+  locale: lang === 'el' ? 'el-GR' : 'en-GB',
+  rows: [
+    { k: 'tech', t: L('Τεχνολογία', 'Technology') },
+    { k: 'pmax', t: L('Ισχύς', 'Power'), u: 'W', d: 0, best: 'max' },
+    { k: 'eff', t: L('Απόδοση', 'Efficiency'), u: '%', d: 1, best: 'max' },
+    { k: 'wm2', t: L('Ισχύς ανά m²', 'Power per m²'), u: 'W/m²', d: 0, best: 'max' },
+    { k: 'hot', t: L('Ισχύς σε κελί 65 °C', 'Power at 65 °C cell'), u: 'W', d: 0, best: 'max' },
+    { k: 'gPmax', t: L('Συντ. θερμοκρασίας Pmax', 'Pmax temp. coefficient'), u: '%/°C', d: 2, best: 'max' },
+    { k: 'bVoc', t: L('Συντ. θερμοκρασίας Voc', 'Voc temp. coefficient'), u: '%/°C', d: 2 },
+    { k: 'voc', t: 'Voc', u: 'V', d: 2 },
+    { k: 'isc', t: 'Isc', u: 'A', d: 2 },
+    { k: 'vmp', t: 'Vmp', u: 'V', d: 2 },
+    { k: 'imp', t: 'Imp', u: 'A', d: 2 },
+    { k: 'dim', t: L('Διαστάσεις', 'Dimensions'), u: 'mm' },
+    { k: 'area', t: L('Επιφάνεια', 'Area'), u: 'm²', d: 2 },
+    { k: 'kg', t: L('Βάρος', 'Weight'), u: 'kg', d: 1, best: 'min' },
+    { k: 'wkg', t: L('Ισχύς ανά kg', 'Power per kg'), u: 'W/kg', d: 1, best: 'max' },
+    { k: 'warr', t: L('Εγγύηση προϊόντος / ισχύος', 'Product / power warranty'), u: L('έτη', 'yrs') },
+    { k: 'ds', t: 'Datasheet' },
+  ],
+  bars: [
+    { k: 'eff', t: L('Απόδοση (%)', 'Efficiency (%)'), d: 1 },
+    { k: 'hot', t: L('Ισχύς σε ζεστή μέρα, κελί 65 °C (W)', 'Power on a hot day, 65 °C cell (W)'), d: 0 },
+    { k: 'roof', t: L('Ισχύς σε στέγη 20 m² (kWp)', 'Power on a 20 m² roof (kWp)'), d: 2 },
+  ],
+  open: L('άνοιγμα', 'open'),
+};
+---
+<Base lang={lang} title={L('Σύγκριση πάνελ', 'Solar panel comparison')}
+  subtitle={L('Δίπλα-δίπλα τα στοιχεία των datasheets, με ό,τι μετράει στη ζέστη της Ελλάδας', 'Datasheet values side by side, with what matters in the Greek heat')}>
+
+  <section class="card accent tl-form" style="margin-top:28px">
+    <div class="card-title"><svg class="title-icon" viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>{L('Διαλέξτε πάνελ', 'Choose panels')}</div>
+    <div class="tl-panels" id="pick">
+      {panels.map((p) => <label><input type="checkbox" value={p.id} checked={p.id !== 'suntech-stp245'} /> <span>{p.brand} <small style="font-weight:500;color:var(--muted)">{p.pmax} W</small></span></label>)}
+    </div>
+  </section>
+
+  <section class="card" style="margin-top:20px">
+    <div class="card-title"><svg class="title-icon" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM3 10h18M9 4v16"/></svg>{L('Πίνακας', 'Table')}</div>
+    <div class="tl-wrap"><table class="tl-table" id="tbl"></table></div>
+    <p class="tl-note">{L('Με πορτοκαλί η καλύτερη τιμή. Τιμές σε STC (1000 W/m², 25 °C) από τα datasheets των κατασκευαστών· μπορεί να αλλάξουν, ελέγξτε το datasheet πριν την αγορά. Η «ισχύς σε κελί 65 °C» είναι Pmax × (1 + συντελεστής × 40) — ένα πάνελ στην ταράτσα το καλοκαίρι φτάνει εύκολα αυτή τη θερμοκρασία.', 'Best value in orange. STC values (1000 W/m², 25 °C) from the manufacturers’ datasheets; they may change, check the datasheet before buying. “Power at 65 °C cell” is Pmax × (1 + coefficient × 40) — a rooftop panel easily reaches that in summer.')}</p>
+  </section>
+
+  <section class="card" style="margin-top:20px">
+    <div class="card-title"><svg class="title-icon" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>{L('Σύγκριση σε γράφημα', 'Compared in charts')}</div>
+    <div id="bars"></div>
+    <p class="tl-note">{L('Ταιριάζουν στον ρυθμιστή σας; Δοκιμάστε τα στον ', 'Do they fit your charge controller? Try them in the ')}<a href={url(lang, '/guides/mppt/')}>{L('επιλογέα MPPT', 'MPPT selector')}</a>.</p>
+  </section>
+
+  <script is:inline define:vars={{ S, panels }}>
+    (function () {
+      var $ = function (id) { return document.getElementById(id); };
+      var nf = function (v, d) { return Number(v).toLocaleString(S.locale, { maximumFractionDigits: d || 0, minimumFractionDigits: d || 0 }); };
+      var KEY = 'apollo_panels_v1';
+      panels.forEach(function (p) {
+        p.area = p.l * p.w / 1e6; p.wm2 = p.pmax / p.area; p.hot = p.pmax * (1 + p.gPmax / 100 * 40); p.wkg = p.pmax / p.kg;
+        p.roof = Math.floor(20 / p.area) * p.pmax / 1000;
+      });
+      function sel() { return [].filter.call(document.querySelectorAll('#pick input'), function (i) { return i.checked; }).map(function (i) { return panels.find(function (p) { return p.id === i.value; }); }); }
+      function cell(p, r) {
+        if (r.k === 'tech') return p.tech;
+        if (r.k === 'dim') return p.l + ' × ' + p.w + ' × ' + p.t;
+        if (r.k === 'warr') return p.warrantyProduct + ' / ' + p.warrantyPower;
+        if (r.k === 'ds') return '<a href="' + p.datasheet + '" target="_blank" rel="noopener">' + S.open + ' ↗</a>';
+        return nf(p[r.k], r.d);
+      }
+      function draw() {
+        var ps = sel(), h = '<thead><tr><th></th>' + ps.map(function (p) { return '<th class="n">' + p.brand + '<br><span style="text-transform:none;font-weight:500">' + p.model + '</span></th>'; }).join('') + '</tr></thead><tbody>';
+        S.rows.forEach(function (r) {
+          var vals = ps.map(function (p) { return p[r.k]; }), b = r.best === 'max' ? Math.max.apply(0, vals) : r.best === 'min' ? Math.min.apply(0, vals) : null;
+          h += '<tr><td><b>' + r.t + '</b>' + (r.u ? ' <span class="tl-why">' + r.u + '</span>' : '') + '</td>' + ps.map(function (p) {
+            var best = b != null && ps.length > 1 && p[r.k] === b;
+            return '<td class="n"' + (best ? ' style="color:var(--victron-orange);font-weight:800"' : '') + '>' + cell(p, r) + '</td>';
+          }).join('') + '</tr>';
+        });
+        $('tbl').innerHTML = h + '</tbody>';
+        var g = '';
+        S.bars.forEach(function (b) {
+          var mx = Math.max.apply(0, ps.map(function (p) { return p[b.k]; })) || 1;
+          g += '<h3 class="pv-h">' + b.t + '</h3><div class="tl-bars">' + ps.slice().sort(function (x, y) { return y[b.k] - x[b.k]; }).map(function (p) {
+            return '<div class="row"><span>' + p.brand + ' ' + p.pmax + 'W</span><div class="track"><div class="fill" style="width:' + (p[b.k] / mx * 100).toFixed(1) + '%"></div></div><b style="text-align:right">' + nf(p[b.k], b.d) + '</b></div>';
+          }).join('') + '</div>';
+        });
+        $('bars').innerHTML = g;
+        try { localStorage.setItem(KEY, JSON.stringify(ps.map(function (p) { return p.id; }))); } catch (e) {}
+      }
+      var sv = null; try { sv = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+      if (sv && sv.length) [].forEach.call(document.querySelectorAll('#pick input'), function (i) { i.checked = sv.indexOf(i.value) !== -1; });
+      [].forEach.call(document.querySelectorAll('#pick input'), function (i) { i.addEventListener('change', draw); });
+      draw();
+    })();
+  </script>
+</Base>

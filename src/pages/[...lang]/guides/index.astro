@@ -11,6 +11,12 @@ const guides = (await getCollection('guides', (g) => g.id.startsWith(lang + '/')
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 const stages = (await getCollection('stages')).sort((a, b) => a.data.order - b.data.order);
 const tools = [
+  { href: url(lang, '/guides/design/'), title: t(lang, 'design'), text: lang === 'el' ? 'Από την κατανάλωσή σας σε πλήρες σύστημα: πάνελ, MPPT, μπαταρία, inverter, καλώδια και λίστα υλικών.' : 'From your consumption to a full system: panels, MPPT, battery, inverter, cables and bill of materials.' },
+  { href: url(lang, '/guides/mppt/'), title: t(lang, 'mppt'), text: lang === 'el' ? 'Ποιος Victron SmartSolar ταιριάζει στα πάνελ σας, με έλεγχο τάσης στο κρύο.' : 'Which Victron SmartSolar fits your panels, with a cold-voltage check.' },
+  { href: url(lang, '/guides/panels/'), title: t(lang, 'panels'), text: lang === 'el' ? 'Στοιχεία από datasheets δίπλα-δίπλα: απόδοση, ζέστη, βάρος, εγγύηση.' : 'Datasheet values side by side: efficiency, heat, weight, warranty.' },
+  { href: url(lang, '/guides/battery/'), title: t(lang, 'battery'), text: lang === 'el' ? 'Πόσες kWh χρειάζεστε, από τις συσκευές σας.' : 'How many kWh you need, from your appliances.' },
+  { href: url(lang, '/guides/cables/'), title: t(lang, 'cables'), text: lang === 'el' ? 'Διατομή, πτώση τάσης και ασφάλεια για DC και AC.' : 'Cross-section, voltage drop and fuse for DC and AC.' },
+  { href: url(lang, '/guides/payback/'), title: t(lang, 'payback'), text: lang === 'el' ? 'Σε πόσα χρόνια αποσβένεται και πόσα κερδίζετε.' : 'How many years to pay back and what you gain.' },
   { href: url(lang, '/guides/pvgis/'), title: t(lang, 'pvgis'), text: lang === 'el' ? 'Ετήσια και μηνιαία παραγωγή για οποιαδήποτε τοποθεσία, με δεδομένα της ΕΕ.' : 'Yearly and monthly production for any location, with EU data.' },
   { href: url(lang, '/calculator/'), title: t(lang, 'calculator'), text: lang === 'el' ? 'Σκίαση και μηνιαία παραγωγή για τα δικά σας πάνελ.' : 'Shading and monthly output for your own panels.' },
   { href: url(lang, '/components/'), title: t(lang, 'components'), text: lang === 'el' ? 'Τι χρησιμοποίησα, με τεχνικά φυλλάδια.' : 'What I used, with data sheets.' },

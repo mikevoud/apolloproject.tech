@@ -1,0 +1,62 @@
+[
+  {
+    "id": "longi-hi-mo-x10-480",
+    "brand": "LONGi", "model": "Hi-MO X10 Explorer LR7-54HVH-480M",
+    "tech": "HPBC 2.0 (back contact)",
+    "pmax": 480, "voc": 40.29, "isc": 15.13, "vmp": 33.28, "imp": 14.43,
+    "eff": 23.5, "bVoc": -0.20, "gPmax": -0.26,
+    "l": 1800, "w": 1134, "t": 30, "kg": 21.6,
+    "warrantyProduct": 15, "warrantyPower": 30,
+    "datasheet": "https://shop.krannich-solar.com/en-de/Hi-MO-X10-Explorer-LR7-54HVH-480M/0158571"
+  },
+  {
+    "id": "aiko-neostar-2p-475",
+    "brand": "AIKO", "model": "Neostar 2P AIKO-A475-MAH54Mw",
+    "tech": "N-type ABC (back contact)",
+    "pmax": 475, "voc": 41.24, "isc": 14.35, "vmp": 34.80, "imp": 13.66,
+    "eff": 23.8, "bVoc": -0.22, "gPmax": -0.26,
+    "l": 1757, "w": 1134, "t": 30, "kg": 21.5,
+    "warrantyProduct": 15, "warrantyPower": 30,
+    "datasheet": "https://aikosolar.com/wp-content/uploads/2025/10/Neostar-2P_188-AIKO-A-MAH54Mw_450-485W_1757x1134x30mm_V4.1_202510_DsDr_EN.pdf"
+  },
+  {
+    "id": "jinko-tiger-neo-475",
+    "brand": "Jinko", "model": "Tiger Neo JKM475N-60HL4-V",
+    "tech": "N-type TOPCon",
+    "pmax": 475, "voc": 42.54, "isc": 14.23, "vmp": 35.21, "imp": 13.49,
+    "eff": 22.0, "bVoc": -0.25, "gPmax": -0.30,
+    "l": 1903, "w": 1134, "t": 30, "kg": 24.2,
+    "warrantyProduct": 12, "warrantyPower": 30,
+    "datasheet": "https://www.jinkosolar.com/uploads/JKM460-480N-60HL4-(V)-F1-EN.pdf"
+  },
+  {
+    "id": "trina-vertex-s-plus-440",
+    "brand": "Trina", "model": "Vertex S+ TSM-440NEG9R.28",
+    "tech": "N-type i-TOPCon, dual glass",
+    "pmax": 440, "voc": 52.2, "isc": 10.67, "vmp": 44.0, "imp": 10.01,
+    "eff": 22.0, "bVoc": -0.24, "gPmax": -0.29,
+    "l": 1762, "w": 1134, "t": 30, "kg": 21.8,
+    "warrantyProduct": 25, "warrantyPower": 30,
+    "datasheet": "https://shop.krannich-solar.com/au-en/VERTEX-S-TSM-440NEG9R.28/6660161"
+  },
+  {
+    "id": "ja-jam54d40-440",
+    "brand": "JA Solar", "model": "JAM54D40-440/LB",
+    "tech": "N-type bifacial, dual glass",
+    "pmax": 440, "voc": 38.90, "isc": 14.31, "vmp": 32.47, "imp": 13.55,
+    "eff": 22.0, "bVoc": -0.26, "gPmax": -0.30,
+    "l": 1762, "w": 1134, "t": 30, "kg": 22.0,
+    "warrantyProduct": 12, "warrantyPower": 30,
+    "datasheet": "https://adjditec.com/en/products/ja-solar-jam54d40-lb-440w-black-f-mc4-1500v"
+  },
+  {
+    "id": "suntech-stp245",
+    "brand": "Suntech", "model": "STP245-20/Wd",
+    "tech": "Polycrystalline (older generation)",
+    "pmax": 245, "voc": 37.3, "isc": 8.52, "vmp": 30.5, "imp": 8.04,
+    "eff": 15.1, "bVoc": -0.34, "gPmax": -0.45,
+    "l": 1640, "w": 992, "t": 35, "kg": 18.2,
+    "warrantyProduct": 10, "warrantyPower": 25,
+    "datasheet": "https://www.energymatters.com.au/images/suntech/STP255Wd.pdf"
+  }
+]

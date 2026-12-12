@@ -1,0 +1,128 @@
+---
+/* Μέγεθος μπαταρίας από τις καταναλώσεις. Υπολογισμοί: public/js/pv-tools.js */
+import Base from '../../../layouts/Base.astro';
+import { langPaths, toLang, url } from '../../../i18n';
+import '../../../styles/tools.css';
+
+export const getStaticPaths = langPaths;
+const lang = toLang(Astro.params.lang);
+const L = <T,>(el: T, en: T) => (lang === 'el' ? el : en);
+
+const S = {
+  locale: lang === 'el' ? 'el-GR' : 'en-GB',
+  rows: [
+    [L('Ψυγείο', 'Fridge'), 120, 10, 1],
+    [L('Φωτισμός LED', 'LED lighting'), 10, 5, 8],
+    [L('Τηλεόραση', 'TV'), 90, 4, 1],
+    [L('Router / Wi-Fi', 'Router / Wi-Fi'), 12, 24, 1],
+    [L('Πλυντήριο ρούχων', 'Washing machine'), 2000, 0.7, 1],
+    [L('Laptop', 'Laptop'), 60, 4, 1],
+  ],
+  name: L('Συσκευή', 'Appliance'), w: 'W', h: L('ώρες/ημέρα', 'hours/day'), q: L('τεμ.', 'qty'),
+  del: L('Αφαίρεση', 'Remove'),
+  chem: { lfp: 'LiFePO4', lead: L('Μολύβδου (AGM/Gel)', 'Lead-acid (AGM/Gel)') },
+  modules: L('μονάδες', 'modules'), of: L('των', 'of'),
+};
+---
+<Base lang={lang} title={L('Μέγεθος μπαταρίας', 'Battery sizing')}
+  subtitle={L('Πόση μπαταρία χρειάζεστε για τη νύχτα και τις συννεφιασμένες ημέρες', 'How much battery you need for the night and cloudy days')}>
+
+  <div class="pv-grid" style="margin-top:28px">
+    <section class="card accent tl-form">
+      <div class="card-title"><svg class="title-icon" viewBox="0 0 24 24"><path d="M9 3h6v2H9zM7 5h10v16H7z"/><path d="M12 9l-2 4h4l-2 4"/></svg>{L('1 · Κατανάλωση', '1 · Consumption')}</div>
+      <div class="tl-wrap">
+        <table class="tl-table" id="app">
+          <thead><tr><th>{S.name}</th><th class="n">{S.w}</th><th class="n">{S.h}</th><th class="n">{S.q}</th><th class="n">Wh</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="pv-row" style="align-items:end">
+        <button class="btn secondary" type="button" id="add">+ {L('Προσθήκη συσκευής', 'Add appliance')}</button>
+        <label>{L('ή κατανάλωση ημέρας', 'or daily consumption')} <span class="unit">(kWh)</span><input id="kwh" type="number" step="0.1" min="0" /></label>
+      </div>
+
+      <div class="card-title" style="margin-top:22px"><svg class="title-icon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>{L('2 · Αυτονομία και μπαταρία', '2 · Autonomy and battery')}</div>
+      <div class="pv-row">
+        <label>{L('Μερίδιο χωρίς ήλιο', 'Share without sun')} <span class="unit">(%)</span><input id="night" type="number" min="10" max="100" step="5" value="60" /></label>
+        <label>{L('Ημέρες αυτονομίας', 'Days of autonomy')}<input id="days" type="number" min="1" max="7" step="0.5" value="1" /></label>
+      </div>
+      <div class="pv-row">
+        <label>{L('Τύπος', 'Type')}
+          <select id="chem"><option value="lfp">{S.chem.lfp}</option><option value="lead">{S.chem.lead}</option></select>
+        </label>
+        <label>{L('Τάση', 'Voltage')}
+          <select id="v"><option value="12">12 V</option><option value="24">24 V</option><option value="48" selected>48 V</option></select>
+        </label>
+        <label>{L('Χωρητικότητα μονάδας', 'Module capacity')} <span class="unit">(Ah)</span><input id="cell" type="number" min="10" step="1" value="314" /></label>
+      </div>
+      <p class="tl-note">{L('Το «μερίδιο χωρίς ήλιο» είναι η κατανάλωση που γίνεται βράδυ και νύχτα. Για σπίτι που ζει κανείς όλη μέρα, 50–60%· για σπίτι άδειο τη μέρα, 70–80%.', '“Share without sun” is the energy used in the evening and at night. For a home that is lived in all day, 50–60%; for a home empty during the day, 70–80%.')}</p>
+    </section>
+
+    <section class="card pv-out" aria-live="polite">
+      <div class="card-title"><svg class="title-icon" viewBox="0 0 24 24"><path d="M3 21V12h5v9M8 21V8h5v13M13 21v-7h5v7M2 21h20"/></svg>{L('3 · Αποτελέσματα', '3 · Results')}</div>
+      <div class="pv-tiles">
+        <div class="pv-tile big"><div class="l">{L('Ονομαστική χωρητικότητα', 'Nominal capacity')}</div><div class="v" id="rK">–</div><div class="s" id="rKs">&nbsp;</div></div>
+        <div class="pv-tile"><div class="l">{L('Κατανάλωση ημέρας', 'Daily consumption')}</div><div class="v" id="rD">–</div></div>
+        <div class="pv-tile"><div class="l">{L('Ωφέλιμη ενέργεια', 'Usable energy needed')}</div><div class="v" id="rU">–</div></div>
+        <div class="pv-tile"><div class="l">{L('Μονάδες', 'Modules')}</div><div class="v" id="rM">–</div></div>
+        <div class="pv-tile"><div class="l">{L('Μέγιστη ισχύς', 'Peak power')}</div><div class="v" id="rP">–</div></div>
+        <div class="pv-tile"><div class="l">Inverter</div><div class="v" id="rI" style="font-size:1rem">–</div></div>
+        <div class="pv-tile save"><div class="l">{L('Πάνελ (περίπου)', 'Panels (approx.)')}</div><div class="v" id="rPV">–</div><div class="s">{L('για χειμώνα στην Ελλάδα', 'for a Greek winter')}</div></div>
+      </div>
+      <h3 class="pv-h">{L('Πώς υπολογίστηκε', 'How it was calculated')}</h3>
+      <p class="tl-note" id="how"></p>
+      <p class="tl-note">{L('Βάθος εκφόρτισης: LiFePO4 90%, μολύβδου 50%. Απόδοση: 95% και 85%. Η ισχύς του inverter επιλέγεται με περιθώριο 25% πάνω από τη μέγιστη ταυτόχρονη ισχύ. Για τα πάνελ δείτε τον ', 'Depth of discharge: LiFePO4 90%, lead-acid 50%. Efficiency: 95% and 85%. The inverter is chosen with a 25% margin over peak simultaneous power. For the panels see the ')}<a href={url(lang, '/guides/design/')}>{L('σχεδιασμό συστήματος', 'system design')}</a>.</p>
+    </section>
+  </div>
+
+  <script is:inline src="/js/pv-tools.js"></script>
+  <script is:inline define:vars={{ S }}>
+    (function () {
+      var $ = function (id) { return document.getElementById(id); };
+      var nf = function (v, d) { return Number(v).toLocaleString(S.locale, { maximumFractionDigits: d || 0, minimumFractionDigits: d || 0 }); };
+      var KEY = 'apollo_battery_v1', tb = document.querySelector('#app tbody');
+      function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+      function addRow(r) {
+        var tr = document.createElement('tr');
+        tr.innerHTML = '<td><input type="text" value="' + esc(r[0]) + '" aria-label="' + S.name + '"></td><td class="n"><input type="number" min="0" step="1" value="' + r[1] + '" style="width:80px"></td>'
+          + '<td class="n"><input type="number" min="0" max="24" step="0.1" value="' + r[2] + '" style="width:70px"></td><td class="n"><input type="number" min="0" step="1" value="' + r[3] + '" style="width:56px"></td>'
+          + '<td class="n wh">–</td><td><button type="button" class="btn secondary" style="padding:4px 9px" title="' + S.del + '">✕</button></td>';
+        tr.querySelector('button').addEventListener('click', function () { tr.remove(); $('kwh').value = ''; calc(); });
+        [].forEach.call(tr.querySelectorAll('input'), function (i) { i.addEventListener('input', function () { $('kwh').value = ''; calc(); }); });
+        tb.appendChild(tr);
+      }
+      function rows() { return [].map.call(tb.rows, function (tr) { var i = tr.querySelectorAll('input'); return [i[0].value, +i[1].value, +i[2].value, +i[3].value]; }); }
+      function calc() {
+        var rs = rows(), wh = 0, peak = 0;
+        [].forEach.call(tb.rows, function (tr, k) { var r = rs[k], e = r[1] * r[2] * r[3]; wh += e; tr.querySelector('.wh').textContent = nf(e); });
+        rs.forEach(function (r) { peak += r[1] * Math.min(r[3], 3); });
+        var kwhDay = +$('kwh').value > 0 ? +$('kwh').value : wh / 1000;
+        var lfp = $('chem').value === 'lfp', v = +$('v').value;
+        var b = PVT.batterySize({ kwhDay: kwhDay, nightShare: +$('night').value / 100, days: +$('days').value, dod: lfp ? 0.9 : 0.5, eff: lfp ? 0.95 : 0.85, v: v, cellAh: +$('cell').value });
+        $('rD').innerHTML = nf(kwhDay, 1) + '<small>kWh</small>';
+        $('rU').innerHTML = nf(b.needKwh, 1) + '<small>kWh</small>';
+        $('rK').innerHTML = nf(b.kwh, 1) + '<small>kWh</small>';
+        $('rKs').textContent = nf(b.ah) + ' Ah @ ' + v + ' V';
+        $('rM').innerHTML = b.packs + '<small>× ' + nf(b.packKwh, 1) + ' kWh</small>';
+        $('rP').innerHTML = nf(peak) + '<small>W</small>';
+        var inv = PVT.inverterPick(peak, v); $('rI').textContent = inv ? inv.m : '–';
+        var pvW = kwhDay * 1000 / 3.0 / 0.8; $('rPV').innerHTML = nf(pvW / 1000, 1) + '<small>kWp</small>';
+        $('how').textContent = (S.locale === 'el-GR'
+          ? 'Ωφέλιμη = ' + nf(kwhDay, 1) + ' kWh × ' + $('night').value + '% + ' + nf(kwhDay, 1) + ' kWh × ' + Math.max(0, +$('days').value - 1) + ' επιπλέον ημέρες = ' + nf(b.needKwh, 1) + ' kWh. Ονομαστική = ωφέλιμη ÷ (βάθος εκφόρτισης × απόδοση) = ' + nf(b.kwh, 1) + ' kWh. Πάνελ: κατανάλωση ÷ 3 ώρες ήλιου τον χειμώνα ÷ 0,8 απώλειες.'
+          : 'Usable = ' + nf(kwhDay, 1) + ' kWh × ' + $('night').value + '% + ' + nf(kwhDay, 1) + ' kWh × ' + Math.max(0, +$('days').value - 1) + ' extra days = ' + nf(b.needKwh, 1) + ' kWh. Nominal = usable ÷ (depth of discharge × efficiency) = ' + nf(b.kwh, 1) + ' kWh. Panels: consumption ÷ 3 winter sun hours ÷ 0.8 losses.');
+        try { localStorage.setItem(KEY, JSON.stringify({ rows: rs, kwh: $('kwh').value, night: $('night').value, days: $('days').value, chem: $('chem').value, v: $('v').value, cell: $('cell').value })); } catch (e) {}
+      }
+      var sv = null; try { sv = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+      (sv && sv.rows ? sv.rows : S.rows).forEach(addRow);
+      if (sv) ['kwh', 'night', 'days', 'chem', 'v', 'cell'].forEach(function (k) { if (sv[k] != null) $(k).value = sv[k]; });
+      $('add').addEventListener('click', function () { addRow(['', 100, 1, 1]); tb.rows[tb.rows.length - 1].querySelector('input').focus(); calc(); });
+      ['kwh', 'night', 'days', 'chem', 'v', 'cell'].forEach(function (k) { $(k).addEventListener('input', calc); $(k).addEventListener('change', calc); });
+      calc();
+    })();
+  </script>
+</Base>
+
+<style is:global>
+  #app input { font: inherit; font-size: 0.88rem; padding: 6px 8px; border-radius: 7px; border: 1.5px solid var(--border-color); background: var(--bg-color); color: var(--text-color); width: 100%; }
+  #app td { padding: 5px 4px; }
+</style>

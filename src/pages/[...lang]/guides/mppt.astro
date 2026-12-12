@@ -1,0 +1,147 @@
+---
+/* Επιλογή ρυθμιστή φόρτισης MPPT (Victron SmartSolar). Υπολογισμοί: public/js/pv-tools.js */
+import Base from '../../../layouts/Base.astro';
+import { langPaths, toLang, url } from '../../../i18n';
+import panels from '../../../data/panels.json';
+import '../../../styles/tools.css';
+
+export const getStaticPaths = langPaths;
+const lang = toLang(Astro.params.lang);
+const L = <T,>(el: T, en: T) => (lang === 'el' ? el : en);
+
+const S = {
+  locale: lang === 'el' ? 'el-GR' : 'en-GB',
+  custom: L('Δικό μου πάνελ (συμπληρώστε τα στοιχεία)', 'My own panel (fill in the values)'),
+  ok: L('Ταιριάζει', 'Fits'), warn: L('Με επιφύλαξη', 'With caution'), bad: L('Δεν ταιριάζει', 'Does not fit'),
+  why: {
+    voc: L('η τάση ανοιχτού κυκλώματος στο κρύο ξεπερνά το όριο – κίνδυνος βλάβης', 'cold open-circuit voltage exceeds the limit – risk of damage'),
+    isc: L('το ρεύμα βραχυκυκλώματος ξεπερνά το όριο του ρυθμιστή', 'short-circuit current exceeds the controller limit'),
+    vlow: L('η τάση των πάνελ στη ζέστη είναι πολύ χαμηλή για να φορτίσει την μπαταρία', 'panel voltage in the heat is too low to charge the battery'),
+    clip: L('τα πάνελ είναι πολύ περισσότερα από την ονομαστική ισχύ – θα χάνεται ενέργεια το μεσημέρι', 'far more panel power than nominal – energy is lost around noon'),
+    vocmargin: L('η τάση στο κρύο είναι πολύ κοντά στο όριο', 'cold voltage is very close to the limit'),
+  },
+  best: L('Προτεινόμενος', 'Suggested'),
+  none: L('Κανένας ρυθμιστής δεν ταιριάζει με αυτή τη διάταξη. Αλλάξτε τον αριθμό πάνελ σε σειρά ή παράλληλα, ή πατήστε «Βρες την καλύτερη διάταξη».', 'No controller fits this layout. Change the number of panels in series or parallel, or press “Find the best layout”.'),
+  layout: L('Καλύτερη διάταξη για', 'Best layout for'),
+  panelsW: L('πάνελ', 'panels'),
+  inSeries: L('σε σειρά ×', 'in series ×'),
+  strings: L('παράλληλες σειρές', 'parallel strings'),
+  noLayout: L('Δεν βρέθηκε διάταξη για ένα MPPT. Μοιράστε τα πάνελ σε δύο ρυθμιστές.', 'No layout found for one MPPT. Split the panels over two controllers.'),
+};
+---
+<Base lang={lang} title={L('Επιλογή ρυθμιστή MPPT', 'MPPT charge controller selector')}
+  subtitle={L('Ποιος Victron SmartSolar ταιριάζει στα πάνελ και στην μπαταρία σας', 'Which Victron SmartSolar fits your panels and battery')}>
+
+  <div class="pv-grid" style="margin-top:28px">
+    <section class="card accent tl-form">
+      <div class="card-title"><svg class="title-icon" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="1"/><path d="M2 12h20M9 6v12M15 6v12"/></svg>{L('1 · Πάνελ', '1 · Panel')}</div>
+      <label>{L('Μοντέλο', 'Model')}
+        <select id="pnl">
+          {panels.map((p) => <option value={p.id}>{p.brand} {p.model} · {p.pmax} W</option>)}
+          <option value="custom">{S.custom}</option>
+        </select>
+      </label>
+      <div class="pv-row">
+        <label>Pmax <span class="unit">(W)</span><input id="pmax" type="number" step="1" /></label>
+        <label>Voc <span class="unit">(V)</span><input id="voc" type="number" step="0.01" /></label>
+        <label>Isc <span class="unit">(A)</span><input id="isc" type="number" step="0.01" /></label>
+        <label>Vmp <span class="unit">(V)</span><input id="vmp" type="number" step="0.01" /></label>
+        <label>Imp <span class="unit">(A)</span><input id="imp" type="number" step="0.01" /></label>
+        <label>{L('Συντ. Voc', 'Voc coeff.')} <span class="unit">(%/°C)</span><input id="bvoc" type="number" step="0.01" /></label>
+      </div>
+      <p class="tl-note">{L('Οι τιμές είναι από τα datasheets των κατασκευαστών (STC). Ελέγξτε πάντα το datasheet του δικού σας πάνελ.', 'Values come from the manufacturers’ datasheets (STC). Always check the datasheet of your own panel.')}</p>
+
+      <div class="card-title" style="margin-top:22px"><svg class="title-icon" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>{L('2 · Διάταξη και μπαταρία', '2 · Layout and battery')}</div>
+      <div class="pv-row">
+        <label>{L('Πάνελ σε σειρά', 'Panels in series')}<input id="ns" type="number" min="1" max="10" step="1" value="3" /></label>
+        <label>{L('Παράλληλες σειρές', 'Parallel strings')}<input id="np" type="number" min="1" max="10" step="1" value="1" /></label>
+        <label>{L('Τάση μπαταρίας', 'Battery voltage')}
+          <select id="vb"><option value="12">12 V</option><option value="24">24 V</option><option value="48" selected>48 V</option></select>
+        </label>
+      </div>
+      <div class="pv-row">
+        <label>{L('Ελάχιστη θερμοκρασία', 'Lowest temperature')} <span class="unit">(°C)</span><input id="tmin" type="number" step="1" value="-5" /></label>
+        <label>{L('Μέγιστη θερμοκρασία αέρα', 'Highest air temperature')} <span class="unit">(°C)</span><input id="tmax" type="number" step="1" value="40" /></label>
+      </div>
+      <div class="pv-row" style="align-items:end">
+        <label>{L('Σύνολο πάνελ', 'Total panels')}<input id="nt" type="number" min="1" max="40" step="1" value="3" /></label>
+        <button class="btn secondary" type="button" id="auto">{L('Βρες την καλύτερη διάταξη', 'Find the best layout')}</button>
+      </div>
+      <p class="tl-note" id="autoMsg"></p>
+    </section>
+
+    <section class="card pv-out" aria-live="polite">
+      <div class="card-title"><svg class="title-icon" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg>{L('3 · Αποτελέσματα', '3 · Results')}</div>
+      <div class="pv-tiles">
+        <div class="pv-tile big"><div class="l">{L('Προτεινόμενος ρυθμιστής', 'Suggested controller')}</div><div class="v" id="rBest" style="font-size:2rem">–</div><div class="s" id="rBestS">&nbsp;</div></div>
+        <div class="pv-tile"><div class="l">{L('Ισχύς πάνελ', 'Panel power')}</div><div class="v" id="rP">–</div></div>
+        <div class="pv-tile"><div class="l">{L('Voc στο κρύο', 'Voc in the cold')}</div><div class="v" id="rVoc">–</div></div>
+        <div class="pv-tile"><div class="l">{L('Vmp στη ζέστη', 'Vmp in the heat')}</div><div class="v" id="rVmp">–</div></div>
+        <div class="pv-tile"><div class="l">{L('Ρεύμα βραχυκύκλωσης', 'Short-circuit current')}</div><div class="v" id="rIsc">–</div></div>
+        <div class="pv-tile"><div class="l">{L('Ρεύμα λειτουργίας', 'Operating current')}</div><div class="v" id="rImp">–</div></div>
+        <div class="pv-tile"><div class="l">{L('Ρεύμα φόρτισης (μέγ.)', 'Charge current (max)')}</div><div class="v" id="rIch">–</div></div>
+      </div>
+      <h3 class="pv-h">{L('Όλοι οι ρυθμιστές Victron SmartSolar', 'All Victron SmartSolar controllers')}</h3>
+      <div class="tl-wrap"><table class="tl-table" id="tbl"></table></div>
+      <p class="tl-note">{L('Κανόνες: Voc στο κρύο κάτω από το όριο τάσης · Isc κάτω από το όριο ρεύματος · Vmp στη ζέστη τουλάχιστον 5 V πάνω από την τάση φόρτισης · ισχύς έως +30% της ονομαστικής. Για την τελική επιλογή χρησιμοποιήστε και τον ', 'Rules: cold Voc below the voltage limit · Isc below the current limit · hot Vmp at least 5 V above the charge voltage · power up to +30% of nominal. For the final choice also use the ')}<a href="https://www.victronenergy.com/mppt-calculator" target="_blank" rel="noopener">{L('υπολογιστή MPPT της Victron', 'Victron MPPT calculator')}</a>.</p>
+      <p class="tl-note">{L('Θέλετε όλο το σύστημα; Δείτε τον ', 'Want the whole system? See the ')}<a href={url(lang, '/guides/design/')}>{L('σχεδιασμό συστήματος', 'system design')}</a>.</p>
+    </section>
+  </div>
+
+  <script is:inline src="/js/pv-tools.js"></script>
+  <script is:inline define:vars={{ S, panels }}>
+    (function () {
+      var $ = function (id) { return document.getElementById(id); };
+      var nf = function (v, d) { return Number(v).toLocaleString(S.locale, { maximumFractionDigits: d || 0, minimumFractionDigits: d || 0 }); };
+      var KEY = 'apollo_mppt_v1', F = ['pmax', 'voc', 'isc', 'vmp', 'imp', 'bvoc'];
+      function fill(id) {
+        var p = panels.find(function (x) { return x.id === id; }); if (!p) return;
+        $('pmax').value = p.pmax; $('voc').value = p.voc; $('isc').value = p.isc; $('vmp').value = p.vmp; $('imp').value = p.imp; $('bvoc').value = p.bVoc;
+      }
+      function panel() { return { pmax: +$('pmax').value, voc: +$('voc').value, isc: +$('isc').value, vmp: +$('vmp').value, imp: +$('imp').value, bVoc: +$('bvoc').value, gPmax: -0.35 }; }
+      function calc() {
+        var p = panel(), sel = panels.find(function (x) { return x.id === $('pnl').value; }); if (sel) p.gPmax = sel.gPmax;
+        var ns = Math.max(1, +$('ns').value || 1), np = Math.max(1, +$('np').value || 1), vb = +$('vb').value;
+        var a = PVT.stringCalc(p, ns, np, +$('tmin').value, +$('tmax').value);
+        var chk = PVT.mpptCheck(a, vb), best = PVT.mpptBest(chk);
+        $('rP').innerHTML = nf(a.power) + '<small>W</small>';
+        $('rVoc').innerHTML = nf(a.vocCold, 1) + '<small>V</small>';
+        $('rVmp').innerHTML = nf(a.vmpHot, 1) + '<small>V</small>';
+        $('rIsc').innerHTML = nf(a.isc, 1) + '<small>A</small>';
+        $('rImp').innerHTML = nf(a.imp, 1) + '<small>A</small>';
+        $('rIch').innerHTML = nf(a.power / (vb * 1.15), 0) + '<small>A</small>';
+        if (best) {
+          $('rBest').textContent = 'SmartSolar MPPT ' + best.model.m;
+          $('rBestS').textContent = (best.status === 'ok' ? S.ok : S.warn) + ' · ' + nf(best.nominal) + ' W @ ' + vb + ' V';
+        } else { $('rBest').textContent = '–'; $('rBestS').textContent = S.none; }
+        var lbl = { ok: S.ok, warn: S.warn, bad: S.bad }, ico = { ok: '✓', warn: '!', bad: '✕' };
+        var h = '<thead><tr><th>MPPT</th><th class="n">' + 'Max PV V' + '</th><th class="n">Max Isc</th><th class="n">' + 'P @' + vb + 'V' + '</th><th class="n">%</th><th></th></tr></thead><tbody>';
+        chk.forEach(function (c) {
+          var why = c.reasons.map(function (r) { return S.why[r]; }).join('; ');
+          h += '<tr' + (best && c === best ? ' class="best"' : '') + '><td><b>' + c.model.m + '</b>' + (best && c === best ? ' · ' + S.best : '') + (why ? '<div class="tl-why">' + why + '</div>' : '') + '</td>'
+            + '<td class="n">' + c.model.voc + ' V</td><td class="n">' + c.model.isc + ' A</td><td class="n">' + nf(c.nominal) + ' W</td><td class="n">' + nf(c.ratio * 100) + '%</td>'
+            + '<td><span class="tl-st ' + c.status + '" title="' + lbl[c.status] + '">' + ico[c.status] + '</span></td></tr>';
+        });
+        $('tbl').innerHTML = h + '</tbody>';
+        try { var o = { pnl: $('pnl').value, ns: ns, np: np, vb: vb, tmin: $('tmin').value, tmax: $('tmax').value, nt: $('nt').value }; F.forEach(function (k) { o[k] = $(k).value; }); localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {}
+      }
+      $('pnl').addEventListener('change', function () { if (this.value !== 'custom') fill(this.value); calc(); });
+      F.forEach(function (k) { $(k).addEventListener('input', function () { $('pnl').value = 'custom'; calc(); }); });
+      ['ns', 'np', 'vb', 'tmin', 'tmax'].forEach(function (k) { $(k).addEventListener('input', calc); $(k).addEventListener('change', calc); });
+      $('auto').addEventListener('click', function () {
+        var n = Math.max(1, +$('nt').value || 1), p = panel(), sel = panels.find(function (x) { return x.id === $('pnl').value; }); if (sel) p.gPmax = sel.gPmax;
+        var b = PVT.bestLayout(p, n, +$('vb').value, +$('tmin').value, +$('tmax').value);
+        if (!b) { $('autoMsg').textContent = S.noLayout; return; }
+        $('ns').value = b.series; $('np').value = b.parallel;
+        $('autoMsg').textContent = S.layout + ' ' + n + ' ' + S.panelsW + ': ' + b.series + ' ' + S.inSeries + ' ' + b.parallel + ' ' + S.strings + ' → MPPT ' + b.pick.model.m;
+        calc();
+      });
+      var saved = null; try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+      if (saved) {
+        $('pnl').value = saved.pnl; if (saved.pnl !== 'custom') fill(saved.pnl); else F.forEach(function (k) { $(k).value = saved[k]; });
+        ['ns', 'np', 'vb', 'tmin', 'tmax', 'nt'].forEach(function (k) { if (saved[k] != null) $(k).value = saved[k]; });
+      } else fill($('pnl').value);
+      calc();
+    })();
+  </script>
+</Base>

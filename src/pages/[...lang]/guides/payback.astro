@@ -1,0 +1,111 @@
+---
+/* Απόσβεση φωτοβολταϊκού. Υπολογισμοί: public/js/pv-tools.js */
+import Base from '../../../layouts/Base.astro';
+import { langPaths, toLang, url } from '../../../i18n';
+import '../../../styles/tools.css';
+
+export const getStaticPaths = langPaths;
+const lang = toLang(Astro.params.lang);
+const L = <T,>(el: T, en: T) => (lang === 'el' ? el : en);
+
+const S = {
+  locale: lang === 'el' ? 'el-GR' : 'en-GB',
+  years: L('έτη', 'years'), never: L('Δεν αποσβένεται', 'Never pays back'),
+  year: L('Έτος', 'Year'), cum: L('Σωρευτικό', 'Cumulative'),
+  of: L('σε', 'in'),
+};
+---
+<Base lang={lang} title={L('Απόσβεση φωτοβολταϊκού', 'Solar payback calculator')}
+  subtitle={L('Σε πόσα χρόνια επιστρέφουν τα χρήματα και πόσα κερδίζετε συνολικά', 'How many years until it pays back and what you gain overall')}>
+
+  <div class="pv-grid" style="margin-top:28px">
+    <section class="card accent tl-form">
+      <div class="card-title"><svg class="title-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15 9.5a3 3 0 0 0-5.6 1.5c0 3.5 5.6 1.5 5.6 4.5a3 3 0 0 1-5.6 1M12 6v1.5M12 16.5V18"/></svg>{L('1 · Σύστημα και κόστος', '1 · System and cost')}</div>
+      <div class="pv-row">
+        <label>{L('Κόστος εγκατάστασης', 'Installed cost')} <span class="unit">(€)</span><input id="cost" type="number" step="100" min="0" value="6000" /></label>
+        <label>{L('Ισχύς', 'Power')} <span class="unit">(kWp)</span><input id="kwp" type="number" step="0.1" min="0.1" value="5" /></label>
+        <label>{L('Παραγωγή ανά kWp', 'Yield per kWp')} <span class="unit">(kWh)</span><input id="yld" type="number" step="10" min="100" value="1450" /></label>
+      </div>
+      <p class="tl-note">{L('Τυπικά 1.350–1.600 kWh/kWp τον χρόνο στην Ελλάδα. Για τη δική σας τοποθεσία δείτε τον ', 'Typically 1,350–1,600 kWh/kWp a year in Greece. For your own location use the ')}<a href={url(lang, '/guides/pvgis/')}>{L('υπολογιστή PVGIS', 'PVGIS calculator')}</a>.</p>
+
+      <div class="card-title" style="margin-top:22px"><svg class="title-icon" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>{L('2 · Τιμές ενέργειας', '2 · Energy prices')}</div>
+      <div class="pv-row">
+        <label>{L('Ιδιοκατανάλωση', 'Self-consumption')} <span class="unit">(%)</span><input id="self" type="number" step="5" min="0" max="100" value="70" /></label>
+        <label>{L('Τιμή ρεύματος', 'Electricity price')} <span class="unit">(€/kWh)</span><input id="price" type="number" step="0.01" min="0" value="0.20" /></label>
+        <label>{L('Αξία πλεονάσματος', 'Value of surplus')} <span class="unit">(€/kWh)</span><input id="feed" type="number" step="0.01" min="0" value="0.05" /></label>
+      </div>
+      <div class="pv-row">
+        <label>{L('Αύξηση τιμής ρεύματος', 'Price increase')} <span class="unit">(%/{L('έτος', 'yr')})</span><input id="rise" type="number" step="0.5" value="2" /></label>
+        <label>{L('Γήρανση πάνελ', 'Panel ageing')} <span class="unit">(%/{L('έτος', 'yr')})</span><input id="degr" type="number" step="0.05" min="0" value="0.4" /></label>
+        <label>{L('Συντήρηση', 'Maintenance')} <span class="unit">(€/{L('έτος', 'yr')})</span><input id="maint" type="number" step="10" min="0" value="50" /></label>
+      </div>
+      <div class="pv-row">
+        <label>{L('Αντικατάσταση inverter/μπαταρίας στο έτος', 'Inverter/battery replacement in year')}<input id="ry" type="number" step="1" min="0" max="30" value="12" /></label>
+        <label>{L('Κόστος αντικατάστασης', 'Replacement cost')} <span class="unit">(€)</span><input id="rc" type="number" step="100" min="0" value="1000" /></label>
+        <label>{L('Περίοδος', 'Period')} <span class="unit">({L('έτη', 'years')})</span><input id="yrs" type="number" step="1" min="5" max="35" value="25" /></label>
+      </div>
+      <p class="tl-note">{L('Αυτόνομο σύστημα χωρίς σύνδεση στο δίκτυο: βάλτε ιδιοκατανάλωση 100% και ως τιμή ρεύματος ό,τι θα πληρώνατε (ή το κόστος γεννήτριας).', 'Off-grid system: set self-consumption to 100% and use what you would otherwise pay (or the generator cost) as the price.')}</p>
+    </section>
+
+    <section class="card pv-out" aria-live="polite">
+      <div class="card-title"><svg class="title-icon" viewBox="0 0 24 24"><path d="M3 21V12h5v9M8 21V8h5v13M13 21v-7h5v7M2 21h20"/></svg>{L('3 · Αποτελέσματα', '3 · Results')}</div>
+      <div class="pv-tiles">
+        <div class="pv-tile big"><div class="l">{L('Απόσβεση', 'Payback')}</div><div class="v" id="rPb">–</div><div class="s" id="rPbs">&nbsp;</div></div>
+        <div class="pv-tile"><div class="l">{L('Παραγωγή 1ου έτους', 'Year-1 production')}</div><div class="v" id="rE">–</div></div>
+        <div class="pv-tile save"><div class="l">{L('Όφελος 1ου έτους', 'Year-1 benefit')}</div><div class="v" id="rS">–</div></div>
+        <div class="pv-tile"><div class="l">{L('Κόστος ανά kWp', 'Cost per kWp')}</div><div class="v" id="rC">–</div></div>
+        <div class="pv-tile save"><div class="l" id="rTl">{L('Καθαρό κέρδος', 'Net gain')}</div><div class="v" id="rT">–</div></div>
+        <div class="pv-tile"><div class="l">{L('Απόδοση επένδυσης', 'Return on investment')}</div><div class="v" id="rR">–</div></div>
+        <div class="pv-tile"><div class="l">{L('Κόστος ανά kWh', 'Cost per kWh')}</div><div class="v" id="rL">–</div></div>
+      </div>
+      <h3 class="pv-h">{L('Σωρευτικό όφελος ανά έτος', 'Cumulative benefit by year')}</h3>
+      <svg id="chart" class="pv-chart" role="img" aria-label={L('Σωρευτικό όφελος', 'Cumulative benefit')}></svg>
+      <p class="tl-note">{L('Απλό μοντέλο χωρίς προεξόφληση, φόρους ή επιδοτήσεις. Το «κόστος ανά kWh» είναι όλα τα έξοδα διά την ενέργεια που θα παραχθεί στην περίοδο.', 'A simple model without discounting, taxes or subsidies. “Cost per kWh” is all costs divided by the energy produced over the period.')}</p>
+    </section>
+  </div>
+
+  <script is:inline src="/js/pv-tools.js"></script>
+  <script is:inline define:vars={{ S }}>
+    (function () {
+      var $ = function (id) { return document.getElementById(id); };
+      var nf = function (v, d) { return Number(v).toLocaleString(S.locale, { maximumFractionDigits: d || 0, minimumFractionDigits: d || 0 }); };
+      var KEY = 'apollo_payback_v1', F = ['cost', 'kwp', 'yld', 'self', 'price', 'feed', 'rise', 'degr', 'maint', 'ry', 'rc', 'yrs'];
+      function chart(rows, cost) {
+        var svg = $('chart'), W = svg.clientWidth || 600, H = 280, p = { l: 62, r: 10, t: 16, b: 26 };
+        svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+        var vals = [-cost].concat(rows.map(function (r) { return r.cum; })), mn = Math.min.apply(0, vals), mx = Math.max.apply(0, vals.concat([0]));
+        var span = mx - mn || 1, iw = W - p.l - p.r, ih = H - p.t - p.b, n = rows.length;
+        var y = function (v) { return p.t + (mx - v) / span * ih; }, bw = iw / (n + 1) * 0.72, g = '';
+        for (var k = 0; k <= 4; k++) { var v = mn + span * k / 4, yy = y(v); g += '<line x1="' + p.l + '" x2="' + (W - p.r) + '" y1="' + yy + '" y2="' + yy + '" class="gl"/><text x="' + (p.l - 6) + '" y="' + (yy + 4) + '" text-anchor="end">' + nf(v / 1000, 1) + 'k €</text>'; }
+        g += '<line x1="' + p.l + '" x2="' + (W - p.r) + '" y1="' + y(0) + '" y2="' + y(0) + '" stroke="currentColor" stroke-width="1.2" opacity=".55"/>';
+        vals.forEach(function (v, i) {
+          var X = p.l + iw / (n + 1) * (i + 0.5) - bw / 2, Y = Math.min(y(v), y(0)), h = Math.abs(y(v) - y(0));
+          g += '<rect x="' + X.toFixed(1) + '" y="' + Y.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(h, 1).toFixed(1) + '" rx="2" fill="' + (v < 0 ? '#235a99' : '#ff7420') + '"><title>' + S.year + ' ' + i + ': ' + nf(v) + ' €</title></rect>';
+          if (i % 5 === 0) g += '<text x="' + (X + bw / 2) + '" y="' + (H - 8) + '" text-anchor="middle">' + i + '</text>';
+        });
+        svg.innerHTML = g;
+      }
+      function calc() {
+        var o = {}; F.forEach(function (k) { o[k] = +$(k).value || 0; });
+        var r = PVT.payback({ cost: o.cost, kwp: o.kwp, yieldKwp: o.yld, selfUse: o.self / 100, price: o.price, feed: o.feed, rise: o.rise, degr: o.degr, maint: o.maint, years: Math.round(o.yrs), battYear: o.ry, battCost: o.rc });
+        $('rPb').innerHTML = r.payback != null ? nf(r.payback, 1) + '<small>' + S.years + '</small>' : S.never;
+        $('rPbs').textContent = r.payback != null ? (S.locale === 'el-GR' ? 'περίπου το ' : 'around ') + (new Date().getFullYear() + Math.ceil(r.payback)) : '';
+        $('rE').innerHTML = nf(r.rows[0].prod) + '<small>kWh</small>';
+        $('rS').innerHTML = nf(r.rows[0].save) + '<small>€</small>';
+        $('rC').innerHTML = nf(o.cost / o.kwp) + '<small>€</small>';
+        $('rTl').textContent = (S.locale === 'el-GR' ? 'Καθαρό κέρδος σε ' : 'Net gain over ') + Math.round(o.yrs) + ' ' + S.years;
+        $('rT').innerHTML = nf(r.total) + '<small>€</small>';
+        $('rR').innerHTML = nf(r.total / o.cost * 100) + '<small>%</small>';
+        var energy = r.rows.reduce(function (a, x) { return a + x.prod; }, 0), costs = o.cost + o.maint * o.yrs + (o.ry && o.ry <= o.yrs ? o.rc : 0);
+        $('rL').innerHTML = nf(costs / energy, 3) + '<small>€/kWh</small>';
+        chart(r.rows, o.cost);
+        try { var sv = {}; F.forEach(function (k) { sv[k] = $(k).value; }); localStorage.setItem(KEY, JSON.stringify(sv)); } catch (e) {}
+      }
+      var sv = null; try { sv = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+      if (sv) F.forEach(function (k) { if (sv[k] != null) $(k).value = sv[k]; });
+      F.forEach(function (k) { $(k).addEventListener('input', calc); });
+      window.addEventListener('resize', calc);
+      calc();
+    })();
+  </script>
+</Base>
