@@ -320,7 +320,7 @@ a.feature:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); 
   .lb-prev, .lb-next { top: auto; bottom: 74px; transform: none; }
 }
 @media print {
-  .site-nav, .site-header-bar, .nav-scrim, .lb { display: none !important; }
+  .site-nav, .menu-toggle, .header-actions, .nav-scrim, .lb { display: none !important; }
   .page { margin: 0; }
 }
 .title-icon[fill='currentColor'] { fill: var(--victron-orange); stroke: none; }
@@ -358,3 +358,27 @@ a.feature:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); 
 .footer-aff { font-size: 0.76rem; opacity: 0.7; max-width: 760px; margin: 10px auto 0; padding: 0 16px; }
 .vision { margin: 18px 0 0; font-size: 1.02rem; line-height: 1.7; color: var(--card-text); }
 .vision strong { display: inline-block; margin-top: 6px; color: var(--victron-orange); font-size: 1.1rem; }
+
+/* ---------- header (συμπαγές: ίσο μικρό περιθώριο, γλώσσα κάτω από τον τίτλο) ---------- */
+.site-header-inner { padding: 14px 24px 18px; }
+.header-logo img { width: min(170px, 45vw); margin: 0 auto 2px; }
+.header-logo-h1 { margin: 0 auto; }
+.header-logo-h1 img { width: min(440px, 78%); }
+.header-kicker { margin-top: 2px; }
+.header-title { margin: 2px 0 0; font-size: clamp(1.55rem, 3.4vw, 2.35rem); line-height: 1.15; }
+.header-sub { margin: 4px auto 0; font-size: clamp(0.95rem, 1.6vw, 1.1rem); }
+.site-header.is-home .header-sub { font-size: clamp(1rem, 1.8vw, 1.2rem); margin-top: 2px; }
+.header-actions { justify-content: center; margin: 10px 0 0; gap: 12px; }
+.lang-switch { padding: 4px 12px; font-size: 0.8rem; }
+.menu-toggle { position: absolute; left: 12px; top: 12px; z-index: 2; }
+@media (max-width: 700px) { .site-header-inner { padding: 14px 58px 18px; } }
+
+/* ---------- αναδυόμενες live οθόνες ---------- */
+.live-dlg { width: min(96vw, calc((92vh - 46px) * 16 / 9)); max-width: none; padding: 0; border: 1px solid #1e3a5f; border-radius: 14px; background: #0a1729; color: #fff; overflow: hidden; }
+.live-dlg::backdrop { background: rgba(5, 12, 24, 0.78); }
+.live-dlg-bar { display: flex; align-items: center; gap: 10px; padding: 8px 10px 8px 16px; background: #16375e; border-bottom: 3px solid #ff7420; }
+.live-dlg-t { flex: 1; font-weight: 750; font-size: 0.95rem; }
+.live-dlg-btn { font: inherit; font-size: 0.82rem; font-weight: 700; color: #fff; background: rgba(255,255,255,0.12); border: 0; border-radius: 8px; padding: 6px 12px; text-decoration: none; cursor: pointer; }
+.live-dlg-btn:hover { background: #ff7420; }
+.live-dlg-frame { aspect-ratio: 16 / 9; width: 100%; }
+.live-dlg-frame iframe { width: 100%; height: 100%; border: 0; display: block; }

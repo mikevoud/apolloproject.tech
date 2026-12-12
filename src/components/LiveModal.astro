@@ -1,0 +1,34 @@
+---
+/* Αναδυόμενο παράθυρο για τις live οθόνες (apollo_live, greece_energy, greece_sun).
+   Ανοίγει με κλικ σε σύνδεσμο με data-live· οι αυτόνομες σελίδες μένουν ίδιες (για live stream). */
+import type { Lang } from '../i18n';
+interface Props { lang: Lang }
+const el = Astro.props.lang === 'el';
+---
+<dialog id="live-dlg" class="live-dlg" aria-labelledby="live-dlg-t">
+  <div class="live-dlg-bar">
+    <span id="live-dlg-t" class="live-dlg-t"></span>
+    <a id="live-dlg-open" class="live-dlg-btn" href="#" target="_blank" rel="noopener">{el ? 'Νέα καρτέλα' : 'New tab'} ↗</a>
+    <button type="button" class="live-dlg-btn" id="live-dlg-x" aria-label={el ? 'Κλείσιμο' : 'Close'}>✕</button>
+  </div>
+  <div class="live-dlg-frame"><iframe id="live-dlg-if" title="" allow="fullscreen"></iframe></div>
+</dialog>
+<script is:inline>
+(function () {
+  var d = document.getElementById('live-dlg'); if (!d || !d.showModal) return;
+  var fr = document.getElementById('live-dlg-if'), t = document.getElementById('live-dlg-t'), o = document.getElementById('live-dlg-open');
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[data-live]');
+    if (!a || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    var href = a.getAttribute('href');
+    t.textContent = a.getAttribute('data-live') || ''; fr.title = t.textContent; o.href = href; fr.src = href;
+    document.documentElement.classList.remove('nav-open');
+    d.showModal();
+  });
+  function close() { d.close(); }
+  document.getElementById('live-dlg-x').addEventListener('click', close);
+  d.addEventListener('click', function (e) { if (e.target === d) close(); });
+  d.addEventListener('close', function () { fr.src = 'about:blank'; });
+})();
+</script>

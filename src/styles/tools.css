@@ -159,3 +159,8 @@
 .ts-in label.pv-check { display: flex !important; flex-direction: row; align-items: center; gap: 8px; }
 .ts-in .pv-search input { flex: 1 1 100%; }
 .ts-in .pv-search .btn { flex: 1 1 100%; justify-content: center; }
+.ts-guide { display: flex; align-items: center; gap: 10px; margin-top: 18px; padding: 11px 12px; border-radius: 10px; background: #16375e; border: 1px solid #ff7420; color: #fff !important; text-decoration: none; font-weight: 700; font-size: 0.86rem; }
+.ts-guide svg { width: 20px; height: 20px; flex: none; color: #ff7420; }
+.ts-guide span { flex: 1; }
+.ts-guide:hover { background: #ff7420; }
+.ts-guide:hover svg { color: #fff; }

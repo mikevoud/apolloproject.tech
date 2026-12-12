@@ -39,6 +39,8 @@
 | Σύνδεσμοι Victron (datasheet / σελίδα) και MultiPlus-II (ισχύς, ιδιοκατανάλωση, ασφάλεια/καλώδιο μπαταρίας και AC κατά το εγχειρίδιο) | `LINKS`, `INV`, `AC_MM` στο `public/js/pv-tools.js` |
 | Banner χορηγού στο κάτω μέρος των εργαλείων | `src/components/PartnerBanner.astro` (χορηγοί με `placement: home`) |
 | Γραμμή affiliate στο footer | `src/components/Footer.astro` |
+| Αναδυόμενο παράθυρο για τις live οθόνες (κλικ σε σύνδεσμο με `data-live`· οι αυτόνομες σελίδες μένουν για live stream) | `src/components/LiveModal.astro` |
+| Οδηγοί των εργαλείων (σχεδιασμός, MPPT, πάνελ, μπαταρία, καλώδια, απόσβεση) | `src/content/guides/{el,en}/{system-design,choosing-mppt,choosing-panels,battery-sizing,cable-sizing,solar-payback}.md` · σύνδεσμος στο κάτω μέρος της στήλης τιμών: `GUIDE` στο `ToolShell.astro` |
 | Ενέργεια Ελλάδας live (αυτόνομη σελίδα 16:9) | `public/greece_energy.html`, API: `api/greece.js` |
 | Ο ήλιος της Ελλάδας σήμερα (16:9, kWh/m² ημέρας σε 30 πόλεις: μέχρι τώρα + πρόβλεψη) | `public/greece_sun.html` (Open-Meteo απευθείας από τον browser), χάρτης: `public/js/greece-map.js` |
 | Λογότυπα / favicon | `public/logo-dark.svg` (σκούρο φόντο), `public/logo-light.svg` (ανοιχτό), `public/logo-mark.svg`, `public/favicon.svg` |

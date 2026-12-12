@@ -68,7 +68,7 @@ const features = [
   </div>
   <div class="grid grid-2 live-grid">
     {screens.map((x) => (
-      <a class="card live-card" href={x.href} target="_blank" rel="noopener">
+      <a class="card live-card" href={x.href} target="_blank" rel="noopener" data-live={x.title}>
         <div class="live-frame">
           <iframe src={x.href} title={x.title} loading="lazy" tabindex="-1" aria-hidden="true"></iframe>
         </div>

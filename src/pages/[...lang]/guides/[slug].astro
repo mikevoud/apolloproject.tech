@@ -4,6 +4,8 @@ import ProductCard from '../../../components/ProductCard.astro';
 import { getCollection, render } from 'astro:content';
 import { toLang, t, url } from '../../../i18n';
 import { cld } from '../../../lib/cloudinary';
+import ToolDisclaimer from '../../../components/ToolDisclaimer.astro';
+import PartnerBanner from '../../../components/PartnerBanner.astro';
 
 export async function getStaticPaths() {
   const guides = await getCollection('guides', (g) => !g.data.draft);
@@ -16,6 +18,8 @@ const { guide } = Astro.props;
 const lang = toLang(Astro.params.lang);
 const { Content } = await render(guide);
 const products = guide.data.products.length ? (await getCollection('products')).filter((p) => guide.data.products.includes(p.id)) : [];
+const TOOL: Record<string, string> = { 'system-design': 'design', 'choosing-mppt': 'mppt', 'choosing-panels': 'panels', 'battery-sizing': 'battery', 'cable-sizing': 'cables', 'solar-payback': 'payback' };
+const tool = TOOL[guide.id.split('/').slice(1).join('/')];
 const fmt = new Intl.DateTimeFormat(lang === 'el' ? 'el-GR' : 'en-GB', { dateStyle: 'long' });
 ---
 <Base lang={lang} title={guide.data.title} subtitle={guide.data.description} kicker={fmt.format(guide.data.date)}
@@ -23,6 +27,7 @@ const fmt = new Intl.DateTimeFormat(lang === 'el' ? 'el-GR' : 'en-GB', { dateSty
   <article class="card prose" style="margin-top:28px">
     {guide.data.cover && <img src={cld(guide.data.cover, { w: 1200 })} alt="" />}
     <Content />
+    {tool && <p style="margin-top:22px"><a class="btn" href={url(lang, `/guides/${tool}/`)}>{lang === 'el' ? 'Άνοιγμα του εργαλείου' : 'Open the tool'} →</a></p>}
   </article>
   {products.length > 0 && (
     <>
@@ -30,5 +35,7 @@ const fmt = new Intl.DateTimeFormat(lang === 'el' ? 'el-GR' : 'en-GB', { dateSty
       <div class="grid grid-auto">{products.map((p) => <ProductCard lang={lang} product={p} />)}</div>
     </>
   )}
+  <ToolDisclaimer lang={lang} materials={guide.data.products.length > 0} />
+  <PartnerBanner lang={lang} />
   <p style="text-align:center;margin-top:30px"><a class="btn secondary" href={url(lang, '/guides/')}>← {t(lang, 'allGuides')}</a></p>
 </Base>

@@ -23,6 +23,12 @@ const tools = [
   { k: 'pvgis', t: 'PVGIS', i: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>' },
 ];
 const sharedAny = uses.length > 0;
+const GUIDE: Record<string, string> = { design: 'system-design', mppt: 'choosing-mppt', panels: 'choosing-panels', battery: 'battery-sizing', cables: 'cable-sizing', payback: 'solar-payback', pvgis: 'system-design' };
+const guideTitle: Record<string, string> = {
+  design: L('Οδηγός: σχεδιασμός συστήματος', 'Guide: system design'), mppt: L('Οδηγός: πώς διαλέγω MPPT', 'Guide: choosing an MPPT'),
+  panels: L('Οδηγός: πώς διαλέγω πάνελ', 'Guide: choosing panels'), battery: L('Οδηγός: πόση μπαταρία χρειάζομαι', 'Guide: battery sizing'),
+  cables: L('Οδηγός: διατομή καλωδίων', 'Guide: cable sizing'), payback: L('Οδηγός: απόσβεση', 'Guide: payback'), pvgis: L('Οδηγός: σχεδιασμός συστήματος', 'Guide: system design'),
+};
 ---
 <div class:list={['ts', { 'ts-noin': !inputs }]}>
   <nav class="ts-bar" aria-label={L('Εργαλεία', 'Tools')}>
@@ -92,6 +98,12 @@ const sharedAny = uses.length > 0;
         </div>
       )}
       <div class="ts-own"><slot name="inputs" /></div>
+      {GUIDE[active] && (
+        <a class="ts-guide" href={url(lang, `/guides/${GUIDE[active]}/`)}>
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2.5z"/><path d="M8 7h7M8 11h7"/></svg>
+          <span>{guideTitle[active]}</span><b>→</b>
+        </a>
+      )}
     </aside>
   )}
 
