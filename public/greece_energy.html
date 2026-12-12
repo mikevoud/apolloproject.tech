@@ -14,7 +14,7 @@
 html,body{margin:0;height:100%;background:#07121f;overflow:hidden}
 body{color:var(--ink);font:20px/1.35 "Commissioner Variable",system-ui,sans-serif;font-variant-numeric:tabular-nums}
 #wrap{position:fixed;inset:0;overflow:hidden}
-#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;background:radial-gradient(1200px 900px at 20% 40%,#16375e,var(--bg));transform-origin:center;position:relative;overflow:hidden;display:grid;grid-template-columns:780px minmax(0,1fr);grid-template-rows:96px minmax(0,1fr) 66px}
+#stage{position:absolute;left:0;top:0;transform-origin:0 0;width:1920px;height:1080px;background:radial-gradient(1200px 900px at 20% 40%,#16375e,var(--bg));transform-origin:center;position:relative;overflow:hidden;display:grid;grid-template-columns:780px minmax(0,1fr);grid-template-rows:96px minmax(0,1fr) 66px}
 h1,h2,.big,.clock{font-family:"Commissioner Variable",sans-serif;margin:0}
 header{grid-column:1/3;display:flex;border-bottom:1px solid var(--line);align-items:center;gap:22px;padding:0 44px}
 .live{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:20px;background:var(--red);padding:5px 14px;border-radius:6px}
@@ -158,6 +158,30 @@ footer .src{font-size:16px;opacity:.85}
 </div>
 <footer><span class="tt" id="tt">--:--</span><span id="tick"></span><span class="src" id="src">ENTSO-E Transparency Platform</span></footer>
 </div></div>
+<script>
+/* Κλιμάκωση 1920x1080 σε οποιοδήποτε παράθυρο. Ξεχωριστό, απλό script ώστε να δουλεύει και σε
+   ενσωματωμένους browsers (XSplit, OBS). ?fit=none = σταθερά 1920x1080 πάνω-αριστερά, χωρίς κλιμάκωση. */
+(function () {
+  var st = document.getElementById('stage');
+  var none = /(?:^|[?&])fit=none\b/.test(location.search);
+  function fit() {
+    if (none) { st.style.left = '0'; st.style.top = '0'; st.style.transform = 'none'; document.body.style.overflow = 'auto'; return; }
+    var w = window.innerWidth || document.documentElement.clientWidth || 1920;
+    var h = window.innerHeight || document.documentElement.clientHeight || 1080;
+    var s = Math.min(w / 1920, h / 1080) || 1;
+    st.style.left = Math.round((w - 1920 * s) / 2) + 'px';
+    st.style.top = Math.round((h - 1080 * s) / 2) + 'px';
+    st.style.transformOrigin = '0 0';
+    st.style.transform = 'scale(' + s + ')';
+  }
+  window.__fit = fit;
+  fit();
+  window.addEventListener('resize', fit);
+  window.addEventListener('load', fit);
+  setInterval(fit, 2000);
+})();
+</script>
+
 
 <script>
 {
@@ -210,8 +234,7 @@ const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function tween(ms,fn,done){if(RM){fn(1);done&&done();return}const t0=performance.now();const st=n=>{const k=Math.min(1,(n-t0)/ms),e=k<.5?2*k*k:1-(-2*k+2)**2/2;fn(e);k<1?requestAnimationFrame(st):done&&done()};requestAnimationFrame(st)}
 const PREV={};
 function countUp(el,key,to,fmt){const from=PREV[key]??to*.85;PREV[key]=to;tween(1400,e=>{el.firstChild.nodeValue=fmt(from+(to-from)*e)})}
-function fit(){$('stage').style.transform=`translate(-50%,-50%) scale(${Math.min(innerWidth/1920,innerHeight/1080)})`}
-addEventListener('resize',fit);fit();
+/* η κλιμάκωση γίνεται από το script κάτω από το #stage */
 
 // Sunrise in Athens (NOAA approximation, ±2 min)
 function sunrise(){const d=new Date(),n=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5),lat=37.98*Math.PI/180,lon=23.73;

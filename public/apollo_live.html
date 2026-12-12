@@ -15,7 +15,7 @@
 html,body{margin:0;height:100%;background:#07121f;overflow:hidden}
 body{color:var(--ink);font:20px/1.35 "Commissioner Variable",system-ui,sans-serif;font-variant-numeric:tabular-nums}
 #wrap{position:fixed;inset:0;overflow:hidden}
-#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;background:radial-gradient(1200px 900px at 20% 40%,#16375e,var(--bg));transform-origin:center;position:relative;overflow:hidden;display:grid;grid-template-columns:780px minmax(0,1fr);grid-template-rows:96px minmax(0,1fr) 66px}
+#stage{position:absolute;left:0;top:0;transform-origin:0 0;width:1920px;height:1080px;background:radial-gradient(1200px 900px at 20% 40%,#16375e,var(--bg));transform-origin:center;position:relative;overflow:hidden;display:grid;grid-template-columns:780px minmax(0,1fr);grid-template-rows:96px minmax(0,1fr) 66px}
 h1,h2,.big,.clock{margin:0}
 header{grid-column:1/3;display:flex;align-items:center;gap:22px;padding:0 44px;border-bottom:1px solid var(--line)}
 .live{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:20px;background:var(--orange);padding:5px 14px;border-radius:6px}
@@ -97,6 +97,30 @@ footer .src{font-size:16px;opacity:.85}
     <div class="bms-h"><b>EEL V6-Pro</b><span id="bmsSub">LiFePO4 · 16S · JK BMS</span></div>
     <div class="bms-g">
       <div><div class="l">SOC</div><div class="v" id="bSoc">–</div></div>
+<script>
+/* Κλιμάκωση 1920x1080 σε οποιοδήποτε παράθυρο. Ξεχωριστό, απλό script ώστε να δουλεύει και σε
+   ενσωματωμένους browsers (XSplit, OBS). ?fit=none = σταθερά 1920x1080 πάνω-αριστερά, χωρίς κλιμάκωση. */
+(function () {
+  var st = document.getElementById('stage');
+  var none = /(?:^|[?&])fit=none\b/.test(location.search);
+  function fit() {
+    if (none) { st.style.left = '0'; st.style.top = '0'; st.style.transform = 'none'; document.body.style.overflow = 'auto'; return; }
+    var w = window.innerWidth || document.documentElement.clientWidth || 1920;
+    var h = window.innerHeight || document.documentElement.clientHeight || 1080;
+    var s = Math.min(w / 1920, h / 1080) || 1;
+    st.style.left = Math.round((w - 1920 * s) / 2) + 'px';
+    st.style.top = Math.round((h - 1080 * s) / 2) + 'px';
+    st.style.transformOrigin = '0 0';
+    st.style.transform = 'scale(' + s + ')';
+  }
+  window.__fit = fit;
+  fit();
+  window.addEventListener('resize', fit);
+  window.addEventListener('load', fit);
+  setInterval(fit, 2000);
+})();
+</script>
+
       <div><div class="l" data-t="bV">Τάση</div><div class="v" id="bV">–</div></div>
       <div><div class="l" data-t="bA">Ρεύμα</div><div class="v" id="bA">–</div></div>
       <div><div class="l" data-t="bP">Ισχύς</div><div class="v" id="bP">–</div></div>
@@ -176,8 +200,7 @@ $('title').textContent = T('title');
 document.querySelectorAll('[data-t]').forEach(function (e) { e.textContent = T(e.getAttribute('data-t')); });
 
 /* ---------- κλίμακα 16:9 ---------- */
-function fit() { $('stage').style.transform = 'translate(-50%,-50%) scale(' + Math.min(innerWidth / 1920, innerHeight / 1080) + ')'; }
-addEventListener('resize', fit); fit();
+/* η κλιμάκωση γίνεται από το script κάτω από το #stage */
 var hm = function (d) { return d.toLocaleTimeString(EN ? 'en-GB' : 'el-GR', { hour: '2-digit', minute: '2-digit', hour12: false }); };
 function clock() {
   var d = new Date();
