@@ -5,6 +5,7 @@ import { langPaths, toLang, url } from '../../../i18n';
 import panels from '../../../data/panels.json';
 import '../../../styles/tools.css';
 import ToolDisclaimer from '../../../components/ToolDisclaimer.astro';
+import PartnerBanner from '../../../components/PartnerBanner.astro';
 
 export const getStaticPaths = langPaths;
 const lang = toLang(Astro.params.lang);
@@ -53,7 +54,7 @@ const S = {
         <label>{L('Συντ. Voc', 'Voc coeff.')} <span class="unit">(%/°C)</span><input id="bvoc" type="number" step="0.01" /></label>
         <label>{L('Συντ. Pmax', 'Pmax coeff.')} <span class="unit">(%/°C)</span><input id="gpmax" type="number" step="0.01" /></label>
       </div>
-      <label style="margin-top:12px">{L('Όνομα δικού μου πάνελ', 'Name of my panel')} <span class="unit">({L('προαιρετικά', 'optional')})</span><input id="pname" type="text" maxlength="60" placeholder={L('π.χ. η μάρκα και το μοντέλο', 'e.g. brand and model')} /></label>
+      <label style="margin-top:12px">{L('Εμπορική ονομασία', 'Trade name')} <span class="unit">({L('προαιρετικά', 'optional')})</span><input id="pname" type="text" maxlength="60" placeholder={L('π.χ. η μάρκα και το μοντέλο', 'e.g. brand and model')} /></label>
       <p class="tl-note">{L('Οι τιμές είναι από τα datasheets των κατασκευαστών (STC). Για δικό σας πάνελ, γράψτε τις τιμές από το datasheet του: αποθηκεύεται ως «Δικό μου πάνελ» και εμφανίζεται και στον σχεδιασμό συστήματος.', 'Values come from the manufacturers’ datasheets (STC). For your own panel, type the values from its datasheet: it is saved as “My own panel” and also appears in the system design.')}</p>
 
       <div class="card-title" style="margin-top:22px"><svg class="title-icon" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>{L('2 · Διάταξη και μπαταρία', '2 · Layout and battery')}</div>
@@ -94,6 +95,7 @@ const S = {
   </div>
 
   <ToolDisclaimer lang={lang} materials />
+  <PartnerBanner lang={lang} />
 
   <script is:inline src="/js/pv-tools.js"></script>
   <script is:inline define:vars={{ S, panels }}>
@@ -121,7 +123,8 @@ const S = {
         $('rIch').innerHTML = nf(a.power / (vb * 1.15), 0) + '<small>A</small>';
         if (best) {
           $('rBest').textContent = 'SmartSolar MPPT ' + best.model.m;
-          $('rBestS').textContent = (best.status === 'ok' ? S.ok : S.warn) + ' · ' + nf(best.nominal) + ' W @ ' + vb + ' V';
+          var mxW = best.nominal * 1.3;
+          $('rBestS').textContent = (best.status === 'ok' ? S.ok : S.warn) + ' · ' + nf(best.nominal) + ' W @ ' + vb + ' V, Max ' + nf(mxW) + ' W @ ' + vb + ' V (' + nf(a.power / mxW * 100, 1) + '%)';
           $('rBestL').innerHTML = PVT.linkHtml(PVT.mpptLinks(best.model), S.ds, S.page);
         } else { $('rBest').textContent = '–'; $('rBestS').textContent = S.none; $('rBestL').innerHTML = ''; }
         var lbl = { ok: S.ok, warn: S.warn, bad: S.bad }, ico = { ok: '✓', warn: '!', bad: '✕' };

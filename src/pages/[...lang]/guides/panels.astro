@@ -5,6 +5,7 @@ import { langPaths, toLang, url } from '../../../i18n';
 import panels from '../../../data/panels.json';
 import '../../../styles/tools.css';
 import ToolDisclaimer from '../../../components/ToolDisclaimer.astro';
+import PartnerBanner from '../../../components/PartnerBanner.astro';
 
 export const getStaticPaths = langPaths;
 const lang = toLang(Astro.params.lang);
@@ -64,6 +65,7 @@ const S = {
   </section>
 
   <ToolDisclaimer lang={lang} materials />
+  <PartnerBanner lang={lang} />
 
   <script is:inline define:vars={{ S, panels }}>
     (function () {

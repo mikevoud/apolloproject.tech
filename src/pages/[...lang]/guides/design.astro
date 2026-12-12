@@ -4,6 +4,9 @@
 import Base from '../../../layouts/Base.astro';
 import { langPaths, toLang, url } from '../../../i18n';
 import panels from '../../../data/panels.json';
+import partners from '../../../data/partners.json';
+import PartnerBanner from '../../../components/PartnerBanner.astro';
+const batteryShops = partners.map((p) => ({ name: p.name, url: p.url }));
 import '../../../styles/tools.css';
 import ToolDisclaimer from '../../../components/ToolDisclaimer.astro';
 
@@ -103,7 +106,7 @@ const FALLBACK = [80, 90, 125, 145, 165, 170, 182, 178, 150, 120, 88, 74];
         <select id="pnl">{panels.map((p) => <option value={p.id}>{p.brand} {p.model} · {p.pmax} W{p.bifacial ? ' · bifacial' : ''}</option>)}<option value="custom">{L('Δικό μου πάνελ (συμπληρώστε τα στοιχεία)', 'My own panel (fill in the values)')}</option></select>
       </label>
       <div class="tl-mine" id="mine" hidden>
-        <label>{L('Όνομα', 'Name')} <span class="unit">({L('προαιρετικά', 'optional')})</span><input id="m_name" type="text" maxlength="60" /></label>
+        <label>{L('Εμπορική ονομασία', 'Trade name')} <span class="unit">({L('προαιρετικά', 'optional')})</span><input id="m_name" type="text" maxlength="60" /></label>
         <div class="pv-row">
           <label>Pmax <span class="unit">(W)</span><input id="m_pmax" type="number" step="1" min="10" /></label>
           <label>Voc <span class="unit">(V)</span><input id="m_voc" type="number" step="0.01" min="1" /></label>
@@ -144,7 +147,7 @@ const FALLBACK = [80, 90, 125, 145, 165, 170, 182, 178, 150, 120, 88, 74];
         <div class="pv-tile"><div class="l">{L('Χειρότερος μήνας', 'Worst month')}</div><div class="v" id="rW">–</div><div class="s" id="rWs"></div></div>
         <div class="pv-tile"><div class="l">{L('Κάλυψη χειμώνα', 'Winter coverage')}</div><div class="v" id="rC">–</div><div class="s" id="rCs"></div></div>
       </div>
-      <h3 class="pv-h">{L('Παραγωγή ανά μήνα σε σχέση με την κατανάλωση', 'Monthly production vs consumption')}</h3>
+      <h3 class="pv-h">{L('Μέγιστη δυνατή παραγωγή και κατανάλωση ανά μήνα', 'Maximum possible production and consumption per month')}</h3>
       <svg id="chart" class="pv-chart" role="img" aria-label={L('Παραγωγή ανά μήνα', 'Monthly production')}></svg>
       <p class="tl-note" id="src"></p>
     </section>
@@ -153,7 +156,10 @@ const FALLBACK = [80, 90, 125, 145, 165, 170, 182, 178, 150, 120, 88, 74];
   <section class="card" style="margin-top:20px">
     <div class="card-title"><svg class="title-icon" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>{L('5 · Λίστα υλικών', '5 · Bill of materials')}</div>
     <div class="tl-wrap"><table class="tl-table tl-bom" id="bom"></table></div>
-    <p class="tl-note">{L('Τα υλικά Victron είναι αυτά που χρησιμοποιώ και στο δικό μου σύστημα. Οι διατομές βγαίνουν από τον ', 'The Victron items are the ones I use in my own system. Cable sizes come from the ')}<a href={url(lang, '/guides/cables/')}>{L('υπολογιστή καλωδίων', 'cable calculator')}</a>{L(' (πτώση τάσης 1% DC, 2% φωτοβολταϊκά, 3% AC). Πριν από την αγορά επιβεβαιώστε με τον ', ' (1% DC, 2% PV, 3% AC voltage drop). Before buying, confirm with the ')}<a href="https://www.victronenergy.com/mppt-calculator" target="_blank" rel="noopener">{L('υπολογιστή MPPT της Victron', 'Victron MPPT calculator')}</a>{L(' και με ηλεκτρολόγο.', ' and an electrician.')}</p>
+    <p class="tl-note">{L('Τα υλικά Victron είναι αυτά που χρησιμοποιώ και στο δικό μου σύστημα.', 'The Victron items are the ones I use in my own system.')}</p>
+    <p class="tl-note">{L('Οι διατομές για πάνελ και MPPT βγαίνουν από τον ', 'Cable sizes for panels and MPPT come from the ')}<a href={url(lang, '/guides/cables/')}>{L('υπολογιστή καλωδίων', 'cable calculator')}</a>{L(' (πτώση τάσης 1% DC, 2% φωτοβολταϊκά).', ' (1% DC, 2% PV voltage drop).')}</p>
+    <p class="tl-note">{L('Οι διατομές και οι ασφάλειες του inverter (μπαταρία και AC) είναι οι συνιστώμενες από το εγχειρίδιο της Victron, γιατί ο inverter δέχεται και αιχμές ισχύος· για καλώδιο μπαταρίας 5–10 m η Victron ζητά μεγαλύτερη διατομή.', 'Inverter cable sizes and fuses (battery and AC) are the ones recommended in the Victron manual, because the inverter also takes power peaks; for a 5–10 m battery cable Victron asks for a larger size.')}</p>
+    <p class="tl-note">{L('Πριν από την αγορά επιβεβαιώστε με τον ', 'Before buying, confirm with the ')}<a href="https://www.victronenergy.com/mppt-calculator" target="_blank" rel="noopener">{L('υπολογιστή MPPT της Victron', 'Victron MPPT calculator')}</a>{L(' και με ηλεκτρολόγο.', ' and an electrician.')}</p>
   </section>
 
   <section class="card" style="margin-top:20px">
@@ -162,9 +168,10 @@ const FALLBACK = [80, 90, 125, 145, 165, 170, 182, 178, 150, 120, 88, 74];
   </section>
 
   <ToolDisclaimer lang={lang} materials />
+  <PartnerBanner lang={lang} />
 
   <script is:inline src="/js/pv-tools.js"></script>
-  <script is:inline define:vars={{ S, panels, cities, FALLBACK }}>
+  <script is:inline define:vars={{ S, panels, cities, FALLBACK, batteryShops }}>
     (function () {
       var $ = function (id) { return document.getElementById(id); };
       var nf = function (v, d) { return Number(v).toLocaleString(S.locale, { maximumFractionDigits: d || 0, minimumFractionDigits: d || 0 }); };
@@ -231,18 +238,19 @@ const FALLBACK = [80, 90, 125, 145, 165, 170, 182, 178, 150, 120, 88, 74];
         var arr = pl.layout.arr;
         var cPV = PVT.cableSize({ kind: 'dc', v: arr.vmpHot, i: arr.isc / pl.layout.parallel, len: +$('lpv').value, drop: 2 });
         var cBat = PVT.cableSize({ kind: 'dc', v: vb, i: mp.i, len: 2, drop: 1 });
-        var iInv = inv ? inv.w / (vb * 0.9) : peak / (vb * 0.9);
-        var cInv = PVT.cableSize({ kind: 'dc', v: vb, i: iInv, len: 2, drop: 1 });
-        var cAc = PVT.cableSize({ kind: 'ac1', v: 230, i: (inv ? inv.w : peak) / 230, len: +$('lac').value, drop: 3 });
+        // Inverter: διατομές/ασφάλειες κατά τον κατασκευαστή (δέχεται και αιχμές), όχι από υπολογισμό
+        var cInv = inv ? { txt: inv.dcMm + ' mm²', fuse: inv.dcFuse, txt10: inv.dcMm10 + ' mm²' } : { txt: '–', fuse: null };
+        var cAc = inv ? { txt: (PVT.AC_MM[inv.acA] || 10) + ' mm²', fuse: inv.acA } : { txt: '–', fuse: null };
 
         $('rPV').innerHTML = nf(kwpReal, 2) + '<small>kWp</small>';
         $('rPVs').textContent = nTot + ' × ' + p.brand + ' ' + p.pmax + ' W · ' + pl.groups + ' × (' + pl.layout.series + ' ' + S.bom.series + ' × ' + pl.layout.parallel + ')';
         $('rM').textContent = pl.groups + ' × SmartSolar ' + mp.m;
-        $('rMs').innerHTML = vb + ' V · Voc ' + nf(arr.vocCold, 0) + ' / ' + mp.voc + ' V<br>' + PVT.linkHtml(PVT.mpptLinks(mp), S.bom.ds, S.bom.page);
+        var pk = pl.layout.pick, mx = pk.nominal * 1.3;
+        $('rMs').innerHTML = vb + ' V · Voc ' + nf(arr.vocCold, 0) + ' / ' + mp.voc + ' V<br>' + nf(pk.nominal) + ' W @ ' + vb + ' V, Max ' + nf(mx) + ' W @ ' + vb + ' V (' + nf(arr.power / mx * 100, 1) + '%)<br>' + PVT.linkHtml(PVT.mpptLinks(mp), S.bom.ds, S.bom.page);
         $('rB').innerHTML = nf(bat.packs * bat.packKwh, 1) + '<small>kWh</small>';
         $('rBs').textContent = bat.packs + ' × ' + nf(bat.packKwh, 1) + ' kWh (' + vb + ' V ' + $('cell').value + ' Ah) · ' + nf(kwh, 1) + ' kWh/' + (S.locale === 'el-GR' ? 'ημ. ' : 'day ') + S.bom.idle;
         $('rI').textContent = inv ? inv.m : '–';
-        $('rIs').innerHTML = inv ? nf(inv.w) + ' W · ' + (S.locale === 'el-GR' ? 'ιδιοκατανάλωση ' : 'self-use ') + inv.idle + ' W<br>' + PVT.linkHtml(PVT.invLinks(), S.bom.ds, S.bom.page) : '';
+        $('rIs').innerHTML = inv ? nf(inv.w) + ' W · ' + (S.locale === 'el-GR' ? 'ιδιοκατανάλωση ' : 'self-use ') + inv.idle + ' W<br>' + PVT.linkHtml(PVT.invLinks(inv), S.bom.ds, S.bom.page) : '';
         $('rY').innerHTML = nf(year * kwpReal) + '<small>kWh</small>';
         $('rYs').textContent = nf(year * kwpReal / 365, 1) + ' kWh/' + (S.locale === 'el-GR' ? 'ημέρα' : 'day');
         $('rW').innerHTML = nf(worst * kwpReal, 1) + '<small>kWh/' + (S.locale === 'el-GR' ? 'ημ.' : 'day') + '</small>';
@@ -257,18 +265,17 @@ const FALLBACK = [80, 90, 125, 145, 165, 170, 182, 178, 150, 120, 88, 74];
       }
 
       function chart(prod, cons) {
-        var svg = $('chart'), W = svg.clientWidth || 600, H = 280, p = { l: 46, r: 8, t: 18, b: 24 };
+        var svg = $('chart'), W = svg.clientWidth || 600, H = 280, p = { l: 46, r: 8, t: 22, b: 24 };
         svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
-        var mx = Math.max.apply(0, prod.concat(cons)) * 1.08 || 1, iw = W - p.l - p.r, ih = H - p.t - p.b, bw = iw / 12 * 0.62, g = '';
+        var mx = Math.max.apply(0, prod.concat(cons)) * 1.08 || 1, iw = W - p.l - p.r, ih = H - p.t - p.b, slot = iw / 12, bw = slot * 0.4, g = '';
         for (var k = 0; k <= 4; k++) { var y = p.t + ih - ih * k / 4; g += '<line x1="' + p.l + '" x2="' + (W - p.r) + '" y1="' + y + '" y2="' + y + '" class="gl"/><text x="' + (p.l - 6) + '" y="' + (y + 4) + '" text-anchor="end">' + nf(mx * k / 4) + '</text>'; }
-        var line = '';
         prod.forEach(function (v, i) {
-          var X = p.l + iw / 12 * i + (iw / 12 - bw) / 2, h = v / mx * ih;
-          g += '<rect x="' + X.toFixed(1) + '" y="' + (p.t + ih - h).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="3" class="bar"><title>' + S.months[i] + ': ' + nf(v) + ' kWh</title></rect>';
-          g += '<text x="' + (X + bw / 2) + '" y="' + (H - 6) + '" text-anchor="middle">' + S.months[i] + '</text>';
-          var cx = X + bw / 2, cy = p.t + ih - cons[i] / mx * ih; line += (i ? 'L' : 'M') + cx.toFixed(1) + ' ' + cy.toFixed(1);
+          var X = p.l + slot * i + slot * 0.1, h1 = v / mx * ih, h2 = cons[i] / mx * ih;
+          g += '<rect x="' + X.toFixed(1) + '" y="' + (p.t + ih - h1).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h1.toFixed(1) + '" rx="2" fill="#ff7420"><title>' + S.months[i] + ': ' + nf(v) + ' kWh</title></rect>';
+          g += '<rect x="' + (X + bw).toFixed(1) + '" y="' + (p.t + ih - h2).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h2.toFixed(1) + '" rx="2" fill="#235a99"><title>' + S.months[i] + ': ' + nf(cons[i]) + ' kWh</title></rect>';
+          g += '<text x="' + (X + bw) + '" y="' + (H - 6) + '" text-anchor="middle">' + S.months[i] + '</text>';
         });
-        g += '<path d="' + line + '" fill="none" stroke="#235a99" stroke-width="2.5" stroke-dasharray="6 4"/><text x="' + p.l + '" y="12" class="unit">kWh · <tspan fill="#ff7420">■</tspan> ' + (S.locale === 'el-GR' ? 'παραγωγή' : 'production') + ' <tspan fill="#235a99">– –</tspan> ' + (S.locale === 'el-GR' ? 'κατανάλωση' : 'consumption') + '</text>';
+        g += '<text x="' + p.l + '" y="12" class="unit">kWh · <tspan fill="#ff7420">■</tspan> ' + (S.locale === 'el-GR' ? 'μέγιστη δυνατή παραγωγή' : 'maximum possible production') + '  <tspan fill="#235a99">■</tspan> ' + (S.locale === 'el-GR' ? 'κατανάλωση' : 'consumption') + '</text>';
         svg.innerHTML = g;
       }
 
@@ -277,13 +284,13 @@ const FALLBACK = [80, 90, 125, 145, 165, 170, 182, 178, 150, 120, 88, 74];
         var B = S.bom, lpv = +$('lpv').value, lac = +$('lac').value, strings = pl.groups * pl.layout.parallel, el = S.locale === 'el-GR';
         var pname = (p.brand + ' ' + (p.model || '')).trim();
         var rows = [
-          [B.panel, pname, nTot, pl.groups + ' × ' + pl.per + ' ' + B.perMppt + ' (' + pl.layout.series + ' ' + B.series + ' × ' + pl.layout.parallel + ' ' + B.strings + ')'],
+          [B.panel, pname + (p.datasheet ? ' <span class="tl-links"><a href="' + p.datasheet + '" target="_blank" rel="noopener">Datasheet ↗</a></span>' : ''), nTot, pl.groups + ' × ' + pl.per + ' ' + B.perMppt + ' (' + pl.layout.series + ' ' + B.series + ' × ' + pl.layout.parallel + ' ' + B.strings + ')'],
           [B.mount, el ? 'Αλουμίνιο / ανοξείδωτα' : 'Aluminium / stainless', 1, B.mountN + ' ' + nTot + ' ' + B.panelsW],
           [B.mppt, 'Victron SmartSolar MPPT ' + mp.m + ' ' + PVT.linkHtml(PVT.mpptLinks(mp), B.ds, B.page), pl.groups, mp.voc + ' V / ' + mp.i + ' A'],
-          [B.bat, vb + ' V ' + $('cell').value + ' Ah', bat.packs, nf(bat.packKwh, 1) + ' kWh ' + (el ? 'η καθεμία' : 'each')],
-          [B.inv, inv ? 'Victron ' + inv.m + ' ' + PVT.linkHtml(PVT.invLinks(), B.ds, B.page) : '–', 1, inv ? nf(inv.w) + ' W' : ''],
-          [B.gx, 'Victron Cerbo GX', 1, ''],
-          [B.shunt, 'Victron SmartShunt 500 A', 1, ''],
+          [B.bat, vb + ' V ' + $('cell').value + ' Ah<br><span class="tl-links">' + batteryShops.map(function (b) { return '<a href="' + b.url + '" target="_blank" rel="sponsored noopener">' + b.name + ' ↗</a>'; }).join(' · ') + '</span>', bat.packs, nf(bat.packKwh, 1) + ' kWh ' + (el ? 'η καθεμία' : 'each')],
+          [B.inv, inv ? 'Victron ' + inv.m + ' ' + PVT.linkHtml(PVT.invLinks(inv), B.ds, B.page) : '–', 1, inv ? nf(inv.w) + ' W' : ''],
+          [B.gx, 'Victron Cerbo GX <span class="tl-links"><a href="' + PVT.LINKS.cerbo + '" target="_blank" rel="noopener">' + B.page + ' ↗</a></span>', 1, ''],
+          [B.shunt, 'Victron SmartShunt 500 A', 1, el ? 'προαιρετικό' : 'optional'],
           [B.lynx, 'Victron Lynx Distributor', 1, ''],
         ];
         if (strings > 2) rows.push([B.dcBoard, strings + ' strings', 1, B.dcBoardN]);
@@ -291,8 +298,8 @@ const FALLBACK = [80, 90, 125, 145, 165, 170, 182, 178, 150, 120, 88, 74];
         rows.push([B.acBoard, el ? 'Με διακόπτη μεταγωγής' : 'With changeover switch', 1, B.acBoardN]);
         rows.push([B.cPV, mm(cPV), nf(lpv * 2 * strings) + ' ' + B.meters, el ? 'κόκκινο + μαύρο' : 'red + black']);
         rows.push([B.cBat, mm(cBat), nf(4 * pl.groups) + ' ' + B.meters, B.fuse + ' ' + (cBat.fuse || '–') + ' A ' + B.per]);
-        rows.push([B.cInv, mm(cInv), '4 ' + B.meters, B.fuse + ' ' + (cInv.fuse || '–') + ' A']);
-        rows.push([B.cAc, mm(cAc) + ' (3 ' + (el ? 'αγωγοί' : 'cores') + ')', nf(lac) + ' ' + B.meters, (el ? 'ασφαλειοδιακόπτης ' : 'breaker ') + (cAc.fuse || '–') + ' A']);
+        rows.push([B.cInv, cInv.txt, '4 ' + B.meters, B.fuse + ' ' + (cInv.fuse || '–') + ' A<br>' + (el ? 'κατά Victron, 0–5 m (για 5–10 m: ' : 'per Victron, 0–5 m (for 5–10 m: ') + (cInv.txt10 || '–') + ')']);
+        rows.push([B.cAc, cAc.txt + ' (3 ' + (el ? 'αγωγοί' : 'cores') + ')', nf(lac) + ' ' + B.meters, (el ? 'ασφαλειοδιακόπτης ' : 'breaker ') + (cAc.fuse || '–') + ' A<br>' + (el ? 'κατά τον διακόπτη μεταφοράς του inverter' : 'per the inverter transfer switch')]);
         $('bom').innerHTML = '<thead><tr><th>' + B.item + '</th><th>' + (el ? 'Προτεινόμενο' : 'Suggested') + '</th><th class="n">' + B.qty + '</th><th>' + B.note + '</th></tr></thead><tbody>'
           + rows.map(function (r) { return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td><td class="n">' + r[2] + '</td><td class="tl-why">' + r[3] + '</td></tr>'; }).join('') + '</tbody>';
       }
@@ -342,10 +349,10 @@ const FALLBACK = [80, 90, 125, 145, 165, 170, 182, 178, 150, 120, 88, 74];
         g += box(xM, yMid - 35, wM, 70, (pl.groups > 1 ? pl.groups + ' × ' : '') + 'MPPT ' + mp.m, 'SmartSolar');
         var yBus = 230;
         g += wire('M460 ' + (yMid + 35) + 'V' + yBus, org, mm(cBat), 500, (yMid + 35 + yBus) / 2);
-        g += '<rect x="300" y="' + yBus + '" width="400" height="16" rx="5" fill="' + org + '"/>' + txt(560, yBus + 36, Sx.bus + ' ' + vb + ' V · Lynx + SmartShunt', { w: 700 });
+        g += '<rect x="300" y="' + yBus + '" width="400" height="16" rx="5" fill="' + org + '"/>' + txt(560, yBus + 36, Sx.bus + ' ' + vb + ' V · Lynx (SmartShunt ' + (el ? 'προαιρετικό' : 'optional') + ')', { w: 700 });
         g += wire('M460 ' + (yBus + 16) + 'V320', org, '', 0, 0);
         g += box(380, 320, 160, 76, Sx.bat, nf(bat.packs * bat.packKwh, 1) + ' kWh · ' + vb + ' V', '#16375e');
-        g += wire('M690 ' + yBus + 'V' + (yMid + 35), org, mm(cInv), 730, (yMid + 35 + yBus) / 2);
+        g += wire('M690 ' + yBus + 'V' + (yMid + 35), org, cInv.txt, 730, (yMid + 35 + yBus) / 2);
         g += box(600, yMid - 35, 170, 70, inv ? inv.m : 'Inverter', inv ? nf(inv.w) + ' W' : '');
         g += box(600, 326, 160, 56, 'Cerbo GX', 'VRM', sky);
         g += '<path d="M680 326 V' + (yBus + 40) + ' M540 354 H600" stroke="' + sky + '" stroke-width="2.5" stroke-dasharray="4 4"/>';
@@ -354,7 +361,7 @@ const FALLBACK = [80, 90, 125, 145, 165, 170, 182, 178, 150, 120, 88, 74];
         g += box(830, yA, 150, 90, Sx.ac, Sx.acs, grey);
         g += wire('M770 ' + (yMid - 14) + 'H830', grey, 'AC out', 800, yMid - 20);
         g += wire('M830 ' + (yMid + 16) + 'H770', grey, 'AC in', 800, yMid + 32, true);
-        g += wire('M905 ' + (yA + 90) + 'V' + 200, grey, mm(cAc), 940, yA + 90 + (200 - yA - 90) / 2 + 4);
+        g += wire('M905 ' + (yA + 90) + 'V' + 200, grey, cAc.txt, 940, yA + 90 + (200 - yA - 90) / 2 + 4);
         g += box(830, 200, 150, 56, Sx.loads, '230 V AC', sky);
         g += box(830, 300, 150, 56, Sx.grid, $('type').value === 'off' ? (el ? 'προαιρετικά' : 'optional') : 'AC in', grey);
         g +=  '<path d="M980 328 H994 V' + (yA + 70) + ' H980" fill="none" stroke="' + grey + '" stroke-width="3" stroke-dasharray="6 5"/>';

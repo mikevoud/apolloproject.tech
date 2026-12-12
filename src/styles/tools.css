@@ -80,10 +80,18 @@
 #tbl.cmp td.n, #tbl.cmp th.n { white-space: normal; min-width: 110px; }
 .tl-disclaimer { margin: 24px 0 0; padding: 14px 18px; border: 1px dashed var(--border-color); border-left: 4px solid var(--victron-orange); border-radius: 10px; font-size: 0.82rem; color: var(--muted); background: color-mix(in srgb, var(--card-bg) 50%, transparent); }
 .tl-disclaimer b { color: var(--text-color); }
-.tl-disclaimer p { margin: 6px 0 0; }
+.tl-disclaimer p { margin: 4px 0 0; }
 .tl-links { font-size: 0.82rem; font-weight: 600; white-space: nowrap; }
 .tl-links a { color: var(--victron-blue); }
 .tl-table tr.faint td { opacity: 0.45; }
 .tl-mine { margin-top: 12px; padding: 12px; border: 1.5px dashed var(--victron-orange); border-radius: 10px; }
 .tl-mine[hidden] { display: none; }
 .pv-tile .tl-links { white-space: normal; display: inline-block; margin-top: 3px; }
+.tl-form .pv-row { align-items: end; }
+.pb-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.pb-free { color: var(--victron-blue); font-size: 2.6rem; font-weight: 800; line-height: 1.2; }
+.tl-form input:disabled { opacity: 0.55; }
+.tl-form .pv-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pb-row { flex-wrap: nowrap; }
+.pv-tile.big .pb-free { font-size: clamp(1.3rem, 2.1vw, 2.4rem); white-space: nowrap; text-align: right; }
+@media (max-width: 520px) { .pb-row { flex-wrap: wrap; } }

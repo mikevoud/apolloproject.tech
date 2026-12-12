@@ -4,6 +4,7 @@ import Base from '../../../layouts/Base.astro';
 import { langPaths, toLang, url } from '../../../i18n';
 import '../../../styles/tools.css';
 import ToolDisclaimer from '../../../components/ToolDisclaimer.astro';
+import PartnerBanner from '../../../components/PartnerBanner.astro';
 
 export const getStaticPaths = langPaths;
 const lang = toLang(Astro.params.lang);
@@ -79,6 +80,7 @@ const S = {
   </div>
 
   <ToolDisclaimer lang={lang} materials />
+  <PartnerBanner lang={lang} />
 
   <script is:inline src="/js/pv-tools.js"></script>
   <script is:inline define:vars={{ S }}>
@@ -112,7 +114,7 @@ const S = {
         $('rKs').textContent = nf(b.ah) + ' Ah @ ' + v + ' V';
         $('rM').innerHTML = b.packs + '<small>× ' + nf(b.packKwh, 1) + ' kWh</small>';
         $('rP').innerHTML = nf(peak) + '<small>W</small>';
-        $('rI').textContent = inv ? inv.m : '–'; $('rIl').innerHTML = inv ? PVT.linkHtml(PVT.invLinks(), S.ds, S.page) : '';
+        $('rI').textContent = inv ? inv.m : '–'; $('rIl').innerHTML = inv ? PVT.linkHtml(PVT.invLinks(inv), S.ds, S.page) : '';
         $('rSc').innerHTML = inv ? inv.idle + '<small>W</small>' : '–';
         $('rScs').textContent = inv ? nf(idleKwh, 2) + ' ' + S.perDay + (S.locale === 'el-GR' ? ' · περιλαμβάνεται' : ' · included') : '';
         var pvW = kwhDay * 1000 / 3.0 / 0.8; $('rPV').innerHTML = nf(pvW / 1000, 1) + '<small>kWp</small>';

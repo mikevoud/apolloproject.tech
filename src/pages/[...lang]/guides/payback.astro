@@ -4,6 +4,7 @@ import Base from '../../../layouts/Base.astro';
 import { langPaths, toLang, url } from '../../../i18n';
 import '../../../styles/tools.css';
 import ToolDisclaimer from '../../../components/ToolDisclaimer.astro';
+import PartnerBanner from '../../../components/PartnerBanner.astro';
 
 export const getStaticPaths = langPaths;
 const lang = toLang(Astro.params.lang);
@@ -22,6 +23,11 @@ const S = {
   <div class="pv-grid" style="margin-top:28px">
     <section class="card accent tl-form">
       <div class="card-title"><svg class="title-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15 9.5a3 3 0 0 0-5.6 1.5c0 3.5 5.6 1.5 5.6 4.5a3 3 0 0 1-5.6 1M12 6v1.5M12 16.5V18"/></svg>{L('1 · Σύστημα και κόστος', '1 · System and cost')}</div>
+      <div class="pv-row">
+        <label>{L('Τύπος συστήματος', 'System type')}
+          <select id="type"><option value="grid">{L('Συνδεδεμένο στο δίκτυο', 'Grid-connected')}</option><option value="off">{L('Αυτόνομο (χωρίς δίκτυο)', 'Off-grid')}</option></select>
+        </label>
+      </div>
       <div class="pv-row">
         <label>{L('Κόστος εγκατάστασης', 'Installed cost')} <span class="unit">(€)</span><input id="cost" type="number" step="100" min="0" value="6000" /></label>
         <label>{L('Ισχύς', 'Power')} <span class="unit">(kWp)</span><input id="kwp" type="number" step="0.1" min="0.1" value="5" /></label>
@@ -43,15 +49,15 @@ const S = {
       <div class="pv-row">
         <label>{L('Αντικατάσταση inverter/μπαταρίας στο έτος', 'Inverter/battery replacement in year')}<input id="ry" type="number" step="1" min="0" max="30" value="12" /></label>
         <label>{L('Κόστος αντικατάστασης', 'Replacement cost')} <span class="unit">(€)</span><input id="rc" type="number" step="100" min="0" value="3000" /></label>
-        <label>{L('Περίοδος', 'Period')} <span class="unit">({L('έτη', 'years')})</span><input id="yrs" type="number" step="1" min="5" max="35" value="25" /></label>
+        <label>{L('Περίοδος', 'Period')} <span class="unit">({L('έτη', 'years')})</span><input id="yrs" type="number" step="1" min="5" max="35" value="10" /></label>
       </div>
-      <p class="tl-note">{L('Αυτόνομο σύστημα χωρίς σύνδεση στο δίκτυο: βάλτε ιδιοκατανάλωση 100% και ως τιμή ρεύματος ό,τι θα πληρώνατε (ή το κόστος γεννήτριας).', 'Off-grid system: set self-consumption to 100% and use what you would otherwise pay (or the generator cost) as the price.')}</p>
+      <p class="tl-note">{L('Στο αυτόνομο σύστημα η ιδιοκατανάλωση είναι 100% και δεν υπάρχει πλεόνασμα προς το δίκτυο· ως τιμή ρεύματος βάλτε ό,τι θα πληρώνατε (ή το κόστος γεννήτριας).', 'For an off-grid system self-consumption is 100% and there is no surplus to the grid; as the price use what you would otherwise pay (or the generator cost).')}</p>
     </section>
 
     <section class="card pv-out" aria-live="polite">
       <div class="card-title"><svg class="title-icon" viewBox="0 0 24 24"><path d="M3 21V12h5v9M8 21V8h5v13M13 21v-7h5v7M2 21h20"/></svg>{L('3 · Αποτελέσματα', '3 · Results')}</div>
       <div class="pv-tiles">
-        <div class="pv-tile big"><div class="l">{L('Απόσβεση', 'Payback')}</div><div class="v" id="rPb">–</div><div class="s" id="rPbs">&nbsp;</div></div>
+        <div class="pv-tile big"><div class="l">{L('Απόσβεση', 'Payback')}</div><div class="v pb-row"><span id="rPb">–</span><span id="rFree" class="pb-free" hidden>{L('Ενεργειακή Ελευθερία !!!', 'Energy Freedom !!!')}</span></div><div class="s" id="rPbs">&nbsp;</div></div>
         <div class="pv-tile"><div class="l">{L('Παραγωγή 1ου έτους', 'Year-1 production')}</div><div class="v" id="rE">–</div></div>
         <div class="pv-tile save"><div class="l">{L('Όφελος 1ου έτους', 'Year-1 benefit')}</div><div class="v" id="rS">–</div></div>
         <div class="pv-tile"><div class="l">{L('Κόστος ανά kWp', 'Cost per kWp')}</div><div class="v" id="rC">–</div></div>
@@ -66,13 +72,14 @@ const S = {
   </div>
 
   <ToolDisclaimer lang={lang} />
+  <PartnerBanner lang={lang} />
 
   <script is:inline src="/js/pv-tools.js"></script>
   <script is:inline define:vars={{ S }}>
     (function () {
       var $ = function (id) { return document.getElementById(id); };
       var nf = function (v, d) { return Number(v).toLocaleString(S.locale, { maximumFractionDigits: d || 0, minimumFractionDigits: d || 0 }); };
-      var KEY = 'apollo_payback_v2', ATH = 1550, own = false, F = ['cost', 'kwp', 'yld', 'self', 'price', 'feed', 'rise', 'degr', 'maint', 'ry', 'rc', 'yrs'];
+      var KEY = 'apollo_payback_v3', ATH = 1550, own = false, F = ['type', 'cost', 'kwp', 'yld', 'self', 'price', 'feed', 'rise', 'degr', 'maint', 'ry', 'rc', 'yrs'];
       function chart(rows, cost) {
         var svg = $('chart'), W = svg.clientWidth || 600, H = 280, p = { l: 62, r: 10, t: 16, b: 26 };
         svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
@@ -89,6 +96,10 @@ const S = {
         svg.innerHTML = g;
       }
       function calc() {
+        var off = $('type').value === 'off';
+        $('self').disabled = off; $('feed').disabled = off;
+        if (off) { $('self').value = 100; $('feed').value = 0; }
+        $('rFree').hidden = !off;
         var o = {}; F.forEach(function (k) { o[k] = +$(k).value || 0; });
         var r = PVT.payback({ cost: o.cost, kwp: o.kwp, yieldKwp: o.yld / (o.kwp || 1), selfUse: o.self / 100, price: o.price, feed: o.feed, rise: o.rise, degr: o.degr, maint: o.maint, years: Math.round(o.yrs), battYear: o.ry, battCost: o.rc });
         $('rPb').innerHTML = r.payback != null ? nf(r.payback, 1) + '<small>' + S.years + '</small>' : S.never;
@@ -106,7 +117,7 @@ const S = {
       }
       var sv = null; try { sv = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
       if (sv) { F.forEach(function (k) { if (sv[k] != null) $(k).value = sv[k]; }); own = sv.own === true; }
-      F.forEach(function (k) { $(k).addEventListener('input', function () {
+      F.forEach(function (k) { $(k).addEventListener(k === 'type' ? 'change' : 'input', function () {
         if (k === 'yld') own = true;
         if (k === 'kwp' && !own) $('yld').value = Math.round(+$('kwp').value * ATH / 10) * 10;
         calc();

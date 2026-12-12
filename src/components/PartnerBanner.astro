@@ -1,0 +1,13 @@
+---
+/* Banner χορηγού (affiliate) στο κάτω μέρος της σελίδας, όπως στην αρχική. Χορηγοί: src/data/partners.json (placement "home") */
+import partners from '../data/partners.json';
+import { cld } from '../lib/cloudinary';
+import type { Lang } from '../i18n';
+interface Props { lang: Lang }
+const banner = partners.filter((p) => p.placement.includes('home'));
+---
+{banner.map((p) => (
+  <a class="card partner-banner" style="margin-top:28px" href={p.url} target="_blank" rel="sponsored noopener noreferrer">
+    <img src={cld(p.logo, { w: 920 })} alt={p.name} loading="lazy" />
+  </a>
+))}

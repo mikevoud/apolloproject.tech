@@ -115,17 +115,26 @@
   }
 
   /* ---------- Inverter/φορτιστής Victron (MultiPlus-II) ---------- */
-  /* idle: κατανάλωση χωρίς φορτίο (zero-load power, κανονική λειτουργία) από το datasheet της Victron */
+  /* Victron MultiPlus-II 230V, από τα εγχειρίδια/datasheets:
+     w: συνεχής ισχύς στους 25 °C · idle: κατανάλωση χωρίς φορτίο (W) ·
+     dcFuse / dcMm: συνιστώμενη ασφάλεια DC και διατομή καλωδίου μπαταρίας (0–5 m) · dcMm10: για 5–10 m ·
+     acA: ρεύμα διακόπτη μεταφοράς (= ασφάλεια/διατομή γραμμών AC) · ds: datasheet */
+  var DS_A = 'https://www.victronenergy.com/upload/documents/Datasheet-MultiPlus-II-inverter-charger-EN.pdf';
+  var DS_K = 'https://www.victronenergy.com/upload/documents/Datasheet-MultiPlus-II-inverter-charger-4k-4k5-6k5-EN.pdf';
   var INV = [
-    { m: 'MultiPlus-II 12/3000/120', va: 3000, w: 2400, v: 12, idle: 13 },
-    { m: 'MultiPlus-II 24/3000/70', va: 3000, w: 2400, v: 24, idle: 13 },
-    { m: 'MultiPlus-II 24/5000/120', va: 5000, w: 4000, v: 24, idle: 18 },
-    { m: 'MultiPlus-II 48/3000/35', va: 3000, w: 2400, v: 48, idle: 11 },
-    { m: 'MultiPlus-II 48/5000/70', va: 5000, w: 4000, v: 48, idle: 18 },
-    { m: 'MultiPlus-II 48/8000/110', va: 8000, w: 6400, v: 48, idle: 29 },
-    { m: 'MultiPlus-II 48/10000/140', va: 10000, w: 8000, v: 48, idle: 38 },
-    { m: 'MultiPlus-II 48/15000/200', va: 15000, w: 12000, v: 48, idle: 55 }
+    { m: 'MultiPlus-II 12/3000/120', va: 3000, w: 2400, v: 12, idle: 13, dcFuse: 400, dcMm: '2 × 50', dcMm10: '2 × 70', acA: 32, ds: DS_A },
+    { m: 'MultiPlus-II 24/3000/70', va: 3000, w: 2400, v: 24, idle: 13, dcFuse: 300, dcMm: '50', dcMm10: '95', acA: 32, ds: DS_A },
+    { m: 'MultiPlus-II 24/5000/120', va: 5000, w: 4000, v: 24, idle: 18, dcFuse: 400, dcMm: '2 × 50', dcMm10: '2 × 70', acA: 50, ds: DS_A },
+    { m: 'MultiPlus-II 48/3000/35', va: 3000, w: 2400, v: 48, idle: 11, dcFuse: 125, dcMm: '35', dcMm10: '70', acA: 32, ds: DS_A },
+    { m: 'MultiPlus-II 48/4k5/55', va: 4500, w: 4000, v: 48, idle: 20, dcFuse: 180, dcMm: '50', dcMm10: '70', acA: 32, ds: DS_K },
+    { m: 'MultiPlus-II 48/5000/70', va: 5000, w: 4000, v: 48, idle: 18, dcFuse: 200, dcMm: '70', dcMm10: '120', acA: 50, ds: DS_A },
+    { m: 'MultiPlus-II 48/6k5/100', va: 6500, w: 6000, v: 48, idle: 28, dcFuse: 250, dcMm: '70', dcMm10: '95', acA: 50, ds: DS_K },
+    { m: 'MultiPlus-II 48/8000/110', va: 8000, w: 6400, v: 48, idle: 29, dcFuse: 300, dcMm: '2 × 50', dcMm10: '2 × 70', acA: 100, ds: DS_A },
+    { m: 'MultiPlus-II 48/10000/140', va: 10000, w: 8000, v: 48, idle: 38, dcFuse: 400, dcMm: '2 × 50', dcMm10: '2 × 70', acA: 100, ds: DS_A },
+    { m: 'MultiPlus-II 48/15000/200', va: 15000, w: 12000, v: 48, idle: 55, dcFuse: 600, dcMm: '2 × 95', dcMm10: '2 × 150', acA: 100, ds: DS_A }
   ];
+  /* Διατομή χαλκού για το ρεύμα του διακόπτη μεταφοράς (γραμμές AC in/out) */
+  var AC_MM = { 32: 6, 50: 10, 100: 25 };
 
   /* Σύνδεσμοι κατασκευαστή */
   var LINKS = {
@@ -133,11 +142,11 @@
     mpptPage150: 'https://www.victronenergy.com/solar-charge-controllers/smartsolar-150-35',
     mpptDs: 'https://www.victronenergy.com/upload/documents/Datasheet-BlueSolar-and-SmartSolar-charge-controller-overview-EN.pdf',
     mpptDs150: 'https://www.victronenergy.com/upload/documents/Datasheet-SmartSolar-charge-controller-MPPT-150-35-&-150-45-EN.pdf',
-    invDs: 'https://www.victronenergy.com/upload/documents/Datasheet-MultiPlus-II-inverter-charger-EN.pdf',
-    invPage: 'https://www.victronenergy.com/media/pg/MultiPlus-II_230V/en/technical-specifications-mp-ii-230v.html'
+    invPage: 'https://www.victronenergy.com/inverters-chargers/multiplus-ii',
+    cerbo: 'https://www.victronenergy.com/communication-centres/cerbo-gx'
   };
   function mpptLinks(m) { var x = m.m === '150/35' || m.m === '150/45'; return { page: x ? LINKS.mpptPage150 : LINKS.mpptPage, ds: x ? LINKS.mpptDs150 : LINKS.mpptDs }; }
-  function invLinks() { return { page: LINKS.invPage, ds: LINKS.invDs }; }
+  function invLinks(inv) { return { page: LINKS.invPage, ds: inv && inv.ds ? inv.ds : DS_A }; }
   /* HTML: «Datasheet ↗ · Victron ↗» */
   function linkHtml(l, dsTxt, pageTxt) {
     return '<span class="tl-links"><a href="' + l.ds + '" target="_blank" rel="noopener">' + (dsTxt || 'Datasheet') + ' ↗</a> · <a href="' + l.page + '" target="_blank" rel="noopener">' + (pageTxt || 'Victron') + ' ↗</a></span>';
@@ -170,7 +179,7 @@
     return { rows: rows, payback: pb, total: cum };
   }
 
-  W.PVT = { MPPT: MPPT, INV: INV, LINKS: LINKS, mpptLinks: mpptLinks, invLinks: invLinks, linkHtml: linkHtml, myPanel: myPanel, saveMyPanel: saveMyPanel, SIZES: SIZES, AMP: AMP, mpptNominal: mpptNominal, stringCalc: stringCalc, mpptCheck: mpptCheck,
+  W.PVT = { MPPT: MPPT, INV: INV, AC_MM: AC_MM, LINKS: LINKS, mpptLinks: mpptLinks, invLinks: invLinks, linkHtml: linkHtml, myPanel: myPanel, saveMyPanel: saveMyPanel, SIZES: SIZES, AMP: AMP, mpptNominal: mpptNominal, stringCalc: stringCalc, mpptCheck: mpptCheck,
     mpptBest: mpptBest, bestLayout: bestLayout, cableSize: cableSize, batterySize: batterySize, inverterPick: inverterPick,
     suggestVoltage: suggestVoltage, payback: payback };
 })(window);
