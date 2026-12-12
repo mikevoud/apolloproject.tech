@@ -249,6 +249,18 @@ export default async function handler(req, res) {
         peak_solar_power: Math.round(peak)
       } }, true);
     }
+    if (type === 'day') {
+      // last 24 h, 15-minute points: every series VRM returns (used for the 24 h chart)
+      const end = Math.floor(Date.now() / 1000), start = end - 24 * 3600;
+      const r = await vrm('/stats?type=venus&interval=15mins&start=' + start + '&end=' + end, token, id, 12000);
+      if (!r.ok || !r.json) return send(r.status || 502, { success: false, error: 'VRM venus stats failed', status: r.status }, false);
+      const rec = r.json.records || {};
+      const out = {};
+      Object.keys(rec).forEach(function (k) {
+        if (Array.isArray(rec[k])) out[k] = rec[k].map(function (p) { return [p[0], num(p[1])]; });
+      });
+      return send(200, { success: true, keys: Object.keys(out), records: out }, true);
+    }
     if (type === 'temps') {
       const pair = await Promise.all([vrm('/diagnostics?count=1000', token, id, 8000), vrm('/system-overview', token, id, 6000)]);
       const list = (pair[0].json && Array.isArray(pair[0].json.records)) ? pair[0].json.records : [];
