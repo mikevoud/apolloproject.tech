@@ -76,6 +76,21 @@ function normalizeLive(records) {
   if (yt !== null) out.total_solar_yield = Math.round(yt * 100) / 100;
   if (cons !== null) out.consumption = cons;
   out.grid_power = grid.length ? sum(grid) : 0;
+
+  // EEL v6-pro (JK BMS): cell voltages, ΔV and extra battery details, matched by VRM attribute code
+  const code = (c) => first(list.filter((r) => r.code === c).map(val).filter((v) => v !== null));
+  const codeStr = (c) => { const r = list.find((x) => x.code === c); return r ? String(r.formattedValue ?? r.rawValue ?? '') || null : null; };
+  const cmin = code('mcV'), cmax = code('McV');
+  if (cmin !== null) out.cell_min = cmin;
+  if (cmax !== null) out.cell_max = cmax;
+  if (cmin !== null && cmax !== null) out.cell_delta_mv = Math.round((cmax - cmin) * 1000);
+  const cminId = codeStr('mcVCId'), cmaxId = codeStr('McVCId');
+  if (cminId) out.cell_min_id = cminId;
+  if (cmaxId) out.cell_max_id = cmaxId;
+  const extra = { battery_power: 'bp', battery_capacity: 'ca', consumed_ah: 'CE', time_to_go: 'TTG', charge_cycles: 'H4',
+                  cell_temp_min: 'mcT', cell_temp_max: 'McT', cells: 'NrC' };
+  Object.keys(extra).forEach((k) => { const v = code(extra[k]); if (v !== null) out[k] = v; });
+  const bal = codeStr('B'); if (bal) out.balancing = bal;
   return out;
 }
 

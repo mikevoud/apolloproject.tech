@@ -37,7 +37,11 @@ h1{font-size:44px;font-weight:700;flex:1;line-height:1}
 .wire{fill:none;stroke:#1e3a5f;stroke-width:10;stroke-linecap:round}
 .flowl{fill:none;stroke-width:6;stroke-linecap:round;stroke-dasharray:4 16;animation:f 1s linear infinite}
 @keyframes f{to{stroke-dashoffset:-40}}
-.temps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:6px}
+.bms{margin-top:6px;background:#0f223bcc;border:1px solid var(--line);border-left:4px solid var(--batt);border-radius:6px;padding:10px 16px 12px}
+.bms-h{display:flex;align-items:baseline;gap:12px;margin-bottom:6px}.bms-h b{font-size:22px;font-weight:700}.bms-h span{font-size:15px;color:var(--mute)}
+.bms-g{display:grid;grid-template-columns:repeat(5,1fr);gap:8px 14px}
+.bms-g .l{font-size:14px;color:var(--mute)}.bms-g .v{font-size:26px;font-weight:700;line-height:1.15}.bms-g .v small{font-size:15px;color:var(--mute);font-weight:500;margin-left:3px}
+.temps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:10px}
 .tcell{background:#0f223bcc;border:1px solid var(--line);border-left:4px solid var(--sky);border-radius:6px;padding:10px 14px}
 .tcell .l{font-size:16px;color:var(--mute)}.tcell .v{font-size:32px;font-weight:700}
 #brand{position:absolute;left:40px;top:14px;display:block;padding:6px 10px;border-radius:8px;background:#07121fb3}
@@ -89,6 +93,21 @@ footer .src{font-size:16px;opacity:.85}
 <div id="left">
   <a id="brand" href="/" target="_top" rel="noopener"><img src="/logo-dark.svg" alt="apolloproject.tech" width="1135" height="301"></a>
   <svg id="flow" viewBox="0 60 740 680" preserveAspectRatio="xMidYMid meet" aria-label="Ροή ενέργειας"></svg>
+  <div class="bms">
+    <div class="bms-h"><b>EEL V6-Pro</b><span id="bmsSub">LiFePO4 · 16S · JK BMS</span></div>
+    <div class="bms-g">
+      <div><div class="l">SOC</div><div class="v" id="bSoc">–</div></div>
+      <div><div class="l" data-t="bV">Τάση</div><div class="v" id="bV">–</div></div>
+      <div><div class="l" data-t="bA">Ρεύμα</div><div class="v" id="bA">–</div></div>
+      <div><div class="l" data-t="bP">Ισχύς</div><div class="v" id="bP">–</div></div>
+      <div><div class="l">ΔV</div><div class="v" id="bDv">–</div></div>
+      <div><div class="l" data-t="bMin">Ελάχ. στοιχείο</div><div class="v" id="bMin">–</div></div>
+      <div><div class="l" data-t="bMax">Μέγ. στοιχείο</div><div class="v" id="bMax">–</div></div>
+      <div><div class="l" data-t="bT">Θερμ. στοιχείων (μέγ.)</div><div class="v" id="bT">–</div></div>
+      <div><div class="l" data-t="bTtg">Αυτονομία</div><div class="v" id="bTtg">–</div></div>
+      <div><div class="l" data-t="bBal">Εξισορρόπηση</div><div class="v" id="bBal">–</div></div>
+    </div>
+  </div>
   <div class="temps">
     <div class="tcell"><div class="l">MPPT αριστερά 150/45</div><div class="v" id="tL">--</div></div>
     <div class="tcell"><div class="l">MPPT δεξιά 150/45</div><div class="v" id="tR">--</div></div>
@@ -146,7 +165,10 @@ var TX = {
   charging: ['φορτίζει', 'charging'], discharging: ['εκφορτίζει', 'discharging'], idle: ['σε αναμονή', 'idle'],
   today: ['σήμερα', 'today'], tomorrow: ['Αύριο', 'Tomorrow'], todayC: ['Σήμερα', 'Today'], sunh: ['ώρες ήλιος', 'h sun'],
   now: ['Τώρα', 'Now'], clouds: ['νέφωση', 'clouds'], rad: ['ακτινοβολία', 'irradiance'],
-  updated: ['ενημέρωση', 'updated'], normal: ['κανονικές', 'normal']
+  updated: ['ενημέρωση', 'updated'],
+  bV: ['Τάση', 'Voltage'], bA: ['Ρεύμα', 'Current'], bP: ['Ισχύς', 'Power'], bMin: ['Ελάχ. στοιχείο', 'Min cell'], bMax: ['Μέγ. στοιχείο', 'Max cell'],
+  bT: ['Θερμ. στοιχείων (μέγ.)', 'Cell temp (max)'], bTtg: ['Αυτονομία', 'Time to go'], bBal: ['Εξισορρόπηση', 'Balancing'],
+  balOn: ['ενεργή', 'active'], balOff: ['όχι', 'off'], normal: ['κανονικές', 'normal']
 };
 var T = function (k) { return TX[k] ? TX[k][EN ? 1 : 0] : k; };
 document.title = (EN ? 'Apollo live' : 'Apollo live') + ' · apolloproject.tech';
@@ -171,7 +193,8 @@ var big = function (id, w) { var x = kw(w); $(id).innerHTML = x.v + '<small>' + 
 
 /* ---------- δεδομένα ---------- */
 var LIVE = null, STATS = null, WX = null, MODE = 'demo';
-var SAMPLE_LIVE = { soc: 78, battery_voltage: 52.9, battery_current: 21.4, solar_power: 2380, total_solar_yield: 9.4, consumption: 960, grid_power: 0, temp_left: 41.2, temp_right: 39.8, temp_multi: 47.5 };
+var SAMPLE_LIVE = { soc: 78, battery_voltage: 52.9, battery_current: 21.4, solar_power: 2380, total_solar_yield: 9.4, consumption: 960, grid_power: 0, temp_left: 41.2, temp_right: 39.8, temp_multi: 47.5,
+  cell_min: 3.312, cell_max: 3.327, cell_delta_mv: 15, cell_min_id: 'C2', cell_max_id: 'C9', battery_power: 1132, time_to_go: 34.7, cell_temp_min: 16.9, cell_temp_max: 17.2, balancing: 'Inactive', charge_cycles: 4 };
 function sampleStats() {
   var d = [], now = new Date(); now.setHours(0, 0, 0, 0);
   for (var i = 6; i >= 0; i--) { var s = 4 + Math.sin(i) * 1.5 + 2; d.push({ ts: now.getTime() / 1000 - i * 86400, solar: +s.toFixed(2), battery: +(3 + Math.cos(i) * 1.2).toFixed(2), grid: i % 3 ? 0 : 0.6 }); }
@@ -217,7 +240,7 @@ var N = { sun: [370, 150], inv: [370, 380], house: [620, 380], batt: [370, 600],
 function renderFlow(d) {
   var pv = d ? num(d.solar_power) || 0 : 0, load = d ? num(d.consumption) || 0 : 0, grid = d ? num(d.grid_power) || 0 : 0;
   var v = d ? num(d.battery_voltage) : null, a = d ? num(d.battery_current) : null, soc = d ? num(d.soc) : null;
-  var bp = v != null && a != null ? v * a : 0;
+  var bp = d && num(d.battery_power) != null ? num(d.battery_power) : (v != null && a != null ? v * a : 0);
   var g = '';
   function wire(p, q) { return '<path class="wire" d="M' + N[p][0] + ' ' + N[p][1] + ' L' + N[q][0] + ' ' + N[q][1] + '"/>'; }
   function flow(p, q, w, color) {
@@ -276,8 +299,32 @@ function render() {
   }
   var v = num(d.battery_voltage), a = num(d.battery_current);
   $('kSocD').textContent = v != null ? fmt(v, 1) + ' V · ' + (a != null ? fmt(a, 1) + ' A' : '') : '';
+  renderBms(d, v, a);
   temp('tL', d.temp_left); temp('tR', d.temp_right); temp('tM', d.temp_multi);
   $('src').textContent = 'Victron VRM · Open-Meteo · ' + T('updated') + ' ' + hm(new Date());
+}
+function renderBms(d, v, a) {
+  var u = function (x, unit) { return x + '<small>' + unit + '</small>'; };
+  var soc = num(d.soc), bp = num(d.battery_power);
+  if (bp == null && v != null && a != null) bp = v * a;
+  $('bSoc').innerHTML = soc != null ? u(fmt(soc, 0), '%') : '–';
+  $('bV').innerHTML = v != null ? u(fmt(v, 2), 'V') : '–';
+  $('bA').innerHTML = a != null ? u(fmt(a, 1), 'A') : '–';
+  $('bP').innerHTML = bp != null ? u(fmt(bp, 0), 'W') : '–';
+  var dv = num(d.cell_delta_mv), e = $('bDv');
+  e.innerHTML = dv != null ? u(fmt(dv, 0), 'mV') : '–';
+  e.style.color = dv == null ? '' : dv <= 20 ? 'var(--batt)' : dv <= 50 ? 'var(--warn)' : 'var(--bad)';
+  var cmin = num(d.cell_min), cmax = num(d.cell_max);
+  $('bMin').innerHTML = cmin != null ? u(fmt(cmin, 3), 'V' + (d.cell_min_id ? ' · ' + d.cell_min_id : '')) : '–';
+  $('bMax').innerHTML = cmax != null ? u(fmt(cmax, 3), 'V' + (d.cell_max_id ? ' · ' + d.cell_max_id : '')) : '–';
+  var t1 = num(d.cell_temp_min), t2 = num(d.cell_temp_max);
+  $('bT').innerHTML = t1 != null || t2 != null ? u(fmt(t2 != null ? t2 : t1, 1), '°C') : '–';
+  var ttg = num(d.time_to_go);
+  $('bTtg').innerHTML = ttg != null && bp != null && bp < -15 ? u(fmt(ttg, 1), EN ? 'h' : 'ώρες') : '–';
+  var bal = d.balancing ? String(d.balancing) : '';
+  $('bBal').textContent = bal ? (/inactive|^0$|off/i.test(bal) ? T('balOff') : T('balOn')) : '–';
+  var cyc = num(d.charge_cycles);
+  $('bmsSub').textContent = 'LiFePO4 · 16S · JK BMS' + (cyc != null ? ' · ' + fmt(cyc, 0) + (EN ? ' cycles' : ' κύκλοι') : '');
 }
 function renderWeek() {
   var s = STATS; if (!s) return;
