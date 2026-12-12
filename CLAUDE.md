@@ -9,6 +9,8 @@
 - **Γλώσσες:** Ελληνικά στο `/`, Αγγλικά στο `/en/`. Κάθε κείμενο είναι `{ "el": "...", "en": "..." }`.
 - **Εικόνες:** στο Cloudinary (cloud `dt0szquq`). Στα δεδομένα βάζεις το πλήρες URL ή το public id· το `cld()` (`src/lib/cloudinary.ts`) προσθέτει `f_auto,q_auto` και μέγεθος.
 - **Κατάστημα:** κρυφό. Ανάβει με `shopEnabled: true` στο `src/config/site.ts`.
+- Οι live οθόνες στο `public/` (`apollo_live.html`, `greece_energy.html`) έχουν το ίδιο στυλ: σκούρο μπλε Victron, πορτοκαλί έμφαση, 1920×1080 που κλιμακώνεται.
+- Το `package.json` έχει `"type": "module"`: οι συναρτήσεις στο `api/` γράφονται με `export default`, όχι `module.exports`.
 - Πριν από commit: `npm run build` πρέπει να περνάει.
 
 ## Πού είναι τι
@@ -23,9 +25,10 @@
 | Κείμενα μενού/κουμπιών | `src/i18n/index.ts` (`UI`) |
 | Μενού (sidebar) | `src/components/Sidebar.astro` |
 | Header με λογότυπο / footer | `src/components/Header.astro`, `Footer.astro` |
-| Στυλ | `src/styles/site.css` (νέο), `src/styles/legacy.css` (dashboard Victron), `src/styles/calculator.css` |
+| Στυλ | `src/styles/site.css` (νέο), `src/styles/legacy.css` (παλιά κοινά στυλ), `src/styles/calculator.css` |
 | Αρχική σελίδα | `src/pages/[...lang]/index.astro` |
-| Live τηλεμετρία Victron (HTML + JS) | `src/legacy/home/dashboard.html`, `src/legacy/home.js`, API: `api/vrm.js` |
+| Live οθόνη του συστήματος (16:9, VRM + καιρός) | `public/apollo_live.html` (`?lang=en` για αγγλικά), API: `api/vrm.js` |
+| Μικρογραφίες live στην αρχική | `screens` στο `src/pages/[...lang]/index.astro` |
 | Υπολογιστής σκιάσεων | `src/legacy/calculator.html`, `src/legacy/calculator.js`, `public/pv_model.js` |
 | Ενέργεια Ελλάδας live (αυτόνομη σελίδα 16:9) | `public/greece_energy.html`, API: `api/greece.js` |
 | Λογότυπα / favicon | `public/logo-dark.svg` (σκούρο φόντο), `public/logo-light.svg` (ανοιχτό), `public/logo-mark.svg`, `public/favicon.svg` |

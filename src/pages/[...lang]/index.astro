@@ -4,11 +4,8 @@ import StageCard from '../../components/StageCard.astro';
 import { getCollection } from 'astro:content';
 import { langPaths, toLang, t, tr, url } from '../../i18n';
 import { cld } from '../../lib/cloudinary';
-import { fixLinks } from '../../lib/legacy';
 import diagrams from '../../data/diagrams.json';
 import partners from '../../data/partners.json';
-import dashboardHtml from '../../legacy/home/dashboard.html?raw';
-import dashboardJs from '../../legacy/home.js?raw';
 
 export const getStaticPaths = langPaths;
 const lang = toLang(Astro.params.lang);
@@ -18,6 +15,12 @@ const poem = {
   el: ['«Η γη μας γη των άφθαρτων αερικών και ειδώλων,', 'πασίχαρος και υπέρτατος θεός μας είν’ ο Απόλλων.', 'Στα εντάφια λευκά σάβανα γειρτός ο Εσταυρωμένος', 'είν’ ολόμορφος Άδωνις ροδοπεριχυμένος.', 'Η αρχαία ψυχή ζει μέσα μας αθέλητα κρυμμένη·', 'ο Μέγας Παν δεν πέθανεν, όχι· ο Παν δεν πεθαίνει!»'],
   en: ['“Our land, a land of imperishable spirits and phantoms,', 'has Apollo as its supreme and ever-joyful god.', 'The Crucified One, reclining in white burial shrouds,', 'is the radiant Adonis, bathed in a shower of roses.', 'The ancient soul lives on within us, hidden against our will;', 'Great Pan has not died, no, Pan does not die!”'],
 };
+const screens = [
+  { href: lang === 'en' ? '/apollo_live.html?lang=en' : '/apollo_live.html', title: L('Το φωτοβολταϊκό μου', 'My solar system'),
+    text: L('Victron VRM: παραγωγή, κατανάλωση, μπαταρία, θερμοκρασίες και πρόβλεψη παραγωγής από τον καιρό.', 'Victron VRM: production, consumption, battery, temperatures and a weather-based production forecast.') },
+  { href: '/greece_energy.html', title: L('Η ενέργεια της Ελλάδας', 'Greece’s power system'),
+    text: L('ENTSO-E: κατανάλωση, μίγμα παραγωγής, εισαγωγές/εξαγωγές και κόστος της ημέρας.', 'ENTSO-E: demand, generation mix, imports/exports and the day’s cost (in Greek).') },
+];
 const banner = partners.filter((p) => p.placement.includes('home'));
 
 const features = [
@@ -53,7 +56,23 @@ const features = [
     </section>
   </div>
 
-  <Fragment set:html={fixLinks(dashboardHtml, lang)} />
+  <div class="section-head">
+    <div><div class="eyebrow"><span class="live-dot"></span>{L('Ζωντανά', 'Live')}</div><h2>{L('Κέντρο ελέγχου & τηλεμετρίας', 'Control & telemetry centre')}</h2>
+      <p>{L('Τα δεδομένα ανανεώνονται μόνα τους. Πατήστε σε μια οθόνη για να ανοίξει σε πλήρες μέγεθος.', 'Data refreshes on its own. Tap a screen to open it full size.')}</p></div>
+  </div>
+  <div class="grid grid-2 live-grid">
+    {screens.map((x) => (
+      <a class="card live-card" href={x.href} target="_blank" rel="noopener">
+        <div class="live-frame">
+          <iframe src={x.href} title={x.title} loading="lazy" tabindex="-1" aria-hidden="true"></iframe>
+        </div>
+        <div class="live-meta">
+          <div><h3>{x.title}</h3><p>{x.text}</p></div>
+          <span class="link-arrow">{L('Πλήρης οθόνη', 'Full screen')} ⤢</span>
+        </div>
+      </a>
+    ))}
+  </div>
 
   <div class="section-head">
     <div><div class="eyebrow">{L('Ξεκινήστε εδώ', 'Start here')}</div><h2>{L('Εργαλεία & οδηγοί', 'Tools & guides')}</h2></div>
@@ -98,6 +117,4 @@ const features = [
     </a>
   ))}
 
-  <script is:inline src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
-  <script is:inline set:html={dashboardJs}></script>
 </Base>

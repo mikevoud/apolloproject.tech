@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Apollo live · apolloproject.tech</title>
+<meta name="description" content="Το φωτοβολταϊκό του Apollo Project ζωντανά: παραγωγή, κατανάλωση, μπαταρία, θερμοκρασίες και πρόβλεψη παραγωγής.">
+<link rel="stylesheet" href="/fonts/commissioner.css">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+/* Ίδιο στυλ με το greece_energy.html – χρώματα Victron */
+:root{color-scheme:dark;--bg:#0a1729;--bg2:#0f223b;--line:#1e3a5f;--ink:#f1f5f9;--mute:#9fb6cc;--blue:#235a99;--sky:#38bdf8;--orange:#ff7420;
+--solar:#fbbf24;--batt:#10b981;--load:#ff7420;--grid:#a78bfa;--warn:#f97316;--bad:#ef4444}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#07121f;overflow:hidden}
+body{color:var(--ink);font:20px/1.35 "Commissioner Variable",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#wrap{position:fixed;inset:0;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;background:radial-gradient(1200px 900px at 20% 40%,#16375e,var(--bg));transform-origin:center;position:relative;overflow:hidden;display:grid;grid-template-columns:780px minmax(0,1fr);grid-template-rows:96px minmax(0,1fr) 66px}
+h1,h2,.big,.clock{margin:0}
+header{grid-column:1/3;display:flex;align-items:center;gap:22px;padding:0 44px;border-bottom:1px solid var(--line)}
+.live{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:20px;background:var(--orange);padding:5px 14px;border-radius:6px}
+.live i{width:10px;height:10px;border-radius:50%;background:#fff;animation:p 1.6s infinite}
+@keyframes p{50%{opacity:.25}}
+h1{font-size:44px;font-weight:700;flex:1;line-height:1}
+.chip{font-size:17px;padding:4px 12px;border-radius:6px;font-weight:600}
+.chip.live-ok{background:#10b98126;color:#34d399}.chip.demo{background:#ffd34d;color:#111}.chip.off{background:#ef444433;color:#fca5a5}
+.clock{font-size:50px;font-weight:700;line-height:1}
+.date{color:var(--mute);font-size:21px}
+/* αριστερά: ροή ενέργειας */
+#left{position:relative;padding:14px 10px 18px 40px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+#flow{width:100%;flex:1 1 0;min-height:0;display:block}
+#flow text{font-family:"Commissioner Variable",sans-serif;fill:var(--ink)}
+.node{fill:#0f223b;stroke:var(--line);stroke-width:2}
+.nlab{font-size:22px;font-weight:600;fill:var(--mute)!important}
+.nval{font-size:40px;font-weight:700}
+.nsub{font-size:18px;fill:var(--mute)!important}
+.wire{fill:none;stroke:#1e3a5f;stroke-width:10;stroke-linecap:round}
+.flowl{fill:none;stroke-width:6;stroke-linecap:round;stroke-dasharray:4 16;animation:f 1s linear infinite}
+@keyframes f{to{stroke-dashoffset:-40}}
+.temps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:6px}
+.tcell{background:#0f223bcc;border:1px solid var(--line);border-left:4px solid var(--sky);border-radius:6px;padding:10px 14px}
+.tcell .l{font-size:16px;color:var(--mute)}.tcell .v{font-size:32px;font-weight:700}
+#brand{position:absolute;left:40px;top:14px;display:block;padding:6px 10px;border-radius:8px;background:#07121fb3}
+#brand img{display:block;width:240px;height:auto}
+/* δεξιά */
+#right{padding:6px 44px 14px 22px;min-height:0;overflow:hidden;display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:20px}
+.kpis{display:grid;grid-template-columns:1.1fr 1fr 1fr}
+.kpi{padding:0 24px;border-left:1px solid var(--line)}.kpi:first-child{padding-left:0;border:0}
+.kpi .l{font-size:22px;color:#cfdceb;font-weight:500}
+.big{font-size:112px;font-weight:700;line-height:1;letter-spacing:-2px;margin:6px 0 4px}
+.big small{font-size:34px;font-weight:600;letter-spacing:0;margin-left:8px;color:#dde7f2}
+.kpi .d{font-size:19px;color:var(--mute)}
+.socbar{height:12px;border-radius:6px;background:#1e3a5f;overflow:hidden;margin-top:8px}.socbar b{display:block;height:100%;width:0;border-radius:6px;background:var(--batt);transition:width 1s}
+h2{font-size:24px;font-weight:600;display:flex;align-items:baseline;gap:14px}
+h2 span{font-weight:400;font-size:16px;color:var(--mute)}
+.today{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.tile{background:#0f223bcc;border:1px solid var(--line);border-top:4px solid var(--blue);border-radius:6px;padding:12px 16px}
+.tile .l{font-size:16px;color:var(--mute)}.tile .v{font-size:38px;font-weight:700;line-height:1.15}.tile .s{font-size:15px;color:var(--mute)}
+.bottom{display:grid;grid-template-columns:minmax(0,1fr) 520px;gap:36px;min-height:0}
+.panel{display:flex;flex-direction:column;min-height:0}
+svg.ch{flex:1;width:100%;min-height:0;display:block;margin-top:8px}
+svg.ch text{font:14px "Commissioner Variable",sans-serif;fill:var(--mute)}
+.keys{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;color:var(--mute);margin-top:4px}
+.keys span{display:flex;align-items:center;gap:6px}.keys i{width:11px;height:11px;border-radius:2px;display:inline-block}
+.wxd{display:grid;grid-template-columns:64px minmax(0,1fr) 120px;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.wxd:last-child{border:0}
+.wxd .ic{font-size:44px;line-height:1;text-align:center}
+.wxd .t{font-size:21px;font-weight:600}.wxd .m{font-size:16px;color:var(--mute)}
+.wxd .k{text-align:right;font-size:30px;font-weight:700;color:var(--solar)}.wxd .k small{font-size:16px;color:var(--mute);font-weight:500;display:block}
+.bar2{display:flex;height:10px;border-radius:5px;overflow:hidden;background:#1e3a5f;margin-top:6px}.bar2 b{display:block;height:100%}
+.note{font-size:15px;color:var(--mute)}
+footer{grid-column:1/3;background:linear-gradient(90deg,#16375e,#235a99);border-top:4px solid var(--orange);display:flex;align-items:center;gap:22px;padding:0 44px;font-size:25px;font-weight:500}
+footer .tt{font-weight:700;font-size:22px;opacity:.85}
+#tick{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity .5s,transform .5s}#tick.out{opacity:0;transform:translateY(14px)}
+footer .src{font-size:16px;opacity:.85}
+@media (prefers-reduced-motion:reduce){.flowl,.live i{animation:none}}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+<header>
+  <span class="live"><i></i>LIVE</span>
+  <h1 id="title">Το φωτοβολταϊκό μου, ζωντανά</h1>
+  <span class="chip" id="status">…</span>
+  <span class="clock" id="clock">--:--:--</span>
+  <span class="date" id="date"></span>
+</header>
+
+<div id="left">
+  <a id="brand" href="/" target="_top" rel="noopener"><img src="/logo-dark.svg" alt="apolloproject.tech" width="1135" height="301"></a>
+  <svg id="flow" viewBox="0 60 740 680" preserveAspectRatio="xMidYMid meet" aria-label="Ροή ενέργειας"></svg>
+  <div class="temps">
+    <div class="tcell"><div class="l">MPPT αριστερά 150/45</div><div class="v" id="tL">--</div></div>
+    <div class="tcell"><div class="l">MPPT δεξιά 150/45</div><div class="v" id="tR">--</div></div>
+    <div class="tcell"><div class="l">MultiPlus-II 6k5</div><div class="v" id="tM">--</div></div>
+  </div>
+</div>
+
+<div id="right">
+  <div class="kpis">
+    <div class="kpi"><div class="l" data-t="pv">Παραγωγή Φ/Β</div><div class="big" id="kPv">–</div><div class="d" id="kPvD">&nbsp;</div></div>
+    <div class="kpi"><div class="l" data-t="load">Κατανάλωση σπιτιού</div><div class="big" id="kLoad">–</div><div class="d" id="kLoadD">&nbsp;</div></div>
+    <div class="kpi"><div class="l" data-t="batt">Μπαταρία</div><div class="big" id="kSoc">–</div><div class="socbar"><b id="socb"></b></div><div class="d" id="kSocD" style="margin-top:6px">&nbsp;</div></div>
+  </div>
+  <div class="today">
+    <div class="tile" style="border-top-color:var(--solar)"><div class="l" data-t="y7">Παραγωγή 7 ημερών</div><div class="v" id="s7s">–</div><div class="s">kWh</div></div>
+    <div class="tile" style="border-top-color:var(--load)"><div class="l" data-t="c7">Κατανάλωση 7 ημερών</div><div class="v" id="s7c">–</div><div class="s">kWh</div></div>
+    <div class="tile" style="border-top-color:var(--batt)"><div class="l" data-t="auto">Αυτονομία από τον ήλιο</div><div class="v" id="s7p">–</div><div class="s" data-t="autos">της κατανάλωσης, 7 ημέρες</div></div>
+    <div class="tile" style="border-top-color:var(--sky)"><div class="l" data-t="peak">Αιχμή παραγωγής</div><div class="v" id="s7k">–</div><div class="s" data-t="peaks">W, τελευταίες 7 ημέρες</div></div>
+  </div>
+  <div class="bottom">
+    <div class="panel">
+      <h2><span data-t="wk" style="font-size:24px;font-weight:600;color:var(--ink)">Από πού ήρθε η ενέργεια</span><span data-t="wks">κατανάλωση ανά ημέρα, kWh</span></h2>
+      <svg class="ch" id="week"></svg>
+      <div class="keys"><span><i style="background:var(--solar)"></i><b data-t="kS">Ήλιος απευθείας</b></span><span><i style="background:var(--batt)"></i><b data-t="kB">Μπαταρία</b></span><span><i style="background:var(--grid)"></i><b data-t="kG">Δίκτυο</b></span></div>
+    </div>
+    <div class="panel">
+      <h2><span data-t="fc" style="font-size:24px;font-weight:600;color:var(--ink)">Πρόβλεψη παραγωγής</span><span data-t="fcs">Open-Meteo</span></h2>
+      <div id="wx"></div>
+      <div class="note" id="wxNow" style="margin-top:auto"></div>
+    </div>
+  </div>
+</div>
+
+<footer><span class="tt" id="tt">--:--</span><span id="tick"></span><span class="src" id="src">Victron VRM · Open-Meteo</span></footer>
+</div></div>
+
+<script>
+(function () {
+'use strict';
+var $ = function (id) { return document.getElementById(id); };
+var EN = /(?:^|[?&])lang=en\b/.test(location.search);
+document.documentElement.lang = EN ? 'en' : 'el';
+var LOCAL = location.protocol === 'file:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+var TX = {
+  title: ['Το φωτοβολταϊκό μου, ζωντανά', 'My solar system, live'],
+  pv: ['Παραγωγή Φ/Β', 'Solar power'], load: ['Κατανάλωση σπιτιού', 'House load'], batt: ['Μπαταρία', 'Battery'],
+  y7: ['Παραγωγή 7 ημερών', 'Solar, 7 days'], c7: ['Κατανάλωση 7 ημερών', 'Consumption, 7 days'],
+  auto: ['Αυτονομία από τον ήλιο', 'Solar share'], autos: ['της κατανάλωσης, 7 ημέρες', 'of consumption, 7 days'],
+  peak: ['Αιχμή παραγωγής', 'Peak solar'], peaks: ['W, τελευταίες 7 ημέρες', 'W, last 7 days'],
+  wk: ['Από πού ήρθε η ενέργεια', 'Where the energy came from'], wks: ['κατανάλωση ανά ημέρα, kWh', 'daily consumption, kWh'],
+  kS: ['Ήλιος απευθείας', 'Solar direct'], kB: ['Μπαταρία', 'Battery'], kG: ['Δίκτυο', 'Grid'],
+  fc: ['Πρόβλεψη παραγωγής', 'Production forecast'], fcs: ['Open-Meteo', 'Open-Meteo'],
+  live: ['Σε σύνδεση', 'Connected'], demo: ['Δείγμα δεδομένων, όχι πραγματικές τιμές', 'Sample data, not real values'], off: ['Χωρίς σύνδεση με το VRM', 'VRM offline'],
+  sun: ['Ήλιος', 'Sun'], house: ['Σπίτι', 'House'], grid: ['Δίκτυο', 'Grid'], inv: ['MultiPlus-II', 'MultiPlus-II'],
+  charging: ['φορτίζει', 'charging'], discharging: ['εκφορτίζει', 'discharging'], idle: ['σε αναμονή', 'idle'],
+  today: ['σήμερα', 'today'], tomorrow: ['Αύριο', 'Tomorrow'], todayC: ['Σήμερα', 'Today'], sunh: ['ώρες ήλιος', 'h sun'],
+  now: ['Τώρα', 'Now'], clouds: ['νέφωση', 'clouds'], rad: ['ακτινοβολία', 'irradiance'],
+  updated: ['ενημέρωση', 'updated'], normal: ['κανονικές', 'normal']
+};
+var T = function (k) { return TX[k] ? TX[k][EN ? 1 : 0] : k; };
+document.title = (EN ? 'Apollo live' : 'Apollo live') + ' · apolloproject.tech';
+$('title').textContent = T('title');
+document.querySelectorAll('[data-t]').forEach(function (e) { e.textContent = T(e.getAttribute('data-t')); });
+
+/* ---------- κλίμακα 16:9 ---------- */
+function fit() { $('stage').style.transform = 'translate(-50%,-50%) scale(' + Math.min(innerWidth / 1920, innerHeight / 1080) + ')'; }
+addEventListener('resize', fit); fit();
+var hm = function (d) { return d.toLocaleTimeString(EN ? 'en-GB' : 'el-GR', { hour: '2-digit', minute: '2-digit', hour12: false }); };
+function clock() {
+  var d = new Date();
+  $('clock').textContent = d.toLocaleTimeString(EN ? 'en-GB' : 'el-GR', { hour12: false });
+  $('date').textContent = d.toLocaleDateString(EN ? 'en-GB' : 'el-GR', { weekday: 'long', day: 'numeric', month: 'long' });
+  $('tt').textContent = hm(d);
+}
+setInterval(clock, 1000); clock();
+
+var fmt = function (n, d) { return isFinite(n) ? Number(n).toLocaleString(EN ? 'en-GB' : 'el-GR', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }) : '–'; };
+var kw = function (w) { return Math.abs(w) >= 1000 ? { v: fmt(w / 1000, 1), u: 'kW' } : { v: fmt(w, 0), u: 'W' }; };
+var big = function (id, w) { var x = kw(w); $(id).innerHTML = x.v + '<small>' + x.u + '</small>'; };
+
+/* ---------- δεδομένα ---------- */
+var LIVE = null, STATS = null, WX = null, MODE = 'demo';
+var SAMPLE_LIVE = { soc: 78, battery_voltage: 52.9, battery_current: 21.4, solar_power: 2380, total_solar_yield: 9.4, consumption: 960, grid_power: 0, temp_left: 41.2, temp_right: 39.8, temp_multi: 47.5 };
+function sampleStats() {
+  var d = [], now = new Date(); now.setHours(0, 0, 0, 0);
+  for (var i = 6; i >= 0; i--) { var s = 4 + Math.sin(i) * 1.5 + 2; d.push({ ts: now.getTime() / 1000 - i * 86400, solar: +s.toFixed(2), battery: +(3 + Math.cos(i) * 1.2).toFixed(2), grid: i % 3 ? 0 : 0.6 }); }
+  return { daily: d, total_consumption_7d: 82.4, total_solar_yield_7d: 66.1, peak_solar_power: 3150 };
+}
+function num(v) { if (v && typeof v === 'object') v = v.value; v = parseFloat(v); return isFinite(v) ? v : null; }
+
+async function getJSON(u, ms) {
+  var c = new AbortController(), t = setTimeout(function () { c.abort(); }, ms || 15000);
+  try { var r = await fetch(u, { signal: c.signal }); if (!r.ok) throw new Error('HTTP ' + r.status); return await r.json(); }
+  finally { clearTimeout(t); }
+}
+async function loadLive() {
+  if (LOCAL) { LIVE = SAMPLE_LIVE; MODE = 'demo'; return render(); }
+  try { var j = await getJSON('/api/vrm?type=live'); if (j && j.records) { LIVE = j.records; MODE = 'live'; } else throw 0; }
+  catch (e) { MODE = LIVE && MODE === 'live' ? 'live' : 'off'; if (!LIVE) { LIVE = null; } }
+  render();
+}
+async function loadStats() {
+  if (LOCAL) { STATS = sampleStats(); return renderWeek(); }
+  try { var j = await getJSON('/api/vrm?type=stats', 25000); if (j && j.records) STATS = j.records; } catch (e) {}
+  renderWeek();
+}
+var LAT = 37.93, LON = 23.63;
+var PV = [
+  { el: 'Ανατολικά', en: 'East', kwp: 2.205, f: [0.22, 0.36, 0.38, 0.38, 0.37, 0.35, 0.35, 0.36, 0.37, 0.36, 0.30, 0.11], c: '#fbbf24' },
+  { el: 'Δυτικά', en: 'West', kwp: 2.940, f: [0.22, 0.34, 0.35, 0.34, 0.32, 0.30, 0.30, 0.32, 0.33, 0.34, 0.30, 0.11], c: '#ff7420' }
+];
+async function loadWx() {
+  try {
+    WX = await getJSON('https://api.open-meteo.com/v1/forecast?latitude=' + LAT + '&longitude=' + LON +
+      '&current=temperature_2m,cloud_cover,shortwave_radiation,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,sunshine_duration,shortwave_radiation_sum&timezone=auto&forecast_days=3');
+  } catch (e) {
+    if (LOCAL) { var t = new Date(), ds = [0, 1, 2].map(function (i) { var x = new Date(t.getTime() + i * 864e5); return x.toISOString().slice(0, 10); });
+      WX = { current: { temperature_2m: 14.2, cloud_cover: 35, shortwave_radiation: 310, weather_code: 2 },
+        daily: { time: ds, weather_code: [2, 0, 61], temperature_2m_max: [16, 17, 13], temperature_2m_min: [9, 8, 10], sunshine_duration: [18000, 27000, 7200], shortwave_radiation_sum: [9.1, 11.8, 4.2] } }; }
+  }
+  renderWx();
+}
+
+/* ---------- ροή ενέργειας ---------- */
+var N = { sun: [370, 150], inv: [370, 380], house: [620, 380], batt: [370, 600], grid: [120, 380] };
+function renderFlow(d) {
+  var pv = d ? num(d.solar_power) || 0 : 0, load = d ? num(d.consumption) || 0 : 0, grid = d ? num(d.grid_power) || 0 : 0;
+  var v = d ? num(d.battery_voltage) : null, a = d ? num(d.battery_current) : null, soc = d ? num(d.soc) : null;
+  var bp = v != null && a != null ? v * a : 0;
+  var g = '';
+  function wire(p, q) { return '<path class="wire" d="M' + N[p][0] + ' ' + N[p][1] + ' L' + N[q][0] + ' ' + N[q][1] + '"/>'; }
+  function flow(p, q, w, color) {
+    if (!d || Math.abs(w) < 15) return '';
+    var from = w > 0 ? N[p] : N[q], to = w > 0 ? N[q] : N[p];
+    var sp = Math.max(0.35, 2.2 - Math.min(Math.abs(w), 4000) / 2200);
+    return '<path class="flowl" stroke="' + color + '" style="animation-duration:' + sp.toFixed(2) + 's" d="M' + from[0] + ' ' + from[1] + ' L' + to[0] + ' ' + to[1] + '"/>';
+  }
+  g += wire('sun', 'inv') + wire('inv', 'house') + wire('inv', 'batt') + wire('grid', 'inv');
+  g += flow('sun', 'inv', pv, 'var(--solar)') + flow('inv', 'house', load, 'var(--load)') + flow('inv', 'batt', bp, 'var(--batt)') + flow('grid', 'inv', grid, 'var(--grid)');
+  function node(k, r, color, label, val, sub, icon, side) {
+    var x = N[k][0], y = N[k][1];
+    var lx = side ? x + r + 22 : x, ly = side ? y - 6 : y + r + 32, an = side ? 'start' : 'middle';
+    return '<g><circle class="node" cx="' + x + '" cy="' + y + '" r="' + r + '" style="stroke:' + color + '"/>' +
+      '<text x="' + x + '" y="' + (y - 28) + '" text-anchor="middle" style="font-size:30px">' + icon + '</text>' +
+      '<text class="nval" x="' + x + '" y="' + (y + 18) + '" text-anchor="middle">' + val + '</text>' +
+      '<text class="nlab" x="' + lx + '" y="' + ly + '" text-anchor="' + an + '">' + label + '</text>' +
+      (sub ? '<text class="nsub" x="' + lx + '" y="' + (ly + 24) + '" text-anchor="' + an + '">' + sub + '</text>' : '') + '</g>';
+  }
+  var W = function (w) { var x = kw(w); return d ? x.v + ' ' + x.u : '–'; };
+  var bs = bp > 15 ? T('charging') : bp < -15 ? T('discharging') : T('idle');
+  g += node('sun', 74, 'var(--solar)', T('sun'), W(pv), d && num(d.total_solar_yield) != null ? fmt(num(d.total_solar_yield), 1) + ' kWh ' + T('today') : '', '☀️', true);
+  g += node('house', 74, 'var(--load)', T('house'), W(load), '', '🏠');
+  g += node('grid', 64, 'var(--grid)', T('grid'), W(grid), '', '🔌');
+  g += node('batt', 80, 'var(--batt)', T('batt'), soc != null ? fmt(soc, 0) + '%' : '–', d ? W(Math.abs(bp)) + ' · ' + bs : '', '🔋');
+  g += '<g><rect x="' + (N.inv[0] - 82) + '" y="' + (N.inv[1] - 46) + '" width="164" height="92" rx="14" fill="#16375e" stroke="#38bdf8" stroke-width="2"/>' +
+       '<text x="' + N.inv[0] + '" y="' + (N.inv[1] - 6) + '" text-anchor="middle" style="font-size:20px;font-weight:700">Victron</text>' +
+       '<text x="' + N.inv[0] + '" y="' + (N.inv[1] + 22) + '" text-anchor="middle" class="nsub">' + T('inv') + '</text></g>';
+  $('flow').innerHTML = g;
+}
+
+/* ---------- απόδοση ---------- */
+function setStatus() {
+  var s = $('status');
+  s.className = 'chip ' + (MODE === 'live' ? 'live-ok' : MODE === 'demo' ? 'demo' : 'off');
+  s.textContent = T(MODE === 'off' ? 'off' : MODE);
+}
+function temp(id, v) {
+  var e = $(id); v = num(v);
+  if (v == null) { e.textContent = '–'; e.style.color = ''; return; }
+  e.textContent = fmt(v, 1) + ' °C'; e.style.color = v >= 75 ? 'var(--bad)' : v >= 60 ? 'var(--warn)' : '';
+}
+function render() {
+  setStatus();
+  var d = LIVE;
+  renderFlow(d);
+  if (!d) return;
+  var pv = num(d.solar_power) || 0, load = num(d.consumption) || 0, soc = num(d.soc);
+  big('kPv', pv); big('kLoad', load);
+  $('kPvD').textContent = num(d.total_solar_yield) != null ? fmt(num(d.total_solar_yield), 1) + ' kWh ' + T('today') : '';
+  $('kLoadD').textContent = load > 0 ? (EN ? 'Covered by solar: ' : 'Καλύπτεται από τον ήλιο: ') + fmt(Math.min(100, pv / load * 100), 0) + '%' : '';
+  if (soc != null) {
+    $('kSoc').innerHTML = fmt(soc, 0) + '<small>%</small>';
+    $('socb').style.width = Math.max(0, Math.min(100, soc)) + '%';
+    $('socb').style.background = soc < 20 ? 'var(--bad)' : soc < 50 ? 'var(--warn)' : 'var(--batt)';
+  }
+  var v = num(d.battery_voltage), a = num(d.battery_current);
+  $('kSocD').textContent = v != null ? fmt(v, 1) + ' V · ' + (a != null ? fmt(a, 1) + ' A' : '') : '';
+  temp('tL', d.temp_left); temp('tR', d.temp_right); temp('tM', d.temp_multi);
+  $('src').textContent = 'Victron VRM · Open-Meteo · ' + T('updated') + ' ' + hm(new Date());
+}
+function renderWeek() {
+  var s = STATS; if (!s) return;
+  $('s7s').textContent = fmt(s.total_solar_yield_7d, 1);
+  $('s7c').textContent = fmt(s.total_consumption_7d, 1);
+  $('s7p').textContent = s.total_consumption_7d > 0 ? fmt(Math.min(100, s.total_solar_yield_7d / s.total_consumption_7d * 100), 0) + '%' : '–';
+  $('s7k').textContent = fmt(s.peak_solar_power, 0);
+  var days = Array.isArray(s.daily) ? s.daily.slice(-7) : [];
+  var svg = $('week'), W = svg.clientWidth || 800, H = svg.clientHeight || 300, m = { l: 44, r: 8, t: 10, b: 34 };
+  if (!days.length) { svg.innerHTML = ''; return; }
+  var mx = Math.max.apply(null, days.map(function (x) { return x.solar + x.battery + x.grid; }).concat([1]));
+  mx = Math.ceil(mx / 2) * 2;
+  var iw = W - m.l - m.r, ih = H - m.t - m.b, bw = iw / days.length * 0.62, g = '';
+  for (var k = 0; k <= 4; k++) { var y = m.t + ih - ih * k / 4; g += '<line x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + y + '" y2="' + y + '" stroke="#1e3a5f"/><text x="' + (m.l - 8) + '" y="' + (y + 5) + '" text-anchor="end">' + fmt(mx * k / 4, 0) + '</text>'; }
+  days.forEach(function (d, i) {
+    var x = m.l + iw / days.length * (i + 0.5) - bw / 2, y = m.t + ih;
+    [['solar', 'var(--solar)'], ['battery', 'var(--batt)'], ['grid', 'var(--grid)']].forEach(function (p) {
+      var h = (d[p[0]] || 0) / mx * ih; if (h <= 0) return; y -= h;
+      g += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="3" fill="' + p[1] + '"/>';
+    });
+    var tot = (d.solar || 0) + (d.battery || 0) + (d.grid || 0);
+    g += '<text x="' + (x + bw / 2) + '" y="' + (y - 6) + '" text-anchor="middle" style="fill:#f1f5f9;font-weight:600">' + fmt(tot, 1) + '</text>';
+    var dt = new Date(d.ts * 1000);
+    g += '<text x="' + (x + bw / 2) + '" y="' + (H - 10) + '" text-anchor="middle">' + dt.toLocaleDateString(EN ? 'en-GB' : 'el-GR', { weekday: 'short' }) + '</text>';
+  });
+  svg.innerHTML = g;
+}
+function wmo(c) {
+  if (c === 0) return ['☀️', 'Αίθριος', 'Clear'];
+  if (c === 1) return ['🌤️', 'Κυρίως αίθριος', 'Mostly clear'];
+  if (c === 2) return ['⛅', 'Λίγα σύννεφα', 'Partly cloudy'];
+  if (c === 3) return ['☁️', 'Συννεφιά', 'Overcast'];
+  if (c === 45 || c === 48) return ['🌫️', 'Ομίχλη', 'Fog'];
+  if (c >= 51 && c <= 57) return ['🌦️', 'Ψιχάλες', 'Drizzle'];
+  if ((c >= 61 && c <= 67) || (c >= 80 && c <= 82)) return ['🌧️', 'Βροχή', 'Rain'];
+  if ((c >= 71 && c <= 77) || c === 85 || c === 86) return ['❄️', 'Χιόνι', 'Snow'];
+  if (c >= 95) return ['⛈️', 'Καταιγίδα', 'Storm'];
+  return ['🌡️', '–', '–'];
+}
+var FC = [];
+function renderWx() {
+  var d = WX; if (!d || !d.daily) { $('wx').innerHTML = '<p class="note">' + (EN ? 'Weather unavailable' : 'Ο καιρός δεν είναι διαθέσιμος') + '</p>'; return; }
+  var html = ''; FC = [];
+  for (var i = 0; i < 3 && d.daily.time[i]; i++) {
+    var dt = new Date(d.daily.time[i] + 'T12:00:00'), mo = dt.getMonth(), k = d.daily.shortwave_radiation_sum[i] / 3.6;
+    var parts = PV.map(function (p) { return k * p.kwp * p.f[mo]; }), tot = parts[0] + parts[1], w = wmo(d.daily.weather_code[i]);
+    FC.push(tot);
+    var name = i === 0 ? T('todayC') : i === 1 ? T('tomorrow') : dt.toLocaleDateString(EN ? 'en-GB' : 'el-GR', { weekday: 'long' });
+    html += '<div class="wxd"><div class="ic">' + w[0] + '</div><div><div class="t">' + name + '</div>' +
+      '<div class="m">' + w[EN ? 2 : 1] + ' · ' + fmt(d.daily.sunshine_duration[i] / 3600, 1) + ' ' + T('sunh') + ' · ' + Math.round(d.daily.temperature_2m_min[i]) + '–' + Math.round(d.daily.temperature_2m_max[i]) + ' °C</div>' +
+      '<div class="bar2">' + parts.map(function (v, j) { return '<b style="width:' + (v / Math.max(tot, 0.01) * 100).toFixed(0) + '%;background:' + PV[j].c + '"></b>'; }).join('') + '</div></div>' +
+      '<div class="k">' + fmt(tot, 1) + '<small>kWh</small></div></div>';
+  }
+  $('wx').innerHTML = html;
+  var c = d.current;
+  if (c) $('wxNow').textContent = T('now') + ': ' + wmo(c.weather_code)[0] + ' ' + fmt(c.temperature_2m, 1) + ' °C · ' + T('clouds') + ' ' + Math.round(c.cloud_cover) + '% · ' + T('rad') + ' ' + Math.round(c.shortwave_radiation) + ' W/m² · ' + (EN ? 'East / West fields' : 'πεδία Ανατολή / Δύση');
+}
+
+/* ---------- ticker ---------- */
+var TI = 0;
+function ticker() {
+  var d = LIVE, a = [];
+  if (d) {
+    var pv = num(d.solar_power) || 0, load = num(d.consumption) || 0, v = num(d.battery_voltage), c = num(d.battery_current), soc = num(d.soc);
+    a.push(EN ? 'The panels are producing ' + kw(pv).v + ' ' + kw(pv).u + ' right now' : 'Τα πάνελ δίνουν αυτή τη στιγμή ' + kw(pv).v + ' ' + kw(pv).u);
+    if (v != null && c != null) { var bp = v * c; a.push(EN ? 'The battery is at ' + fmt(soc, 0) + '% and ' + (bp > 15 ? 'charging with ' : bp < -15 ? 'supplying ' : 'idle at ') + kw(Math.abs(bp)).v + ' ' + kw(Math.abs(bp)).u : 'Η μπαταρία είναι στο ' + fmt(soc, 0) + '% και ' + (bp > 15 ? 'φορτίζει με ' : bp < -15 ? 'δίνει ' : 'ηρεμεί, ') + kw(Math.abs(bp)).v + ' ' + kw(Math.abs(bp)).u); }
+    if (load > 0) a.push(EN ? 'The house uses ' + kw(load).v + ' ' + kw(load).u + ', ' + fmt(Math.min(100, pv / load * 100), 0) + '% of it straight from the sun' : 'Το σπίτι καταναλώνει ' + kw(load).v + ' ' + kw(load).u + ', το ' + fmt(Math.min(100, pv / load * 100), 0) + '% απευθείας από τον ήλιο');
+  }
+  if (FC.length > 1) a.push(EN ? 'Forecast for tomorrow: about ' + fmt(FC[1], 1) + ' kWh from both fields' : 'Πρόβλεψη για αύριο: περίπου ' + fmt(FC[1], 1) + ' kWh και από τα δύο πεδία');
+  if (STATS && STATS.total_solar_yield_7d) a.push(EN ? 'Last 7 days: ' + fmt(STATS.total_solar_yield_7d, 1) + ' kWh of solar energy' : 'Τις τελευταίες 7 ημέρες τα πάνελ έδωσαν ' + fmt(STATS.total_solar_yield_7d, 1) + ' kWh');
+  a.push(EN ? 'Off-grid Victron system · built step by step at apolloproject.tech' : 'Αυτόνομο σύστημα Victron · η κατασκευή βήμα-βήμα στο apolloproject.tech');
+  var el = $('tick'); el.classList.add('out');
+  setTimeout(function () { el.textContent = a[TI++ % a.length]; el.classList.remove('out'); }, 450);
+}
+
+loadLive(); loadStats(); loadWx();
+setInterval(loadLive, 30e3); setInterval(loadStats, 10 * 60e3); setInterval(loadWx, 30 * 60e3);
+setTimeout(ticker, 1500); setInterval(ticker, 9e3);
+addEventListener('resize', function () { renderWeek(); });
+})();
+</script>
+</body>
+</html>

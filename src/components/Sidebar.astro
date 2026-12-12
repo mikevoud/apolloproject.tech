@@ -34,6 +34,7 @@ const sideAds = partners.filter((p) => p.placement.includes('sidebar'));
   <a href="/greece_energy.html" class="nav-link"><Icon icon={I.live} class="nav-ico" />{t(lang, 'greeceLive')}</a>
 
   <div class="nav-group">{t(lang, 'myProject')}</div>
+  <a href={lang === 'en' ? '/apollo_live.html?lang=en' : '/apollo_live.html'} class="nav-link"><Icon icon={I.live} class="nav-ico" />{t(lang, 'apolloLive')}</a>
   <a href={url(lang, '/components/')} class:list={['nav-link', { active: here('/components/') }]}><Icon icon={I.chip} class="nav-ico" />{t(lang, 'components')}</a>
   {stages.map((s) => (
     <a href={url(lang, `/project/${s.data.slug}/`)} class:list={['nav-link', 'nav-sub', { active: here(`/project/${s.data.slug}/`) }]}>

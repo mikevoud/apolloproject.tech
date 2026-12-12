@@ -5,18 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Η ενέργεια της Ελλάδας ζωντανά</title>
 <meta name="claude:search" content="Ζωντανό dashboard του ηλεκτρικού συστήματος της Ελλάδας σε οθόνη 16:9: χάρτης με μονάδες παραγωγής και ροές στα σύνορα, μεγάλοι αριθμοί για κατανάλωση, εισαγωγές και ΑΠΕ, μπάρα μίγματος καυσίμων, κόστος ενέργειας της ημέρας, εναλλασσόμενα πάνελ και ticker ειδήσεων. Σκοτεινό στυλ τηλεοπτικής μετάδοσης για ιστοσελίδα και 24/7 YouTube live.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/fonts/commissioner.css">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>
-:root{color-scheme:dark;--bg:#0e1215;--bg2:#141a1f;--line:#26303a;--ink:#f1f4f6;--mute:#93a0ab;--blue:#0d5eaf;--red:#e8251a;--imp:#2fc28a;--exp:#f0a030;
+:root{color-scheme:dark;--bg:#0a1729;--bg2:#0f223b;--line:#1e3a5f;--ink:#f1f5f9;--mute:#9fb6cc;--blue:#235a99;--red:#ff7420;--orange:#ff7420;--imp:#2fc28a;--exp:#f0a030;
 --lignite:#9887ef;--gas:#e76624;--hydro:#338ced;--wind:#00a888;--solar:#d28e05;--other:#e24d8b;--imports:#b8c2cc}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;background:#000;overflow:hidden}
-body{color:var(--ink);font:20px/1.35 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
-#wrap{position:fixed;inset:0;display:grid;place-items:center}
-#stage{width:1920px;height:1080px;background:radial-gradient(1200px 900px at 20% 40%,#16202a,var(--bg));transform-origin:center;position:relative;overflow:hidden;display:grid;grid-template-columns:780px minmax(0,1fr);grid-template-rows:96px minmax(0,1fr) 66px}
-h1,h2,.big,.clock{font-family:"Inter Tight",Inter,sans-serif;margin:0}
-header{grid-column:1/3;display:flex;align-items:center;gap:22px;padding:0 44px}
+html,body{margin:0;height:100%;background:#07121f;overflow:hidden}
+body{color:var(--ink);font:20px/1.35 "Commissioner Variable",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#wrap{position:fixed;inset:0;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;background:radial-gradient(1200px 900px at 20% 40%,#16375e,var(--bg));transform-origin:center;position:relative;overflow:hidden;display:grid;grid-template-columns:780px minmax(0,1fr);grid-template-rows:96px minmax(0,1fr) 66px}
+h1,h2,.big,.clock{font-family:"Commissioner Variable",sans-serif;margin:0}
+header{grid-column:1/3;display:flex;border-bottom:1px solid var(--line);align-items:center;gap:22px;padding:0 44px}
 .live{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:20px;background:var(--red);padding:5px 14px;border-radius:6px}
 .live i{width:10px;height:10px;border-radius:50%;background:#fff;animation:p 1.6s infinite}
 @keyframes p{50%{opacity:.25}}
@@ -27,11 +27,11 @@ h1{font-size:44px;font-weight:700;flex:1;line-height:1}
 /* map */
 #left{position:relative;padding:0 10px 10px 30px}
 #map{width:100%;height:100%;display:block}
-.c{fill:#1b232a;stroke:#33404b;stroke-width:1}
-.c.gr{fill:#2a3743;stroke:#56687a;stroke-width:1.3}
-#map text{font-family:Inter,sans-serif;fill:var(--ink);paint-order:stroke;stroke:#0e1215;stroke-width:3px;stroke-linejoin:round}
+.c{fill:#11294a;stroke:#24476f;stroke-width:1}
+.c.gr{fill:#1c4673;stroke:#3b8ebb;stroke-width:1.3}
+#map text{font-family:"Commissioner Variable",sans-serif;fill:var(--ink);paint-order:stroke;stroke:#0a1729;stroke-width:3px;stroke-linejoin:round}
 .nb{font-size:17px;font-weight:600}.nbv{font-size:15px;fill:var(--mute)!important}
-.sea{font-size:16px;fill:#4b5966!important;font-style:italic;letter-spacing:.3px}
+.sea{font-size:16px;fill:#5b7ea6!important;font-style:italic;letter-spacing:.3px}
 .flow{fill:none;stroke-linecap:round;animation:f 1s linear infinite}
 @keyframes f{to{stroke-dashoffset:-40}}
 .tb{transform-box:fill-box;transform-origin:50% 50%;animation:spin linear infinite}
@@ -43,40 +43,40 @@ h1{font-size:44px;font-weight:700;flex:1;line-height:1}
 #right{padding:6px 44px 14px 22px;display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:20px}
 .kpis{display:grid;grid-template-columns:1.15fr 1fr 1fr}
 .kpi{padding:0 24px;border-left:1px solid var(--line)}.kpi:first-child{padding-left:0;border:0}
-.kpi .l{font-size:22px;color:#c9d2d9;font-weight:500}
+.kpi .l{font-size:22px;color:#cfdceb;font-weight:500}
 .big{font-size:116px;font-weight:700;line-height:1;letter-spacing:-2px;margin:6px 0 4px}
-.big small{font-size:34px;font-weight:600;letter-spacing:0;margin-left:8px;color:#d9e0e5}
+.big small{font-size:34px;font-weight:600;letter-spacing:0;margin-left:8px;color:#dde7f2}
 .kpi .d{font-size:19px;color:var(--mute)}
 .spark{display:block;width:100%;height:46px;margin-top:6px}
 h2{font-size:24px;font-weight:600;display:flex;align-items:baseline;gap:14px}
-h2 span{font:400 16px Inter,sans-serif;color:var(--mute)}
+h2 span{font:400 16px "Commissioner Variable",sans-serif;color:var(--mute)}
 .mixbar{display:flex;gap:3px;height:52px;margin:12px 0 6px}
-.mixbar div{border-radius:4px;display:flex;align-items:center;padding:0 10px;font-weight:600;font-size:19px;color:#0b0f12;overflow:hidden;white-space:nowrap}
+.mixbar div{border-radius:4px;display:flex;align-items:center;padding:0 10px;font-weight:600;font-size:19px;color:#07121f;overflow:hidden;white-space:nowrap}
 .mixlab{display:flex;gap:3px;font-size:14px;color:var(--mute)}
 .mixlab div{text-align:center;overflow:hidden;white-space:nowrap}
 .sent{font-size:18px;color:var(--mute);margin-top:8px}
 .bottom{display:grid;grid-template-columns:400px minmax(0,1fr);gap:36px;min-height:0}
 .panel{display:flex;flex-direction:column;min-height:0}
-.money{font-family:"Inter Tight";font-size:60px;font-weight:700;text-align:center;line-height:1.05;margin-top:16px}
-.money2{font-family:"Inter Tight";font-size:42px;font-weight:700;text-align:center;line-height:1.1;margin-top:10px}
-.mcap{text-align:center;color:#c9d2d9;font-size:18px}
+.money{font-family:"Commissioner Variable";font-size:60px;font-weight:700;text-align:center;line-height:1.05;margin-top:16px}
+.money2{font-family:"Commissioner Variable";font-size:42px;font-weight:700;text-align:center;line-height:1.1;margin-top:10px}
+.mcap{text-align:center;color:#cfdceb;font-size:18px}
 #pspark{width:100%;height:110px;margin-top:10px}
 .note{font-size:16px;color:var(--mute)}
 .rot{position:relative;flex:1;min-height:0}
 .rot>section{position:absolute;inset:0;display:flex;flex-direction:column;opacity:0;transition:opacity .8s}
 .rot>section.on{opacity:1}
-.dots{display:flex;gap:7px;margin-left:auto}.dots i{width:9px;height:9px;border-radius:50%;background:#3a4652}.dots i.on{background:var(--ink)}
+.dots{display:flex;gap:7px;margin-left:auto}.dots i{width:9px;height:9px;border-radius:50%;background:#24476f}.dots i.on{background:var(--ink)}
 svg.ch{flex:1;width:100%;min-height:0;display:block;margin-top:8px}
-svg.ch text{font:14px Inter,sans-serif;fill:var(--mute)}
+svg.ch text{font:14px "Commissioner Variable",sans-serif;fill:var(--mute)}
 .keys{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;color:var(--mute);margin-top:4px}
 .keys span{display:flex;align-items:center;gap:6px}.keys i{width:11px;height:11px;border-radius:2px}
 .hb{display:grid;grid-template-columns:200px minmax(0,1fr) 120px;align-items:center;gap:12px;font-size:18px;margin:5px 0}
 .hb .t{height:22px;position:relative}
 .hb .t b{position:absolute;top:0;height:100%;border-radius:3px}
 .hb .v{text-align:right;font-weight:600}
-.axis0{position:absolute;top:-4px;bottom:-4px;width:1px;background:#56687a}
-footer{grid-column:1/3;background:var(--blue);display:flex;align-items:center;gap:22px;padding:0 44px;font-size:25px;font-weight:500}
-footer .tt{font-family:"Inter Tight";font-weight:700;font-size:22px;opacity:.85}
+.axis0{position:absolute;top:-4px;bottom:-4px;width:1px;background:#3b8ebb}
+footer{grid-column:1/3;background:linear-gradient(90deg,#16375e,#235a99);border-top:4px solid var(--orange);display:flex;align-items:center;gap:22px;padding:0 44px;font-size:25px;font-weight:500}
+footer .tt{font-family:"Commissioner Variable";font-weight:700;font-size:22px;opacity:.85}
 #tick{flex:1;transition:opacity .5s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 footer .src{font-size:16px;opacity:.85}
 #map{--z:1}
@@ -88,18 +88,18 @@ footer .src{font-size:16px;opacity:.85}
 @keyframes pulse{50%{transform:scale(1.12)}}
 .halo{transform-box:fill-box;transform-origin:center;animation:halo 2.4s ease-out infinite}
 @keyframes halo{from{transform:scale(1);opacity:.7}to{transform:scale(2.6);opacity:0}}
-#card{position:absolute;left:34px;top:74px;width:420px;background:#0b0f12e8;border-left:4px solid var(--exp);border-radius:4px;padding:14px 18px;opacity:0;transform:translateY(-8px);transition:opacity .7s,transform .7s}
+#card{position:absolute;left:34px;top:74px;width:420px;background:#07121fe8;border-left:4px solid var(--exp);border-radius:4px;padding:14px 18px;opacity:0;transform:translateY(-8px);transition:opacity .7s,transform .7s}
 #card.on{opacity:1;transform:none}
-#card h3{margin:0 0 4px;font:700 24px "Inter Tight",sans-serif}
-#card p{margin:0 0 8px;font-size:17px;color:#c9d2d9}
-#card .chips{display:flex;flex-wrap:wrap;gap:6px}#card .chips span{background:#26303a;border-radius:4px;padding:2px 9px;font-size:15px}
-#inset{position:absolute;right:16px;top:8px;width:120px;height:120px;background:#0b0f12cc;border:1px solid var(--line);border-radius:4px}
-.gl{font:600 15px Inter;fill:var(--mute)}
+#card h3{margin:0 0 4px;font:700 24px "Commissioner Variable",sans-serif}
+#card p{margin:0 0 8px;font-size:17px;color:#cfdceb}
+#card .chips{display:flex;flex-wrap:wrap;gap:6px}#card .chips span{background:#1e3a5f;border-radius:4px;padding:2px 9px;font-size:15px}
+#inset{position:absolute;right:16px;top:8px;width:120px;height:120px;background:#07121fcc;border:1px solid var(--line);border-radius:4px}
+.gl{font:600 15px "Commissioner Variable";fill:var(--mute)}
 #tick{transform:translateY(0);transition:opacity .5s,transform .5s}#tick.out{opacity:0;transform:translateY(14px)}
 .mixbar div{transition:flex 1.5s ease}
 .lr{position:relative;flex:1;min-height:0}.lr>section{position:absolute;inset:0;display:flex;flex-direction:column;opacity:0;transition:opacity .8s}.lr>section.on{opacity:1}
-#brand{position:absolute;left:34px;bottom:14px;display:block;padding:8px 12px;border-radius:8px;background:#0b0f12b3;transition:background .3s}
-#brand:hover{background:#1b232a}#brand img{display:block;width:300px;height:auto}
+#brand{position:absolute;left:34px;bottom:14px;display:block;padding:8px 12px;border-radius:8px;background:#07121fb3;transition:background .3s}
+#brand:hover{background:#11294a}#brand img{display:block;width:300px;height:auto}
 @media (prefers-reduced-motion:reduce){.flow,.tb,.live i,.pl,.halo{animation:none}}
 </style>
 </head>
@@ -210,7 +210,7 @@ const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function tween(ms,fn,done){if(RM){fn(1);done&&done();return}const t0=performance.now();const st=n=>{const k=Math.min(1,(n-t0)/ms),e=k<.5?2*k*k:1-(-2*k+2)**2/2;fn(e);k<1?requestAnimationFrame(st):done&&done()};requestAnimationFrame(st)}
 const PREV={};
 function countUp(el,key,to,fmt){const from=PREV[key]??to*.85;PREV[key]=to;tween(1400,e=>{el.firstChild.nodeValue=fmt(from+(to-from)*e)})}
-function fit(){$('stage').style.transform=`scale(${Math.min(innerWidth/1920,innerHeight/1080)})`}
+function fit(){$('stage').style.transform=`translate(-50%,-50%) scale(${Math.min(innerWidth/1920,innerHeight/1080)})`}
 addEventListener('resize',fit);fit();
 
 // Sunrise in Athens (NOAA approximation, ±2 min)
@@ -275,7 +275,7 @@ function drawMap(D){
  svg.innerHTML=s;
  // inset: whole country with the current view box
  $('inset').setAttribute('viewBox',`0 0 ${MAP.W} ${MAP.H}`);
- $('inset').innerHTML=`<path d="${MAP.paths.GRC}" fill="#3a4a58"/><rect id="vb" fill="none" stroke="var(--exp)" stroke-width="12"/>`;setVB(VB);
+ $('inset').innerHTML=`<path d="${MAP.paths.GRC}" fill="#3b8ebb"/><rect id="vb" fill="none" stroke="var(--exp)" stroke-width="12"/>`;setVB(VB);
 }
 // ---------- Camera: pan and zoom between regions ----------
 const REG=[
@@ -326,7 +326,7 @@ function chart24(D){
   g+=`<path d="M${S.map((p,i)=>X(p.t)+','+Y(tp[i])).join('L')}L${S.map((p,i)=>X(p.t)+','+Y(base[i])).reverse().join('L')}Z" fill="var(--${L.k})" opacity=".92"/>`;tp.forEach((v,i)=>base[i]=v)}
  g+=`<path d="M${S.map(p=>X(p.t)+','+Y(p.load)).join('L')}" fill="none" stroke="#fff" stroke-width="2.5"/>`;
  if(F.length)g+=`<path d="M${X(now)},${Y(S.at(-1).load)}L${F.map(p=>X(p.t)+','+Y(p.load)).join('L')}" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="7 6"/>`;
- g+=`<line x1="${X(now)}" x2="${X(now)}" y1="${m.t}" y2="${m.t+ih}" stroke="#8a97a3"/><text x="${X(now)+6}" y="${m.t+14}">τώρα</text>`;
+ g+=`<line x1="${X(now)}" x2="${X(now)}" y1="${m.t}" y2="${m.t+ih}" stroke="#9fb6cc"/><text x="${X(now)+6}" y="${m.t+14}">τώρα</text>`;
  svg.innerHTML=`<defs><clipPath id="cl24"><rect id="cr24" x="0" y="0" width="${W}" height="${H}"/></clipPath></defs><g clip-path="url(#cl24)">${g}</g>`;
  $('k24').innerHTML=[...FUELS,{k:'imports',n:'Εισαγωγές'}].map(f=>`<span><i style="background:var(--${f.k})"></i>${f.n}</span>`).join('');
 }
@@ -341,7 +341,7 @@ function chartPrice(D){
  const hours=[];for(const p of P){const h=Math.floor(athH(p.t));(hours[h]??=[]).push(p.p)}
  const hv=hours.map((a,h)=>a?{h,p:sum(a)/a.length}:null).filter(Boolean),mx=Math.max(...hv.map(x=>x.p)),mn=Math.min(...hv.map(x=>x.p)),nowH=Math.floor(athH(Date.now()));
  const m={l:10,r:10,t:26,b:26},bw=(W-m.l-m.r)/24;let g='';
- for(const x of hv){const h=(x.p/mx)*(H-m.t-m.b);const c=x.h===nowH?'#fff':x.p===mn?'var(--imp)':x.p===mx?'var(--exp)':'#5a6b7b';
+ for(const x of hv){const h=(x.p/mx)*(H-m.t-m.b);const c=x.h===nowH?'#fff':x.p===mn?'var(--imp)':x.p===mx?'var(--exp)':'#3d6290';
   g+=`<rect x="${m.l+x.h*bw+2}" y="${H-m.b-h}" width="${bw-4}" height="${h}" rx="3" fill="${c}"/>`;
   if(x.h%3===0)g+=`<text x="${m.l+x.h*bw+bw/2}" y="${H-6}" text-anchor="middle">${String(x.h).padStart(2,'0')}</text>`;
   if(x.p===mx||x.p===mn||x.h===nowH)g+=`<text x="${m.l+x.h*bw+bw/2}" y="${H-m.b-h-7}" text-anchor="middle" style="fill:var(--ink);font-weight:600">${nf(x.p)}</text>`}
