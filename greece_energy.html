@@ -98,6 +98,8 @@ footer .src{font-size:16px;opacity:.85}
 #tick{transform:translateY(0);transition:opacity .5s,transform .5s}#tick.out{opacity:0;transform:translateY(14px)}
 .mixbar div{transition:flex 1.5s ease}
 .lr{position:relative;flex:1;min-height:0}.lr>section{position:absolute;inset:0;display:flex;flex-direction:column;opacity:0;transition:opacity .8s}.lr>section.on{opacity:1}
+#brand{position:absolute;left:34px;bottom:14px;display:block;padding:8px 12px;border-radius:8px;background:#0b0f12b3;transition:background .3s}
+#brand:hover{background:#1b232a}#brand img{display:block;width:300px;height:auto}
 @media (prefers-reduced-motion:reduce){.flow,.tb,.live i,.pl,.halo{animation:none}}
 </style>
 </head>
@@ -117,6 +119,7 @@ footer .src{font-size:16px;opacity:.85}
   </div>
   <svg id="map"></svg>
   <div id="card"></div><svg id="inset"></svg>
+  <a id="brand" href="https://apolloproject.tech/" target="_top" rel="noopener"><img src="apolloproject-tech-logo-dark.svg" alt="apolloproject.tech" width="300" height="80"></a>
 </div>
 <div id="right">
   <div class="kpis" id="kpis"></div>
