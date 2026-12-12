@@ -59,7 +59,11 @@ function normalizeLive(records) {
   const yieldToday = by((r) => svc(r) === 'solarcharger' && path(r) === '/History/Daily/0/Yield');
   const yieldFallback = by((r) => /^yield today$/i.test(desc(r)));
 
-  const acCons = by((r) => /^\/Ac\/Consumption\/L\d\/Power$/.test(path(r)) || /^\/Ac\/ConsumptionOnOutput\/L\d\/Power$/.test(path(r)));
+  // /Ac/Consumption/Lx = total house load. /Ac/ConsumptionOnOutput + OnInput are the same load split in two,
+  // so they are used only when the total is missing (adding both double-counted the load).
+  const acTotal = by((r) => /^\/Ac\/Consumption\/L\d\/Power$/.test(path(r)));
+  const acSplit = by((r) => /^\/Ac\/ConsumptionOn(Output|Input)\/L\d\/Power$/.test(path(r)));
+  const acCons = acTotal.length ? acTotal : acSplit;
   const acConsFallback = by((r) => /^ac consumption/i.test(desc(r)));
   const grid = by((r) => /^\/Ac\/Grid\/L\d\/Power$/.test(path(r)));
 
