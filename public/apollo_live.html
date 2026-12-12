@@ -76,6 +76,8 @@ table.eco th{font-size:16px;color:var(--mute);font-weight:500;text-align:right;p
 table.eco td{padding:12px 8px;border-bottom:1px solid var(--line);text-align:right;font-weight:700}
 table.eco td:first-child{text-align:left;font-weight:600;color:#cfdceb}
 table.eco td:nth-child(3){color:var(--solar)}table.eco td:nth-child(4){color:var(--batt)}
+table.eco tr.tot td{border-top:2px solid var(--orange);border-bottom:0;font-size:26px}
+table.eco td{padding:9px 8px}
 .bms-big .v.sm{font-size:28px;white-space:nowrap}
 .bms-big .l{font-size:16px;color:var(--mute)}.bms-big .v{font-size:40px;font-weight:700;line-height:1.15}.bms-big .v small{font-size:17px;color:var(--mute);font-weight:500;margin-left:4px}
 .panel{display:flex;flex-direction:column;min-height:0}
@@ -186,12 +188,7 @@ footer .src{font-size:16px;opacity:.85}
         <section data-title="ecT" data-sub="ecS">
           <table class="eco">
             <thead><tr><th></th><th>kWh</th><th>€</th><th>CO₂</th></tr></thead>
-            <tbody>
-              <tr><td data-t="ecD">Σήμερα</td><td id="eDk">–</td><td id="eDe">–</td><td id="eDc">–</td></tr>
-              <tr><td data-t="ecM">Μήνας</td><td id="eMk">–</td><td id="eMe">–</td><td id="eMc">–</td></tr>
-              <tr><td data-t="ecY">Έτος</td><td id="eYk">–</td><td id="eYe">–</td><td id="eYc">–</td></tr>
-              <tr><td data-t="ecA">Από την αρχή</td><td id="eAk">–</td><td id="eAe">–</td><td id="eAc">–</td></tr>
-            </tbody>
+            <tbody id="ecoBody"></tbody>
           </table>
           <div class="note" id="ecN" style="margin-top:auto"></div>
         </section>
@@ -533,7 +530,7 @@ async function loadDay() {
   renderDay();
 }
 async function loadEnergy() {
-  if (LOCAL) { ENERGY = { month: 98.4, year: 1460.2, total: 1688.9, since: Date.now() - 400 * 864e5 }; return renderEco(); }
+  if (LOCAL) { ENERGY = { total: 61, months: [{ ts: Date.UTC(2026, 9, 1), solar: 1.75 }, { ts: Date.UTC(2026, 10, 1), solar: 41.99 }, { ts: Date.UTC(2026, 11, 1), solar: 17.24 }] }; return renderEco(); }
   try { var j = await getJSON('/api/vrm?type=energy', 25000); if (j && j.records) ENERGY = j.records; } catch (e) {}
   renderEco();
 }
@@ -607,21 +604,26 @@ function renderToday() {
     $('tdTxt').textContent = (EN ? 'So far ' : 'Μέχρι τώρα ') + fmt(r, 0) + (EN ? '% of today’s forecast' : '% της σημερινής πρόβλεψης');
   }
 }
+var PRICE = 0.20; // €/kWh που πληρώνεται στον λογαριασμό – αλλάζει εδώ
 function renderEco() {
-  var price = GR && GR.price, co2 = GR && GR.co2;
+  var co2 = GR && GR.co2, loc = EN ? 'en-GB' : 'el-GR';
   var today = LIVE ? num(LIVE.total_solar_yield) : null;
-  var rows = [['eD', today], ['eM', ENERGY && ENERGY.month], ['eY', ENERGY && ENERGY.year], ['eA', ENERGY && ENERGY.total]];
-  rows.forEach(function (r) {
-    var k = r[1];
-    $(r[0] + 'k').textContent = k != null ? fmt(k, 1) : '–';
-    $(r[0] + 'e').textContent = k != null && price != null ? fmt(k * price, k * price < 100 ? 2 : 0) + ' €' : '–';
-    $(r[0] + 'c').textContent = k != null && co2 != null ? (k * co2 / 1000 >= 1000 ? fmt(k * co2 / 1e6, 2) + ' t' : fmt(k * co2 / 1000, k * co2 / 1000 < 10 ? 1 : 0) + ' kg') : '–';
+  var rows = [[T('ecD'), today]];
+  var months = ENERGY && Array.isArray(ENERGY.months) ? ENERGY.months.filter(function (x) { return x.solar > 0; }) : [];
+  months.slice(-4).reverse().forEach(function (x) {
+    var n = new Date(x.ts).toLocaleDateString(loc, { month: 'long', year: 'numeric', timeZone: 'UTC' });
+    rows.push([n.charAt(0).toUpperCase() + n.slice(1), x.solar]);
   });
-  var since = ENERGY && ENERGY.since ? new Date(ENERGY.since).toLocaleDateString(EN ? 'en-GB' : 'el-GR', { month: 'long', year: 'numeric' }) : null;
-  $('ecN').textContent = price != null || co2 != null
-    ? (EN ? 'At today’s average wholesale price ' : 'Με τη μέση χονδρική τιμή της ημέρας ') + (price != null ? fmt(price, 3) + ' €/kWh' : '–') +
-      (EN ? ' and grid intensity ' : ' και ένταση δικτύου ') + (co2 != null ? fmt(co2, 0) + ' g CO₂/kWh' : '–') + ' (ENTSO-E)' + (since ? (EN ? ' · logs since ' : ' · καταγραφές από ') + since : '')
-    : '';
+  if (ENERGY && ENERGY.total != null) rows.push([T('ecA'), ENERGY.total, true]);
+  var cell = function (k) {
+    if (k == null) return '<td>–</td><td>–</td><td>–</td>';
+    var e = k * PRICE, c = co2 != null ? k * co2 / 1000 : null;
+    return '<td>' + fmt(k, 1) + '</td><td>' + fmt(e, e < 100 ? 2 : 0) + ' €</td><td>' +
+      (c == null ? '–' : c >= 1000 ? fmt(c / 1000, 2) + ' t' : fmt(c, c < 10 ? 1 : 0) + ' kg') + '</td>';
+  };
+  $('ecoBody').innerHTML = rows.map(function (r) { return '<tr' + (r[2] ? ' class="tot"' : '') + '><td>' + r[0] + '</td>' + cell(r[1]) + '</tr>'; }).join('');
+  $('ecN').textContent = (EN ? 'At ' : 'Με ') + fmt(PRICE, 2) + (EN ? ' €/kWh (bill price) · grid intensity ' : ' €/kWh (τιμή λογαριασμού) · ένταση δικτύου ') +
+    (co2 != null ? fmt(co2, 0) + ' g CO₂/kWh' : '–') + (EN ? ' (ENTSO-E, today’s average)' : ' (ENTSO-E, μέσος όρος σήμερα)');
 }
 
 /* ---------- καρτέλες που εναλλάσσονται ---------- */
