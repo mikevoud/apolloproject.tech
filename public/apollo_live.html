@@ -6,6 +6,8 @@
 <title>apolloproject live</title>
 <meta name="description" content="Το φωτοβολταϊκό του Apollo Project ζωντανά: παραγωγή, κατανάλωση, μπαταρία, θερμοκρασίες και πρόβλεψη παραγωγής.">
 <link rel="stylesheet" href="/fonts/commissioner.css">
+<script>/* ?tv=720: μεγαλύτερα μικρά κείμενα για μετάδοση σε 720p */if(/(?:^|[?&])tv=720\b/.test(location.search))document.documentElement.className+=" tv";</script>
+
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>
 /* Ίδιο στυλ με το greece_energy.html – χρώματα Victron */
@@ -97,6 +99,15 @@ footer .tt{font-weight:700;font-size:22px;opacity:.85}
 #tick{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity .5s,transform .5s}#tick.out{opacity:0;transform:translateY(14px)}
 footer .src{font-size:16px;opacity:.85}
 @media (prefers-reduced-motion:reduce){.flowl,.live i{animation:none}}
+/* ---- ?tv=720: τα μικρά κείμενα ~35% μεγαλύτερα, ώστε να διαβάζονται σε 720p ---- */
+.tv .nsub{font-size:24px}.tv .nlab{font-size:28px}
+.tv .kpi .d{font-size:25px}.tv .tile .l,.tv .tile .s{font-size:21px}
+.tv .ps{font-size:21px}.tv .note{font-size:20px}.tv .keys{font-size:20px}
+.tv svg.ch text{font-size:19px}.tv .wxd .m{font-size:20px}.tv .wxd .t{font-size:25px}
+.tv .bms-big .l,.tv .today2 .l,.tv .tcell .l{font-size:21px}.tv table.eco th{font-size:20px}
+.tv .chip{font-size:21px}.tv .date{font-size:24px}.tv footer .src{font-size:20px}
+.tv .bms-big .v small,.tv .today2 .v small{font-size:20px}
+
 </style>
 </head>
 <body>

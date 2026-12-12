@@ -6,6 +6,8 @@
 <title>Η ενέργεια της Ελλάδας ζωντανά</title>
 <meta name="claude:search" content="Ζωντανό dashboard του ηλεκτρικού συστήματος της Ελλάδας σε οθόνη 16:9: χάρτης με μονάδες παραγωγής και ροές στα σύνορα, μεγάλοι αριθμοί για κατανάλωση, εισαγωγές και ΑΠΕ, μπάρα μίγματος καυσίμων, κόστος ενέργειας της ημέρας, εναλλασσόμενα πάνελ και ticker ειδήσεων. Σκοτεινό στυλ τηλεοπτικής μετάδοσης για ιστοσελίδα και 24/7 YouTube live.">
 <link rel="stylesheet" href="/fonts/commissioner.css">
+<script>/* ?tv=720: μεγαλύτερα μικρά κείμενα για μετάδοση σε 720p */if(/(?:^|[?&])tv=720\b/.test(location.search))document.documentElement.className+=" tv";</script>
+
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>
 :root{color-scheme:dark;--bg:#0a1729;--bg2:#0f223b;--line:#1e3a5f;--ink:#f1f5f9;--mute:#9fb6cc;--blue:#235a99;--red:#ff7420;--orange:#ff7420;--imp:#2fc28a;--exp:#f0a030;
@@ -101,6 +103,15 @@ footer .src{font-size:16px;opacity:.85}
 #brand{position:absolute;left:34px;bottom:14px;display:block;padding:8px 12px;border-radius:8px;background:#07121fb3;transition:background .3s}
 #brand:hover{background:#11294a}#brand img{display:block;width:300px;height:auto}
 @media (prefers-reduced-motion:reduce){.flow,.tb,.live i,.pl,.halo{animation:none}}
+
+/* ---- ?tv=720: τα μικρά κείμενα ~35% μεγαλύτερα, ώστε να διαβάζονται σε 720p ---- */
+.tv .legend{font-size:20px}.tv .kpi .d{font-size:25px}.tv h2 span{font-size:21px}
+.tv .mixlab{font-size:19px}.tv .sent{font-size:23px}.tv .mcap{font-size:23px}.tv .note{font-size:21px}
+.tv svg.ch text{font-size:19px}.tv .keys{font-size:20px}.tv .hb{font-size:22px}
+.tv footer .src{font-size:20px}.tv .date{font-size:24px}.tv .sample{font-size:21px}
+.tv #card p{font-size:21px}.tv #card .chips span{font-size:19px}
+.tv #map .nb{font-size:calc(22px / var(--z))}.tv #map .nbv{font-size:calc(19px / var(--z))}.tv #map .sea{font-size:calc(20px / var(--z))}
+.tv .plbl{font-size:18px}.tv .plv{font-size:17px}
 </style>
 </head>
 <body>
