@@ -28,7 +28,7 @@
 | Στυλ | `src/styles/site.css` (νέο), `src/styles/legacy.css` (παλιά κοινά στυλ), `src/styles/calculator.css` |
 | Αρχική σελίδα (Όραμα, DIY, YouTube, χορηγός) | `src/pages/[...lang]/index.astro` |
 | Σελίδες κατηγοριών του μενού: Οδηγοί / Εργαλεία / Ενέργεια στην Ελλάδα / Το έργο μου (εξαρτήματα + στάδια) | `src/pages/[...lang]/guides/index.astro`, `tools/index.astro`, `greece/index.astro`, `project/index.astro` |
-| Ρυθμίσεις συστήματος (κουτί JK BMS PB2A16S20P: τιμή, εξήγηση, πηγή Off-Grid Garage / Akkudoktor wiki) | δεδομένα `src/data/settings-jkbms.json` · σελίδα `src/pages/[...lang]/settings/index.astro` |
+| Ρυθμίσεις συστήματος (κουτί JK BMS PB2A16S20P: τιμή, εξήγηση, πηγή Off-Grid Garage / Akkudoktor wiki) · κουτί Victron (Cerbo GX, MultiPlus-II, MPPT) με κόκκινη σημείωση | δεδομένα `src/data/settings-jkbms.json`, `src/data/settings-victron.json` · σελίδα `src/pages/[...lang]/settings/index.astro` |
 | Αποτέλεσμα σχεδιασμού που προ-συμπληρώνει MPPT και καλώδια | `localStorage apollo_design_out` (γράφεται στο `design.astro`) |
 | Live οθόνη του συστήματος (16:9, VRM + καιρός) | `public/apollo_live.html` (`?lang=en` για αγγλικά), API: `api/vrm.js` |
 | Μικρογραφίες live στην αρχική | `screens` στο `src/pages/[...lang]/index.astro` |

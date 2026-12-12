@@ -1,0 +1,182 @@
+{
+  "model": "Victron: Cerbo GX · MultiPlus-II · SmartSolar MPPT",
+  "intro": {
+    "el": "Ρυθμίσεις των Victron για την ίδια μπαταρία 16S LiFePO4 με JK Inverter BMS συνδεδεμένο μέσω CAN στο Cerbo GX. Οι τάσεις είναι ίδιες με του BMS (RCV 3,45 V, RFV 3,35 V ανά κελί).",
+    "en": "Victron settings for the same 16S LiFePO4 battery with the JK Inverter BMS connected over CAN to the Cerbo GX. Voltages match the BMS (RCV 3.45 V, RFV 3.35 V per cell)."
+  },
+  "warn": {
+    "el": "Με BMS σε CAN και DVCC ενεργό, το BMS στέλνει στο Cerbo GX το όριο τάσης φόρτισης (CVL) και τα όρια ρεύματος φόρτισης και εκφόρτισης (CCL, DCL). Το Cerbo τα περνά σε MultiPlus και MPPT, που σταματούν τον δικό τους αλγόριθμο φόρτισης. Οι τάσεις φόρτισης του MultiPlus και του MPPT παρακάτω ισχύουν μόνο ως εφεδρεία, αν χαθεί η επικοινωνία. Η αποσύνδεση χαμηλής τάσης του MultiPlus ισχύει πάντα.",
+    "en": "With a CAN BMS and DVCC on, the BMS sends the Cerbo GX the charge voltage limit (CVL) and the charge and discharge current limits (CCL, DCL). The Cerbo passes them to the MultiPlus and MPPTs, which stop their own charge algorithm. The MultiPlus and MPPT charge voltages below are only a fallback if communication is lost. The MultiPlus low-voltage shutdown always applies."
+  },
+  "sources": {
+    "ogg": {
+      "name": "Off-Grid Garage (Andy)",
+      "url": "https://off-grid-garage.com/my-settings/"
+    },
+    "vic": {
+      "name": "Victron – DVCC (εγχειρίδιο Cerbo GX)",
+      "url": "https://www.victronenergy.com/media/pg/Cerbo_GX/en/dvcc---distributed-voltage-and-current-control.html"
+    },
+    "wiki": {
+      "name": "Akkudoktor wiki (JK Inverter BMS)",
+      "url": "https://www.akkudoktor.net/t/jk-inverter-bms-dokumentation-der-einstellungen-ab-fw-xx-35/30073"
+    },
+    "com": {
+      "name": "Victron Community (MultiPlus + JK BMS)",
+      "url": "https://community.victronenergy.com/t/multiplus-2-low-battery-alarm-with-jkbms-configure-victron-and-jk-bms-voltages/36540"
+    }
+  },
+  "groups": [
+    {
+      "el": "Cerbo GX (Ρυθμίσεις → Υπηρεσίες / Ρύθμιση συστήματος)",
+      "en": "Cerbo GX (Settings → Services / System setup)",
+      "rows": [
+        {
+          "k": "BMS-Can port → CAN-bus profile",
+          "v": "CAN-bus BMS LV (500 kbit/s)",
+          "el": "Η θύρα όπου συνδέεται το καλώδιο CAN του JK BMS. Στο BMS: CAN Protocol 4.",
+          "en": "The port the JK BMS CAN cable connects to. On the BMS: CAN Protocol 4.",
+          "s": "wiki"
+        },
+        {
+          "k": "Battery monitor",
+          "v": "JK BMS",
+          "el": "Πηγή SOC, τάσης και ρεύματος για όλο το σύστημα.",
+          "en": "Source of SOC, voltage and current for the whole system.",
+          "s": "vic"
+        },
+        {
+          "k": "DVCC",
+          "v": "On",
+          "el": "Κάνει το Cerbo ενεργό ελεγκτή: περνά τα όρια του BMS σε MultiPlus και MPPT.",
+          "en": "Makes the Cerbo an active controller: passes the BMS limits to the MultiPlus and MPPTs.",
+          "s": "vic"
+        },
+        {
+          "k": "SVS – Shared voltage sense",
+          "v": "Off",
+          "el": "Σε σύστημα ESS ο MultiPlus είναι ήδη συγχρονισμένος με τους MPPT.",
+          "en": "In an ESS system the MultiPlus is already synced with the MPPTs.",
+          "s": "vic"
+        },
+        {
+          "k": "SCS – Shared current sense",
+          "v": "Off",
+          "el": "Όπως παραπάνω, για σύστημα ESS.",
+          "en": "As above, for an ESS system.",
+          "s": "vic"
+        },
+        {
+          "k": "STS – Shared temperature sense",
+          "v": "Off",
+          "el": "Συνήθως Off: τη θερμοκρασία της μπαταρίας την ελέγχει το BMS με τους δικούς του αισθητήρες.",
+          "en": "Usually Off: the BMS handles battery temperature with its own sensors.",
+          "s": "vic"
+        }
+      ]
+    },
+    {
+      "el": "MultiPlus-II (VictronConnect / VEConfigure)",
+      "en": "MultiPlus-II (VictronConnect / VEConfigure)",
+      "rows": [
+        {
+          "k": "Charger → Battery type",
+          "v": "Lithium (LiFePO4)",
+          "el": "Χωρίς αντιστάθμιση θερμοκρασίας.",
+          "en": "No temperature compensation.",
+          "s": "ogg"
+        },
+        {
+          "k": "Absorption voltage",
+          "v": "55.2 V",
+          "el": "16 × 3,45 V. Εφεδρεία αν χαθεί το CAN.",
+          "en": "16 × 3.45 V. Fallback if CAN is lost.",
+          "s": "ogg"
+        },
+        {
+          "k": "Float voltage",
+          "v": "53.6 V",
+          "el": "16 × 3,35 V.",
+          "en": "16 × 3.35 V.",
+          "s": "ogg"
+        },
+        {
+          "k": "Absorption time",
+          "v": "1 h",
+          "el": "Χρόνος για την εξισορρόπηση των κελιών.",
+          "en": "Time for the cells to balance.",
+          "s": "ogg"
+        },
+        {
+          "k": "DC input low shut-down",
+          "v": "48.0 V",
+          "el": "= SOC-0% του BMS (16 × 3,00 V) και πάνω από Cell UVP + 0,1 V. Ο inverter σβήνει πριν κόψει το BMS.",
+          "en": "= BMS SOC-0% (16 × 3.00 V) and above Cell UVP + 0.1 V. The inverter stops before the BMS cuts off.",
+          "s": "com"
+        },
+        {
+          "k": "DC input low restart",
+          "v": "50.4 V",
+          "el": "= Cell UVPR + 0,05 V (16 × 3,15 V).",
+          "en": "= Cell UVPR + 0.05 V (16 × 3.15 V).",
+          "s": "com"
+        },
+        {
+          "k": "DC input low pre-alarm",
+          "v": "49.6 V",
+          "el": "Προειδοποίηση λίγο πριν από τη διακοπή (16 × 3,10 V).",
+          "en": "Warning shortly before shutdown (16 × 3.10 V).",
+          "s": "com"
+        }
+      ]
+    },
+    {
+      "el": "SmartSolar MPPT (VictronConnect)",
+      "en": "SmartSolar MPPT (VictronConnect)",
+      "rows": [
+        {
+          "k": "Battery preset",
+          "v": "User defined (LiFePO4)",
+          "el": "Δικές σας τάσεις αντί για τις έτοιμες.",
+          "en": "Your own voltages instead of the presets.",
+          "s": "ogg"
+        },
+        {
+          "k": "Absorption voltage",
+          "v": "55.2 V",
+          "el": "3,45 V ανά κελί. Εφεδρεία αν χαθεί το CAN.",
+          "en": "3.45 V per cell. Fallback if CAN is lost.",
+          "s": "ogg"
+        },
+        {
+          "k": "Absorption time",
+          "v": "~1 h (fixed)",
+          "el": "Σταθερός χρόνος απορρόφησης.",
+          "en": "Fixed absorption time.",
+          "s": "ogg"
+        },
+        {
+          "k": "Float voltage",
+          "v": "53.6 V",
+          "el": "3,35 V ανά κελί.",
+          "en": "3.35 V per cell.",
+          "s": "ogg"
+        },
+        {
+          "k": "Equalization",
+          "v": "Disabled",
+          "el": "Ποτέ εξίσωση σε LiFePO4.",
+          "en": "Never equalise LiFePO4.",
+          "s": "ogg"
+        },
+        {
+          "k": "Temperature compensation",
+          "v": "Disabled",
+          "el": "Δεν χρειάζεται σε LiFePO4.",
+          "en": "Not needed for LiFePO4.",
+          "s": "ogg"
+        }
+      ]
+    }
+  ]
+}

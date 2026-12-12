@@ -3,13 +3,15 @@
 import Base from '../../../layouts/Base.astro';
 import ToolDisclaimer from '../../../components/ToolDisclaimer.astro';
 import jk from '../../../data/settings-jkbms.json';
+import vic from '../../../data/settings-victron.json';
 import { langPaths, toLang, t } from '../../../i18n';
 
 export const getStaticPaths = langPaths;
 const lang = toLang(Astro.params.lang);
 const el = lang === 'el';
 const L = (a: string, b: string) => (el ? a : b);
-const src = jk.sources as Record<string, { name: string; url: string }>;
+const src = { ...jk.sources, ...vic.sources } as Record<string, { name: string; url: string }>;
+const TAG: Record<string, string> = { ogg: 'Off-Grid Garage', wiki: 'Wiki', vic: 'Victron', com: 'Community' };
 ---
 <Base lang={lang} title={t(lang, 'sysSettings')}
   subtitle={L('Οι ρυθμίσεις των συσκευών του συστήματος, με την πηγή κάθε τιμής', 'Device settings for the system, with the source of every value')}>
@@ -30,7 +32,7 @@ const src = jk.sources as Record<string, { name: string; url: string }>;
                 <td><code>{r.k}</code></td>
                 <td class="n"><b>{r.v}</b></td>
                 <td>{el ? r.el : r.en}</td>
-                <td><a class={`set-src ${r.s}`} href={src[r.s].url} target="_blank" rel="noopener">{r.s === 'ogg' ? 'Off-Grid Garage' : 'Wiki'}</a></td>
+                <td><a class={`set-src ${r.s}`} href={src[r.s].url} target="_blank" rel="noopener">{TAG[r.s]}</a></td>
               </tr>
             ))}
           </tbody>
@@ -38,11 +40,6 @@ const src = jk.sources as Record<string, { name: string; url: string }>;
       </table>
     </div>
 
-    <h3 class="set-h">{L('Ο φορτιστής (Victron MPPT / MultiPlus) για τις ίδιες τάσεις', 'The charger (Victron MPPT / MultiPlus) for the same voltages')}</h3>
-    <ul class="set-list">
-      {jk.victron.map((x) => <li><b>{el ? x.el : x.en}:</b> {x.v} · <a href={src[x.s].url} target="_blank" rel="noopener">Off-Grid Garage</a></li>)}
-      <li>{L('Με σύνδεση CAN στο Cerbo GX (DVCC ενεργό), τις τάσεις και τα ρεύματα φόρτισης τα ζητά το ίδιο το BMS (RCV/RFV).', 'With a CAN link to the Cerbo GX (DVCC on), the BMS itself requests the charge voltages and currents (RCV/RFV).')}</li>
-    </ul>
 
     <div class="set-notes">
       <p><b>{L('Πριν αλλάξετε ρυθμίσεις', 'Before changing settings')}</b></p>
@@ -54,6 +51,31 @@ const src = jk.sources as Record<string, { name: string; url: string }>;
       </ul>
       <p class="set-srcs">{L('Πηγές', 'Sources')}: <a href={src.ogg.url} target="_blank" rel="noopener">{src.ogg.name}</a> · <a href={src.wiki.url} target="_blank" rel="noopener">{src.wiki.name}</a></p>
     </div>
+  </section>
+
+  <section class="card accent set-box" style="margin-top:22px">
+    <div class="card-title"><svg class="title-icon" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg>{vic.model}</div>
+    <p class="set-intro">{el ? vic.intro.el : vic.intro.en}</p>
+    <div class="set-warn" role="note"><b>{L('Προσοχή', 'Note')}</b><p>{el ? vic.warn.el : vic.warn.en}</p></div>
+    <div class="tl-wrap">
+      <table class="set-table">
+        <thead><tr><th>{L('Ρύθμιση', 'Setting')}</th><th class="n">{L('Τιμή', 'Value')}</th><th>{L('Τι κάνει', 'What it does')}</th><th>{L('Πηγή', 'Source')}</th></tr></thead>
+        {vic.groups.map((g) => (
+          <tbody>
+            <tr class="set-g"><td colspan="4">{el ? g.el : g.en}</td></tr>
+            {g.rows.map((r) => (
+              <tr>
+                <td><code>{r.k}</code></td>
+                <td class="n"><b>{r.v}</b></td>
+                <td>{el ? r.el : r.en}</td>
+                <td><a class={`set-src ${r.s}`} href={src[r.s].url} target="_blank" rel="noopener">{TAG[r.s]}</a></td>
+              </tr>
+            ))}
+          </tbody>
+        ))}
+      </table>
+    </div>
+    <p class="set-srcs" style="margin-top:12px">{L('Πηγές', 'Sources')}: {Object.values(vic.sources).map((x, i) => <>{i > 0 && ' · '}<a href={x.url} target="_blank" rel="noopener">{x.name}</a></>)}</p>
   </section>
 
   <ToolDisclaimer lang={lang} />
@@ -75,6 +97,10 @@ const src = jk.sources as Record<string, { name: string; url: string }>;
   .set-list { margin: 0; padding-left: 20px; }
   .set-notes { margin-top: 18px; padding: 12px 16px; border: 1px solid var(--border-color); border-radius: 10px; font-size: 0.86rem; }
   .set-notes p { margin: 0; } .set-notes ul { margin: 6px 0 8px; padding-left: 20px; }
+  .set-warn { margin: 0 0 14px; padding: 12px 16px; border-radius: 10px; border: 1px solid #dc2626; border-left: 5px solid #dc2626; background: color-mix(in srgb, #dc2626 12%, transparent); font-size: 0.88rem; }
+  .set-warn b { color: #ef4444; } .set-warn p { margin: 4px 0 0; }
+  .set-src.vic { background: color-mix(in srgb, #10b981 18%, transparent); color: #10b981; }
+  .set-src.com { background: color-mix(in srgb, #a855f7 18%, transparent); color: #a855f7; }
   .set-srcs { font-size: 0.78rem; color: var(--muted); }
   @media (max-width: 700px) { .set-table td:nth-child(3) { min-width: 200px; } }
 </style>
