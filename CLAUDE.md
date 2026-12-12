@@ -46,6 +46,7 @@
 | Ενέργεια Ελλάδας live (αυτόνομη σελίδα 16:9) | `public/greece_energy.html`, API: `api/greece.js` |
 | Ο ήλιος της Ελλάδας σήμερα (16:9, kWh/m² ημέρας σε 30 πόλεις: μέχρι τώρα + πρόβλεψη) | `public/greece_sun.html` (Open-Meteo απευθείας από τον browser), χάρτης: `public/js/greece-map.js` |
 | Λογότυπα / favicon | `public/logo-dark.svg` (σκούρο φόντο), `public/logo-light.svg` (ανοιχτό), `public/logo-mark.svg`, `public/favicon.svg` |
+| Αρχική στα αγγλικά για επισκέπτες εκτός Ελλάδας (χώρα από το Vercel, cookie `apollo_lang` από το κουμπί γλώσσας, όχι για bots) | `middleware.js` (Vercel Routing Middleware) |
 | Redirects παλιών URL (`zeus_switch.html` κ.λπ.) | `vercel.json` |
 
 ## Στάδιο (`src/content/stages/*.json`)

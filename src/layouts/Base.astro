@@ -70,6 +70,13 @@ const desc = description ?? subtitle ?? title;
   <Gallery />
   <LiveModal lang={lang} />
   <script is:inline>
+  /* Η επιλογή γλώσσας μένει (cookie) ώστε η αρχική να μην ξαναστέλνει στα αγγλικά/ελληνικά βάσει χώρας */
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a.lang-switch');
+    if (a) document.cookie = 'apollo_lang=' + (a.getAttribute('hreflang') || 'el') + '; path=/; max-age=31536000; SameSite=Lax';
+  });
+  </script>
+  <script is:inline>
   (function () {
     var root = document.documentElement, box = document.getElementById('theme-toggle');
     if (box) {
