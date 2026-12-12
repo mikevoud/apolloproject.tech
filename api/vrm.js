@@ -181,7 +181,7 @@ export default async function handler(req, res) {
   const type = req.query.type;
   const send = (code, body, cache) => {
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
-    if (cache) res.setHeader('Cache-Control', 's-maxage=30, stale-while-revalidate=60');
+    if (cache) res.setHeader('Cache-Control', 's-maxage=10, stale-while-revalidate=20');
     return res.status(code).send(typeof body === 'string' ? body : JSON.stringify(body));
   };
 

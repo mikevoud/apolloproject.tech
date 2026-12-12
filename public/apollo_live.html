@@ -37,13 +37,10 @@ h1{font-size:44px;font-weight:700;flex:1;line-height:1}
 .wire{fill:none;stroke:#1e3a5f;stroke-width:10;stroke-linecap:round}
 .flowl{fill:none;stroke-width:6;stroke-linecap:round;stroke-dasharray:4 16;animation:f 1s linear infinite}
 @keyframes f{to{stroke-dashoffset:-40}}
-.bms{margin-top:6px;background:#0f223bcc;border:1px solid var(--line);border-left:4px solid var(--batt);border-radius:6px;padding:10px 16px 12px}
-.bms-h{display:flex;align-items:baseline;gap:12px;margin-bottom:6px}.bms-h b{font-size:22px;font-weight:700}.bms-h span{font-size:15px;color:var(--mute)}
-.bms-g{display:grid;grid-template-columns:repeat(5,1fr);gap:8px 14px}
-.bms-g .l{font-size:14px;color:var(--mute)}.bms-g .v{font-size:26px;font-weight:700;line-height:1.15}.bms-g .v small{font-size:15px;color:var(--mute);font-weight:500;margin-left:3px}
-.temps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:10px}
-.tcell{background:#0f223bcc;border:1px solid var(--line);border-left:4px solid var(--sky);border-radius:6px;padding:10px 14px}
-.tcell .l{font-size:16px;color:var(--mute)}.tcell .v{font-size:32px;font-weight:700}
+.temps{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px}
+.tcell{background:#0f223bcc;border:1px solid var(--line);border-left:4px solid var(--sky);border-radius:6px;padding:14px 18px}
+.tcell .l{font-size:17px;color:var(--mute)}.tcell .v{font-size:44px;font-weight:700;line-height:1.2}
+.tb{height:8px;border-radius:4px;background:#1e3a5f;overflow:hidden;margin-top:6px}.tb b{display:block;height:100%;width:0;border-radius:4px;background:var(--batt);transition:width 1s}
 #brand{position:absolute;left:40px;top:14px;display:block;padding:6px 10px;border-radius:8px;background:#07121fb3}
 #brand img{display:block;width:240px;height:auto}
 /* δεξιά */
@@ -57,10 +54,20 @@ h1{font-size:44px;font-weight:700;flex:1;line-height:1}
 .socbar{height:12px;border-radius:6px;background:#1e3a5f;overflow:hidden;margin-top:8px}.socbar b{display:block;height:100%;width:0;border-radius:6px;background:var(--batt);transition:width 1s}
 h2{font-size:24px;font-weight:600;display:flex;align-items:baseline;gap:14px}
 h2 span{font-weight:400;font-size:16px;color:var(--mute)}
+h2{margin:0}
 .today{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
 .tile{background:#0f223bcc;border:1px solid var(--line);border-top:4px solid var(--blue);border-radius:6px;padding:12px 16px}
 .tile .l{font-size:16px;color:var(--mute)}.tile .v{font-size:38px;font-weight:700;line-height:1.15}.tile .s{font-size:15px;color:var(--mute)}
-.bottom{display:grid;grid-template-columns:minmax(0,1fr) 520px;gap:36px;min-height:0}
+.bottom{display:grid;grid-template-columns:minmax(0,1fr) 540px;gap:36px;min-height:0}
+.pt{font-size:24px!important;font-weight:600!important;color:var(--ink)!important;white-space:nowrap}.ps{font-size:16px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1 1 0;min-width:0}
+.bottom h2{flex-wrap:nowrap}
+.dots{display:flex;gap:7px;margin-left:auto;align-self:center}.dots i{width:9px;height:9px;border-radius:50%;background:#24476f;transition:background .4s}.dots i.on{background:var(--orange)}
+.rot{position:relative;flex:1;min-height:0;margin-top:6px}
+.rot>section{position:absolute;inset:0;display:flex;flex-direction:column;opacity:0;transition:opacity .8s;pointer-events:none}
+.rot>section.on{opacity:1}
+.bms-big{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 14px;margin-top:6px}
+.bms-big .cell{background:#0f223bcc;border:1px solid var(--line);border-top:3px solid var(--batt);border-radius:6px;padding:12px 16px}
+.bms-big .l{font-size:16px;color:var(--mute)}.bms-big .v{font-size:40px;font-weight:700;line-height:1.15}.bms-big .v small{font-size:17px;color:var(--mute);font-weight:500;margin-left:4px}
 .panel{display:flex;flex-direction:column;min-height:0}
 svg.ch{flex:1;width:100%;min-height:0;display:block;margin-top:8px}
 svg.ch text{font:14px "Commissioner Variable",sans-serif;fill:var(--mute)}
@@ -92,11 +99,68 @@ footer .src{font-size:16px;opacity:.85}
 
 <div id="left">
   <a id="brand" href="/" target="_top" rel="noopener"><img src="/logo-dark.svg" alt="apolloproject.tech" width="1135" height="301"></a>
-  <svg id="flow" viewBox="0 60 740 680" preserveAspectRatio="xMidYMid meet" aria-label="Ροή ενέργειας"></svg>
-  <div class="bms">
-    <div class="bms-h"><b>EEL V6-Pro</b><span id="bmsSub">LiFePO4 · 16S · JK BMS</span></div>
-    <div class="bms-g">
-      <div><div class="l">SOC</div><div class="v" id="bSoc">–</div></div>
+  <svg id="flow" viewBox="0 40 740 700" preserveAspectRatio="xMidYMid meet" aria-label="Ροή ενέργειας"></svg>
+</div>
+
+<div id="right">
+  <div class="kpis">
+    <div class="kpi"><div class="l" data-t="pv">Παραγωγή Φ/Β</div><div class="big" id="kPv">–</div><div class="d" id="kPvD">&nbsp;</div></div>
+    <div class="kpi"><div class="l" data-t="load">Κατανάλωση σπιτιού</div><div class="big" id="kLoad">–</div><div class="d" id="kLoadD">&nbsp;</div></div>
+    <div class="kpi"><div class="l" data-t="batt">Μπαταρία</div><div class="big" id="kSoc">–</div><div class="socbar"><b id="socb"></b></div><div class="d" id="kSocD" style="margin-top:6px">&nbsp;</div></div>
+  </div>
+  <div class="today">
+    <div class="tile" style="border-top-color:var(--solar)"><div class="l" data-t="y7">Παραγωγή 7 ημερών</div><div class="v" id="s7s">–</div><div class="s">kWh</div></div>
+    <div class="tile" style="border-top-color:var(--load)"><div class="l" data-t="c7">Κατανάλωση 7 ημερών</div><div class="v" id="s7c">–</div><div class="s">kWh</div></div>
+    <div class="tile" style="border-top-color:var(--batt)"><div class="l" data-t="auto">Αυτονομία από τον ήλιο</div><div class="v" id="s7p">–</div><div class="s" data-t="autos">της κατανάλωσης, 7 ημέρες</div></div>
+    <div class="tile" style="border-top-color:var(--sky)"><div class="l" data-t="peak">Αιχμή παραγωγής</div><div class="v" id="s7k">–</div><div class="s" data-t="peaks">W, τελευταίες 7 ημέρες</div></div>
+  </div>
+  <div class="bottom">
+    <div class="panel">
+      <h2><span class="pt" id="rotAT">&nbsp;</span><span class="ps" id="rotAS"></span><span class="dots" id="rotAD"></span></h2>
+      <div class="rot" id="rotA">
+        <section data-title="wk" data-sub="wks">
+          <svg class="ch" id="week"></svg>
+          <div class="keys"><span><i style="background:var(--solar)"></i><b data-t="kS">Ήλιος απευθείας</b></span><span><i style="background:var(--batt)"></i><b data-t="kB">Μπαταρία</b></span><span><i style="background:var(--grid)"></i><b data-t="kG">Δίκτυο</b></span></div>
+        </section>
+        <section data-title="bmsT" data-sub="bmsS">
+          <div class="bms-big">
+            <div class="cell"><div class="l">SOC</div><div class="v" id="bSoc">–</div></div>
+            <div class="cell"><div class="l" data-t="bP">Ισχύς</div><div class="v" id="bP">–</div></div>
+            <div class="cell"><div class="l">ΔV</div><div class="v" id="bDv">–</div></div>
+            <div class="cell"><div class="l" data-t="bV">Τάση</div><div class="v" id="bV">–</div></div>
+            <div class="cell"><div class="l" data-t="bA">Ρεύμα</div><div class="v" id="bA">–</div></div>
+            <div class="cell"><div class="l" data-t="bTtg">Αυτονομία</div><div class="v" id="bTtg">–</div></div>
+            <div class="cell"><div class="l"><span data-t="bMin">Ελάχιστο</span> <span id="bMinId"></span></div><div class="v" id="bMin">–</div></div>
+            <div class="cell"><div class="l"><span data-t="bMax">Μέγιστο</span> <span id="bMaxId"></span></div><div class="v" id="bMax">–</div></div>
+            <div class="cell"><div class="l" data-t="bBal">Εξισορρόπηση</div><div class="v" id="bBal">–</div></div>
+          </div>
+          <div class="note" id="bmsSub" style="margin-top:auto">LiFePO4 · 16S · JK BMS</div>
+        </section>
+      </div>
+    </div>
+    <div class="panel">
+      <h2><span class="pt" id="rotBT">&nbsp;</span><span class="ps" id="rotBS"></span><span class="dots" id="rotBD"></span></h2>
+      <div class="rot" id="rotB">
+        <section data-title="fc" data-sub="fcs">
+          <div id="wx"></div>
+          <div class="note" id="wxNow" style="margin-top:auto"></div>
+        </section>
+        <section data-title="tmT" data-sub="tmS">
+          <div class="temps">
+            <div class="tcell"><div class="l">MPPT 150/45 <span data-t="tLeft">αριστερά</span></div><div class="v" id="tL">--</div><div class="tb"><b id="tLb"></b></div></div>
+            <div class="tcell"><div class="l">MPPT 150/45 <span data-t="tRight">δεξιά</span></div><div class="v" id="tR">--</div><div class="tb"><b id="tRb"></b></div></div>
+            <div class="tcell"><div class="l">MultiPlus-II 6k5</div><div class="v" id="tM">--</div><div class="tb"><b id="tMb"></b></div></div>
+            <div class="tcell" style="border-left-color:var(--batt)"><div class="l" data-t="bT">Στοιχεία μπαταρίας (μέγ.)</div><div class="v" id="bT">--</div><div class="tb"><b id="bTb"></b></div></div>
+          </div>
+          <div class="note" data-t="tmN" style="margin-top:auto">Πράσινο έως 50 °C · πορτοκαλί από 60 °C · κόκκινο από 75 °C</div>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer><span class="tt" id="tt">--:--</span><span id="tick"></span><span class="src" id="src">Victron VRM · Open-Meteo</span></footer>
+</div></div>
 <script>
 /* Κλιμάκωση 1920x1080 σε οποιοδήποτε παράθυρο. Ξεχωριστό, απλό script ώστε να δουλεύει και σε
    ενσωματωμένους browsers (XSplit, OBS). ?fit=none = σταθερά 1920x1080 πάνω-αριστερά, χωρίς κλιμάκωση. */
@@ -121,53 +185,6 @@ footer .src{font-size:16px;opacity:.85}
 })();
 </script>
 
-      <div><div class="l" data-t="bV">Τάση</div><div class="v" id="bV">–</div></div>
-      <div><div class="l" data-t="bA">Ρεύμα</div><div class="v" id="bA">–</div></div>
-      <div><div class="l" data-t="bP">Ισχύς</div><div class="v" id="bP">–</div></div>
-      <div><div class="l">ΔV</div><div class="v" id="bDv">–</div></div>
-      <div><div class="l" data-t="bMin">Ελάχ. στοιχείο</div><div class="v" id="bMin">–</div></div>
-      <div><div class="l" data-t="bMax">Μέγ. στοιχείο</div><div class="v" id="bMax">–</div></div>
-      <div><div class="l" data-t="bT">Θερμ. στοιχείων (μέγ.)</div><div class="v" id="bT">–</div></div>
-      <div><div class="l" data-t="bTtg">Αυτονομία</div><div class="v" id="bTtg">–</div></div>
-      <div><div class="l" data-t="bBal">Εξισορρόπηση</div><div class="v" id="bBal">–</div></div>
-    </div>
-  </div>
-  <div class="temps">
-    <div class="tcell"><div class="l">MPPT αριστερά 150/45</div><div class="v" id="tL">--</div></div>
-    <div class="tcell"><div class="l">MPPT δεξιά 150/45</div><div class="v" id="tR">--</div></div>
-    <div class="tcell"><div class="l">MultiPlus-II 6k5</div><div class="v" id="tM">--</div></div>
-  </div>
-</div>
-
-<div id="right">
-  <div class="kpis">
-    <div class="kpi"><div class="l" data-t="pv">Παραγωγή Φ/Β</div><div class="big" id="kPv">–</div><div class="d" id="kPvD">&nbsp;</div></div>
-    <div class="kpi"><div class="l" data-t="load">Κατανάλωση σπιτιού</div><div class="big" id="kLoad">–</div><div class="d" id="kLoadD">&nbsp;</div></div>
-    <div class="kpi"><div class="l" data-t="batt">Μπαταρία</div><div class="big" id="kSoc">–</div><div class="socbar"><b id="socb"></b></div><div class="d" id="kSocD" style="margin-top:6px">&nbsp;</div></div>
-  </div>
-  <div class="today">
-    <div class="tile" style="border-top-color:var(--solar)"><div class="l" data-t="y7">Παραγωγή 7 ημερών</div><div class="v" id="s7s">–</div><div class="s">kWh</div></div>
-    <div class="tile" style="border-top-color:var(--load)"><div class="l" data-t="c7">Κατανάλωση 7 ημερών</div><div class="v" id="s7c">–</div><div class="s">kWh</div></div>
-    <div class="tile" style="border-top-color:var(--batt)"><div class="l" data-t="auto">Αυτονομία από τον ήλιο</div><div class="v" id="s7p">–</div><div class="s" data-t="autos">της κατανάλωσης, 7 ημέρες</div></div>
-    <div class="tile" style="border-top-color:var(--sky)"><div class="l" data-t="peak">Αιχμή παραγωγής</div><div class="v" id="s7k">–</div><div class="s" data-t="peaks">W, τελευταίες 7 ημέρες</div></div>
-  </div>
-  <div class="bottom">
-    <div class="panel">
-      <h2><span data-t="wk" style="font-size:24px;font-weight:600;color:var(--ink)">Από πού ήρθε η ενέργεια</span><span data-t="wks">κατανάλωση ανά ημέρα, kWh</span></h2>
-      <svg class="ch" id="week"></svg>
-      <div class="keys"><span><i style="background:var(--solar)"></i><b data-t="kS">Ήλιος απευθείας</b></span><span><i style="background:var(--batt)"></i><b data-t="kB">Μπαταρία</b></span><span><i style="background:var(--grid)"></i><b data-t="kG">Δίκτυο</b></span></div>
-    </div>
-    <div class="panel">
-      <h2><span data-t="fc" style="font-size:24px;font-weight:600;color:var(--ink)">Πρόβλεψη παραγωγής</span><span data-t="fcs">Open-Meteo</span></h2>
-      <div id="wx"></div>
-      <div class="note" id="wxNow" style="margin-top:auto"></div>
-    </div>
-  </div>
-</div>
-
-<footer><span class="tt" id="tt">--:--</span><span id="tick"></span><span class="src" id="src">Victron VRM · Open-Meteo</span></footer>
-</div></div>
-
 <script>
 (function () {
 'use strict';
@@ -190,9 +207,13 @@ var TX = {
   today: ['σήμερα', 'today'], tomorrow: ['Αύριο', 'Tomorrow'], todayC: ['Σήμερα', 'Today'], sunh: ['ώρες ήλιος', 'h sun'],
   now: ['Τώρα', 'Now'], clouds: ['νέφωση', 'clouds'], rad: ['ακτινοβολία', 'irradiance'],
   updated: ['ενημέρωση', 'updated'],
-  bV: ['Τάση', 'Voltage'], bA: ['Ρεύμα', 'Current'], bP: ['Ισχύς', 'Power'], bMin: ['Ελάχ. στοιχείο', 'Min cell'], bMax: ['Μέγ. στοιχείο', 'Max cell'],
-  bT: ['Θερμ. στοιχείων (μέγ.)', 'Cell temp (max)'], bTtg: ['Αυτονομία', 'Time to go'], bBal: ['Εξισορρόπηση', 'Balancing'],
-  balOn: ['ενεργή', 'active'], balOff: ['όχι', 'off'], normal: ['κανονικές', 'normal']
+  bV: ['Τάση', 'Voltage'], bA: ['Ρεύμα', 'Current'], bP: ['Ισχύς', 'Power'], bMin: ['Ελάχιστο', 'Min cell'], bMax: ['Μέγιστο', 'Max cell'],
+  bT: ['Στοιχεία μπαταρίας (μέγ.)', 'Battery cells (max)'], bTtg: ['Αυτονομία', 'Time to go'], bBal: ['Εξισορρόπηση', 'Balancing'],
+  balOn: ['ενεργή', 'active'], balOff: ['όχι', 'off'],
+  bmsT: ['Μπαταρία EEL V6-Pro', 'Battery EEL V6-Pro'], bmsS: ['16 στοιχεία LiFePO4', '16 LiFePO4 cells'],
+  tmT: ['Θερμοκρασίες', 'Temperatures'], tmS: ['αισθητήρες Cerbo GX', 'Cerbo GX sensors'],
+  tLeft: ['αριστερά', 'left'], tRight: ['δεξιά', 'right'],
+  tmN: ['Πράσινο έως 60 °C · πορτοκαλί από 60 °C · κόκκινο από 75 °C', 'Green below 60 °C · orange from 60 °C · red from 75 °C'], normal: ['κανονικές', 'normal']
 };
 var T = function (k) { return TX[k] ? TX[k][EN ? 1 : 0] : k; };
 document.title = (EN ? 'Apollo live' : 'Apollo live') + ' · apolloproject.tech';
@@ -302,9 +323,11 @@ function setStatus() {
   s.textContent = T(MODE === 'off' ? 'off' : MODE);
 }
 function temp(id, v) {
-  var e = $(id); v = num(v);
-  if (v == null) { e.textContent = '–'; e.style.color = ''; return; }
-  e.textContent = fmt(v, 1) + ' °C'; e.style.color = v >= 75 ? 'var(--bad)' : v >= 60 ? 'var(--warn)' : '';
+  var e = $(id), bar = $(id + 'b'); v = num(v);
+  if (v == null) { e.textContent = '–'; e.style.color = ''; if (bar) bar.style.width = '0'; return; }
+  var c = v >= 75 ? 'var(--bad)' : v >= 60 ? 'var(--warn)' : 'var(--batt)';
+  e.textContent = fmt(v, 1) + ' °C'; e.style.color = v >= 60 ? c : '';
+  if (bar) { bar.style.width = Math.max(2, Math.min(100, v / 80 * 100)) + '%'; bar.style.background = c; }
 }
 function render() {
   setStatus();
@@ -338,16 +361,18 @@ function renderBms(d, v, a) {
   e.innerHTML = dv != null ? u(fmt(dv, 0), 'mV') : '–';
   e.style.color = dv == null ? '' : dv <= 20 ? 'var(--batt)' : dv <= 50 ? 'var(--warn)' : 'var(--bad)';
   var cmin = num(d.cell_min), cmax = num(d.cell_max);
-  $('bMin').innerHTML = cmin != null ? u(fmt(cmin, 3), 'V' + (d.cell_min_id ? ' · ' + d.cell_min_id : '')) : '–';
-  $('bMax').innerHTML = cmax != null ? u(fmt(cmax, 3), 'V' + (d.cell_max_id ? ' · ' + d.cell_max_id : '')) : '–';
+  $('bMin').innerHTML = cmin != null ? u(fmt(cmin, 3), 'V') : '–';
+  $('bMax').innerHTML = cmax != null ? u(fmt(cmax, 3), 'V') : '–';
+  $('bMinId').textContent = d.cell_min_id ? '(' + d.cell_min_id + ')' : '';
+  $('bMaxId').textContent = d.cell_max_id ? '(' + d.cell_max_id + ')' : '';
   var t1 = num(d.cell_temp_min), t2 = num(d.cell_temp_max);
-  $('bT').innerHTML = t1 != null || t2 != null ? u(fmt(t2 != null ? t2 : t1, 1), '°C') : '–';
+  temp('bT', t2 != null ? t2 : (t1 != null ? t1 : d.temperature));
   var ttg = num(d.time_to_go);
   $('bTtg').innerHTML = ttg != null && bp != null && bp < -15 ? u(fmt(ttg, 1), EN ? 'h' : 'ώρες') : '–';
   var bal = d.balancing ? String(d.balancing) : '';
   $('bBal').textContent = bal ? (/inactive|^0$|off/i.test(bal) ? T('balOff') : T('balOn')) : '–';
-  var cyc = num(d.charge_cycles);
-  $('bmsSub').textContent = 'LiFePO4 · 16S · JK BMS' + (cyc != null ? ' · ' + fmt(cyc, 0) + (EN ? ' cycles' : ' κύκλοι') : '');
+  var cyc = num(d.charge_cycles), cap = num(d.battery_capacity);
+  $('bmsSub').textContent = 'LiFePO4 · 16S · JK BMS' + (cap != null ? ' · ' + fmt(cap, 0) + ' Ah' : '') + (cyc != null ? ' · ' + fmt(cyc, 0) + (EN ? ' cycles' : ' κύκλοι') : '') + (dv != null ? ' · ΔV ' + (dv <= 20 ? (EN ? 'excellent' : 'άριστη ισορροπία') : dv <= 50 ? (EN ? 'ok' : 'καλή ισορροπία') : (EN ? 'high' : 'υψηλή')) : '');
 }
 function renderWeek() {
   var s = STATS; if (!s) return;
@@ -423,8 +448,25 @@ function ticker() {
   setTimeout(function () { el.textContent = a[TI++ % a.length]; el.classList.remove('out'); }, 450);
 }
 
+/* ---------- καρτέλες που εναλλάσσονται ---------- */
+function rotator(id, ms, delay) {
+  var box = $(id), secs = box.querySelectorAll('section'), dots = $(id + 'D'), i = -1;
+  dots.innerHTML = Array.prototype.map.call(secs, function () { return '<i></i>'; }).join('');
+  function show() {
+    i = (i + 1) % secs.length;
+    Array.prototype.forEach.call(secs, function (x, k) { x.classList.toggle('on', k === i); dots.children[k].classList.toggle('on', k === i); });
+    $(id + 'T').textContent = T(secs[i].getAttribute('data-title'));
+    $(id + 'S').textContent = T(secs[i].getAttribute('data-sub'));
+    if (secs[i].querySelector('#week')) renderWeek();
+  }
+  show();
+  setTimeout(function () { setInterval(show, ms); }, delay || 0);
+}
+rotator('rotA', 15e3, 0);
+rotator('rotB', 15e3, 7500);
+
 loadLive(); loadStats(); loadWx();
-setInterval(loadLive, 30e3); setInterval(loadStats, 10 * 60e3); setInterval(loadWx, 30 * 60e3);
+setInterval(loadLive, 10e3); setInterval(loadStats, 5 * 60e3); setInterval(loadWx, 30 * 60e3);
 setTimeout(ticker, 1500); setInterval(ticker, 9e3);
 addEventListener('resize', function () { renderWeek(); });
 })();
