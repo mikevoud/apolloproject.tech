@@ -20,13 +20,13 @@
 | Ένα εξάρτημα / προϊόν (περιγραφή, φωτογραφίες, datasheet, καταστήματα, τιμή) | `src/content/products/<slug>.json` |
 | Νέος οδηγός | αντίγραψε το `src/content/guides/_template.md` σε `guides/el/<όνομα>.md` (+ `guides/en/<όνομα>.md`) |
 | Κατηγορίες προϊόντων / φίλτρα | `src/data/categories.ts` |
-| Διαγράμματα αρχικής | `src/data/diagrams.json` |
+| Σχέδια | Διαγράμματα αρχικής | `src/data/diagrams.json` | διαγράμματα (σελίδα «Σχέδια συστήματος» `src/pages/[...lang]/drawings/index.astro`) | `src/data/diagrams.json` |
 | Χορηγοί / affiliate | `src/data/partners.json` (`placement`: `sidebar` ή `home`) |
 | Κείμενα μενού/κουμπιών | `src/i18n/index.ts` (`UI`) |
 | Μενού (sidebar) | `src/components/Sidebar.astro` |
 | Header με λογότυπο / footer | `src/components/Header.astro`, `Footer.astro` |
 | Στυλ | `src/styles/site.css` (νέο), `src/styles/legacy.css` (παλιά κοινά στυλ), `src/styles/calculator.css` |
-| Αρχική σελίδα (Όραμα, DIY, YouTube, διαγράμματα, χορηγός) | `src/pages/[...lang]/index.astro` |
+| Αρχική σελίδα (Όραμα, DIY, YouTube, χορηγός) | `src/pages/[...lang]/index.astro` |
 | Σελίδες κατηγοριών του μενού: Οδηγοί / Εργαλεία / Ενέργεια στην Ελλάδα / Το έργο μου (εξαρτήματα + στάδια) | `src/pages/[...lang]/guides/index.astro`, `tools/index.astro`, `greece/index.astro`, `project/index.astro` |
 | Αποτέλεσμα σχεδιασμού που προ-συμπληρώνει MPPT και καλώδια | `localStorage apollo_design_out` (γράφεται στο `design.astro`) |
 | Live οθόνη του συστήματος (16:9, VRM + καιρός) | `public/apollo_live.html` (`?lang=en` για αγγλικά), API: `api/vrm.js` |

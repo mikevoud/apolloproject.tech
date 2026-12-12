@@ -46,13 +46,12 @@ const sideAds = partners.filter((p) => p.placement.includes('sidebar'));
   ))}
 
   <a href={url(lang, '/')} class:list={['nav-link', { active: here('/') }]}><Icon icon={I.home} class="nav-ico" />{t(lang, 'home')}</a>
-
-  <a href={url(lang, '/guides/')} class:list={['nav-link', { active: inGuides }]}><Icon icon={I.guides} class="nav-ico" />{t(lang, 'guides')}</a>
   <a href={url(lang, '/tools/')} class:list={['nav-link', { active: inTools }]}><Icon icon={I.calc} class="nav-ico" />{t(lang, 'tools')}</a>
   <a href={url(lang, '/greece/')} class:list={['nav-link', { active: here('/greece/') }]}><Icon icon={I.live} class="nav-ico" />{t(lang, 'greeceCat')}</a>
-
   <a href={lang === 'en' ? '/apollo_live.html?lang=en' : '/apollo_live.html'} class="nav-link" data-live="apolloproject live"><Icon icon={I.live} class="nav-ico" />{t(lang, 'systemLive')}</a>
+  <a href={url(lang, '/drawings/')} class:list={['nav-link', { active: here('/drawings/') }]}><Icon icon={I.design} class="nav-ico" />{t(lang, 'drawings')}</a>
   <a href={url(lang, '/project/')} class:list={['nav-link', { active: inProject }]}><Icon icon={I.chip} class="nav-ico" />{t(lang, 'myProject')}</a>
+  <a href={url(lang, '/guides/')} class:list={['nav-link', { active: inGuides }]}><Icon icon={I.guides} class="nav-ico" />{t(lang, 'guides')}</a>
 
   {SITE.shopEnabled && (
     <>

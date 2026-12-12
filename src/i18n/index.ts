@@ -40,6 +40,7 @@ export const UI = {
   payback: { el: 'Απόσβεση', en: 'Payback' },
   calculator: { el: 'Υπολογιστής σκιάσεων & παραγωγής', en: 'Shade & production calculator' },
   apolloLive: { el: 'apolloproject live', en: 'apolloproject live' },
+  drawings: { el: 'Σχέδια συστήματος', en: 'System drawings' },
   systemLive: { el: 'Το σύστημά μου live', en: 'My system live' },
   greeceSun: { el: 'Ο ήλιος της Ελλάδας σήμερα', en: 'Greece sunshine today' },
   greeceLive: { el: 'Ενέργεια Ελλάδας live', en: 'Greece energy live' },

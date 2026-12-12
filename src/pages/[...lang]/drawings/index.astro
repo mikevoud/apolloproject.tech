@@ -1,0 +1,29 @@
+---
+/* Κατηγορία «Σχέδια συστήματος»: σχέδια και διαγράμματα (δεδομένα: src/data/diagrams.json) */
+import Base from '../../../layouts/Base.astro';
+import PartnerBanner from '../../../components/PartnerBanner.astro';
+import diagrams from '../../../data/diagrams.json';
+import { langPaths, toLang, tr } from '../../../i18n';
+import { cld } from '../../../lib/cloudinary';
+
+export const getStaticPaths = langPaths;
+const lang = toLang(Astro.params.lang);
+const L = (a: string, b: string) => (lang === 'el' ? a : b);
+---
+<Base lang={lang} title={L('Σχέδια συστήματος', 'System drawings')}
+  subtitle={L('Σχέδια & διαγράμματα της εγκατάστασης', 'Drawings & diagrams of the installation')}>
+  <div style="margin-top:28px"></div>
+  <div class="grid grid-2">
+    {diagrams.map((d) => (
+      <figure class="card diagram">
+        <button class="gallery-trigger" type="button" data-images={cld(d.image, { w: 2400 })} aria-label={tr(lang, d.caption)}>
+          <img src={cld((d as any).preview ?? d.image, { w: 900 })} alt={tr(lang, d.caption)} loading="lazy" />
+        </button>
+        <figcaption>{tr(lang, d.caption)} · <a class="link-arrow" href={d.image} target="_blank" rel="noopener">{L('Πλήρες μέγεθος', 'Full size')} ⤢</a>{(d as any).link && <> · <a class="link-arrow" href={(d as any).link.url} target="_blank" rel="noopener">{tr(lang, (d as any).link.label)} ➔</a></>}</figcaption>
+      </figure>
+    ))}
+  </div>
+
+
+  <PartnerBanner lang={lang} />
+</Base>
