@@ -14,6 +14,7 @@ const toolKeys = ['design', 'mppt', 'panels', 'battery', 'cables', 'payback', 'p
 const norm = (p: string) => p.replace(/\/$/, '');
 const cur = norm(current);
 const inTools = here('/tools/') || here('/calculator/') || toolKeys.some((k) => cur === norm(url(lang, `/guides/${k}/`)));
+const inProject = here('/project/') || here('/components/') || cur.startsWith(norm(url(lang, '/project/')));
 const inGuides = !inTools && cur.startsWith(norm(url(lang, '/guides/')));
 
 const I = {
@@ -50,14 +51,8 @@ const sideAds = partners.filter((p) => p.placement.includes('sidebar'));
   <a href={url(lang, '/tools/')} class:list={['nav-link', { active: inTools }]}><Icon icon={I.calc} class="nav-ico" />{t(lang, 'tools')}</a>
   <a href={url(lang, '/greece/')} class:list={['nav-link', { active: here('/greece/') }]}><Icon icon={I.live} class="nav-ico" />{t(lang, 'greeceCat')}</a>
 
-  <div class="nav-group">{t(lang, 'myProject')}</div>
-  <a href={lang === 'en' ? '/apollo_live.html?lang=en' : '/apollo_live.html'} class="nav-link" data-live="apolloproject live"><Icon icon={I.live} class="nav-ico" />{t(lang, 'apolloLive')}</a>
-  <a href={url(lang, '/components/')} class:list={['nav-link', { active: here('/components/') }]}><Icon icon={I.chip} class="nav-ico" />{t(lang, 'components')}</a>
-  {stages.map((s) => (
-    <a href={url(lang, `/project/${s.data.slug}/`)} class:list={['nav-link', 'nav-sub', { active: here(`/project/${s.data.slug}/`) }]}>
-      <Icon icon={s.data.icon} class="nav-ico" />{tr(lang, s.data.navLabel)}
-    </a>
-  ))}
+  <a href={lang === 'en' ? '/apollo_live.html?lang=en' : '/apollo_live.html'} class="nav-link" data-live="apolloproject live"><Icon icon={I.live} class="nav-ico" />{t(lang, 'systemLive')}</a>
+  <a href={url(lang, '/project/')} class:list={['nav-link', { active: inProject }]}><Icon icon={I.chip} class="nav-ico" />{t(lang, 'myProject')}</a>
 
   {SITE.shopEnabled && (
     <>
