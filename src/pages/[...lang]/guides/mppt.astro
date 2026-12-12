@@ -6,6 +6,7 @@ import panels from '../../../data/panels.json';
 import '../../../styles/tools.css';
 import ToolDisclaimer from '../../../components/ToolDisclaimer.astro';
 import PartnerBanner from '../../../components/PartnerBanner.astro';
+import ToolShell from '../../../components/ToolShell.astro';
 
 export const getStaticPaths = langPaths;
 const lang = toLang(Astro.params.lang);
@@ -36,84 +37,51 @@ const S = {
 <Base lang={lang} title={L('Επιλογή ρυθμιστή MPPT', 'MPPT charge controller selector')}
   subtitle={L('Ποιος Victron SmartSolar ταιριάζει στα πάνελ και στην μπαταρία σας', 'Which Victron SmartSolar fits your panels and battery')}>
 
-  <div class="pv-grid" style="margin-top:28px">
-    <section class="card accent tl-form">
-      <div class="card-title"><svg class="title-icon" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="1"/><path d="M2 12h20M9 6v12M15 6v12"/></svg>{L('1 · Πάνελ', '1 · Panel')}</div>
-      <label>{L('Μοντέλο', 'Model')}
-        <select id="pnl">
-          {panels.map((p) => <option value={p.id}>{p.brand} {p.model} · {p.pmax} W{p.bifacial ? ' · bifacial' : ''}</option>)}
-          <option value="custom">{S.custom}</option>
-        </select>
-      </label>
-      <div class="pv-row">
-        <label>Pmax <span class="unit">(W)</span><input id="pmax" type="number" step="1" /></label>
-        <label>Voc <span class="unit">(V)</span><input id="voc" type="number" step="0.01" /></label>
-        <label>Isc <span class="unit">(A)</span><input id="isc" type="number" step="0.01" /></label>
-        <label>Vmp <span class="unit">(V)</span><input id="vmp" type="number" step="0.01" /></label>
-        <label>Imp <span class="unit">(A)</span><input id="imp" type="number" step="0.01" /></label>
-        <label>{L('Συντ. Voc', 'Voc coeff.')} <span class="unit">(%/°C)</span><input id="bvoc" type="number" step="0.01" /></label>
-        <label>{L('Συντ. Pmax', 'Pmax coeff.')} <span class="unit">(%/°C)</span><input id="gpmax" type="number" step="0.01" /></label>
-      </div>
-      <label style="margin-top:12px">{L('Εμπορική ονομασία', 'Trade name')} <span class="unit">({L('προαιρετικά', 'optional')})</span><input id="pname" type="text" maxlength="60" placeholder={L('π.χ. η μάρκα και το μοντέλο', 'e.g. brand and model')} /></label>
-      <p class="tl-note">{L('Οι τιμές είναι από τα datasheets των κατασκευαστών (STC). Για δικό σας πάνελ, γράψτε τις τιμές από το datasheet του: αποθηκεύεται ως «Δικό μου πάνελ» και εμφανίζεται και στον σχεδιασμό συστήματος.', 'Values come from the manufacturers’ datasheets (STC). For your own panel, type the values from its datasheet: it is saved as “My own panel” and also appears in the system design.')}</p>
-
-      <div class="card-title" style="margin-top:22px"><svg class="title-icon" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>{L('2 · Διάταξη και μπαταρία', '2 · Layout and battery')}</div>
+  <ToolShell lang={lang} active="mppt" uses={['pnl', 'vb', 'tmin', 'tmax']}>
+    <Fragment slot="inputs">
+      <h3>{L('Διάταξη πάνελ', 'Panel layout')}</h3>
       <div class="pv-row">
         <label>{L('Πάνελ σε σειρά', 'Panels in series')}<input id="ns" type="number" min="1" max="10" step="1" value="3" /></label>
         <label>{L('Παράλληλες σειρές', 'Parallel strings')}<input id="np" type="number" min="1" max="10" step="1" value="1" /></label>
-        <label>{L('Τάση μπαταρίας', 'Battery voltage')}
-          <select id="vb"><option value="12">12 V</option><option value="24">24 V</option><option value="48" selected>48 V</option></select>
-        </label>
-      </div>
-      <div class="pv-row">
-        <label>{L('Ελάχιστη θερμοκρασία', 'Lowest temperature')} <span class="unit">(°C)</span><input id="tmin" type="number" step="1" value="-5" /></label>
-        <label>{L('Μέγιστη θερμοκρασία αέρα', 'Highest air temperature')} <span class="unit">(°C)</span><input id="tmax" type="number" step="1" value="40" /></label>
       </div>
       <div class="pv-row" style="align-items:end">
         <label>{L('Σύνολο πάνελ', 'Total panels')}<input id="nt" type="number" min="1" max="40" step="1" value="3" /></label>
-        <button class="btn secondary" type="button" id="auto">{L('Βρες την καλύτερη διάταξη', 'Find the best layout')}</button>
+        <button class="btn secondary" type="button" id="auto" style="padding:8px 10px;font-size:.82rem">{L('Καλύτερη διάταξη', 'Best layout')}</button>
       </div>
       <p class="tl-note" id="autoMsg"></p>
-    </section>
+      <p class="tl-note">{L('Με «Αυτόματα» στην τάση μπαταρίας ο έλεγχος γίνεται για 48 V.', 'With “Automatic” battery voltage the check uses 48 V.')}</p>
+    </Fragment>
 
-    <section class="card pv-out" aria-live="polite">
-      <div class="card-title"><svg class="title-icon" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg>{L('3 · Αποτελέσματα', '3 · Results')}</div>
-      <div class="pv-tiles">
-        <div class="pv-tile big"><div class="l">{L('Προτεινόμενος ρυθμιστής', 'Suggested controller')}</div><div class="v" id="rBest" style="font-size:2rem">–</div><div class="s" id="rBestS">&nbsp;</div><div class="s" id="rBestL"></div></div>
-        <div class="pv-tile"><div class="l">{L('Ισχύς πάνελ', 'Panel power')}</div><div class="v" id="rP">–</div></div>
-        <div class="pv-tile"><div class="l">{L('Voc στο κρύο', 'Voc in the cold')}</div><div class="v" id="rVoc">–</div></div>
-        <div class="pv-tile"><div class="l">{L('Vmp στη ζέστη', 'Vmp in the heat')}</div><div class="v" id="rVmp">–</div></div>
-        <div class="pv-tile"><div class="l">{L('Ρεύμα βραχυκύκλωσης', 'Short-circuit current')}</div><div class="v" id="rIsc">–</div></div>
-        <div class="pv-tile"><div class="l">{L('Ρεύμα λειτουργίας', 'Operating current')}</div><div class="v" id="rImp">–</div></div>
-        <div class="pv-tile"><div class="l">{L('Ρεύμα φόρτισης (μέγ.)', 'Charge current (max)')}</div><div class="v" id="rIch">–</div></div>
-      </div>
-      <h3 class="pv-h">{L('Όλοι οι ρυθμιστές Victron SmartSolar', 'All Victron SmartSolar controllers')}</h3>
+    <div class="pv-tiles">
+      <div class="pv-tile big"><div class="l">{L('Προτεινόμενος ρυθμιστής', 'Suggested controller')}</div><div class="v" id="rBest" style="font-size:2rem">–</div><div class="s" id="rBestS">&nbsp;</div><div class="s" id="rBestL"></div></div>
+      <div class="pv-tile"><div class="l">{L('Ισχύς πάνελ', 'Panel power')}</div><div class="v" id="rP">–</div></div>
+      <div class="pv-tile"><div class="l">{L('Voc στο κρύο', 'Voc in the cold')}</div><div class="v" id="rVoc">–</div></div>
+      <div class="pv-tile"><div class="l">{L('Vmp στη ζέστη', 'Vmp in the heat')}</div><div class="v" id="rVmp">–</div></div>
+      <div class="pv-tile"><div class="l">{L('Ρεύμα βραχυκύκλωσης', 'Short-circuit current')}</div><div class="v" id="rIsc">–</div></div>
+      <div class="pv-tile"><div class="l">{L('Ρεύμα λειτουργίας', 'Operating current')}</div><div class="v" id="rImp">–</div></div>
+      <div class="pv-tile"><div class="l">{L('Ρεύμα φόρτισης (μέγ.)', 'Charge current (max)')}</div><div class="v" id="rIch">–</div></div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h3 class="pv-h" style="margin-top:0">{L('Όλοι οι ρυθμιστές Victron SmartSolar', 'All Victron SmartSolar controllers')}</h3>
       <div class="tl-wrap"><table class="tl-table" id="tbl"></table></div>
-      <p class="tl-note">{L('Κανόνες: Voc στο κρύο κάτω από το όριο τάσης · Isc κάτω από το όριο ρεύματος · Vmp στη ζέστη τουλάχιστον 5 V πάνω από την τάση φόρτισης · ισχύς έως +30% της ονομαστικής. Για την τελική επιλογή χρησιμοποιήστε και τον ', 'Rules: cold Voc below the voltage limit · Isc below the current limit · hot Vmp at least 5 V above the charge voltage · power up to +30% of nominal. For the final choice also use the ')}<a href="https://www.victronenergy.com/mppt-calculator" target="_blank" rel="noopener">{L('υπολογιστή MPPT της Victron', 'Victron MPPT calculator')}</a>.</p>
-      <p class="tl-note">{L('Θέλετε όλο το σύστημα; Δείτε τον ', 'Want the whole system? See the ')}<a href={url(lang, '/guides/design/')}>{L('σχεδιασμό συστήματος', 'system design')}</a>.</p>
-    </section>
-  </div>
+      <p class="tl-note">{L('Κανόνες: Voc στο κρύο κάτω από το όριο τάσης · Isc κάτω από το όριο ρεύματος · Vmp στη ζέστη τουλάχιστον 5 V πάνω από την τάση φόρτισης · ισχύς έως +30% της ονομαστικής (Max). Για την τελική επιλογή χρησιμοποιήστε και τον ', 'Rules: cold Voc below the voltage limit · Isc below the current limit · hot Vmp at least 5 V above the charge voltage · power up to +30% of nominal (Max). For the final choice also use the ')}<a href="https://www.victronenergy.com/mppt-calculator" target="_blank" rel="noopener">{L('υπολογιστή MPPT της Victron', 'Victron MPPT calculator')}</a>.</p>
+    </div>
+  </ToolShell>
 
   <ToolDisclaimer lang={lang} materials />
   <PartnerBanner lang={lang} />
 
-  <script is:inline src="/js/pv-tools.js"></script>
   <script is:inline define:vars={{ S, panels }}>
     (function () {
       var $ = function (id) { return document.getElementById(id); };
       var nf = function (v, d) { return Number(v).toLocaleString(S.locale, { maximumFractionDigits: d || 0, minimumFractionDigits: d || 0 }); };
-      var KEY = 'apollo_mppt_v1', F = ['pmax', 'voc', 'isc', 'vmp', 'imp', 'bvoc', 'gpmax'];
-      function fill(id) {
-        var p = panels.find(function (x) { return x.id === id; }); if (!p) return;
-        $('pmax').value = p.pmax; $('voc').value = p.voc; $('isc').value = p.isc; $('vmp').value = p.vmp; $('imp').value = p.imp; $('bvoc').value = p.bVoc; $('gpmax').value = p.gPmax; $('pname').value = '';
-      }
-      function fillMine() { var m = PVT.myPanel(); if (!m) return; $('pmax').value = m.pmax; $('voc').value = m.voc; $('isc').value = m.isc; $('vmp').value = m.vmp; $('imp').value = m.imp; $('bvoc').value = m.bVoc; $('gpmax').value = m.gPmax; $('pname').value = m.name || ''; }
-      function saveMine() { var p = panel(); p.name = $('pname').value.trim(); PVT.saveMyPanel(p); var o = $('pnl').querySelector('option[value=custom]'); o.textContent = S.mine + (p.name ? ': ' + p.name : '') + ' · ' + p.pmax + ' W'; }
-      function panel() { return { pmax: +$('pmax').value, voc: +$('voc').value, isc: +$('isc').value, vmp: +$('vmp').value, imp: +$('imp').value, bVoc: +$('bvoc').value, gPmax: +$('gpmax').value || -0.35 }; }
+      var KEY = 'apollo_mppt_v2', F = ['ns', 'np', 'nt'];
+      function vbat() { var v = PVS.get().vb; return v === 'auto' ? 48 : +v; }
       function calc() {
-        var p = panel();
-        var ns = Math.max(1, +$('ns').value || 1), np = Math.max(1, +$('np').value || 1), vb = +$('vb').value;
-        var a = PVT.stringCalc(p, ns, np, +$('tmin').value, +$('tmax').value);
+        var V = PVS.get(), p = PVS.panel(panels);
+        if (!p) { $('rBest').textContent = '–'; $('rBestS').textContent = S.custom; return; }
+        var ns = Math.max(1, +$('ns').value || 1), np = Math.max(1, +$('np').value || 1), vb = vbat();
+        var a = PVT.stringCalc(p, ns, np, V.tmin, V.tmax);
         var chk = PVT.mpptCheck(a, vb), best = PVT.mpptBest(chk);
         $('rP').innerHTML = nf(a.power) + '<small>W</small>';
         $('rVoc').innerHTML = nf(a.vocCold, 1) + '<small>V</small>';
@@ -122,13 +90,13 @@ const S = {
         $('rImp').innerHTML = nf(a.imp, 1) + '<small>A</small>';
         $('rIch').innerHTML = nf(a.power / (vb * 1.15), 0) + '<small>A</small>';
         if (best) {
-          $('rBest').textContent = 'SmartSolar MPPT ' + best.model.m;
           var mxW = best.nominal * 1.3;
+          $('rBest').textContent = 'SmartSolar MPPT ' + best.model.m;
           $('rBestS').textContent = (best.status === 'ok' ? S.ok : S.warn) + ' · ' + nf(best.nominal) + ' W @ ' + vb + ' V, Max ' + nf(mxW) + ' W @ ' + vb + ' V (' + nf(a.power / mxW * 100, 1) + '%)';
           $('rBestL').innerHTML = PVT.linkHtml(PVT.mpptLinks(best.model), S.ds, S.page);
         } else { $('rBest').textContent = '–'; $('rBestS').textContent = S.none; $('rBestL').innerHTML = ''; }
         var lbl = { ok: S.ok, warn: S.warn, bad: S.bad }, ico = { ok: '✓', warn: '!', bad: '✕' };
-        var h = '<thead><tr><th>MPPT</th><th class="n">' + 'Max PV V' + '</th><th class="n">Max Isc</th><th class="n">' + 'P @' + vb + 'V' + '</th><th class="n">%</th><th></th></tr></thead><tbody>';
+        var h = '<thead><tr><th>MPPT</th><th class="n">Max PV V</th><th class="n">Max Isc</th><th class="n">P @' + vb + 'V</th><th class="n">%</th><th></th></tr></thead><tbody>';
         chk.forEach(function (c) {
           var why = c.reasons.map(function (r) { return S.why[r]; }).join('; ');
           h += '<tr' + (best && c === best ? ' class="best"' : '') + '><td><b>' + c.model.m + '</b>' + (best && c === best ? ' · ' + S.best : '') + (why ? '<div class="tl-why">' + why + '</div>' : '') + '</td>'
@@ -136,26 +104,20 @@ const S = {
             + '<td><span class="tl-st ' + c.status + '" title="' + lbl[c.status] + '">' + ico[c.status] + '</span></td></tr>';
         });
         $('tbl').innerHTML = h + '</tbody>';
-        try { var o = { pnl: $('pnl').value, ns: ns, np: np, vb: vb, tmin: $('tmin').value, tmax: $('tmax').value, nt: $('nt').value }; F.forEach(function (k) { o[k] = $(k).value; }); localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {}
+        try { var o = {}; F.forEach(function (k) { o[k] = $(k).value; }); localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {}
       }
-      $('pnl').addEventListener('change', function () { if (this.value !== 'custom') fill(this.value); else fillMine(); calc(); });
-      F.concat(['pname']).forEach(function (k) { $(k).addEventListener('input', function () { $('pnl').value = 'custom'; saveMine(); calc(); }); });
-      if (PVT.myPanel()) { var mm = PVT.myPanel(); $('pnl').querySelector('option[value=custom]').textContent = S.mine + (mm.name ? ': ' + mm.name : '') + ' · ' + mm.pmax + ' W'; }
-      ['ns', 'np', 'vb', 'tmin', 'tmax'].forEach(function (k) { $(k).addEventListener('input', calc); $(k).addEventListener('change', calc); });
       $('auto').addEventListener('click', function () {
-        var n = Math.max(1, +$('nt').value || 1), p = panel();
-        var b = PVT.bestLayout(p, n, +$('vb').value, +$('tmin').value, +$('tmax').value);
+        var V = PVS.get(), n = Math.max(1, +$('nt').value || 1), p = PVS.panel(panels); if (!p) return;
+        var b = PVT.bestLayout(p, n, vbat(), V.tmin, V.tmax);
         if (!b) { $('autoMsg').textContent = S.noLayout; return; }
         $('ns').value = b.series; $('np').value = b.parallel;
         $('autoMsg').textContent = S.layout + ' ' + n + ' ' + S.panelsW + ': ' + b.series + ' ' + S.inSeries + ' ' + b.parallel + ' ' + S.strings + ' → MPPT ' + b.pick.model.m;
         calc();
       });
-      var saved = null; try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
-      if (saved) {
-        $('pnl').value = saved.pnl; if (!$('pnl').value) $('pnl').selectedIndex = 0;
-        if ($('pnl').value !== 'custom') fill($('pnl').value); else if (PVT.myPanel()) fillMine(); else F.forEach(function (k) { if (saved[k] != null) $(k).value = saved[k]; });
-        ['ns', 'np', 'vb', 'tmin', 'tmax', 'nt'].forEach(function (k) { if (saved[k] != null) $(k).value = saved[k]; });
-      } else fill($('pnl').value);
+      var sv = null; try { sv = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+      if (sv) F.forEach(function (k) { if (sv[k] != null) $(k).value = sv[k]; });
+      F.forEach(function (k) { $(k).addEventListener('input', calc); });
+      PVS.on(calc);
       calc();
     })();
   </script>

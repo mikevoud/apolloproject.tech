@@ -1,0 +1,104 @@
+---
+/* Κέλυφος των εργαλείων σε μορφή dashboard:
+   στενή μπάρα εργαλείων · στήλη τιμών (κοινές + του εργαλείου) · περιοχή αποτελεσμάτων.
+   Κοινές τιμές: public/js/pv-shared.js · Υπολογισμοί: public/js/pv-tools.js
+   uses: ποιες κοινές τιμές χρειάζεται το εργαλείο · inputs=false: χωρίς στήλη τιμών (π.χ. PVGIS) */
+import { url, type Lang } from '../i18n';
+import panels from '../data/panels.json';
+import cities from '../data/cities.json';
+
+interface Props { lang: Lang; active: string; uses?: string[]; inputs?: boolean }
+const { lang, active, uses = [], inputs = true } = Astro.props;
+const el = lang === 'el';
+const L = (a: string, b: string) => (el ? a : b);
+const has = (k: string) => uses.includes(k);
+
+const tools = [
+  { k: 'design', t: L('Σχεδιασμός', 'Design'), i: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><path d="M10 6.5h4a2 2 0 0 1 2 2V14"/>' },
+  { k: 'mppt', t: 'MPPT', i: '<path d="M13 2 3 14h9l-1 8 10-12h-9z"/>' },
+  { k: 'panels', t: L('Πάνελ', 'Panels'), i: '<rect x="2" y="6" width="20" height="12" rx="1"/><path d="M2 12h20M9 6v12M15 6v12"/>' },
+  { k: 'battery', t: L('Μπαταρία', 'Battery'), i: '<path d="M9 3h6v2H9zM7 5h10v16H7z"/><path d="M12 9l-2 4h4l-2 4"/>' },
+  { k: 'cables', t: L('Καλώδια', 'Cables'), i: '<path d="M4 18c4 0 4-12 8-12s4 12 8 12"/><circle cx="4" cy="18" r="1.5"/><circle cx="20" cy="18" r="1.5"/>' },
+  { k: 'payback', t: L('Απόσβεση', 'Payback'), i: '<circle cx="12" cy="12" r="9"/><path d="M15 9.5a3 3 0 0 0-5.6 1.5c0 3.5 5.6 1.5 5.6 4.5a3 3 0 0 1-5.6 1M12 6v1.5M12 16.5V18"/>' },
+  { k: 'pvgis', t: 'PVGIS', i: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>' },
+];
+const sharedAny = uses.length > 0;
+---
+<div class:list={['ts', { 'ts-noin': !inputs }]}>
+  <nav class="ts-bar" aria-label={L('Εργαλεία', 'Tools')}>
+    <div class="ts-bar-h">{L('Εργαλεία', 'Tools')}</div>
+    {tools.map((x) => (
+      <a href={url(lang, `/guides/${x.k}/`)} class:list={['ts-tool', { on: x.k === active }]} aria-current={x.k === active ? 'page' : undefined}>
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" set:html={x.i} />
+        <span>{x.t}</span>
+      </a>
+    ))}
+  </nav>
+
+  {inputs && (
+    <aside class="ts-in tl-form" aria-label={L('Τιμές', 'Values')}>
+      {sharedAny && <div class="ts-h">{L('Κοινές τιμές', 'Shared values')}<small>{L('ίδιες σε όλα τα εργαλεία', 'same in every tool')}</small></div>}
+      {(has('city') || has('type')) && (
+        <div class="pv-row">
+          {has('city') && <label>{L('Περιοχή', 'Area')}<select data-s="city">{cities.map((c, i) => <option value={String(i)}>{el ? c.el : c.en}</option>)}</select></label>}
+          {has('type') && <label>{L('Τύπος συστήματος', 'System type')}<select data-s="type"><option value="off">{L('Αυτόνομο', 'Off-grid')}</option><option value="hyb">{L('Με δίκτυο', 'Grid-tied')}</option></select></label>}
+        </div>
+      )}
+      {(has('kwh') || has('peak')) && (
+        <div class="pv-row">
+          {has('kwh') && <label>{L('Κατανάλωση', 'Consumption')} <span class="unit">(kWh/{L('ημ.', 'day')})</span><input data-s="kwh" type="number" min="0.1" step="0.1" /></label>}
+          {has('peak') && <label>{L('Μέγιστη ισχύς', 'Peak power')} <span class="unit">(W)</span><input data-s="peak" type="number" min="100" step="100" /></label>}
+        </div>
+      )}
+      {(has('night') || has('days')) && (
+        <div class="pv-row">
+          {has('night') && <label>{L('Βράδυ και νύχτα', 'Evening and night')} <span class="unit">(%)</span><input data-s="night" type="number" min="10" max="100" step="5" /></label>}
+          {has('days') && <label>{L('Ημέρες αυτονομίας', 'Days of autonomy')}<input data-s="days" type="number" min="1" max="7" step="0.5" /></label>}
+        </div>
+      )}
+      {has('pnl') && (
+        <>
+          <label class="ts-full">{L('Πάνελ', 'Panel')}
+            <select data-s="pnl">
+              {panels.map((p) => <option value={p.id}>{p.brand} {p.model} · {p.pmax} W{p.bifacial ? ' · bifacial' : ''}</option>)}
+              <option value="custom" data-label={L('Δικό μου πάνελ', 'My own panel')}>{L('Δικό μου πάνελ (συμπληρώστε τα στοιχεία)', 'My own panel (fill in the values)')}</option>
+            </select>
+          </label>
+          <div class="tl-mine" id="ts-mine" hidden>
+            <label class="ts-full">{L('Εμπορική ονομασία', 'Trade name')} <span class="unit">({L('προαιρετικά', 'optional')})</span><input id="ts_name" type="text" maxlength="60" /></label>
+            <div class="pv-row">
+              <label>Pmax <span class="unit">(W)</span><input id="ts_pmax" type="number" step="1" min="10" /></label>
+              <label>Voc <span class="unit">(V)</span><input id="ts_voc" type="number" step="0.01" /></label>
+              <label>Isc <span class="unit">(A)</span><input id="ts_isc" type="number" step="0.01" /></label>
+              <label>Vmp <span class="unit">(V)</span><input id="ts_vmp" type="number" step="0.01" /></label>
+              <label>Imp <span class="unit">(A)</span><input id="ts_imp" type="number" step="0.01" /></label>
+              <label>{L('Συντ. Voc', 'Voc coeff.')} <span class="unit">(%/°C)</span><input id="ts_bvoc" type="number" step="0.01" /></label>
+              <label>{L('Συντ. Pmax', 'Pmax coeff.')} <span class="unit">(%/°C)</span><input id="ts_gpmax" type="number" step="0.01" /></label>
+            </div>
+            <p class="tl-note">{L('Τιμές STC από το datasheet του πάνελ.', 'STC values from the panel datasheet.')}</p>
+          </div>
+        </>
+      )}
+      {(has('vb') || has('cell')) && (
+        <div class="pv-row">
+          {has('vb') && <label>{L('Τάση μπαταρίας', 'Battery voltage')}<select data-s="vb"><option value="auto">{L('Αυτόματα', 'Automatic')}</option><option value="12">12 V</option><option value="24">24 V</option><option value="48">48 V</option></select></label>}
+          {has('cell') && <label>{L('Μονάδα μπαταρίας', 'Battery module')} <span class="unit">(Ah)</span><input data-s="cell" type="number" min="50" step="1" /></label>}
+        </div>
+      )}
+      {(has('tmin') || has('tmax')) && (
+        <div class="pv-row">
+          {has('tmin') && <label>{L('Ελάχ. θερμοκρασία', 'Lowest temp.')} <span class="unit">(°C)</span><input data-s="tmin" type="number" step="1" /></label>}
+          {has('tmax') && <label>{L('Μέγ. θερμοκρασία', 'Highest temp.')} <span class="unit">(°C)</span><input data-s="tmax" type="number" step="1" /></label>}
+        </div>
+      )}
+      <div class="ts-own"><slot name="inputs" /></div>
+    </aside>
+  )}
+
+  <section class="ts-main" aria-live="polite">
+    <slot />
+  </section>
+</div>
+<script is:inline src="/js/pv-tools.js"></script>
+<script is:inline src="/js/pv-shared.js"></script>
+<script is:inline>PVS.bind();</script>

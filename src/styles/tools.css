@@ -95,3 +95,67 @@
 .pb-row { flex-wrap: nowrap; }
 .pv-tile.big .pb-free { font-size: clamp(1.3rem, 2.1vw, 2.4rem); white-space: nowrap; text-align: right; }
 @media (max-width: 520px) { .pb-row { flex-wrap: wrap; } }
+
+/* ── Κέλυφος εργαλείων σε μορφή dashboard (ToolShell.astro) ── */
+.ts {
+  --bg-color: #0a1729; --text-color: #f1f5f9; --card-bg: #16375e; --card-text: #cbd5e1; --muted: #9fb3c8;
+  --border-color: #24496f; --victron-blue: #8dbcf0; --shadow-hover: 0 10px 28px rgba(0,0,0,.35);
+  display: grid; grid-template-columns: 136px 300px minmax(0, 1fr); margin-top: 24px; min-height: 620px;
+  background: #0a1729; color: var(--text-color); border-radius: 14px; overflow: hidden; border: 1px solid #1e3a5f; color-scheme: dark;
+}
+.ts.ts-noin { grid-template-columns: 136px minmax(0, 1fr); }
+.ts-bar { background: #16375e; padding: 14px 8px; display: flex; flex-direction: column; gap: 4px; }
+.ts-bar-h { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #9fb3c8; padding: 0 10px 6px; }
+.ts-tool { display: flex; align-items: center; gap: 9px; padding: 9px 10px; border-radius: 8px; color: #dbe7f3; text-decoration: none; font-weight: 650; font-size: 0.88rem; }
+.ts-tool svg { width: 18px; height: 18px; flex: none; }
+.ts-tool:hover { background: #235a99; color: #fff; }
+.ts-tool.on { background: #ff7420; color: #fff; }
+.ts-in { background: #102843; padding: 14px 14px 18px; border-right: 1px solid #1e3a5f; font-size: 0.86rem; }
+.ts-in .pv-row { grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.ts-in label { font-size: 0.8rem; color: #dbe7f3; }
+.ts-in input[type=number], .ts-in input[type=text], .ts-in select { padding: 7px 9px; font-size: 0.9rem; background: #0a1729; border-color: #24496f; color: #fff; }
+.ts-h { font-weight: 800; color: #fff; font-size: 0.95rem; margin: 2px 0 4px; }
+.ts-h small { display: block; font-weight: 500; font-size: 0.74rem; color: #9fb3c8; }
+.ts-full { margin-top: 8px; }
+.ts-own { margin-top: 16px; padding-top: 12px; border-top: 1px solid #24496f; }
+.ts-own:empty { display: none; }
+.ts-own h3 { margin: 0 0 4px; font-size: 0.95rem; color: #fff; }
+.ts-in .tl-note { color: #9fb3c8; font-size: 0.76rem; }
+.ts-main { padding: 16px; min-width: 0; }
+.ts .card { background: #16375e; border-color: #24496f; box-shadow: none; color: var(--text-color); }
+.ts .card + .card { margin-top: 14px; }
+.ts .pv-tile { background: #0f2846; border-color: #24496f; }
+.ts .pv-tile .v { color: #fff; }
+.ts .pv-tile.big .v { color: var(--victron-orange); }
+.ts .tl-links a, .ts a { color: #8dbcf0; }
+.ts .tl-table tr.best td { background: rgba(255, 116, 32, 0.16); }
+.ts .tl-mine { border-color: #ff7420; }
+.ts-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 16px 0 10px; }
+.ts-tabs button { font: inherit; font-size: 0.86rem; font-weight: 700; padding: 7px 14px; border-radius: 8px; border: 0; background: #0f2846; color: #dbe7f3; cursor: pointer; }
+.ts-tabs button.on { background: #ff7420; color: #fff; }
+.ts [data-panel][hidden] { display: none; }
+.ts .pv-grid { grid-template-columns: 1fr; }
+.ts .pv-out.loading { opacity: .55; }
+@media (max-width: 1100px) {
+  .ts, .ts.ts-noin { grid-template-columns: 1fr; }
+  .ts-bar { flex-direction: row; overflow-x: auto; padding: 8px; }
+  .ts-bar-h { display: none; }
+  .ts-tool { flex: none; }
+  .ts-in { border-right: 0; border-bottom: 1px solid #1e3a5f; }
+}
+.ts-main .pv-out > .card-title { display: none; }
+.ts-own .card-title { font-size: 0.95rem; color: #fff; margin: 16px 0 4px; }
+.ts-own .card-title:first-child { margin-top: 0; }
+.ts-own .card-title .title-icon { width: 18px; height: 18px; }
+.ts-in .tl-seg { display: flex; flex-wrap: wrap; border-color: #24496f; }
+.ts-in .tl-seg button { color: #dbe7f3; padding: 7px 10px; font-size: 0.8rem; flex: 1 1 45%; }
+.ts-in .tl-panels { grid-template-columns: 1fr; }
+.ts-in .tl-panels label { color: #dbe7f3; border-color: #24496f; }
+.ts-in .btn#go { margin-top: 14px; width: 100%; justify-content: center; }
+.ts-in .pv-map { height: 230px; }
+.ts-in .pv-search { flex-wrap: wrap; }
+.ts .pv-chart .bar { fill: var(--victron-orange); }
+.ts .tl-seg button.on { background: #ff7420; color: #fff; }
+.ts-in label.pv-check { display: flex !important; flex-direction: row; align-items: center; gap: 8px; }
+.ts-in .pv-search input { flex: 1 1 100%; }
+.ts-in .pv-search .btn { flex: 1 1 100%; justify-content: center; }

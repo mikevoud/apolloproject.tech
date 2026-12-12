@@ -5,6 +5,7 @@ import { langPaths, toLang, url } from '../../../i18n';
 import '../../../styles/tools.css';
 import ToolDisclaimer from '../../../components/ToolDisclaimer.astro';
 import PartnerBanner from '../../../components/PartnerBanner.astro';
+import ToolShell from '../../../components/ToolShell.astro';
 
 export const getStaticPaths = langPaths;
 const lang = toLang(Astro.params.lang);
@@ -20,14 +21,9 @@ const S = {
 <Base lang={lang} title={L('Απόσβεση φωτοβολταϊκού', 'Solar payback calculator')}
   subtitle={L('Σε πόσα χρόνια επιστρέφουν τα χρήματα και πόσα κερδίζετε συνολικά', 'How many years until it pays back and what you gain overall')}>
 
-  <div class="pv-grid" style="margin-top:28px">
-    <section class="card accent tl-form">
+  <ToolShell lang={lang} active="payback" uses={['type']}>
+    <Fragment slot="inputs">
       <div class="card-title"><svg class="title-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15 9.5a3 3 0 0 0-5.6 1.5c0 3.5 5.6 1.5 5.6 4.5a3 3 0 0 1-5.6 1M12 6v1.5M12 16.5V18"/></svg>{L('1 · Σύστημα και κόστος', '1 · System and cost')}</div>
-      <div class="pv-row">
-        <label>{L('Τύπος συστήματος', 'System type')}
-          <select id="type"><option value="grid">{L('Συνδεδεμένο στο δίκτυο', 'Grid-connected')}</option><option value="off">{L('Αυτόνομο (χωρίς δίκτυο)', 'Off-grid')}</option></select>
-        </label>
-      </div>
       <div class="pv-row">
         <label>{L('Κόστος εγκατάστασης', 'Installed cost')} <span class="unit">(€)</span><input id="cost" type="number" step="100" min="0" value="6000" /></label>
         <label>{L('Ισχύς', 'Power')} <span class="unit">(kWp)</span><input id="kwp" type="number" step="0.1" min="0.1" value="5" /></label>
@@ -52,9 +48,8 @@ const S = {
         <label>{L('Περίοδος', 'Period')} <span class="unit">({L('έτη', 'years')})</span><input id="yrs" type="number" step="1" min="5" max="35" value="10" /></label>
       </div>
       <p class="tl-note">{L('Στο αυτόνομο σύστημα η ιδιοκατανάλωση είναι 100% και δεν υπάρχει πλεόνασμα προς το δίκτυο· ως τιμή ρεύματος βάλτε ό,τι θα πληρώνατε (ή το κόστος γεννήτριας).', 'For an off-grid system self-consumption is 100% and there is no surplus to the grid; as the price use what you would otherwise pay (or the generator cost).')}</p>
-    </section>
-
-    <section class="card pv-out" aria-live="polite">
+    </Fragment>
+    <div class="pv-out" aria-live="polite">
       <div class="card-title"><svg class="title-icon" viewBox="0 0 24 24"><path d="M3 21V12h5v9M8 21V8h5v13M13 21v-7h5v7M2 21h20"/></svg>{L('3 · Αποτελέσματα', '3 · Results')}</div>
       <div class="pv-tiles">
         <div class="pv-tile big"><div class="l">{L('Απόσβεση', 'Payback')}</div><div class="v pb-row"><span id="rPb">–</span><span id="rFree" class="pb-free" hidden>{L('Ενεργειακή Ελευθερία !!!', 'Energy Freedom !!!')}</span></div><div class="s" id="rPbs">&nbsp;</div></div>
@@ -68,18 +63,17 @@ const S = {
       <h3 class="pv-h">{L('Σωρευτικό όφελος ανά έτος', 'Cumulative benefit by year')}</h3>
       <svg id="chart" class="pv-chart" role="img" aria-label={L('Σωρευτικό όφελος', 'Cumulative benefit')}></svg>
       <p class="tl-note">{L('Απλό μοντέλο χωρίς προεξόφληση, φόρους ή επιδοτήσεις. Το «κόστος ανά kWh» είναι όλα τα έξοδα διά την ενέργεια που θα παραχθεί στην περίοδο.', 'A simple model without discounting, taxes or subsidies. “Cost per kWh” is all costs divided by the energy produced over the period.')}</p>
-    </section>
-  </div>
+    </div>
+  </ToolShell>
 
   <ToolDisclaimer lang={lang} />
   <PartnerBanner lang={lang} />
 
-  <script is:inline src="/js/pv-tools.js"></script>
   <script is:inline define:vars={{ S }}>
     (function () {
       var $ = function (id) { return document.getElementById(id); };
       var nf = function (v, d) { return Number(v).toLocaleString(S.locale, { maximumFractionDigits: d || 0, minimumFractionDigits: d || 0 }); };
-      var KEY = 'apollo_payback_v3', ATH = 1550, own = false, F = ['type', 'cost', 'kwp', 'yld', 'self', 'price', 'feed', 'rise', 'degr', 'maint', 'ry', 'rc', 'yrs'];
+      var KEY = 'apollo_payback_v3', ATH = 1550, own = false, F = ['cost', 'kwp', 'yld', 'self', 'price', 'feed', 'rise', 'degr', 'maint', 'ry', 'rc', 'yrs'];
       function chart(rows, cost) {
         var svg = $('chart'), W = svg.clientWidth || 600, H = 280, p = { l: 62, r: 10, t: 16, b: 26 };
         svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
@@ -90,13 +84,13 @@ const S = {
         g += '<line x1="' + p.l + '" x2="' + (W - p.r) + '" y1="' + y(0) + '" y2="' + y(0) + '" stroke="currentColor" stroke-width="1.2" opacity=".55"/>';
         vals.forEach(function (v, i) {
           var X = p.l + iw / (n + 1) * (i + 0.5) - bw / 2, Y = Math.min(y(v), y(0)), h = Math.abs(y(v) - y(0));
-          g += '<rect x="' + X.toFixed(1) + '" y="' + Y.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(h, 1).toFixed(1) + '" rx="2" fill="' + (v < 0 ? '#235a99' : '#ff7420') + '"><title>' + S.year + ' ' + i + ': ' + nf(v) + ' €</title></rect>';
+          g += '<rect x="' + X.toFixed(1) + '" y="' + Y.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(h, 1).toFixed(1) + '" rx="2" fill="' + (v < 0 ? '#4f8fd6' : '#ff7420') + '"><title>' + S.year + ' ' + i + ': ' + nf(v) + ' €</title></rect>';
           if (i % 5 === 0) g += '<text x="' + (X + bw / 2) + '" y="' + (H - 8) + '" text-anchor="middle">' + i + '</text>';
         });
         svg.innerHTML = g;
       }
       function calc() {
-        var off = $('type').value === 'off';
+        var off = PVS.get().type === 'off';
         $('self').disabled = off; $('feed').disabled = off;
         if (off) { $('self').value = 100; $('feed').value = 0; }
         $('rFree').hidden = !off;
@@ -117,12 +111,13 @@ const S = {
       }
       var sv = null; try { sv = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
       if (sv) { F.forEach(function (k) { if (sv[k] != null) $(k).value = sv[k]; }); own = sv.own === true; }
-      F.forEach(function (k) { $(k).addEventListener(k === 'type' ? 'change' : 'input', function () {
+      F.forEach(function (k) { $(k).addEventListener('input', function () {
         if (k === 'yld') own = true;
         if (k === 'kwp' && !own) $('yld').value = Math.round(+$('kwp').value * ATH / 10) * 10;
         calc();
       }); });
       window.addEventListener('resize', calc);
+      PVS.on(calc);
       calc();
     })();
   </script>

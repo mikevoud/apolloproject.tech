@@ -33,6 +33,7 @@
 | Υπολογιστής σκιάσεων | `src/legacy/calculator.html`, `src/legacy/calculator.js`, `public/pv_model.js` |
 | Υπολογιστής PVGIS (Οδηγοί) | `src/pages/[...lang]/guides/pvgis.astro`, API: `api/pvgis.js` (χωρίς κλειδί, cache 7 ημέρες) |
 | Εργαλεία Οδηγών: σχεδιασμός συστήματος, MPPT, σύγκριση πάνελ, μπαταρία, καλώδια, απόσβεση | `src/pages/[...lang]/guides/{design,mppt,panels,battery,cables,payback}.astro` · κοινοί υπολογισμοί (μοντέλα MPPT/MultiPlus, πίνακες καλωδίων): `public/js/pv-tools.js` · κοινό στυλ: `src/styles/tools.css` |
+| Κέλυφος εργαλείων σε μορφή dashboard (στενή μπάρα εργαλείων, στήλη «Κοινές τιμές», σκούρο Victron) | `src/components/ToolShell.astro` (`active`, `uses` = ποιες κοινές τιμές, slot `inputs` = πεδία του εργαλείου) · κοινές τιμές σε localStorage: `public/js/pv-shared.js` (`PVS.get/set/on/panel`) · πόλεις: `src/data/cities.json` · στυλ: τέλος του `src/styles/tools.css` |
 | Πάνελ για σύγκριση/MPPT/σχεδιασμό (στοιχεία datasheet, `bifacial`: συντελεστής πίσω όψης % ή `null`) | `src/data/panels.json` |
 | Αποποίηση ευθύνης στο τέλος των εργαλείων | `src/components/ToolDisclaimer.astro` (`materials` = και η γραμμή «προτεινόμενα υλικά») |
 | Σύνδεσμοι Victron (datasheet / σελίδα) και MultiPlus-II (ισχύς, ιδιοκατανάλωση, ασφάλεια/καλώδιο μπαταρίας και AC κατά το εγχειρίδιο) | `LINKS`, `INV`, `AC_MM` στο `public/js/pv-tools.js` |

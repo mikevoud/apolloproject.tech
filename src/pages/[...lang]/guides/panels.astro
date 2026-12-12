@@ -6,6 +6,7 @@ import panels from '../../../data/panels.json';
 import '../../../styles/tools.css';
 import ToolDisclaimer from '../../../components/ToolDisclaimer.astro';
 import PartnerBanner from '../../../components/PartnerBanner.astro';
+import ToolShell from '../../../components/ToolShell.astro';
 
 export const getStaticPaths = langPaths;
 const lang = toLang(Astro.params.lang);
@@ -45,24 +46,26 @@ const S = {
 <Base lang={lang} title={L('Σύγκριση πάνελ', 'Solar panel comparison')}
   subtitle={L('Δίπλα-δίπλα τα στοιχεία των datasheets, με ό,τι μετράει στη ζέστη της Ελλάδας', 'Datasheet values side by side, with what matters in the Greek heat')}>
 
-  <section class="card accent tl-form" style="margin-top:28px">
-    <div class="card-title"><svg class="title-icon" viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>{L('Διαλέξτε πάνελ', 'Choose panels')}</div>
-    <div class="tl-panels" id="pick">
-      {panels.map((p) => <label><input type="checkbox" value={p.id} checked={p.id !== 'suntech-stp245'} /> <span>{p.brand} <small style="font-weight:500;color:var(--muted)">{p.pmax} W{p.bifacial ? ' · bifacial' : ''}</small></span></label>)}
+  <ToolShell lang={lang} active="panels">
+    <Fragment slot="inputs">
+      <h3>{L('Διαλέξτε πάνελ', 'Choose panels')}</h3>
+      <div class="tl-panels" id="pick">
+        {panels.map((p) => <label><input type="checkbox" value={p.id} checked={p.id !== 'suntech-stp245'} /> <span>{p.brand} <small style="font-weight:500;color:var(--muted)">{p.pmax} W{p.bifacial ? ' · bifacial' : ''}</small></span></label>)}
+      </div>
+    </Fragment>
+    <div class="ts-tabs" role="tablist" style="margin-top:0">
+      <button type="button" class="on" data-tab="tbl" aria-selected="true">{L('Πίνακας', 'Table')}</button>
+      <button type="button" data-tab="bars" aria-selected="false">{L('Γραφήματα', 'Charts')}</button>
     </div>
-  </section>
-
-  <section class="card" style="margin-top:20px">
-    <div class="card-title"><svg class="title-icon" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM3 10h18M9 4v16"/></svg>{L('Πίνακας', 'Table')}</div>
-    <div class="tl-wrap"><table class="tl-table cmp" id="tbl"></table></div>
-    <p class="tl-note">{L('Με πορτοκαλί η καλύτερη τιμή. Τιμές σε STC (1000 W/m², 25 °C), μόνο της μπροστινής όψης, από τα datasheets των κατασκευαστών· στα διπρόσωπα (bifacial) η πίσω όψη δίνει συνήθως 5–10% επιπλέον, ανάλογα με την ανάκλαση του εδάφους. Τα στοιχεία μπορεί να αλλάξουν, ελέγξτε το datasheet πριν την αγορά. Η «ισχύς σε κελί 65 °C» είναι Pmax × (1 + συντελεστής × 40) — ένα πάνελ στην ταράτσα το καλοκαίρι φτάνει εύκολα αυτή τη θερμοκρασία.', 'Best value in orange. STC values (1000 W/m², 25 °C), front side only, from the manufacturers’ datasheets; on bifacial panels the rear side usually adds 5–10%, depending on ground reflection. Values may change, check the datasheet before buying. “Power at 65 °C cell” is Pmax × (1 + coefficient × 40) — a rooftop panel easily reaches that in summer.')}</p>
-  </section>
-
-  <section class="card" style="margin-top:20px">
-    <div class="card-title"><svg class="title-icon" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>{L('Σύγκριση σε γράφημα', 'Compared in charts')}</div>
-    <div id="bars"></div>
-    <p class="tl-note">{L('Ταιριάζουν στον ρυθμιστή σας; Δοκιμάστε τα στον ', 'Do they fit your charge controller? Try them in the ')}<a href={url(lang, '/guides/mppt/')}>{L('επιλογέα MPPT', 'MPPT selector')}</a>.</p>
-  </section>
+    <div class="card" data-panel="tbl">
+      <div class="tl-wrap"><table class="tl-table cmp" id="tbl"></table></div>
+      <p class="tl-note">{L('Με πορτοκαλί η καλύτερη τιμή. Τιμές σε STC (1000 W/m², 25 °C), μόνο της μπροστινής όψης, από τα datasheets των κατασκευαστών· στα διπρόσωπα (bifacial) η πίσω όψη δίνει συνήθως 5–10% επιπλέον, ανάλογα με την ανάκλαση του εδάφους. Τα στοιχεία μπορεί να αλλάξουν, ελέγξτε το datasheet πριν την αγορά. Η «ισχύς σε κελί 65 °C» είναι Pmax × (1 + συντελεστής × 40) — ένα πάνελ στην ταράτσα το καλοκαίρι φτάνει εύκολα αυτή τη θερμοκρασία.', 'Best value in orange. STC values (1000 W/m², 25 °C), front side only, from the manufacturers’ datasheets; on bifacial panels the rear side usually adds 5–10%, depending on ground reflection. Values may change, check the datasheet before buying. “Power at 65 °C cell” is Pmax × (1 + coefficient × 40) — a rooftop panel easily reaches that in summer.')}</p>
+    </div>
+    <div class="card" data-panel="bars" hidden>
+      <div id="bars"></div>
+      <p class="tl-note">{L('Ταιριάζουν στον ρυθμιστή σας; Δοκιμάστε τα στον ', 'Do they fit your charge controller? Try them in the ')}<a href={url(lang, '/guides/mppt/')}>{L('επιλογέα MPPT', 'MPPT selector')}</a>.</p>
+    </div>
+  </ToolShell>
 
   <ToolDisclaimer lang={lang} materials />
   <PartnerBanner lang={lang} />
@@ -80,10 +83,10 @@ const S = {
       function cell(p, r) {
         if (r.k === 'tech') return p.tech;
         if (r.k === 'bifacial') return p.bifacial ? S.yes + ' · ' + p.bifacial + '%' : '–';
-        if (p[r.k] == null) return '–';
         if (r.k === 'dim') return p.l + ' × ' + p.w + ' × ' + p.t;
         if (r.k === 'warr') return p.warrantyProduct + ' / ' + p.warrantyPower;
         if (r.k === 'ds') return '<a href="' + p.datasheet + '" target="_blank" rel="noopener">' + S.open + ' ↗</a>';
+        if (p[r.k] == null) return '–';
         return nf(p[r.k], r.d);
       }
       function draw() {

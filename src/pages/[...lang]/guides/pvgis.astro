@@ -5,6 +5,7 @@ import { langPaths, toLang, url } from '../../../i18n';
 import '../../../styles/tools.css';
 import ToolDisclaimer from '../../../components/ToolDisclaimer.astro';
 import PartnerBanner from '../../../components/PartnerBanner.astro';
+import ToolShell from '../../../components/ToolShell.astro';
 
 export const getStaticPaths = langPaths;
 const lang = toLang(Astro.params.lang);
@@ -38,8 +39,8 @@ const S = {
   subtitle={L('Πόση ενέργεια θα δώσουν τα πάνελ σας, με δεδομένα ακτινοβολίας της ΕΕ', 'How much energy your panels will produce, with EU solar radiation data')}>
   <link slot="head" rel="stylesheet" href="/vendor/leaflet/leaflet.css" />
 
-  <div class="pv-grid" style="margin-top:28px">
-    <section class="card accent pv-form">
+  <ToolShell lang={lang} active="pvgis" uses={[]}>
+    <Fragment slot="inputs">
       <div class="card-title"><svg class="title-icon" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>{L('1 · Τοποθεσία', '1 · Location')}</div>
       <div class="pv-search">
         <input id="q" type="search" placeholder={S.search} autocomplete="off" />
@@ -70,9 +71,8 @@ const S = {
       <p class="hint">{L('Ο ορίζοντας (βουνά, λόφοι) λαμβάνεται υπόψη αυτόματα. Για κτίρια και δέντρα δίπλα στα πάνελ δείτε τον ', 'The terrain horizon is included automatically. For nearby buildings and trees use the ')}<a href={url(lang, '/calculator/')}>{L('υπολογιστή σκιάσεων', 'shade calculator')}</a>.</p>
       <button class="btn" type="button" id="go">{S.calc}</button>
       <p class="pv-msg" id="msg" role="status"></p>
-    </section>
-
-    <section class="card pv-out" id="out" aria-live="polite">
+    </Fragment>
+    <div class="pv-out" id="out" aria-live="polite">
       <div class="card-title"><svg class="title-icon" viewBox="0 0 24 24"><path d="M3 21V12h5v9M8 21V8h5v13M13 21v-7h5v7M2 21h20"/></svg>{L('3 · Αποτελέσματα', '3 · Results')}</div>
       <div class="pv-tiles">
         <div class="pv-tile big"><div class="l">{S.year}</div><div class="v" id="rY">–</div><div class="s" id="rYs">&nbsp;</div></div>
@@ -86,8 +86,8 @@ const S = {
       <h3 class="pv-h">{S.monthly}</h3>
       <svg id="chart" class="pv-chart" role="img" aria-label={S.monthly}></svg>
       <p class="hint" id="src">{S.src}</p>
-    </section>
-  </div>
+    </div>
+  </ToolShell>
 
   <ToolDisclaimer lang={lang} />
   <PartnerBanner lang={lang} />
