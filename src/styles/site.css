@@ -343,8 +343,7 @@ a.feature:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); 
 .live-meta p { margin: 0; font-size: 0.88rem; color: var(--card-text); }
 .live-meta .link-arrow { white-space: nowrap; }
 @media (max-width: 1250px) { .live-grid { grid-template-columns: 1fr; } }
-.live-grid > .live-card:nth-child(3):last-child { grid-column: 1 / -1; }
-.live-grid > .live-card:nth-child(3):last-child .live-frame { max-height: 560px; aspect-ratio: auto; height: min(560px, 42vw); }
+.live-grid > .live-card:first-child { grid-column: 1 / -1; }
 .yt-card { margin-top: 20px; border-left-color: #ff0033; }
 .yt-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 18px; flex-wrap: wrap; margin-bottom: 14px; }
 .yt-head h3 { margin: 4px 0; color: var(--victron-blue); font-size: 1.2rem; }
