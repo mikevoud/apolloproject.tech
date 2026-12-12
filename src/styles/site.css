@@ -416,3 +416,6 @@ a.feature:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); 
 .poems > .poem:first-child { font-size: 1rem; }
 .poems + .vision { margin-top: 22px; }
 @media (max-width: 1250px) { .poems { grid-template-columns: 1fr; } }
+.nav-partners { margin-top: auto; padding-top: 14px; display: flex; flex-direction: column; gap: 10px; }
+.nav-partners .nav-partner { margin: 0 20px; padding: 8px; background: #fff; }
+.nav-partners .nav-partner img { aspect-ratio: auto; height: 64px; width: 100%; object-fit: contain; border-radius: 4px; }

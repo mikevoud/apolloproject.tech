@@ -58,9 +58,11 @@ const sideAds = partners.filter((p) => p.placement.includes('sidebar'));
   )}
 
 
-  {sideAds.map((p) => (
-    <a class="nav-partner nav-partner-bottom" href={p.url} target="_blank" rel="sponsored noopener noreferrer" aria-label={p.name}>
-      <img src={cld(p.logo, { w: 400 })} alt={p.name} loading="lazy" />
-    </a>
-  ))}
+  <div class="nav-partners">
+    {sideAds.map((p) => (
+      <a class="nav-partner" href={p.url} target="_blank" rel="sponsored noopener noreferrer" aria-label={p.name}>
+        <img src={cld(p.logo, { w: 400 })} alt={p.name} loading="lazy" />
+      </a>
+    ))}
+  </div>
 </nav>
