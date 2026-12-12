@@ -1,0 +1,33 @@
+{
+  "order": 12,
+  "name": {
+    "el": "Κως & ακροχιτώνια",
+    "en": "Cable Lugs & Ferrules"
+  },
+  "category": "accessories",
+  "status": "installed",
+  "images": [
+    "https://res.cloudinary.com/dt0szquq/image/upload/v1786428080/fer1.jpg",
+    "https://res.cloudinary.com/dt0szquq/image/upload/v1786428076/lung1.jpg",
+    "https://res.cloudinary.com/dt0szquq/image/upload/v1786428073/lung4.jpg",
+    "https://res.cloudinary.com/dt0szquq/image/upload/v1786428069/lung2.webp",
+    "https://res.cloudinary.com/dt0szquq/image/upload/v1786428065/lung3.jpg",
+    "https://res.cloudinary.com/dt0szquq/image/upload/v1786428062/fer3.jpg",
+    "https://res.cloudinary.com/dt0szquq/image/upload/v1786428059/fer2.jpg"
+  ],
+  "description": {
+    "el": "Κως και ακροχιτώνια για όλους τους ακροδέκτες του συστήματος.",
+    "en": "Cable lugs and ferrules for every terminal in the system."
+  },
+  "datasheet": null,
+  "video": null,
+  "stores": [],
+  "shop": {
+    "enabled": false,
+    "price": null,
+    "currency": "EUR",
+    "sku": null,
+    "buyUrl": null,
+    "stock": null
+  }
+}

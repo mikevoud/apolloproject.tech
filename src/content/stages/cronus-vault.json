@@ -1,0 +1,53 @@
+{
+  "order": 5,
+  "title": {
+    "el": "Κρύπτη του Κρόνου",
+    "en": "Cronus Vault"
+  },
+  "navLabel": {
+    "el": "Κρύπτη του Κρόνου",
+    "en": "Cronus Vault"
+  },
+  "subtitle": {
+    "el": "Συναρμολόγηση Συστοιχίας Μπαταριών",
+    "en": "Battery Bank Assembly"
+  },
+  "scope": {
+    "el": "Συναρμολόγηση συστοιχίας μπαταριών, ασφαλής τοποθέτηση, εγκατάσταση ζυγών (busbars) και κύρια σύνδεση DC.",
+    "en": "Battery bank assembly, safe placement, busbar installation, and main DC connection."
+  },
+  "icon": {
+    "attrs": {
+      "viewBox": "0 0 24 24"
+    },
+    "inner": "<rect height=\"14\" rx=\"2\" width=\"18\" x=\"3\" y=\"6\"/>\n<path d=\"M7 6V4h2v2M15 6V4h2v2M7 11h4M7 15h10\"/>"
+  },
+  "items": [
+    {
+      "el": "Τοποθέτηση των μονάδων μπαταρίας LiFePO4 στα ράφια στήριξης.",
+      "en": "Place LiFePO4 battery modules into structural racks."
+    },
+    {
+      "el": "Σφίξιμο των συμπαγών χάλκινων ζυγών με ροπή σύμφωνα με τις προδιαγραφές του κατασκευαστή.",
+      "en": "Torque solid copper busbars to exact manufacturer specifications."
+    },
+    {
+      "el": "Σύνδεση της αλυσίδας επικοινωνίας του BMS (Battery Management System).",
+      "en": "Link the BMS (Battery Management System) communication daisy chain."
+    },
+    {
+      "el": "Σύνδεση των κύριων γραμμών θετικού και αρνητικού στον Lynx Distributor.",
+      "en": "Connect main positive and negative lines to the Lynx Distributor."
+    },
+    {
+      "el": "Τοποθέτηση της κεντρικής ασφάλειας NH ή αυτόματου διακόπτη βαρέως τύπου.",
+      "en": "Set up the main NH fuse or heavy-duty circuit breaker."
+    }
+  ],
+  "note": {
+    "el": "Χρησιμοποιείτε πάντα μονωμένα εργαλεία όταν εργάζεστε μέσα στην Κρύπτη του Κρόνου, για να αποφύγετε βραχυκυκλώματα.",
+    "en": "Always use insulated hand tools when working inside the Cronus Vault to prevent direct short circuits."
+  },
+  "slug": "cronus-vault",
+  "legacy": "cronus_vault.html"
+}

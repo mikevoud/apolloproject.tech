@@ -1,0 +1,53 @@
+{
+  "order": 4,
+  "title": {
+    "el": "Μίτος της Αριάδνης",
+    "en": "Ariadne’s Thread"
+  },
+  "navLabel": {
+    "el": "Μίτος της Αριάδνης",
+    "en": "Ariadne’s Thread"
+  },
+  "subtitle": {
+    "el": "Όδευση & Διαχείριση Καλωδίων",
+    "en": "Cable Routing & Management"
+  },
+  "scope": {
+    "el": "Όδευση DC/AC βαρέως τύπου, σήμανση και διαχείριση καλωδίων.",
+    "en": "Heavy-duty DC/AC routing, labeling, and cable management."
+  },
+  "icon": {
+    "attrs": {
+      "viewBox": "0 0 24 24"
+    },
+    "inner": "<circle cx=\"9\" cy=\"12\" r=\"6\"/>\n<path d=\"M6 9a4 4 0 0 1 6 0M4.5 12.5a4.5 4.5 0 0 1 9 0M9 6a6 6 0 0 1 3 5.19M15 12c2.5 0 3-3 5-3s2.5 2 4 2\" stroke-width=\"1.8\"/>"
+  },
+  "items": [
+    {
+      "el": "Τοποθέτηση ανθεκτικών σωληνώσεων και μεταλλικών σχαρών καλωδίων.",
+      "en": "Lay down high-impact cable conduits and metallic trays."
+    },
+    {
+      "el": "Τράβηγμα καλωδίων μπαταρίας μεγάλης διατομής (π.χ. 50mm² ή 70mm²).",
+      "en": "Pull heavy gauge battery cables (e.g., 50mm² or 70mm²)."
+    },
+    {
+      "el": "Εφαρμογή θερμοσυστελλόμενων και υδραυλική σύσφιξη ακροδεκτών βαρέως τύπου.",
+      "en": "Apply heat-shrink tubing and hydraulically crimp heavy-duty lugs."
+    },
+    {
+      "el": "Σήμανση και ετικετάρισμα κάθε αγωγού στα άκρα του σύμφωνα με το σχέδιο.",
+      "en": "Tag and label every single conductor at endpoints according to the schematic."
+    },
+    {
+      "el": "Απομόνωση των γραμμών επικοινωνίας (VE.Can, VE.Direct) από τα καλώδια υψηλής τάσης.",
+      "en": "Isolate communication lines (VE.Can, VE.Direct) from high-voltage cables."
+    }
+  ],
+  "note": {
+    "el": "Είμαι ερασιτέχνης τεχνικός και ό,τι κάνω γίνεται με δική μου ευθύνη. Συνιστώ ανεπιφύλακτα: Μην το δοκιμάσετε στο σπίτι σας!!!",
+    "en": "I am an amateur handyman and anything I do is under my responsibility. I strongly recommend: Do not try this at home!!!"
+  },
+  "slug": "ariadnes-thread",
+  "legacy": "ariadnes_thread.html"
+}

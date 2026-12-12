@@ -1,0 +1,23 @@
+---
+import Base from '../../layouts/Base.astro';
+import '../../styles/calculator.css';
+import { langPaths, toLang, t } from '../../i18n';
+import calcHtml from '../../legacy/calculator.html?raw';
+import calcJs from '../../legacy/calculator.js?raw';
+
+export const getStaticPaths = langPaths;
+const lang = toLang(Astro.params.lang);
+---
+<Base lang={lang} title={t(lang, 'calculator')}
+  subtitle={lang === 'el' ? 'Σκίαση από τα γύρω κτίρια και μηνιαία παραγωγή ανά πεδίο Φ/Β' : 'Shading from nearby buildings and monthly output per PV field'}>
+  <section class="card accent" style="margin-top:28px">
+    {lang === 'el' ? (
+      <p style="margin:0">Κατά τον σχεδιασμό ήξερα ότι είχα μια μεγάλη πρόκληση: τα πάνελ μπαίνουν σε ισόγεια κατοικία μέσα στην πόλη, με πολυκατοικίες γύρω-γύρω. Η ηλιοφάνεια είναι λίγη, ειδικά τον χειμώνα, άρα τα πάνελ μαζεύουν κυρίως διάχυτο φως. Επιπλέον, ο μόνος διαθέσιμος χώρος είναι η σκεπή μιας αποθήκης στην ταράτσα, με προσανατολισμό Ανατολή–Δύση και σταθερή κλίση. Για να υπολογίσω τουλάχιστον τη μηνιαία παραγωγή, έφτιαξα αυτό το εργαλείο που λαμβάνει υπόψη τα εμπόδια γύρω από τα πάνελ. Ίσως φανεί χρήσιμο και σε εσάς!</p>
+    ) : (
+      <p style="margin:0">While planning, I knew I had a real challenge: the panels sit on a single-storey house in the city, surrounded by apartment blocks. Sunshine is limited, especially in winter, so the panels mostly collect diffuse light. On top of that, the only available space is the roof of a rooftop shed, facing East–West with a fixed pitch. To estimate at least the monthly output, I built this tool that accounts for the obstacles around the panels. It might be useful to you too!</p>
+    )}
+  </section>
+  <Fragment set:html={calcHtml} />
+  <script is:inline src="/pv_model.js"></script>
+  <script is:inline set:html={calcJs}></script>
+</Base>

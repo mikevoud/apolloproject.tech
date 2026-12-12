@@ -1,0 +1,33 @@
+---
+import { SITE } from '../config/site';
+import { t, tr, type Lang } from '../i18n';
+import { cld } from '../lib/cloudinary';
+interface Props { lang: Lang; product: any }
+const { lang, product } = Astro.props;
+const d = product.data;
+const imgs: string[] = d.images;
+const full = imgs.map((i) => cld(i, { w: 1600 })).join(',');
+const name = tr(lang, d.name);
+const sellable = SITE.shopEnabled && d.shop?.enabled && d.shop?.price != null;
+const price = sellable ? new Intl.NumberFormat(lang === 'el' ? 'el-GR' : 'en-IE', { style: 'currency', currency: d.shop.currency }).format(d.shop.price) : null;
+---
+<article class:list={['card', 'product', { 'is-planned': d.status === 'planned' }]} data-category={d.category} id={product.id}>
+  {imgs.length > 0 && (
+    <button class="product-media gallery-trigger" type="button" data-images={full} aria-label={name}>
+      <img src={cld(imgs[0], { w: 520 })} alt={name} loading="lazy" width="520" height="390" />
+      {imgs.length > 1 && <span class="product-count">{imgs.length} 📷</span>}
+    </button>
+  )}
+  <div class="product-body">
+    <span class:list={['badge', { orange: d.status === 'planned' }]}>{t(lang, d.status === 'planned' ? 'planned' : 'installed')}</span>
+    <h3>{name}</h3>
+    <p>{tr(lang, d.description)}</p>
+    {sellable && <div class="price">{price}</div>}
+    <div class="product-links">
+      {d.datasheet && <a href={d.datasheet.url} target="_blank" rel="noopener">{t(lang, d.datasheet.kind === 'manual' ? 'manual' : 'datasheet')} ➔</a>}
+      {d.video && <a href={d.video} target="_blank" rel="noopener">▶ {t(lang, 'video')}</a>}
+      {d.stores.map((s: any) => <a href={s.url} target="_blank" rel="sponsored noopener">{s.name} ➔</a>)}
+      {sellable && d.shop.buyUrl && (d.shop.stock ?? 1) > 0 && <a class="btn" href={d.shop.buyUrl} target="_blank" rel="noopener">{t(lang, 'buy')}</a>}
+    </div>
+  </div>
+</article>

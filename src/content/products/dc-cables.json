@@ -1,0 +1,33 @@
+{
+  "order": 10,
+  "name": {
+    "el": "Καλώδια DC",
+    "en": "DC Cables"
+  },
+  "category": "cables",
+  "status": "installed",
+  "images": [
+    "https://res.cloudinary.com/dt0szquq/image/upload/v1786276189/victron-5m-rs485-zu-usb-interface-kabel_1.webp",
+    "https://res.cloudinary.com/dt0szquq/image/upload/v1786427530/dc7.jpg",
+    "https://res.cloudinary.com/dt0szquq/image/upload/v1786427527/dc8.jpg",
+    "https://res.cloudinary.com/dt0szquq/image/upload/v1786427524/dc3.jpg",
+    "https://res.cloudinary.com/dt0szquq/image/upload/v1786427520/dc2.jpg",
+    "https://res.cloudinary.com/dt0szquq/image/upload/v1786427517/dc1.jpg",
+    "https://res.cloudinary.com/dt0szquq/image/upload/v1786427514/dc4.webp"
+  ],
+  "description": {
+    "el": "Καλώδια συνεχούς ρεύματος 6, 10, 16, 50 και 95 mm².",
+    "en": "DC cables 6, 10, 16, 50 and 95 mm²."
+  },
+  "datasheet": null,
+  "video": null,
+  "stores": [],
+  "shop": {
+    "enabled": false,
+    "price": null,
+    "currency": "EUR",
+    "sku": null,
+    "buyUrl": null,
+    "stock": null
+  }
+}

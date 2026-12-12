@@ -1,0 +1,51 @@
+{
+  "order": 1,
+  "title": {
+    "el": "Πλέγμα Φαέθωνα",
+    "en": "Phaethon’s Grid"
+  },
+  "navLabel": {
+    "el": "Πλέγμα Φαέθωνα",
+    "en": "Phaethon’s Grid"
+  },
+  "subtitle": {
+    "el": "Εγκατάσταση φωτοβολταϊκών πάνελ",
+    "en": "PV panel installation"
+  },
+  "scope": {
+    "el": "Εγκατάσταση φωτοβολταϊκών πάνελ, στήριξη και ευθυγράμμιση του φωτοβολταϊκού πεδίου.",
+    "en": "PV panel installation, mounting, and solar array alignment."
+  },
+  "icon": {
+    "attrs": {
+      "fill": "currentColor",
+      "stroke": "none",
+      "viewBox": "0 0 24 24"
+    },
+    "inner": "<path d=\"M19 12h-2.58l-2.48-4.34A2 2 0 0 0 12.2 6.6H7.5A3.5 3.5 0 0 0 4 10.1v1.4a2.5 2.5 0 0 0 2 2.45v2.1a3.5 3.5 0 1 0 2 .1v-2.15h4.15l1.64 2.87a2 2 0 0 0 1.74 1h3.47a1 1 0 0 0 0-2h-3.47l-1.37-2.4H19a1 1 0 0 0 0-2zm-11 5a1.5 1.5 0 1 1-1.5-1.5A1.5 1.5 0 0 1 8 17zm-2-5.45v-1.45A1.5 1.5 0 0 1 7.5 8.6h4.7a.5.5 0 0 1 .43.26l2 3.5H6z\"/>"
+  },
+  "items": [
+    {
+      "el": "Κατασκευή & προετοιμασία των βάσεων στήριξης των πάνελ",
+      "en": "Construct & Prepare PV Mountings"
+    },
+    {
+      "el": "Εγκατάσταση των φωτοβολταϊκών πάνελ",
+      "en": "Install PV panels"
+    },
+    {
+      "el": "Συναρμολόγηση των combiner boxes",
+      "en": "Combiner Boxes Assembly"
+    }
+  ],
+  "note": {
+    "el": "Είμαι ερασιτέχνης τεχνικός και ό,τι κάνω γίνεται με δική μου ευθύνη. Συνιστώ ανεπιφύλακτα: Μην το δοκιμάσετε στο σπίτι σας!!!",
+    "en": "I am an amateur handyman and anything I do is under my responsibility. I strongly recommend: Do not try this at home!!!"
+  },
+  "materials": {
+    "el": "Μεταχειρισμένα φωτοβολταϊκά πάνελ Suntech STP245, καλώδιο 6 mm², βύσματα MC4, πρέσα ακροχιτωνίων, υλικά για combiner box, πλαστικός σωλήνας βαρέως τύπου, υλικά στήριξης κ.λπ.",
+    "en": "Used Suntech STP245 PV panels, 6 mm² cable, MC4 connectors, ferrule crimper, combiner box material, heavy-duty plastic conduit, mounting hardware, etc."
+  },
+  "slug": "phaethons-grid",
+  "legacy": "phaethons_grid.html"
+}

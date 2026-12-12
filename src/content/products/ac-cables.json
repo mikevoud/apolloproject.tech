@@ -1,0 +1,31 @@
+{
+  "order": 11,
+  "name": {
+    "el": "Καλώδια AC",
+    "en": "AC Cables"
+  },
+  "category": "cables",
+  "status": "installed",
+  "images": [
+    "https://res.cloudinary.com/dt0szquq/image/upload/v1786429325/ac6.webp",
+    "https://res.cloudinary.com/dt0szquq/image/upload/v1786429341/ac3.webp",
+    "https://res.cloudinary.com/dt0szquq/image/upload/v1786429337/ac2.webp",
+    "https://res.cloudinary.com/dt0szquq/image/upload/v1786429333/ac1.jpg",
+    "https://res.cloudinary.com/dt0szquq/image/upload/v1786429329/ac4.webp"
+  ],
+  "description": {
+    "el": "Καλώδια εναλλασσόμενου ρεύματος 3×6 mm², 3×10 mm² και 5×6 mm².",
+    "en": "AC cables 3×6 mm², 3×10 mm² and 5×6 mm²."
+  },
+  "datasheet": null,
+  "video": null,
+  "stores": [],
+  "shop": {
+    "enabled": false,
+    "price": null,
+    "currency": "EUR",
+    "sku": null,
+    "buyUrl": null,
+    "stock": null
+  }
+}

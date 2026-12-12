@@ -1,0 +1,34 @@
+---
+import Base from '../../../layouts/Base.astro';
+import ProductCard from '../../../components/ProductCard.astro';
+import { getCollection } from 'astro:content';
+import { langPaths, toLang, t } from '../../../i18n';
+import { CATEGORIES } from '../../../data/categories';
+
+export const getStaticPaths = langPaths;
+const lang = toLang(Astro.params.lang);
+const products = (await getCollection('products')).sort((a, b) => a.data.order - b.data.order);
+const used = CATEGORIES.filter((c) => products.some((p) => p.data.category === c.id));
+---
+<Base lang={lang} title={t(lang, 'components')}
+  subtitle={lang === 'el' ? 'Ο πλήρης κατάλογος εξαρτημάτων Victron και εγκατάστασης: προδιαγραφές, τεχνικά φυλλάδια και φωτογραφίες.' : 'The full catalogue of Victron and installation components: specifications, data sheets and photos.'}>
+  <div class="chips" role="group" aria-label="Filter" style="margin-top:28px">
+    <button class="chip" type="button" data-filter="all" aria-pressed="true">{lang === 'el' ? 'Όλα' : 'All'}</button>
+    {used.map((c) => <button class="chip" type="button" data-filter={c.id} aria-pressed="false">{c.label[lang]}</button>)}
+  </div>
+  <div class="grid grid-auto" id="product-grid">
+    {products.map((p) => <ProductCard lang={lang} product={p} />)}
+  </div>
+  <script is:inline>
+  (function () {
+    var chips = document.querySelectorAll('.chip[data-filter]'), cards = document.querySelectorAll('#product-grid .product');
+    chips.forEach(function (c) {
+      c.addEventListener('click', function () {
+        var f = c.getAttribute('data-filter');
+        chips.forEach(function (x) { x.setAttribute('aria-pressed', x === c ? 'true' : 'false'); });
+        cards.forEach(function (k) { k.hidden = !(f === 'all' || k.getAttribute('data-category') === f); });
+      });
+    });
+  })();
+  </script>
+</Base>

@@ -1,0 +1,54 @@
+{
+  "order": 11,
+  "title": {
+    "el": "Έλεγχος της Θέμιδος",
+    "en": "Themis Audit"
+  },
+  "navLabel": {
+    "el": "Έλεγχος της Θέμιδος",
+    "en": "Themis Audit"
+  },
+  "subtitle": {
+    "el": "Τελική Παρακολούθηση & Επικύρωση Δεδομένων εξ Αποστάσεως",
+    "en": "Final Monitoring & Remote Data Validation"
+  },
+  "scope": {
+    "el": "Τελική ρύθμιση παρακολούθησης, συγχρονισμός με το VRM Portal και επικύρωση δεδομένων εξ αποστάσεως.",
+    "en": "Final monitoring setup, VRM Portal synchronization, and remote data validation."
+  },
+  "icon": {
+    "attrs": {
+      "viewBox": "0 0 24 24"
+    },
+    "inner": "<path d=\"M12 3v17M8 20h8M3 7h18M5 7l-2 5h4zm14 0l-2 5h4z\"/>\n<path d=\"M4.5 10l.5 1M18.5 10l.5 1\" stroke-width=\"1.5\"/>\n<path d=\"M4.5 9.5l.5-2M18.5 9.5l.5-2\" stroke-width=\"1.5\"/>\n<path d=\"M18.5 10.5l.5.5-1 1.5\" stroke-width=\"1.5\"/>\n<path d=\"M4.5 11l.5-2.5h1l-.5 2\" stroke-width=\"1.5\"/>"
+  },
+  "items": [
+    {
+      "el": "Επιβεβαίωση σταθερής καταγραφής δεδομένων στο online dashboard του Victron VRM Portal.",
+      "en": "Confirm steady data logging state on the Victron VRM Portal online dashboard.",
+      "link": "https://victronenergy.com"
+    },
+    {
+      "el": "Έλεγχος των τιμών πραγματικού χρόνου μεταξύ των τοπικών μετρητών και των γραφημάτων στο cloud.",
+      "en": "Audit dynamic real-time values between local meters and cloud data graphs."
+    },
+    {
+      "el": "Ρύθμιση αυτόματων ειδοποιήσεων email για βλάβες του συστήματος.",
+      "en": "Configure automatic email alarm parameters for system fault conditions."
+    },
+    {
+      "el": "Επαλήθευση της δυνατότητας ασφαλούς απομακρυσμένης ενημέρωσης firmware μέσω της αμφίδρομης σύνδεσης VRM.",
+      "en": "Verify secure remote firmware flashing capability over VRM bidirectional pipes."
+    },
+    {
+      "el": "Ασφάλιση των τοπικών κωδικών διαχειριστή στην κονσόλα GX.",
+      "en": "Lock down local administrator access codes on the GX console structure."
+    }
+  ],
+  "note": {
+    "el": "Η τελική παραλαβή ολοκληρώθηκε. Φυλάξτε το αντίγραφο ασφαλείας των ρυθμίσεων του συστήματος τοπικά, σε ξεχωριστό USB stick.",
+    "en": "Final sign-off complete. Keep system backup configuration file stored locally in a separate hardware thumb-drive."
+  },
+  "slug": "themis-audit",
+  "legacy": "themis_audit.html"
+}

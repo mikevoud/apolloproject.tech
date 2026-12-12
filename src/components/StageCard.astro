@@ -1,0 +1,18 @@
+---
+import Icon from './Icon.astro';
+import { t, tr, url, type Lang } from '../i18n';
+interface Props { lang: Lang; stage: any }
+const { lang, stage } = Astro.props;
+const d = stage.data;
+---
+<a class="card stage-card" href={url(lang, `/project/${d.slug}/`)}>
+  <div class="stage-top">
+    <Icon icon={d.icon} class="stage-ico" />
+    <div>
+      <div class="stage-num">{t(lang, 'stage')} {String(d.order).padStart(2, '0')}</div>
+      <h3>{tr(lang, d.title)}</h3>
+    </div>
+  </div>
+  <p class="sub">{tr(lang, d.subtitle)}</p>
+  <p>{tr(lang, d.scope)}</p>
+</a>

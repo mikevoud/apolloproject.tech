@@ -1,0 +1,30 @@
+{
+  "order": 7,
+  "name": {
+    "el": "2 × Κουτιά σύνδεσης Φ/Β (combiner boxes)",
+    "en": "2 × PV Combiner Boxes"
+  },
+  "category": "protection",
+  "status": "installed",
+  "images": [
+    "https://res.cloudinary.com/dt0szquq/image/upload/v1786275342/images_4_9.jpg",
+    "https://res.cloudinary.com/dt0szquq/image/upload/v1786274598/images_2.jpg",
+    "https://res.cloudinary.com/dt0szquq/image/upload/v1786274596/images_3.jpg",
+    "https://res.cloudinary.com/dt0szquq/image/upload/v1786274594/images_1.jpg"
+  ],
+  "description": {
+    "el": "Παράλληλη σύνδεση των γραμμών Φ/Β πάνελ, με αντικεραυνική προστασία (SPD) και ασφάλειες.",
+    "en": "Parallel connection of the PV strings, with surge protection (SPD) and fuses."
+  },
+  "datasheet": null,
+  "video": null,
+  "stores": [],
+  "shop": {
+    "enabled": false,
+    "price": null,
+    "currency": "EUR",
+    "sku": null,
+    "buyUrl": null,
+    "stock": null
+  }
+}

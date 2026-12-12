@@ -1,0 +1,30 @@
+{
+  "order": 9,
+  "name": {
+    "el": "Μετρητής ενέργειας Carlo Gavazzi EM540",
+    "en": "Carlo Gavazzi EM540 Energy Meter"
+  },
+  "category": "metering",
+  "status": "installed",
+  "images": [
+    "https://res.cloudinary.com/dt0szquq/image/upload/v1786276189/victron-5m-rs485-zu-usb-interface-kabel_1.webp"
+  ],
+  "description": {
+    "el": "Τριφασικός μετρητής ενέργειας, έως 65 A ανά φάση.",
+    "en": "Three-phase energy meter, up to 65 A per phase."
+  },
+  "datasheet": {
+    "url": "https://www.gavazziautomation.com/fileadmin/images/PIM/DATASHEET/ENG/EM540_DS_ENG.pdf",
+    "kind": "datasheet"
+  },
+  "video": null,
+  "stores": [],
+  "shop": {
+    "enabled": false,
+    "price": null,
+    "currency": "EUR",
+    "sku": null,
+    "buyUrl": null,
+    "stock": null
+  }
+}

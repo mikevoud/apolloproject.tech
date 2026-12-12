@@ -1,0 +1,55 @@
+{
+  "order": 2,
+  "title": {
+    "el": "Διακόπτης Δία",
+    "en": "Zeus Switch"
+  },
+  "navLabel": {
+    "el": "Διακόπτης Δία",
+    "en": "Zeus Switch"
+  },
+  "subtitle": {
+    "el": "Κεντρική Ηλεκτρική Διανομή & Combiners",
+    "en": "Main Electrical Distribution & Combiners"
+  },
+  "scope": {
+    "el": "Συναρμολόγηση και εγκατάσταση combiners φωτοβολταϊκών και κεντρικών πινάκων διανομής AC/DC.",
+    "en": "Assembly and installation of PV combiners and main AC/DC electrical distribution boards."
+  },
+  "icon": {
+    "attrs": {
+      "fill": "currentColor",
+      "stroke": "none",
+      "viewBox": "0 0 24 24"
+    },
+    "inner": "<path d=\"M19 9h-5.63l1.83-7.14a.5.5 0 0 0-.84-.45l-9.92 11.23a.5.5 0 0 0 .37.83h5.63l-1.83 7.14a.5.5 0 0 0 .84.45l9.92-11.23A.5.5 0 0 0 19 9z\"/>"
+  },
+  "items": [
+    {
+      "el": "Σταθερή τοποθέτηση των πινάκων διανομής AC και DC.",
+      "en": "Mount AC and DC distribution enclosures securely."
+    },
+    {
+      "el": "Εγκατάσταση ασφαλειών DC strings, απαγωγέων υπερτάσεων (SPD) και διακοπτών απομόνωσης.",
+      "en": "Install DC string fuses, Surge Protective Devices (SPDs), and isolators."
+    },
+    {
+      "el": "Καλωδίωση των διακοπτών bypass AC και των κεντρικών αυτόματων διακοπτών.",
+      "en": "Wire AC bypass switches and main circuit breakers."
+    },
+    {
+      "el": "Έλεγχος ροπής σύσφιξης σε όλες τις συνδέσεις κλεμοσειρών.",
+      "en": "Perform torque validation on all terminal block connections."
+    },
+    {
+      "el": "Έλεγχος των αποστάσεων απομόνωσης ανάμεσα στα τμήματα υψηλής και χαμηλής τάσης.",
+      "en": "Check for isolation gaps between high voltage and low voltage sections."
+    }
+  ],
+  "note": {
+    "el": "Είμαι ερασιτέχνης τεχνικός και ό,τι κάνω γίνεται με δική μου ευθύνη. Συνιστώ ανεπιφύλακτα: Μην το δοκιμάσετε στο σπίτι σας!!!",
+    "en": "I am an amateur handyman and anything I do is under my responsibility. I strongly recommend: Do not try this at home!!!"
+  },
+  "slug": "zeus-switch",
+  "legacy": "zeus_switch.html"
+}

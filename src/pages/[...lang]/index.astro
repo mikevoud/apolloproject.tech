@@ -1,0 +1,103 @@
+---
+import Base from '../../layouts/Base.astro';
+import StageCard from '../../components/StageCard.astro';
+import { getCollection } from 'astro:content';
+import { langPaths, toLang, t, tr, url } from '../../i18n';
+import { cld } from '../../lib/cloudinary';
+import { fixLinks } from '../../lib/legacy';
+import diagrams from '../../data/diagrams.json';
+import partners from '../../data/partners.json';
+import dashboardHtml from '../../legacy/home/dashboard.html?raw';
+import dashboardJs from '../../legacy/home.js?raw';
+
+export const getStaticPaths = langPaths;
+const lang = toLang(Astro.params.lang);
+const L = <T,>(el: T, en: T) => (lang === 'el' ? el : en);
+const stages = (await getCollection('stages')).sort((a, b) => a.data.order - b.data.order);
+const poem = {
+  el: ['«Η γη μας γη των άφθαρτων αερικών και ειδώλων,', 'πασίχαρος και υπέρτατος θεός μας είν’ ο Απόλλων.', 'Στα εντάφια λευκά σάβανα γειρτός ο Εσταυρωμένος', 'είν’ ολόμορφος Άδωνις ροδοπεριχυμένος.', 'Η αρχαία ψυχή ζει μέσα μας αθέλητα κρυμμένη·', 'ο Μέγας Παν δεν πέθανεν, όχι· ο Παν δεν πεθαίνει!»'],
+  en: ['“Our land, a land of imperishable spirits and phantoms,', 'has Apollo as its supreme and ever-joyful god.', 'The Crucified One, reclining in white burial shrouds,', 'is the radiant Adonis, bathed in a shower of roses.', 'The ancient soul lives on within us, hidden against our will;', 'Great Pan has not died, no, Pan does not die!”'],
+};
+const banner = partners.filter((p) => p.placement.includes('home'));
+
+const features = [
+  { href: url(lang, '/guides/'), icon: '<path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2.5z"/><path d="M8 7h7M8 11h7"/>',
+    title: t(lang, 'guides'), text: L('Πρακτικοί οδηγοί και εργαλεία για όποιον σχεδιάζει το δικό του φωτοβολταϊκό.', 'Practical guides and tools for anyone planning their own solar system.') },
+  { href: url(lang, '/calculator/'), icon: '<circle cx="17" cy="6" r="3"/><path d="M3 21V12h5v9M8 21V8h5v13M13 21v-7h5v7M2 21h20"/>',
+    title: t(lang, 'calculator'), text: L('Υπολογίστε τη σκίαση από τα γύρω κτίρια και τη μηνιαία παραγωγή των πάνελ σας.', 'Estimate shading from nearby buildings and the monthly output of your panels.') },
+  { href: url(lang, '/components/'), icon: '<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>',
+    title: t(lang, 'components'), text: L('Όλα τα εξαρτήματα Victron και εγκατάστασης, με φωτογραφίες και τεχνικά φυλλάδια.', 'Every Victron and installation component, with photos and data sheets.') },
+  { href: '/greece_energy.html', icon: '<path d="M3 21h18M6 17V9M11 17V4M16 17v-6"/>',
+    title: t(lang, 'greeceLive'), text: L('Ζωντανά: πόσο ρεύμα καταναλώνει η Ελλάδα και από πού έρχεται.', 'Live: how much power Greece uses and where it comes from.') },
+];
+---
+<Base lang={lang} home title={L('Αυτόνομο φωτοβολταϊκό', 'Off-grid solar')}
+  subtitle={L('Εγκατάσταση & θέση σε λειτουργία οικιακού φωτοβολταϊκού', 'Home solar system installation & commissioning')}
+  description={L('Ημερολόγιο κατασκευής ενός αυτόνομου φωτοβολταϊκού συστήματος Victron, με ζωντανή τηλεμετρία, εργαλεία και οδηγούς.', 'Build log of an off-grid Victron solar system, with live telemetry, tools and guides.')}>
+
+  <div class="grid grid-2" style="margin-top:28px">
+    <section class="card">
+      <div class="card-title"><svg class="title-icon" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>Do It Yourself</div>
+      <p class="lead">{L('Αυτόνομη φωτοβολταϊκή εγκατάσταση από έναν ερασιτέχνη τεχνικό', 'Off-grid solar installation by an amateur handyman')}</p>
+      <p>{L(
+        'Καλώς ήρθατε στο Apollo Project. Εδώ καταγράφω όλη την πορεία ενός πλήρως αυτόνομου συστήματος αποθήκευσης ηλιακής ενέργειας: τον σχεδιασμό, την κατασκευή και τη λειτουργία του σε πραγματικό χρόνο. Το σύστημα συνδυάζει βιομηχανική διανομή AC/DC, έξυπνη θερμική διαχείριση, συστοιχίες μπαταριών LiFePO4 και τηλεμετρία Victron Energy.',
+        'Welcome to the Apollo Project. This site documents the full journey of a fully autonomous solar storage system: its design, its build and its real-time operation. It combines industrial AC/DC distribution, smart thermal management, LiFePO4 battery banks and Victron Energy telemetry.')}</p>
+      <p style="font-size:.85rem;color:var(--muted)">{t(lang, 'disclaimer')}</p>
+    </section>
+    <section class="card accent">
+      <div class="card-title"><svg class="title-icon" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>{L('Όραμα', 'Vision')}</div>
+      <blockquote class="poem">
+        {poem[lang].map((line) => <>{line}<br /></>)}
+        <cite>{L('— Κωστής Παλαμάς', '— Kostis Palamas')}</cite>
+      </blockquote>
+    </section>
+  </div>
+
+  <Fragment set:html={fixLinks(dashboardHtml, lang)} />
+
+  <div class="section-head">
+    <div><div class="eyebrow">{L('Ξεκινήστε εδώ', 'Start here')}</div><h2>{L('Εργαλεία & οδηγοί', 'Tools & guides')}</h2></div>
+  </div>
+  <div class="grid grid-auto">
+    {features.map((f) => (
+      <a class="card feature" href={f.href}>
+        <h3><svg class="title-icon" viewBox="0 0 24 24" set:html={f.icon} />{f.title}</h3>
+        <p>{f.text}</p>
+        <span class="link-arrow">{t(lang, 'open')} ➔</span>
+      </a>
+    ))}
+  </div>
+
+  <div class="section-head">
+    <div><div class="eyebrow">{t(lang, 'myProject')}</div><h2>{t(lang, 'buildStages')}</h2>
+      <p>{L('Τα έντεκα στάδια της κατασκευής, από τα πάνελ μέχρι την απομακρυσμένη παρακολούθηση.', 'The eleven stages of the build, from the panels to remote monitoring.')}</p></div>
+  </div>
+  <div class="grid grid-3">
+    {stages.map((s) => <StageCard lang={lang} stage={s} />)}
+  </div>
+
+  <div class="section-head">
+    <div><div class="eyebrow">{L('Σχέδια', 'Drawings')}</div><h2>{L('Διαγράμματα συστήματος', 'System diagrams')}</h2></div>
+  </div>
+  <div class="grid grid-2">
+    {diagrams.map((d) => (
+      <figure class="card diagram">
+        <button class="gallery-trigger" type="button" data-images={cld(d.image, { w: 2400 })} aria-label={tr(lang, d.caption)}>
+          <img src={cld((d as any).preview ?? d.image, { w: 900 })} alt={tr(lang, d.caption)} loading="lazy" />
+        </button>
+        <figcaption>{tr(lang, d.caption)}{(d as any).link && <> · <a class="link-arrow" href={(d as any).link.url} target="_blank" rel="noopener">{tr(lang, (d as any).link.label)} ➔</a></>}</figcaption>
+      </figure>
+    ))}
+  </div>
+
+  {banner.map((p) => (
+    <a class="card partner-banner" style="margin-top:36px" href={p.url} target="_blank" rel="sponsored noopener noreferrer">
+      <span class="eyebrow">{t(lang, 'sponsored')}</span>
+      <img src={cld(p.logo, { w: 920 })} alt={p.name} loading="lazy" />
+      <span>{tr(lang, p.label)}</span>
+    </a>
+  ))}
+
+  <script is:inline src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+  <script is:inline set:html={dashboardJs}></script>
+</Base>

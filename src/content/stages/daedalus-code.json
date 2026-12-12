@@ -1,0 +1,53 @@
+{
+  "order": 7,
+  "title": {
+    "el": "Κώδικας του Δαιδάλου",
+    "en": "Daedalus Code"
+  },
+  "navLabel": {
+    "el": "Κώδικας του Δαιδάλου",
+    "en": "Daedalus Code"
+  },
+  "subtitle": {
+    "el": "Παραμετροποίηση Firmware, ESS & Venus OS",
+    "en": "Firmware, ESS & Venus OS Configuration"
+  },
+  "scope": {
+    "el": "Ενημερώσεις firmware, παραμετροποίηση βοηθών ESS (Energy Storage System), προγραμματισμός Venus OS & VRM.",
+    "en": "Firmware updates, ESS (Energy Storage System) assistants configuration, Venus OS programming & VRM."
+  },
+  "icon": {
+    "attrs": {
+      "viewBox": "0 0 24 24"
+    },
+    "inner": "<rect height=\"20\" rx=\"4\" width=\"20\" x=\"2\" y=\"2\"/>\n<path d=\"M6 6h12v4H10v4h8v4M14 10v4\"/>\n<circle cx=\"6\" cy=\"6\" fill=\"currentColor\" r=\"1\"/>\n<circle cx=\"18\" cy=\"18\" fill=\"currentColor\" r=\"1\"/>"
+  },
+  "items": [
+    {
+      "el": "Ενημέρωση του firmware του MultiPlus-II μέσω VEFlash / VictronConnect.",
+      "en": "Update MultiPlus-II firmware via VEFlash / VictronConnetc."
+    },
+    {
+      "el": "Ενημέρωση του Venus OS του Cerbo GX στη νεότερη σταθερή έκδοση.",
+      "en": "Update Cerbo GX Venus OS to the latest stable release."
+    },
+    {
+      "el": "Προσθήκη του βοηθού ESS στη ρύθμιση του MultiPlus μέσω VEConfigure.",
+      "en": "Inject the ESS Assistant into the MultiPlus configuration via VEConfigure."
+    },
+    {
+      "el": "Εισαγωγή ακριβών καμπυλών φόρτισης μπαταρίας και ορίων αποκοπής χαμηλής τάσης.",
+      "en": "Input precise battery charging curves and low-voltage cutoffs."
+    },
+    {
+      "el": "Σύζευξη της συσκευής Venus OS με το ID του VRM Portal.",
+      "en": "Pair Venus OS device with the VRM Portal ID."
+    }
+  ],
+  "note": {
+    "el": "Βεβαιωθείτε ότι οι παράμετροι χωρητικότητας της μπαταρίας ταιριάζουν ακριβώς με τη φυσική χωρητικότητα που δηλώνει ο κατασκευαστής των στοιχείων.",
+    "en": "Ensure the battery capacity parameters match exactly the physical capacity stated by the cell manufacturer."
+  },
+  "slug": "daedalus-code",
+  "legacy": "daedalus_code.html"
+}

@@ -1,0 +1,48 @@
+---
+import Base from '../../../layouts/Base.astro';
+import StageCard from '../../../components/StageCard.astro';
+import { getCollection } from 'astro:content';
+import { langPaths, toLang, t, url } from '../../../i18n';
+import { cld } from '../../../lib/cloudinary';
+
+export const getStaticPaths = langPaths;
+const lang = toLang(Astro.params.lang);
+const guides = (await getCollection('guides', (g) => g.id.startsWith(lang + '/') && !g.data.draft))
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+const stages = (await getCollection('stages')).sort((a, b) => a.data.order - b.data.order);
+const tools = [
+  { href: url(lang, '/calculator/'), title: t(lang, 'calculator'), text: lang === 'el' ? 'Σκίαση και μηνιαία παραγωγή για τα δικά σας πάνελ.' : 'Shading and monthly output for your own panels.' },
+  { href: url(lang, '/components/'), title: t(lang, 'components'), text: lang === 'el' ? 'Τι χρησιμοποίησα, με τεχνικά φυλλάδια.' : 'What I used, with data sheets.' },
+  { href: '/greece_energy.html', title: t(lang, 'greeceLive'), text: lang === 'el' ? 'Το ηλεκτρικό σύστημα της Ελλάδας σε πραγματικό χρόνο.' : 'The Greek power system in real time.' },
+];
+const fmt = new Intl.DateTimeFormat(lang === 'el' ? 'el-GR' : 'en-GB', { dateStyle: 'medium' });
+---
+<Base lang={lang} title={t(lang, 'guides')}
+  subtitle={lang === 'el' ? 'Πρακτικοί οδηγοί και εργαλεία για το δικό σας φωτοβολταϊκό' : 'Practical guides and tools for your own solar system'}>
+
+  {guides.length > 0 ? (
+    <div class="grid grid-auto" style="margin-top:28px">
+      {guides.map((g) => (
+        <a class="card guide-card" href={url(lang, `/guides/${g.id.split('/').slice(1).join('/')}/`)}>
+          {g.data.cover && <img src={cld(g.data.cover, { w: 640, h: 360, crop: 'fill' })} alt="" loading="lazy" style="border-radius:10px;aspect-ratio:16/9;object-fit:cover" />}
+          <span class="eyebrow">{fmt.format(g.data.date)}</span>
+          <h3>{g.data.title}</h3>
+          <p>{g.data.description}</p>
+          <span class="link-arrow" style="margin-top:auto">{t(lang, 'readMore')} ➔</span>
+        </a>
+      ))}
+    </div>
+  ) : (
+    <section class="card accent" style="margin-top:28px"><p style="margin:0">{t(lang, 'noGuidesYet')}</p></section>
+  )}
+
+  <div class="section-head"><h2>{t(lang, 'tools')}</h2></div>
+  <div class="grid grid-3">
+    {tools.map((x) => (
+      <a class="card feature" href={x.href}><h3>{x.title}</h3><p>{x.text}</p><span class="link-arrow">{t(lang, 'open')} ➔</span></a>
+    ))}
+  </div>
+
+  <div class="section-head"><h2>{lang === 'el' ? 'Βήμα-βήμα: η δική μου εγκατάσταση' : 'Step by step: my own installation'}</h2></div>
+  <div class="grid grid-3">{stages.map((s) => <StageCard lang={lang} stage={s} />)}</div>
+</Base>

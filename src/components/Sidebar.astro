@@ -1,0 +1,57 @@
+---
+import { getCollection } from 'astro:content';
+import { SITE } from '../config/site';
+import { t, tr, url, type Lang } from '../i18n';
+import Icon from './Icon.astro';
+import partners from '../data/partners.json';
+import { cld } from '../lib/cloudinary';
+
+interface Props { lang: Lang; current: string }
+const { lang, current } = Astro.props;
+const stages = (await getCollection('stages')).sort((a, b) => a.data.order - b.data.order);
+const here = (p: string) => current.replace(/\/$/, '') === url(lang, p).replace(/\/$/, '');
+
+const I = {
+  home: { attrs: { fill: 'currentColor', stroke: 'none' }, inner: '<path d="M12 3 2 11h3v9h6v-6h2v6h6v-9h3z"/>' },
+  guides: { attrs: { fill: 'none', stroke: 'currentColor', 'stroke-width': '1.8', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, inner: '<path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2.5z"/><path d="M8 7h7M8 11h7"/>' },
+  calc: { attrs: { fill: 'currentColor', stroke: 'none' }, inner: '<path fill-rule="evenodd" d="M6 3h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm1 3v3h10V6H7zm0 5v2h2v-2H7zm4 0v2h2v-2h-2zm4 0v2h2v-2h-2zm-8 4v2h2v-2H7zm4 0v2h2v-2h-2zm4 0v2h2v-2h-2z"/>' },
+  live: { attrs: { fill: 'currentColor', stroke: 'none' }, inner: '<path d="M3 21h18v-2H3v2zm2-4h3V9H5v8zm5 0h3V4h-3v13zm5 0h3v-6h-3v6z"/>' },
+  chip: { attrs: { fill: 'currentColor', stroke: 'none' }, inner: '<path fill-rule="evenodd" d="M8 6h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zm1 3v6h6V9H9z"/><path d="M9 2h2v3H9zM13 2h2v3h-2zM9 19h2v3H9zM13 19h2v3h-2zM2 9h3v2H2zM2 13h3v2H2zM19 9h3v2h-3zM19 13h3v2h-3z"/>' },
+  shop: { attrs: { fill: 'none', stroke: 'currentColor', 'stroke-width': '1.8', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, inner: '<path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/>' },
+};
+const sideAds = partners.filter((p) => p.placement.includes('sidebar'));
+---
+<nav id="site-nav" class="site-nav" aria-label={t(lang, 'menu')}>
+  <a class="nav-brand" href={url(lang, '/')} aria-label={SITE.name}>
+    <img src="/logo-dark.svg" alt={SITE.name} width="1135" height="301" />
+  </a>
+
+  <a href={url(lang, '/')} class:list={['nav-link', { active: here('/') }]}><Icon icon={I.home} class="nav-ico" />{t(lang, 'home')}</a>
+
+  <div class="nav-group">{t(lang, 'guides')}</div>
+  <a href={url(lang, '/guides/')} class:list={['nav-link', { active: here('/guides/') }]}><Icon icon={I.guides} class="nav-ico" />{t(lang, 'allGuides')}</a>
+  <a href={url(lang, '/calculator/')} class:list={['nav-link', { active: here('/calculator/') }]}><Icon icon={I.calc} class="nav-ico" />{t(lang, 'calculator')}</a>
+  <a href="/greece_energy.html" class="nav-link"><Icon icon={I.live} class="nav-ico" />{t(lang, 'greeceLive')}</a>
+
+  <div class="nav-group">{t(lang, 'myProject')}</div>
+  <a href={url(lang, '/components/')} class:list={['nav-link', { active: here('/components/') }]}><Icon icon={I.chip} class="nav-ico" />{t(lang, 'components')}</a>
+  {stages.map((s) => (
+    <a href={url(lang, `/project/${s.data.slug}/`)} class:list={['nav-link', 'nav-sub', { active: here(`/project/${s.data.slug}/`) }]}>
+      <Icon icon={s.data.icon} class="nav-ico" />{tr(lang, s.data.navLabel)}
+    </a>
+  ))}
+
+  {SITE.shopEnabled && (
+    <>
+      <div class="nav-group">{t(lang, 'shop')}</div>
+      <a href={url(lang, '/shop/')} class:list={['nav-link', { active: here('/shop/') }]}><Icon icon={I.shop} class="nav-ico" />{t(lang, 'shop')}</a>
+    </>
+  )}
+
+  {sideAds.map((p) => (
+    <a class="nav-partner" href={p.url} target="_blank" rel="sponsored noopener noreferrer" aria-label={p.name}>
+      <span class="nav-partner-k">{t(lang, 'sponsored')} · {tr(lang, p.label)}</span>
+      <img src={cld(p.logo, { w: 400 })} alt={p.name} loading="lazy" />
+    </a>
+  ))}
+</nav>

@@ -1,0 +1,53 @@
+{
+  "order": 9,
+  "title": {
+    "el": "Φύλακας Τάλος",
+    "en": "Talos Secure"
+  },
+  "navLabel": {
+    "el": "Φύλακας Τάλος",
+    "en": "Talos Secure"
+  },
+  "subtitle": {
+    "el": "Έλεγχοι Ασφαλείας & Επιθεωρήσεις Μόνωσης",
+    "en": "Safety Audits & Isolation Inspections"
+  },
+  "scope": {
+    "el": "Επιβεβαίωση παραμέτρων ασφαλείας, δοκιμές μόνωσης, μέτρηση χρόνου απόζευξης διακοπτών διαρροής (RCD) και επικύρωση διακοπής έκτακτης ανάγκης.",
+    "en": "Safety parameters confirmation, insulation barrier testing, RCD breaker speed profiling, and emergency shutdown validation."
+  },
+  "icon": {
+    "attrs": {
+      "viewBox": "0 0 24 24"
+    },
+    "inner": "<path d=\"M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z\"/>\n<path d=\"M13 7h-2l-2 5h3l-1 5 4-6h-2z\" fill=\"currentColor\" stroke=\"none\"/>"
+  },
+  "items": [
+    {
+      "el": "Εκτέλεση δοκιμών μόνωσης με Megger στα φωτοβολταϊκά πεδία και την καλωδίωση AC.",
+      "en": "Perform Megger insulation tests across PV arrays and AC wiring."
+    },
+    {
+      "el": "Δοκιμή χρόνου απόζευξης του RCD με ειδικό όργανο ελέγχου εγκαταστάσεων.",
+      "en": "Perform an RCD trip time test using a dedicated installation tester."
+    },
+    {
+      "el": "Έλεγχος λειτουργίας του φυσικού κουμπιού διακοπής έκτακτης ανάγκης.",
+      "en": "Verify functionality of the physical emergency shutdown push button."
+    },
+    {
+      "el": "Έλεγχος της ρύθμισης του εσωτερικού ρελέ γείωσης του MultiPlus.",
+      "en": "Check configuration of the internal grounding relay inside the MultiPlus."
+    },
+    {
+      "el": "Τοποθέτηση ευδιάκριτων ετικετών προειδοποίησης κινδύνου ηλεκτροπληξίας σε όλα τα κουτιά.",
+      "en": "Affix clear electrical shock warning labels on all enclosures."
+    }
+  ],
+  "note": {
+    "el": "Το ρελέ γείωσης πρέπει να γεφυρώνει σωστά τον ουδέτερο AC με τη γη κατά την αυτόνομη λειτουργία νησίδας.",
+    "en": "The grounding relay must properly bridge AC Neutral to Earth during autonomous island operation."
+  },
+  "slug": "talos-secure",
+  "legacy": "talos_secure.html"
+}

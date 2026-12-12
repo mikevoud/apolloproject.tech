@@ -1,0 +1,80 @@
+<div id="calcRoot">
+
+<div class="ap-section" style="margin-top: 15px; margin-bottom: 0;">
+<div class="ap-card" style="border-left: 5px solid var(--victron-orange); padding: 25px;">
+
+<p class="calc-note">
+<span class="lang-en">Enter your PV fields, the buildings around them and the monthly climate of your site. The calculator estimates how much light the buildings block and how much energy each field produces in every month (1–12) and in the year. It uses only the values below: no live weather data. Everything is calculated in your browser, and your inputs are saved only on this device.</span>
+<span class="lang-el">Εισάγετε τα πεδία Φ/Β, τα κτίρια γύρω τους και το μηνιαίο κλίμα της τοποθεσίας. Ο υπολογιστής εκτιμά πόσο φως μπλοκάρουν τα κτίρια και πόση ενέργεια παράγει κάθε πεδίο σε κάθε μήνα (1–12) και στο έτος. Χρησιμοποιεί μόνο τις τιμές παρακάτω: καθόλου ζωντανά δεδομένα καιρού. Όλοι οι υπολογισμοί γίνονται στον browser σας και οι τιμές αποθηκεύονται μόνο σε αυτή τη συσκευή.</span>
+</p>
+<div class="action-bar">
+<button class="btn" data-act="calc" type="button"><span class="lang-en">Calculate</span><span class="lang-el">Υπολογισμός</span></button>
+<button class="btn secondary" data-act="reset" type="button"><span class="lang-en">Reset to my installation</span><span class="lang-el">Επαναφορά στην εγκατάστασή μου</span></button>
+<span class="hint" style="margin: 0;"><span class="lang-en">Results update automatically as you type.</span><span class="lang-el">Τα αποτελέσματα ενημερώνονται αυτόματα καθώς πληκτρολογείτε.</span></span>
+</div>
+<div class="calc-msg" id="calcMsg"></div>
+</div>
+</div>
+
+<div class="ap-section" style="margin-top: 25px; margin-bottom: 0;">
+<div class="ap-card" style="border-left: 5px solid var(--victron-blue); padding: 25px;">
+<div class="vault-title" style="margin-bottom: 20px;">
+<svg aria-hidden="true" class="title-icon" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"></path><circle cx="12" cy="9.5" r="2.5"></circle></svg><span class="lang-en">1 · Site &amp; general</span><span class="lang-el">1 · Τοποθεσία &amp; γενικά</span>
+</div>
+<div class="calc-grid" id="siteGrid"></div>
+</div>
+</div>
+
+<div class="ap-section" style="margin-top: 25px; margin-bottom: 0;">
+<div class="ap-card" style="border-left: 5px solid var(--victron-orange); padding: 25px;">
+<div class="vault-title" style="margin-bottom: 20px;">
+<svg aria-hidden="true" class="title-icon" viewBox="0 0 24 24"><rect height="12" rx="1" width="20" x="2" y="6"></rect><path d="M2 12h20M9 6v12M15 6v12"></path></svg><span class="lang-en">2 · PV fields</span><span class="lang-el">2 · Πεδία Φ/Β</span>
+</div>
+<div id="fieldsWrap"></div>
+<div class="action-bar" style="margin-top: 12px;">
+<button class="btn secondary small" data-act="add-field" type="button">+ <span class="lang-en">Add PV field</span><span class="lang-el">Προσθήκη πεδίου</span></button>
+<span class="hint" style="margin: 0;"><span class="lang-en">Direction in degrees from North: E = 90, S = 180, W = 270. Tilt as % roof slope or in degrees.</span><span class="lang-el">Κατεύθυνση σε μοίρες από το Βορρά: Α = 90, Ν = 180, Δ = 270. Κλίση σε % κλίση στέγης ή σε μοίρες.</span></span>
+</div>
+</div>
+</div>
+
+<div class="ap-section" style="margin-top: 25px; margin-bottom: 0;">
+<div class="ap-card" style="border-left: 5px solid var(--victron-blue); padding: 25px;">
+<div class="vault-title" style="margin-bottom: 20px;">
+<svg aria-hidden="true" class="title-icon" viewBox="0 0 24 24"><path d="M3 21V9h6v12M9 21V4h7v17M16 21v-8h5v8M2 21h20"></path></svg><span class="lang-en">3 · Surrounding buildings</span><span class="lang-el">3 · Γύρω κτίρια</span>
+</div>
+<div id="bldWrap"></div>
+<div class="action-bar" style="margin-top: 12px;">
+<button class="btn secondary small" data-act="add-bld" type="button">+ <span class="lang-en">Add building</span><span class="lang-el">Προσθήκη κτιρίου</span></button>
+</div>
+<p class="hint" style="margin-top: 12px;">
+<span class="lang-en"><b>Direction</b>: where you look from the panels (0 = N, 90 = E, 180 = S, 270 = W). <b>Height</b>: total height above ground. <b>Distance</b>: horizontal distance to the wall facing the panels. <b>Span</b>: how many degrees of the horizon it covers (about 130° for a long building right in front of you). If you know the width of the facade, enter it in <b>Width</b> and the span is calculated from it (0 = use the span). The last two columns show what the model derived.</span>
+<span class="lang-el"><b>Κατεύθυνση</b>: προς τα πού κοιτάτε από τα πάνελ (0 = Β, 90 = Α, 180 = Ν, 270 = Δ). <b>Ύψος</b>: συνολικό ύψος από το έδαφος. <b>Απόσταση</b>: οριζόντια απόσταση από τον τοίχο που βλέπει τα πάνελ. <b>Άνοιγμα</b>: πόσες μοίρες του ορίζοντα καλύπτει (περίπου 130° για μακρύ κτίριο ακριβώς απέναντι). Αν ξέρετε το πλάτος της πρόσοψης, βάλτε το στο <b>Πλάτος</b> και το άνοιγμα υπολογίζεται από αυτό (0 = χρήση του ανοίγματος). Οι δύο τελευταίες στήλες δείχνουν τι υπολόγισε το μοντέλο.</span>
+</p>
+</div>
+</div>
+
+<div class="ap-section" style="margin-top: 25px; margin-bottom: 0;">
+<div class="ap-card" style="border-left: 5px solid var(--victron-orange); padding: 25px;">
+<details class="calc-details">
+<summary><span class="lang-en">4 · Monthly climate &amp; losses (advanced)</span><span class="lang-el">4 · Μηνιαίο κλίμα &amp; απώλειες (προχωρημένα)</span></summary>
+<p class="hint" style="margin-top: 0;">
+<span class="lang-en">The defaults are typical values for the Athens area. For another site, replace the monthly values with your own, for example from the PVGIS tool of the European Commission (re.jrc.ec.europa.eu) or from your own measurements.</span>
+<span class="lang-el">Οι προεπιλογές είναι τυπικές τιμές για την περιοχή της Αθήνας. Για άλλη τοποθεσία, αντικαταστήστε τις μηνιαίες τιμές με δικές σας, π.χ. από το εργαλείο PVGIS της Ευρωπαϊκής Επιτροπής (re.jrc.ec.europa.eu) ή από δικές σας μετρήσεις.</span>
+</p>
+<div id="climWrap"></div>
+<h4 class="sub-h"><span class="lang-en">Loss &amp; model parameters</span><span class="lang-el">Απώλειες &amp; παράμετροι μοντέλου</span></h4>
+<div class="calc-grid" id="lossGrid"></div>
+</details>
+</div>
+</div>
+
+<div class="ap-section" id="resultsAnchor" style="margin-top: 25px; margin-bottom: 0;">
+<div class="ap-card" style="border-left: 5px solid var(--victron-orange); padding: 25px;">
+<div class="vault-title" style="margin-bottom: 20px;">
+<svg aria-hidden="true" class="title-icon" viewBox="0 0 24 24"><path d="M3 3v18h18"></path><path d="M7 16V11M12 16V7M17 16v-3"></path></svg><span class="lang-en">Results</span><span class="lang-el">Αποτελέσματα</span>
+</div>
+<div id="results"></div>
+</div>
+</div>
+</div>

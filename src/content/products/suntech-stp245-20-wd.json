@@ -1,0 +1,34 @@
+{
+  "order": 6,
+  "name": {
+    "el": "Suntech STP245-20/Wd",
+    "en": "Suntech STP245-20/Wd"
+  },
+  "category": "pv-panels",
+  "status": "installed",
+  "images": [
+    "https://res.cloudinary.com/dt0szquq/image/upload/v1786275308/images_99.jpg",
+    "https://res.cloudinary.com/dt0szquq/image/upload/v1786275213/images_8.jpg",
+    "https://res.cloudinary.com/dt0szquq/image/upload/v1786275208/images_7.jpg",
+    "https://res.cloudinary.com/dt0szquq/image/upload/v1786275209/images_6.jpg",
+    "https://res.cloudinary.com/dt0szquq/image/upload/v1786273499/images_4.jpg"
+  ],
+  "description": {
+    "el": "Φωτοβολταϊκό πάνελ 245 W.",
+    "en": "245 W PV panel."
+  },
+  "datasheet": {
+    "url": "https://www.yumpu.com/de/document/read/35205585/suntech-power-stp-245s-20-wd-datenblattpdf-nwcomp-solar/2",
+    "kind": "datasheet"
+  },
+  "video": null,
+  "stores": [],
+  "shop": {
+    "enabled": false,
+    "price": null,
+    "currency": "EUR",
+    "sku": null,
+    "buyUrl": null,
+    "stock": null
+  }
+}

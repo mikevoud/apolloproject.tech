@@ -1,0 +1,53 @@
+{
+  "order": 6,
+  "title": {
+    "el": "Άργος ο Πανόπτης",
+    "en": "Argus Vision"
+  },
+  "navLabel": {
+    "el": "Άργος ο Πανόπτης",
+    "en": "Argus Vision"
+  },
+  "subtitle": {
+    "el": "Συστήματα Παρακολούθησης GX & Τηλεμετρίας",
+    "en": "GX Monitoring & Telemetry Systems"
+  },
+  "scope": {
+    "el": "Εγκατάσταση Cerbo & μετρητή ενέργειας, συνδέσεις και προγραμματισμός τηλεμετρίας.",
+    "en": "Cerbo & Energy meter installation, connections, and telemetry programming."
+  },
+  "icon": {
+    "attrs": {
+      "viewBox": "0 0 24 24"
+    },
+    "inner": "<path d=\"M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z\"/>\n<circle cx=\"12\" cy=\"12\" r=\"3\"/>\n<path d=\"M12 9a3 3 0 0 1 .5 0M9 12a3 3 0 0 1 0-.5\"/>"
+  },
+  "items": [
+    {
+      "el": "Τοποθέτηση του Cerbo GX και της οθόνης αφής του.",
+      "en": "Mount Cerbo GX and its touch display panel."
+    },
+    {
+      "el": "Σύνδεση του κεντρικού μετρητή ενέργειας AC (Carlo Gavazzi/Victron μέσω RS485).",
+      "en": "Hook up the main inline AC Energy Meter (Carlo Gavazzi/Victron via RS485)."
+    },
+    {
+      "el": "Τερματισμός των συνδέσεων επικοινωνίας VE.Direct προς τους MPPT.",
+      "en": "Terminate VE.Direct communication links to the MPPT units."
+    },
+    {
+      "el": "Τερματισμός του καλωδίου VE.Bus απευθείας στο MultiPlus-II.",
+      "en": "Terminate VE.Bus cable directly to the MultiPlus-II."
+    },
+    {
+      "el": "Έλεγχος των τερματισμών RJ45 για τη σύνδεση CAN-bus της μπαταρίας και τοποθέτηση βυσμάτων τερματισμού.",
+      "en": "Verify RJ45 terminations for CAN-bus battery link and insert termination plugs."
+    }
+  ],
+  "note": {
+    "el": "Οι γραμμές CAN-bus απαιτούν αντιστάσεις τερματισμού και στα δύο φυσικά άκρα του βρόχου επικοινωνίας.",
+    "en": "CAN-bus strings require terminator resistors at both physical endpoints of the communication loop."
+  },
+  "slug": "argus-vision",
+  "legacy": "argus_vision.html"
+}

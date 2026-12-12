@@ -1,0 +1,32 @@
+{
+  "order": 2,
+  "name": {
+    "el": "2 × Victron SmartSolar MPPT 150/45",
+    "en": "2 × Victron SmartSolar MPPT 150/45"
+  },
+  "category": "charge-controllers",
+  "status": "installed",
+  "images": [
+    "https://res.cloudinary.com/dt0szquq/image/upload/v1786269092/victron-smartsolar-mppt-150-45.webp",
+    "https://res.cloudinary.com/dt0szquq/image/upload/v1786269092/victron-smartsolar-mppt-150-45_2.webp",
+    "https://res.cloudinary.com/dt0szquq/image/upload/v1786269092/victron-smartsolar-mppt-150-45_3.webp"
+  ],
+  "description": {
+    "el": "Ρυθμιστής φόρτισης υψηλής απόδοσης με πολύ γρήγορη ανίχνευση MPPT.",
+    "en": "High-efficiency solar charge controller with ultra-fast MPPT tracking."
+  },
+  "datasheet": {
+    "url": "https://www.victronenergy.com/upload/documents/Datasheet-SmartSolar-charge-controller-MPPT-150-35-&-150-45-EN.pdf",
+    "kind": "datasheet"
+  },
+  "video": null,
+  "stores": [],
+  "shop": {
+    "enabled": false,
+    "price": null,
+    "currency": "EUR",
+    "sku": null,
+    "buyUrl": null,
+    "stock": null
+  }
+}

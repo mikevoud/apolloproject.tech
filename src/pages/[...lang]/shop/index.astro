@@ -1,0 +1,19 @@
+---
+/* Κατάστημα: δημιουργείται ΜΟΝΟ όταν SITE.shopEnabled = true (src/config/site.ts). */
+import Base from '../../../layouts/Base.astro';
+import ProductCard from '../../../components/ProductCard.astro';
+import { getCollection } from 'astro:content';
+import { SITE } from '../../../config/site';
+import { langPaths, toLang, t } from '../../../i18n';
+
+export const getStaticPaths = () => (SITE.shopEnabled ? langPaths() : []);
+const lang = toLang(Astro.params.lang);
+const products = (await getCollection('products', (p) => p.data.shop.enabled && p.data.shop.price != null))
+  .sort((a, b) => a.data.order - b.data.order);
+---
+<Base lang={lang} title={t(lang, 'shop')}
+  subtitle={lang === 'el' ? 'Δοκιμασμένα στη δική μου εγκατάσταση' : 'Tested in my own installation'}>
+  <div class="grid grid-auto" style="margin-top:28px">
+    {products.map((p) => <ProductCard lang={lang} product={p} />)}
+  </div>
+</Base>

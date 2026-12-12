@@ -1,0 +1,34 @@
+---
+import Base from '../../../layouts/Base.astro';
+import ProductCard from '../../../components/ProductCard.astro';
+import { getCollection, render } from 'astro:content';
+import { toLang, t, url } from '../../../i18n';
+import { cld } from '../../../lib/cloudinary';
+
+export async function getStaticPaths() {
+  const guides = await getCollection('guides', (g) => !g.data.draft);
+  return guides.map((g) => {
+    const [l, ...rest] = g.id.split('/');
+    return { params: { lang: l === 'en' ? 'en' : undefined, slug: rest.join('/') }, props: { guide: g } };
+  });
+}
+const { guide } = Astro.props;
+const lang = toLang(Astro.params.lang);
+const { Content } = await render(guide);
+const products = guide.data.products.length ? (await getCollection('products')).filter((p) => guide.data.products.includes(p.id)) : [];
+const fmt = new Intl.DateTimeFormat(lang === 'el' ? 'el-GR' : 'en-GB', { dateStyle: 'long' });
+---
+<Base lang={lang} title={guide.data.title} subtitle={guide.data.description} kicker={fmt.format(guide.data.date)}
+  image={guide.data.cover ? cld(guide.data.cover, { w: 1200, h: 630, crop: 'fill' }) : undefined}>
+  <article class="card prose" style="margin-top:28px">
+    {guide.data.cover && <img src={cld(guide.data.cover, { w: 1200 })} alt="" />}
+    <Content />
+  </article>
+  {products.length > 0 && (
+    <>
+      <div class="section-head"><h2>{lang === 'el' ? 'Προϊόντα του οδηγού' : 'Products in this guide'}</h2></div>
+      <div class="grid grid-auto">{products.map((p) => <ProductCard lang={lang} product={p} />)}</div>
+    </>
+  )}
+  <p style="text-align:center;margin-top:30px"><a class="btn secondary" href={url(lang, '/guides/')}>← {t(lang, 'allGuides')}</a></p>
+</Base>

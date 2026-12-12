@@ -1,0 +1,55 @@
+{
+  "order": 3,
+  "title": {
+    "el": "Βορέας & Ιπτάμενος Ολλανδός",
+    "en": "Voreas & The Flying Dutchman"
+  },
+  "navLabel": {
+    "el": "Βορέας & Ιπτάμενος Ολλανδός",
+    "en": "Voreas & Flying Dutchman"
+  },
+  "subtitle": {
+    "el": "Θήκη Inverter & Ενεργός Αερισμός",
+    "en": "Inverter Enclosure & Active Ventilation"
+  },
+  "scope": {
+    "el": "Κατασκευή & εγκατάσταση της θήκης με ενεργό θερμικό αερισμό για το Victron MultiPlus-II, τους MPPT και τις κύριες μπαταρίες.",
+    "en": "Construction & installation of the enclosure with active thermal ventilation for the Victron MultiPlus-II, MPPTs, and main batteries."
+  },
+  "icon": {
+    "attrs": {
+      "fill": "currentColor",
+      "stroke": "none",
+      "viewBox": "0 0 24 24"
+    },
+    "inner": "<path d=\"M19 14.5a2.5 2.5 0 0 0-2.5-2.5H3a1 1 0 1 0 0 2h13.5a.5.5 0 0 1 .5.5.5.5 0 0 1-.5.5H11a1 1 0 1 0 0 2h5.5a2.5 2.5 0 0 0 2.5-2.5zm1-5a2.5 2.5 0 0 0-2.5-2.5H4a1 1 0 0 0 0 2h13.5a.5.5 0 0 1 .5.5.5.5 0 0 1-.5.5H13a1 1 0 1 0 0 2h4.5A2.5 2.5 0 0 0 20 9.5z\"/>"
+  },
+  "items": [
+    {
+      "el": "Συναρμολόγηση ανθεκτικού πλαισίου της θήκης.",
+      "en": "Assemble heavy-duty enclosure frame."
+    },
+    {
+      "el": "Εγκατάσταση μονάδας θερμοστάτη και ανεμιστήρων εισαγωγής/εξαγωγής αέρα.",
+      "en": "Install thermostat control module and intake/exhaust fans."
+    },
+    {
+      "el": "Σταθερή τοποθέτηση του inverter/φορτιστή Victron MultiPlus-II 48V.",
+      "en": "Mount the Victron MultiPlus-II 48V inverter/charger securely."
+    },
+    {
+      "el": "Τοποθέτηση των ελεγκτών φόρτισης Victron SmartSolar MPPT μέσα στον χώρο.",
+      "en": "Position Victron SmartSolar MPPT charge controllers inside the bay."
+    },
+    {
+      "el": "Έλεγχος ελεύθερου χώρου γύρω από τα ανοίγματα αερισμού για αποφυγή υπερθέρμανσης.",
+      "en": "Verify free clearance zone around air vents to prevent overheating."
+    }
+  ],
+  "note": {
+    "el": "Είμαι ερασιτέχνης τεχνικός και ό,τι κάνω γίνεται με δική μου ευθύνη. Συνιστώ ανεπιφύλακτα: Μην το δοκιμάσετε στο σπίτι σας!!!",
+    "en": "I am an amateur handyman and anything I do is under my responsibility. I strongly recommend: Do not try this at home!!!"
+  },
+  "slug": "flying-dutchman",
+  "legacy": "flying_dutchman.html"
+}

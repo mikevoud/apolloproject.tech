@@ -1,0 +1,32 @@
+{
+  "order": 14,
+  "name": {
+    "el": "Φ/Β πάνελ 500 Wp",
+    "en": "PV Panels 500 Wp"
+  },
+  "category": "pv-panels",
+  "status": "planned",
+  "images": [
+    "https://res.cloudinary.com/dt0szquq/image/upload/v1786435134/jinko1.jpg",
+    "https://res.cloudinary.com/dt0szquq/image/upload/v1786435129/jinko2.jpg",
+    "https://res.cloudinary.com/dt0szquq/image/upload/v1786435123/jinko3.jpg"
+  ],
+  "description": {
+    "el": "Φωτοβολταϊκά πάνελ AIKO ή JINKO 500 Wp (μελλοντική αναβάθμιση).",
+    "en": "AIKO or JINKO 500 Wp PV panels (future upgrade)."
+  },
+  "datasheet": {
+    "url": "https://jinkosolarcdn.shwebspace.com/uploads/JKM525-545N-54QL6-DV-F1-EN.pdf",
+    "kind": "datasheet"
+  },
+  "video": null,
+  "stores": [],
+  "shop": {
+    "enabled": false,
+    "price": null,
+    "currency": "EUR",
+    "sku": null,
+    "buyUrl": null,
+    "stock": null
+  }
+}

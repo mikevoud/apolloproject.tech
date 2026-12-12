@@ -1,0 +1,29 @@
+{
+  "order": 8,
+  "name": {
+    "el": "Καλώδια επικοινωνίας",
+    "en": "Communication Cables"
+  },
+  "category": "cables",
+  "status": "installed",
+  "images": [
+    "https://res.cloudinary.com/dt0szquq/image/upload/v1786275709/victron-5m-rs485-zu-usb-interface-kabel.webp",
+    "https://res.cloudinary.com/dt0szquq/image/upload/v1786275627/victron-rj45-utp-kabel-fuer-vebus-vecan-venet-und-ve9bitrs485-kommunikation.webp",
+    "https://res.cloudinary.com/dt0szquq/image/upload/v1786275491/victron-0-9m-ve-direct-cable-verbindungskabel.webp"
+  ],
+  "description": {
+    "el": "Όλο το υλικό επικοινωνίας του συστήματος (VE.Bus, VE.Direct, CAN, RS485).",
+    "en": "All communication wiring of the system (VE.Bus, VE.Direct, CAN, RS485)."
+  },
+  "datasheet": null,
+  "video": null,
+  "stores": [],
+  "shop": {
+    "enabled": false,
+    "price": null,
+    "currency": "EUR",
+    "sku": null,
+    "buyUrl": null,
+    "stock": null
+  }
+}

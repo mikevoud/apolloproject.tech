@@ -1,0 +1,12 @@
+---
+import { SITE } from '../config/site';
+import { t, type Lang } from '../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+---
+<footer class="site-footer">
+  <img class="footer-logo only-light" src="/logo-light.svg" alt={SITE.name} width="1135" height="301" />
+  <img class="footer-logo only-dark" src="/logo-dark.svg" alt="" width="1135" height="301" />
+  <p class="footer-copy">&copy; {new Date().getFullYear()} Pean to Apollo &bull; {SITE.author}</p>
+  <p class="footer-note">{t(lang, 'footerPaean')} <a href="https://en.wikipedia.org/wiki/Paean" target="_blank" rel="noopener">{t(lang, 'footerWiki')} ➔</a></p>
+</footer>

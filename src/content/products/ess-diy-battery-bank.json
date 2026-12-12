@@ -1,0 +1,34 @@
+{
+  "order": 5,
+  "name": {
+    "el": "Συστοιχία μπαταριών ESS (DIY)",
+    "en": "ESS DIY Battery Bank"
+  },
+  "category": "batteries",
+  "status": "installed",
+  "images": [
+    "https://res.cloudinary.com/dt0szquq/image/upload/v1786272453/314ah_1.webp",
+    "https://res.cloudinary.com/dt0szquq/image/upload/v1786272501/jk_bms1.jpg",
+    "https://res.cloudinary.com/dt0szquq/image/upload/v1786272451/314ah.webp",
+    "https://res.cloudinary.com/dt0szquq/image/upload/v1786272495/jk_bms.jpg",
+    "https://res.cloudinary.com/dt0szquq/image/upload/v1786272452/jk_150A_v19.webp"
+  ],
+  "description": {
+    "el": "Σύστημα αποθήκευσης ενέργειας 2 × 16 kWh.",
+    "en": "Energy storage system, 2 × 16 kWh."
+  },
+  "datasheet": {
+    "url": "https://srikobatteries.com/wp-content/uploads/2023/11/JK-Inverter-BMS-Manual.pdf?srsltid=AfmBOoouJkSwlpaopuzxP3tMf100EofTRaUB8P2zGsRSMAXWit4cb2Nl",
+    "kind": "datasheet"
+  },
+  "video": null,
+  "stores": [],
+  "shop": {
+    "enabled": false,
+    "price": null,
+    "currency": "EUR",
+    "sku": null,
+    "buyUrl": null,
+    "stock": null
+  }
+}

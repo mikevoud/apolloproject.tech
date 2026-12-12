@@ -1,0 +1,100 @@
+---
+import '@fontsource-variable/commissioner';
+import '../styles/legacy.css';
+import '../styles/site.css';
+import Sidebar from '../components/Sidebar.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Gallery from '../components/Gallery.astro';
+import { SITE } from '../config/site';
+import { swapLang, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+  /** <title> και τίτλος στο header */
+  title: string;
+  subtitle?: string;
+  kicker?: string;
+  description?: string;
+  home?: boolean;
+  image?: string;
+}
+const { lang, title, subtitle, kicker, description, home, image } = Astro.props;
+const path = Astro.url.pathname;
+const canonical = new URL(path, SITE.url).href;
+const alt = (l: Lang) => new URL(swapLang(path, l), SITE.url).href;
+const fullTitle = home ? `${SITE.name} – ${title}` : `${title} · ${SITE.name}`;
+const desc = description ?? subtitle ?? title;
+---
+<!doctype html>
+<html lang={lang}>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{fullTitle}</title>
+  <meta name="description" content={desc} />
+  <link rel="canonical" href={canonical} />
+  <link rel="alternate" hreflang="el" href={alt('el')} />
+  <link rel="alternate" hreflang="en" href={alt('en')} />
+  <link rel="alternate" hreflang="x-default" href={alt('el')} />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <meta name="theme-color" content="#16375e" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content={SITE.name} />
+  <meta property="og:title" content={fullTitle} />
+  <meta property="og:description" content={desc} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:locale" content={lang === 'el' ? 'el_GR' : 'en_US'} />
+  {image && <meta property="og:image" content={image} />}
+  <script is:inline>
+    try {
+      if (localStorage.getItem('apollo_theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+      /* καθαρισμός της παλιάς λογικής προόδου από τον browser των επισκεπτών */
+      Object.keys(localStorage).forEach(function (k) { if (k.indexOf('apollo_tasks_') === 0) localStorage.removeItem(k); });
+    } catch (e) {}
+  </script>
+  <slot name="head" />
+</head>
+<body>
+  <Sidebar lang={lang} current={path} />
+  <div class="nav-scrim" hidden></div>
+  <div class="page">
+    <Header lang={lang} title={title} subtitle={subtitle} kicker={kicker} home={home} />
+    <main class="page-main">
+      <slot />
+    </main>
+    <Footer lang={lang} />
+  </div>
+  <Gallery />
+  <script is:inline>
+  (function () {
+    var root = document.documentElement, box = document.getElementById('theme-toggle');
+    if (box) {
+      box.checked = root.getAttribute('data-theme') === 'dark';
+      box.addEventListener('change', function () {
+        var m = box.checked ? 'dark' : 'light';
+        root.setAttribute('data-theme', m);
+        try { localStorage.setItem('apollo_theme', m); } catch (e) {}
+        window.dispatchEvent(new CustomEvent('apollo:theme', { detail: m }));
+      });
+    }
+    var btn = document.querySelector('.menu-toggle'), nav = document.getElementById('site-nav'), scrim = document.querySelector('.nav-scrim');
+    function setNav(open) {
+      document.body.classList.toggle('nav-open', open);
+      if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (scrim) scrim.hidden = !open;
+    }
+    if (btn) btn.addEventListener('click', function () { setNav(!document.body.classList.contains('nav-open')); });
+    if (scrim) scrim.addEventListener('click', function () { setNav(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setNav(false); });
+    var act = nav && nav.querySelector('.nav-link.active');
+    if (act && act.scrollIntoView && window.innerWidth > 992) act.scrollIntoView({ block: 'nearest' });
+  })();
+  </script>
+  <script is:inline>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+  <script is:inline defer src="/_vercel/insights/script.js"></script>
+  <script is:inline>window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };</script>
+  <script is:inline defer src="/_vercel/speed-insights/script.js"></script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Icon from '../../../components/Icon.astro';
+import ProductCard from '../../../components/ProductCard.astro';
+import { getCollection } from 'astro:content';
+import { t, tr, url, toLang } from '../../../i18n';
+import { cld } from '../../../lib/cloudinary';
+
+export async function getStaticPaths() {
+  const stages = (await getCollection('stages')).sort((a, b) => a.data.order - b.data.order);
+  return [undefined, 'en'].flatMap((lang) =>
+    stages.map((s, i) => ({ params: { lang, slug: s.data.slug }, props: { stage: s, prev: stages[i - 1], next: stages[i + 1] } })));
+}
+const { stage, prev, next } = Astro.props;
+const lang = toLang(Astro.params.lang);
+const d = stage.data;
+const products = d.products.length ? (await getCollection('products')).filter((p) => d.products.includes(p.id)) : [];
+---
+<Base lang={lang} title={tr(lang, d.title)} subtitle={tr(lang, d.subtitle)}
+  kicker={`${t(lang, 'stage')} ${String(d.order).padStart(2, '0')} / 11`} description={tr(lang, d.scope)}>
+
+  <section class="card accent" style="margin-top:28px">
+    <div class="card-title"><Icon icon={d.icon} class="title-icon" />{t(lang, 'scope')}</div>
+    <p style="margin:0">{tr(lang, d.scope)}</p>
+  </section>
+
+  {d.materials && (
+    <section class="card" style="margin-top:20px">
+      <div class="card-title"><svg class="title-icon" viewBox="0 0 24 24"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/></svg>{t(lang, 'materials')}</div>
+      <p style="margin:0">{tr(lang, d.materials)}</p>
+    </section>
+  )}
+
+  <section class="card" style="margin-top:20px">
+    <div class="card-title"><svg class="title-icon" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01" stroke-width="3"/></svg>{t(lang, 'steps')}</div>
+    <ol class="steps">
+      {d.items.map((it) => (
+        <li>{tr(lang, it)}{it.video && <a class="link-arrow" href={it.video} target="_blank" rel="noopener">▶ {t(lang, 'video')}</a>}</li>
+      ))}
+    </ol>
+  </section>
+
+  {d.images.length > 0 && (
+    <div class="grid grid-auto" style="margin-top:20px">
+      {d.images.map((im) => (
+        <button class="card product-media gallery-trigger" type="button" data-images={d.images.map((x) => cld(x, { w: 1600 })).join(',')}>
+          <img src={cld(im, { w: 600 })} alt="" loading="lazy" />
+        </button>
+      ))}
+    </div>
+  )}
+
+  {d.note && (
+    <section class="card note-box" style="margin-top:20px">
+      <div class="card-title"><svg class="title-icon" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>{t(lang, 'notes')}</div>
+      <p>{tr(lang, d.note)}</p>
+    </section>
+  )}
+
+  {products.length > 0 && (
+    <>
+      <div class="section-head"><h2>{t(lang, 'components')}</h2></div>
+      <div class="grid grid-auto">{products.map((p) => <ProductCard lang={lang} product={p} />)}</div>
+    </>
+  )}
+
+  <nav class="pager" aria-label={t(lang, 'buildStages')}>
+    {prev ? <a href={url(lang, `/project/${prev.data.slug}/`)}><small>← {t(lang, 'prev')}</small><strong>{tr(lang, prev.data.title)}</strong></a> : <span />}
+    {next && <a class="next" href={url(lang, `/project/${next.data.slug}/`)}><small>{t(lang, 'next')} →</small><strong>{tr(lang, next.data.title)}</strong></a>}
+  </nav>
+</Base>

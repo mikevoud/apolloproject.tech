@@ -1,0 +1,40 @@
+{
+  "order": 3,
+  "name": {
+    "el": "Victron Cerbo GX",
+    "en": "Victron Cerbo GX"
+  },
+  "category": "monitoring",
+  "status": "installed",
+  "images": [
+    "https://res.cloudinary.com/dt0szquq/image/upload/v1786271167/victron-cerbo-gx-mk2-systemueberwachung.webp",
+    "https://res.cloudinary.com/dt0szquq/image/upload/v1786271200/victron-cerbo-gx-mk2-systemueberwachung_10.webp",
+    "https://res.cloudinary.com/dt0szquq/image/upload/v1786271171/victron-cerbo-gx-mk2-systemueberwachung_6.webp",
+    "https://res.cloudinary.com/dt0szquq/image/upload/v1786271170/victron-cerbo-gx-mk2-systemueberwachung_7.webp",
+    "https://res.cloudinary.com/dt0szquq/image/upload/v1786271169/victron-cerbo-gx-mk2-systemueberwachung_8.webp",
+    "https://res.cloudinary.com/dt0szquq/image/upload/v1786271168/victron-cerbo-gx-mk2-systemueberwachung_9.webp",
+    "https://res.cloudinary.com/dt0szquq/image/upload/v1786271167/victron-cerbo-gx-mk2-systemueberwachung.webp",
+    "https://res.cloudinary.com/dt0szquq/image/upload/v1786271166/victron-cerbo-gx-mk2-systemueberwachung_2.webp",
+    "https://res.cloudinary.com/dt0szquq/image/upload/v1786271165/victron-cerbo-gx-mk2-systemueberwachung_3.webp",
+    "https://res.cloudinary.com/dt0szquq/image/upload/v1786271164/victron-cerbo-gx-mk2-systemueberwachung_4.webp",
+    "https://res.cloudinary.com/dt0szquq/image/upload/v1786271163/victron-cerbo-gx-mk2-systemueberwachung_5.webp"
+  ],
+  "description": {
+    "el": "Ο «εγκέφαλος» επικοινωνίας του συστήματος· συλλέγει και διαχειρίζεται τα δεδομένα σε πραγματικό χρόνο.",
+    "en": "The communications brain of the system; collects and manages real-time data."
+  },
+  "datasheet": {
+    "url": "https://www.victronenergy.com/upload/documents/Cerbo_GX/140558-Ekrano_GX__Venus_GX__Cerbo_GX__Cerbo-S_GX_Manual-pdf-en.pdf?_cl=MTsxOzE7UlpMT0k4ZlFIbDRUNVhCamJOYXc1cHVMTk5CMDdRam1pc0pjOURxWkJiOUhjVTNwcmR0eVM2cDdqNGVvR3JpSjs=",
+    "kind": "datasheet"
+  },
+  "video": null,
+  "stores": [],
+  "shop": {
+    "enabled": false,
+    "price": null,
+    "currency": "EUR",
+    "sku": null,
+    "buyUrl": null,
+    "stock": null
+  }
+}

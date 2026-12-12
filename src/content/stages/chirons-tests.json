@@ -1,0 +1,53 @@
+{
+  "order": 8,
+  "title": {
+    "el": "Δοκιμές του Χείρωνα",
+    "en": "Chiron’s Tests"
+  },
+  "navLabel": {
+    "el": "Δοκιμές του Χείρωνα",
+    "en": "Chiron’s Tests"
+  },
+  "subtitle": {
+    "el": "Θέση σε Λειτουργία & Δοκιμές Φορτίου",
+    "en": "Operational Commissioning & Load Trials"
+  },
+  "scope": {
+    "el": "Λειτουργικές δοκιμές συστήματος, επικύρωση κύκλων φόρτισης/εκφόρτισης και δοκιμές δυναμικού φορτίου.",
+    "en": "Operational system testing, charge/discharge cycle validation, and dynamic load testing."
+  },
+  "icon": {
+    "attrs": {
+      "viewBox": "0 0 24 24"
+    },
+    "inner": "<rect height=\"14\" rx=\"2\" width=\"20\" x=\"2\" y=\"3\"/>\n<path d=\"M2 17h20M6 21h12M12 17v4M6 10l3-3 4 6 2-3h3\"/>"
+  },
+  "items": [
+    {
+      "el": "Δοκιμή ομαλής μετάβασης από σύνδεση στο δίκτυο σε λειτουργία νησίδας (islanded).",
+      "en": "Test clean transfer from Grid-connected to Islanded mode."
+    },
+    {
+      "el": "Επικύρωση σταδιακής αύξησης φορτίου με οικιακά φορτία υψηλής επαγωγής.",
+      "en": "Validate step-up load trials using high induction house loads."
+    },
+    {
+      "el": "Έλεγχος του συστήματος DC με θερμική κάμερα υπερύθρων υπό μέγιστο φορτίο.",
+      "en": "Inspect the DC system using an infrared thermal camera under peak load."
+    },
+    {
+      "el": "Έλεγχος της συμπεριφοράς εξισορρόπησης σε όλα τα παράλληλα στοιχεία LiFePO4.",
+      "en": "Check balancing behaviors across all parallel LiFePO4 cells."
+    },
+    {
+      "el": "Παρακολούθηση της ενεργοποίησης παθητικών/ενεργών ανεμιστήρων υπό φορτίο.",
+      "en": "Monitor passive/active fan activation patterns under stress."
+    }
+  ],
+  "note": {
+    "el": "Παρακολουθήστε τη θερμοκρασία των συνδέσεων DC. Κάθε θερμό σημείο υποδεικνύει χαλαρό μπουλόνι ή κακή σύσφιξη ακροδέκτη.",
+    "en": "Monitor the temperature of DC terminal connections. Any hot spot indicates a loose bolt terminal or poor crimping."
+  },
+  "slug": "chirons-tests",
+  "legacy": "chirons_tests.html"
+}

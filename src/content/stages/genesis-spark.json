@@ -1,0 +1,53 @@
+{
+  "order": 10,
+  "title": {
+    "el": "Σπίθα της Γένεσης",
+    "en": "Genesis Spark"
+  },
+  "navLabel": {
+    "el": "Σπίθα της Γένεσης",
+    "en": "Genesis Spark"
+  },
+  "subtitle": {
+    "el": "Προέλεγχοι Εκτός Τάσης & Εκκίνηση",
+    "en": "Pre-Commissioning Cold Checks & Start-up"
+  },
+  "scope": {
+    "el": "Διαδικασίες επαλήθευσης εκτός τάσης πριν τη θέση σε λειτουργία και η επίσημη πρώτη εκκίνηση του συστήματος υπό τάση.",
+    "en": "Pre-commissioning cold verification procedures and the system's official first powered sequence initialization."
+  },
+  "icon": {
+    "attrs": {
+      "viewBox": "0 0 24 24"
+    },
+    "inner": "<path d=\"M12 2Q12 12 2 12Q12 12 12 22Q12 12 22 12Q12 12 12 2\"/>\n<path d=\"M12 8v8M8 12h8\" stroke-width=\"1.5\"/>\n<circle cx=\"12\" cy=\"12\" fill=\"currentColor\" r=\"1\"/>"
+  },
+  "items": [
+    {
+      "el": "Διπλός έλεγχος της πολικότητας DC σε όλους τους ζυγούς και τους ακροδέκτες με πολύμετρο.",
+      "en": "Double-check absolute DC polarity on all busbars and terminals using a DMM."
+    },
+    {
+      "el": "Εκτέλεση της ακολουθίας προφόρτισης μέσω αντίστασης για τους πυκνωτές του ζυγού DC.",
+      "en": "Execute main pre-charge resistor sequence for DC bus capacitors."
+    },
+    {
+      "el": "Ενεργοποίηση των κύριων ασφαλειών μπαταρίας και εκκίνηση του κεντρικού BMS.",
+      "en": "Engage main battery fuses and initialize the hardware BMS core."
+    },
+    {
+      "el": "Εκκίνηση πρώτα του Cerbo GX και παρακολούθηση των logs εντοπισμού συσκευών.",
+      "en": "Power up Cerbo GX first and monitor device discovery logs."
+    },
+    {
+      "el": "Ενεργοποίηση του κεντρικού διακόπτη του MultiPlus-II και έλεγχος της κανονικής ένδειξης LED αναμονής.",
+      "en": "Switch on MultiPlus-II main toggle and verify standard standby LED status."
+    }
+  ],
+  "note": {
+    "el": "Μην κλείνετε ποτέ διακόπτες DC υπό μεγάλο χωρητικό φορτίο χωρίς προφόρτιση. Τα ισχυρά ρεύματα σπινθήρα μπορούν να κολλήσουν τις εσωτερικές επαφές του διακόπτη.",
+    "en": "Never flip DC switches under heavy capacitive load without pre-charging. Massive spark currents can weld switch internal contact structures."
+  },
+  "slug": "genesis-spark",
+  "legacy": "genesis_spark.html"
+}

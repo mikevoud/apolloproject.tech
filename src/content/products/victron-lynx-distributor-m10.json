@@ -1,0 +1,32 @@
+{
+  "order": 4,
+  "name": {
+    "el": "Victron Lynx Distributor (M10)",
+    "en": "Victron Lynx Distributor (M10)"
+  },
+  "category": "dc-distribution",
+  "status": "installed",
+  "images": [
+    "https://res.cloudinary.com/dt0szquq/image/upload/v1786271929/victron-lynx-distributor-m10.webp",
+    "https://res.cloudinary.com/dt0szquq/image/upload/v1786271927/victron-lynx-distributor-m10_2.webp",
+    "https://res.cloudinary.com/dt0szquq/image/upload/v1786271925/victron-lynx-distributor-m10_3.webp"
+  ],
+  "description": {
+    "el": "Αρθρωτή μπάρα ζυγών DC με θέσεις για τέσσερις ασφάλειες DC.",
+    "en": "Modular DC busbar with slots for four DC fuses."
+  },
+  "datasheet": {
+    "url": "https://www.victronenergy.com/upload/documents/Lynx_Distributor/24531-Lynx_Distributor_Manual-pdf-en.pdf?_cl=MTsxOzE7UlpMT0k4ZlFIbDRUNVhCamJOYXc1cHVMTk5CMDdRam1pc0pjOURxWkJiOUhjVTNwcmR0eVM2cDdqNGVvR3JpSjs=",
+    "kind": "datasheet"
+  },
+  "video": null,
+  "stores": [],
+  "shop": {
+    "enabled": false,
+    "price": null,
+    "currency": "EUR",
+    "sku": null,
+    "buyUrl": null,
+    "stock": null
+  }
+}

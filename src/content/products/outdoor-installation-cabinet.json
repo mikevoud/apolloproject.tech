@@ -1,0 +1,27 @@
+{
+  "order": 13,
+  "name": {
+    "el": "Υπαίθριος ερμάριος εγκατάστασης",
+    "en": "Outdoor Installation Cabinet"
+  },
+  "category": "enclosures",
+  "status": "installed",
+  "images": [
+    "https://res.cloudinary.com/dt0szquq/image/upload/v1786428626/VESTA_%CE%9C%CE%B5%CF%84%CE%B1%CE%BB%CE%BB%CE%B9%CE%BA%CE%AE_%CE%9D%CF%84%CE%BF%CF%85%CE%BB%CE%AC%CF%80%CE%B1_90%CF%8745%CF%87191cm_42kg__%CE%BC%CE%B5_4_%CE%95%CF%83%CF%89%CF%84%CE%B5%CF%81%CE%B9%CE%BA%CE%AC_%CE%A1%CE%AC%CF%86%CE%B9%CE%B1_%CE%91%CE%BD%CE%B8%CF%81%CE%B1%CE%BA%CE%AF_%CE%9C%CE%B1%CF%84_4.jpg"
+  ],
+  "description": {
+    "el": "Υπαίθριος ερμάριος εγκατάστασης 90 × 45 × 191 cm.",
+    "en": "Outdoor installation cabinet 90 × 45 × 191 cm."
+  },
+  "datasheet": null,
+  "video": null,
+  "stores": [],
+  "shop": {
+    "enabled": false,
+    "price": null,
+    "currency": "EUR",
+    "sku": null,
+    "buyUrl": null,
+    "stock": null
+  }
+}

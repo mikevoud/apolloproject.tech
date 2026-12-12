@@ -1,0 +1,20 @@
+[
+  {
+    "image": "https://res.cloudinary.com/dt0szquq/image/upload/v1786423939/%CE%A3%CF%87%CE%AD%CE%B4%CE%B9%CE%BF_pages-to-jpg-0001.jpg",
+    "preview": "https://res.cloudinary.com/dt0szquq/image/upload/v1786424918/%CE%A3%CF%87%CE%AD%CE%B4%CE%B9%CE%BF_.png",
+    "caption": { "el": "Διάγραμμα αρχιτεκτονικής συστήματος", "en": "System architecture diagram" }
+  },
+  {
+    "image": "https://res.cloudinary.com/dt0szquq/image/upload/v1791445090/Apollo_sheet1_preview_poly.png",
+    "caption": { "el": "Σχηματικό Victron Click & Design (έγχρωμο)", "en": "Victron Click & Design schematic (colour)" }
+  },
+  {
+    "image": "https://res.cloudinary.com/dt0szquq/image/upload/v1791445090/Apollo_sheet1_preview_mono.png",
+    "caption": { "el": "Σχηματικό βημάτων υλοποίησης (μονόχρωμο)", "en": "Integration steps schematic (mono)" }
+  },
+  {
+    "image": "https://res.cloudinary.com/dt0szquq/image/upload/v1786430177/report-My_system-2026-08-11T09_32_page-0001.jpg",
+    "caption": { "el": "Αναφορά συστήματος από το Victron Click & Design", "en": "System report from Victron Click & Design" },
+    "link": { "url": "https://click-and-design.victronenergy.com/dashboard/schematics", "label": { "el": "Άνοιγμα Victron Click & Design", "en": "Open Victron Click & Design" } }
+  }
+]
