@@ -131,9 +131,7 @@ const features = [
 
   {banner.map((p) => (
     <a class="card partner-banner" style="margin-top:36px" href={p.url} target="_blank" rel="sponsored noopener noreferrer">
-      <span class="eyebrow">{t(lang, 'sponsored')}</span>
       <img src={cld(p.logo, { w: 920 })} alt={p.name} loading="lazy" />
-      <span>{tr(lang, p.label)}</span>
     </a>
   ))}
 
