@@ -1,10 +1,10 @@
 // Vercel Serverless Function  →  /api/greece   (used by greece_energy.html)
 //
 // Env var (Vercel → Project → Settings → Environment Variables), then redeploy:
-//   ENTSOE_TOKEN   your ENTSO-E Transparency Platform security token
+//   ENTSOE_TOKEN (or ENTSIO_API_TOKEN)   your ENTSO-E Transparency Platform security token
 //
 // Fetches the Greek power system from the ENTSO-E Transparency Platform and returns
-// the JSON the dashboard reads. The token lives only in the ENTSOE_TOKEN env var.
+// the JSON the dashboard reads. The token lives only in an env var.
 //
 // Request budget: one refresh = 15 ENTSO-E requests (run in parallel, ~30 s).
 // The response is cached on Vercel's CDN for 90 s (s-maxage), and inside a warm
@@ -12,6 +12,7 @@
 // people watch the page.
 
 const API = 'https://web-api.tp.entsoe.eu/api';
+const TOKEN = () => process.env.ENTSOE_TOKEN || process.env.ENTSIO_API_TOKEN;
 const ZONE = '10YGR-HTSO-----Y';
 const BORDERS = { AL: '10YAL-KESH-----5', BG: '10YCA-BULGARIA-R', IT: '10Y1001A1001A788', MK: '10YMK-MEPSO----8', TR: '10YTR-TEIAS----W' };
 const PSR = { B02: 'lignite', B05: 'lignite', B04: 'gas', B10: 'hydro', B11: 'hydro', B12: 'hydro', B16: 'solar', B18: 'wind', B19: 'wind' }; // rest -> other
@@ -36,7 +37,7 @@ const fmt = t => new Date(t).toISOString().slice(0, 16).replace(/[-T:]/g, '');
 const RES = { PT15M: 15, PT30M: 30, PT60M: 60 };
 
 async function entsoe(params) {
-  const url = API + '?' + new URLSearchParams({ securityToken: process.env.ENTSOE_TOKEN, ...params });
+  const url = API + '?' + new URLSearchParams({ securityToken: TOKEN(), ...params });
   const r = await fetch(url, { signal: AbortSignal.timeout(90e3) });
   const txt = await r.text();
   if (!r.ok) throw new Error(`${params.documentType} ${r.status}`);
@@ -117,7 +118,7 @@ async function build() {
 let memo = null, inflight = null; // per warm instance
 module.exports = async function handler(req, res) {
   try {
-    if (!process.env.ENTSOE_TOKEN) throw new Error('ENTSOE_TOKEN is not set');
+    if (!TOKEN()) throw new Error('ENTSOE_TOKEN / ENTSIO_API_TOKEN is not set');
     if (!memo || Date.now() - memo.at > CACHE_S * 1000) {
       inflight ||= build().then(d => (memo = { at: Date.now(), d })).finally(() => (inflight = null));
       await inflight;
