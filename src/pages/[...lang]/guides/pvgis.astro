@@ -1,0 +1,233 @@
+---
+/* Υπολογιστής παραγωγής με δεδομένα PVGIS (JRC). Τα αιτήματα περνούν από το /api/pvgis. */
+import Base from '../../../layouts/Base.astro';
+import { langPaths, toLang, url } from '../../../i18n';
+
+export const getStaticPaths = langPaths;
+const lang = toLang(Astro.params.lang);
+const L = <T,>(el: T, en: T) => (lang === 'el' ? el : en);
+
+const S = {
+  search: L('Αναζήτηση πόλης ή περιοχής', 'Search a town or area'),
+  myLoc: L('Η τοποθεσία μου', 'My location'),
+  calc: L('Υπολογισμός', 'Calculate'),
+  busy: L('Υπολογισμός…', 'Calculating…'),
+  err: L('Το PVGIS δεν απάντησε. Δοκιμάστε ξανά σε λίγο.', 'PVGIS did not answer. Please try again shortly.'),
+  noRes: L('Δεν βρέθηκε τοποθεσία', 'No place found'),
+  year: L('Ετήσια παραγωγή', 'Yearly production'),
+  spec: L('Ανά kWp', 'Per kWp'),
+  day: L('Μέσος όρος ημέρας', 'Daily average'),
+  irr: L('Ακτινοβολία στο πάνελ', 'Irradiation on panel'),
+  losses: L('Συνολικές απώλειες', 'Total losses'),
+  save: L('Εξοικονόμηση ανά έτος', 'Savings per year'),
+  saveNote: L('με 0,20 €/kWh', 'at 0.20 €/kWh'),
+  var: L('διακύμανση από χρονιά σε χρονιά', 'year-to-year variation'),
+  used: L('Κλίση / προσανατολισμός', 'Tilt / orientation'),
+  opt: L('βέλτιστα', 'optimal'),
+  monthly: L('Παραγωγή ανά μήνα', 'Production per month'),
+  months: lang === 'el' ? ['Ιαν', 'Φεβ', 'Μαρ', 'Απρ', 'Μάι', 'Ιουν', 'Ιουλ', 'Αυγ', 'Σεπ', 'Οκτ', 'Νοε', 'Δεκ'] : ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+  dirs: lang === 'el' ? { '0': 'Νότος', '-45': 'Νοτιοανατολικά', '45': 'Νοτιοδυτικά', '-90': 'Ανατολή', '90': 'Δύση', '180': 'Βορράς' } : { '0': 'South', '-45': 'South-east', '45': 'South-west', '-90': 'East', '90': 'West', '180': 'North' },
+  src: L('Πηγή: PVGIS 5.3, Κοινό Κέντρο Ερευνών (JRC) της Ευρωπαϊκής Επιτροπής', 'Source: PVGIS 5.3, European Commission Joint Research Centre (JRC)'),
+  locale: lang === 'el' ? 'el-GR' : 'en-GB',
+};
+---
+<Base lang={lang} title={L('Υπολογιστής παραγωγής PVGIS', 'PVGIS production calculator')}
+  subtitle={L('Πόση ενέργεια θα δώσουν τα πάνελ σας, με δεδομένα ακτινοβολίας της ΕΕ', 'How much energy your panels will produce, with EU solar radiation data')}>
+  <link slot="head" rel="stylesheet" href="/vendor/leaflet/leaflet.css" />
+
+  <div class="pv-grid" style="margin-top:28px">
+    <section class="card accent pv-form">
+      <div class="card-title"><svg class="title-icon" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>{L('1 · Τοποθεσία', '1 · Location')}</div>
+      <div class="pv-search">
+        <input id="q" type="search" placeholder={S.search} autocomplete="off" />
+        <button class="btn secondary" type="button" id="geo">⌖ {S.myLoc}</button>
+        <ul id="hits" class="pv-hits" hidden></ul>
+      </div>
+      <div id="map" class="pv-map" role="application" aria-label={L('Χάρτης: πατήστε για να διαλέξετε σημείο', 'Map: click to choose a point')}></div>
+      <div class="pv-row">
+        <label>{L('Γεωγρ. πλάτος', 'Latitude')}<input id="lat" type="number" step="0.0001" value="37.9400" /></label>
+        <label>{L('Γεωγρ. μήκος', 'Longitude')}<input id="lon" type="number" step="0.0001" value="23.6500" /></label>
+      </div>
+
+      <div class="card-title" style="margin-top:22px"><svg class="title-icon" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="1"/><path d="M2 12h20M9 6v12M15 6v12"/></svg>{L('2 · Σύστημα', '2 · System')}</div>
+      <div class="pv-row">
+        <label>{L('Ισχύς (kWp)', 'Peak power (kWp)')}<input id="kwp" type="number" step="0.1" min="0.1" value="5" /></label>
+        <label>{L('Απώλειες συστήματος (%)', 'System losses (%)')}<input id="loss" type="number" step="1" min="0" max="50" value="14" /></label>
+      </div>
+      <label class="pv-check"><input id="opt" type="checkbox" /> {L('Βρες τη βέλτιστη κλίση και προσανατολισμό', 'Find the optimal tilt and orientation')}</label>
+      <div class="pv-row" id="manual">
+        <label>{L('Κλίση πάνελ', 'Panel tilt')} <b id="angV">30°</b><input id="ang" type="range" min="0" max="90" step="1" value="30" /></label>
+        <label>{L('Προσανατολισμός', 'Orientation')}
+          <select id="asp">
+            {Object.entries(S.dirs).map(([v, n]) => <option value={v} selected={v === '0'}>{n}</option>)}
+          </select>
+        </label>
+      </div>
+      <label class="pv-check"><input id="bld" type="checkbox" /> {L('Ενσωματωμένα στο κτίριο (λιγότερος αερισμός)', 'Building-integrated (less ventilation)')}</label>
+      <p class="hint">{L('Ο ορίζοντας (βουνά, λόφοι) λαμβάνεται υπόψη αυτόματα. Για κτίρια και δέντρα δίπλα στα πάνελ δείτε τον ', 'The terrain horizon is included automatically. For nearby buildings and trees use the ')}<a href={url(lang, '/calculator/')}>{L('υπολογιστή σκιάσεων', 'shade calculator')}</a>.</p>
+      <button class="btn" type="button" id="go">{S.calc}</button>
+      <p class="pv-msg" id="msg" role="status"></p>
+    </section>
+
+    <section class="card pv-out" id="out" aria-live="polite">
+      <div class="card-title"><svg class="title-icon" viewBox="0 0 24 24"><path d="M3 21V12h5v9M8 21V8h5v13M13 21v-7h5v7M2 21h20"/></svg>{L('3 · Αποτελέσματα', '3 · Results')}</div>
+      <div class="pv-tiles">
+        <div class="pv-tile big"><div class="l">{S.year}</div><div class="v" id="rY">–</div><div class="s" id="rYs">&nbsp;</div></div>
+        <div class="pv-tile"><div class="l">{S.spec}</div><div class="v" id="rS">–</div></div>
+        <div class="pv-tile"><div class="l">{S.day}</div><div class="v" id="rD">–</div></div>
+        <div class="pv-tile"><div class="l">{S.irr}</div><div class="v" id="rH">–</div></div>
+        <div class="pv-tile"><div class="l">{S.losses}</div><div class="v" id="rL">–</div></div>
+        <div class="pv-tile"><div class="l">{S.used}</div><div class="v" id="rA">–</div></div>
+        <div class="pv-tile save"><div class="l">{S.save}</div><div class="v" id="rE">–</div><div class="s">{S.saveNote}</div></div>
+      </div>
+      <h3 class="pv-h">{S.monthly}</h3>
+      <svg id="chart" class="pv-chart" role="img" aria-label={S.monthly}></svg>
+      <p class="hint" id="src">{S.src}</p>
+    </section>
+  </div>
+
+  <script is:inline src="/vendor/leaflet/leaflet.js"></script>
+  <script is:inline define:vars={{ S }}>
+  (function () {
+    var $ = function (id) { return document.getElementById(id); };
+    var nf = function (n, d) { return isFinite(n) ? Number(n).toLocaleString(S.locale, { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }) : '–'; };
+    var KEY = 'apollo_pvgis_v1', st = {};
+    try { st = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+    ['lat', 'lon', 'kwp', 'loss', 'ang', 'asp'].forEach(function (k) { if (st[k] != null) $(k).value = st[k]; });
+    if (st.opt) $('opt').checked = true; if (st.bld) $('bld').checked = true;
+    function save() { try { localStorage.setItem(KEY, JSON.stringify({ lat: $('lat').value, lon: $('lon').value, kwp: $('kwp').value, loss: $('loss').value, ang: $('ang').value, asp: $('asp').value, opt: $('opt').checked, bld: $('bld').checked })); } catch (e) {} }
+
+    /* ---- χάρτης ---- */
+    var map = null, marker = null;
+    function setPoint(lat, lon, pan) {
+      $('lat').value = Number(lat).toFixed(4); $('lon').value = Number(lon).toFixed(4);
+      if (map) { marker.setLatLng([lat, lon]); if (pan) map.setView([lat, lon], Math.max(map.getZoom(), 11)); }
+    }
+    if (window.L) {
+      map = L.map('map', { scrollWheelZoom: false }).setView([+$('lat').value, +$('lon').value], 7);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OpenStreetMap' }).addTo(map);
+      marker = L.marker([+$('lat').value, +$('lon').value], { draggable: true }).addTo(map);
+      marker.on('dragend', function () { var p = marker.getLatLng(); setPoint(p.lat, p.lng); });
+      map.on('click', function (e) { setPoint(e.latlng.lat, e.latlng.lng); });
+    }
+    ['lat', 'lon'].forEach(function (k) { $(k).addEventListener('change', function () { setPoint(+$('lat').value, +$('lon').value, true); }); });
+
+    /* ---- αναζήτηση (Open-Meteo geocoding) ---- */
+    var timer = null;
+    $('q').addEventListener('input', function () {
+      clearTimeout(timer);
+      var q = this.value.trim(); if (q.length < 2) { $('hits').hidden = true; return; }
+      timer = setTimeout(function () {
+        fetch('https://geocoding-api.open-meteo.com/v1/search?count=6&language=' + (S.locale.slice(0, 2)) + '&name=' + encodeURIComponent(q))
+          .then(function (r) { return r.json(); }).then(function (j) {
+            var res = (j && j.results) || [];
+            $('hits').innerHTML = res.length ? res.map(function (x, i) { return '<li><button type="button" data-i="' + i + '">' + x.name + '<small>' + [x.admin1, x.country].filter(Boolean).join(', ') + '</small></button></li>'; }).join('') : '<li class="none">' + S.noRes + '</li>';
+            $('hits').hidden = false;
+            $('hits').querySelectorAll('button').forEach(function (b) { b.onclick = function () { var x = res[+b.dataset.i]; setPoint(x.latitude, x.longitude, true); $('hits').hidden = true; $('q').value = x.name; }; });
+          }).catch(function () {});
+      }, 300);
+    });
+    $('geo').addEventListener('click', function () {
+      if (!navigator.geolocation) return;
+      navigator.geolocation.getCurrentPosition(function (p) { setPoint(p.coords.latitude, p.coords.longitude, true); });
+    });
+
+    /* ---- φόρμα ---- */
+    function syncManual() { $('manual').style.opacity = $('opt').checked ? 0.4 : 1; $('manual').querySelectorAll('input,select').forEach(function (e) { e.disabled = $('opt').checked; }); }
+    $('opt').addEventListener('change', syncManual); syncManual();
+    $('ang').addEventListener('input', function () { $('angV').textContent = this.value + '°'; }); $('angV').textContent = $('ang').value + '°';
+
+    function dirName(a) {
+      a = Math.round(a); var best = '0', d = 999;
+      Object.keys(S.dirs).forEach(function (k) { var x = Math.abs(((a - +k) + 540) % 360 - 180); if (x < d) { d = x; best = k; } });
+      return (d < 10 ? S.dirs[best] : a + '°');
+    }
+
+    function chart(m) {
+      var svg = $('chart'), W = svg.clientWidth || 640, H = svg.clientHeight || 280, p = { l: 48, r: 10, t: 22, b: 28 };
+      var mx = Math.max.apply(null, m.map(function (x) { return x.E_m; }).concat([1])); mx = Math.ceil(mx / 50) * 50;
+      var iw = W - p.l - p.r, ih = H - p.t - p.b, bw = iw / 12 * 0.64, g = '';
+      for (var k = 0; k <= 4; k++) { var y = p.t + ih - ih * k / 4; g += '<line x1="' + p.l + '" x2="' + (W - p.r) + '" y1="' + y + '" y2="' + y + '" class="gl"/><text x="' + (p.l - 6) + '" y="' + (y + 4) + '" text-anchor="end">' + nf(mx * k / 4) + '</text>'; }
+      m.forEach(function (x, i) {
+        var h = x.E_m / mx * ih, X = p.l + iw / 12 * (i + 0.5) - bw / 2, Y = p.t + ih - h;
+        g += '<rect x="' + X.toFixed(1) + '" y="' + Y.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="3" class="bar"><title>' + S.months[i] + ': ' + nf(x.E_m) + ' kWh</title></rect>';
+        g += '<text x="' + (X + bw / 2) + '" y="' + (Y - 5) + '" text-anchor="middle" class="val">' + nf(x.E_m) + '</text>';
+        g += '<text x="' + (X + bw / 2) + '" y="' + (H - 8) + '" text-anchor="middle">' + S.months[i] + '</text>';
+      });
+      g += '<text x="' + p.l + '" y="12" class="unit">kWh</text>';
+      svg.innerHTML = g;
+    }
+
+    var last = null;
+    function run() {
+      save();
+      var q = new URLSearchParams({ lat: $('lat').value, lon: $('lon').value, peakpower: $('kwp').value, loss: $('loss').value, mountingplace: $('bld').checked ? 'building' : 'free' });
+      if ($('opt').checked) q.set('optimal', '1'); else { q.set('angle', $('ang').value); q.set('aspect', $('asp').value); }
+      $('go').disabled = true; $('go').textContent = S.busy; $('msg').textContent = ''; $('out').classList.add('loading');
+      fetch('/api/pvgis?' + q.toString()).then(function (r) { return r.json().then(function (j) { if (!r.ok || !j.success) throw new Error(j.error || r.status); return j; }); })
+        .then(function (j) {
+          last = j; var t = j.totals, kwp = parseFloat($('kwp').value) || 1;
+          $('rY').innerHTML = nf(t.E_y) + '<small>kWh</small>';
+          $('rYs').textContent = '± ' + nf(t.SD_y) + ' kWh ' + S.var;
+          $('rS').innerHTML = nf(t.E_y / kwp) + '<small>kWh/kWp</small>';
+          $('rD').innerHTML = nf(t.E_d, 1) + '<small>kWh</small>';
+          $('rH').innerHTML = nf(t.H_y) + '<small>kWh/m²</small>';
+          $('rL').innerHTML = nf(Math.abs(t.l_total), 1) + '<small>%</small>';
+          $('rA').innerHTML = nf(j.angle) + '° · ' + dirName(j.aspect) + (j.angle_optimal || j.aspect_optimal ? '<small>' + S.opt + '</small>' : '');
+          $('rE').innerHTML = nf(t.E_y * 0.2) + '<small>€</small>';
+          $('src').textContent = S.src + (j.radiation_db ? ' · ' + j.radiation_db : '') + (j.years ? ' · ' + j.years[0] + '–' + j.years[1] : '');
+          chart(j.monthly);
+          if (j.angle_optimal) { $('ang').value = Math.round(j.angle); $('angV').textContent = Math.round(j.angle) + '°'; }
+        })
+        .catch(function () { $('msg').textContent = S.err; })
+        .finally(function () { $('go').disabled = false; $('go').textContent = S.calc; $('out').classList.remove('loading'); });
+    }
+    $('go').addEventListener('click', run);
+    window.addEventListener('resize', function () { if (last) chart(last.monthly); });
+    run();
+  })();
+  </script>
+</Base>
+
+<style is:global>
+  .pv-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 20px; align-items: start; }
+  .pv-form label { display: flex; flex-direction: column; gap: 6px; font-size: 0.86rem; font-weight: 650; color: var(--card-text); }
+  .pv-form input[type=number], .pv-form input[type=search], .pv-form select {
+    font: inherit; font-size: 0.95rem; padding: 9px 11px; border-radius: 9px; border: 1.5px solid var(--border-color);
+    background: var(--bg-color); color: var(--text-color); width: 100%;
+  }
+  .pv-form input:focus, .pv-form select:focus { outline: none; border-color: var(--victron-orange); }
+  .pv-form input[type=range] { accent-color: var(--victron-orange); }
+  .pv-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+  .pv-check { flex-direction: row !important; align-items: center; gap: 8px !important; margin-top: 12px; font-weight: 600 !important; }
+  .pv-check input { accent-color: var(--victron-orange); width: 18px; height: 18px; }
+  .pv-search { position: relative; display: flex; gap: 8px; }
+  .pv-search .btn { white-space: nowrap; padding: 8px 12px; }
+  .pv-hits { position: absolute; z-index: 1000; top: 100%; left: 0; right: 0; margin: 4px 0 0; padding: 4px; list-style: none; background: var(--bg-color); border: 1px solid var(--border-color); border-radius: 10px; box-shadow: var(--shadow-hover); }
+  .pv-hits button { display: block; width: 100%; text-align: left; padding: 8px 10px; border: 0; background: none; color: var(--text-color); font: inherit; cursor: pointer; border-radius: 7px; }
+  .pv-hits button:hover { background: color-mix(in srgb, var(--victron-orange) 12%, transparent); }
+  .pv-hits small { display: block; color: var(--muted); font-size: 0.78rem; }
+  .pv-hits .none { padding: 8px 10px; color: var(--muted); }
+  .pv-map { height: 280px; border-radius: 10px; margin-top: 12px; border: 1px solid var(--border-color); z-index: 0; }
+  .pv-form .btn#go { margin-top: 16px; width: 100%; justify-content: center; font-size: 1rem; padding: 12px; }
+  .pv-msg { color: #dc2626; font-weight: 600; margin: 8px 0 0; }
+  .pv-out.loading { opacity: 0.55; transition: opacity 0.2s; }
+  .pv-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .pv-tile { border: 1px solid var(--border-color); border-top: 3px solid var(--victron-blue); border-radius: 10px; padding: 12px 14px; background: color-mix(in srgb, var(--card-bg) 60%, transparent); }
+  .pv-tile.big { grid-column: span 3; border-top-color: var(--victron-orange); }
+  .pv-tile.save { border-top-color: #10b981; }
+  .pv-tile .l { font-size: 0.78rem; color: var(--muted); font-weight: 650; }
+  .pv-tile .v { font-size: 1.5rem; font-weight: 800; color: var(--text-color); line-height: 1.2; }
+  .pv-tile.big .v { font-size: 2.6rem; color: var(--victron-orange); }
+  .pv-tile .v small { font-size: 0.8rem; font-weight: 600; color: var(--muted); margin-left: 5px; }
+  .pv-tile .s { font-size: 0.78rem; color: var(--muted); }
+  .pv-h { margin: 22px 0 4px; color: var(--victron-blue); font-size: 1.05rem; }
+  .pv-chart { width: 100%; height: 280px; display: block; }
+  .pv-chart text { font-size: 12px; fill: var(--muted); }
+  .pv-chart .val { fill: var(--text-color); font-weight: 700; font-size: 11px; }
+  .pv-chart .unit { font-weight: 700; }
+  .pv-chart .gl { stroke: var(--border-color); }
+  .pv-chart .bar { fill: var(--victron-orange); }
+  @media (max-width: 1100px) { .pv-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 520px) { .pv-tiles { grid-template-columns: 1fr 1fr; } .pv-tile.big { grid-column: span 2; } .pv-row { grid-template-columns: 1fr; } }
+</style>

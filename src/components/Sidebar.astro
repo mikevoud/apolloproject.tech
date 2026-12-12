@@ -16,6 +16,7 @@ const I = {
   guides: { attrs: { fill: 'none', stroke: 'currentColor', 'stroke-width': '1.8', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, inner: '<path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2.5z"/><path d="M8 7h7M8 11h7"/>' },
   calc: { attrs: { fill: 'currentColor', stroke: 'none' }, inner: '<path fill-rule="evenodd" d="M6 3h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm1 3v3h10V6H7zm0 5v2h2v-2H7zm4 0v2h2v-2h-2zm4 0v2h2v-2h-2zm-8 4v2h2v-2H7zm4 0v2h2v-2h-2zm4 0v2h2v-2h-2z"/>' },
   live: { attrs: { fill: 'currentColor', stroke: 'none' }, inner: '<path d="M3 21h18v-2H3v2zm2-4h3V9H5v8zm5 0h3V4h-3v13zm5 0h3v-6h-3v6z"/>' },
+  sun: { attrs: { fill: 'none', stroke: 'currentColor', 'stroke-width': '1.8', 'stroke-linecap': 'round' }, inner: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>' },
   chip: { attrs: { fill: 'currentColor', stroke: 'none' }, inner: '<path fill-rule="evenodd" d="M8 6h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zm1 3v6h6V9H9z"/><path d="M9 2h2v3H9zM13 2h2v3h-2zM9 19h2v3H9zM13 19h2v3h-2zM2 9h3v2H2zM2 13h3v2H2zM19 9h3v2h-3zM19 13h3v2h-3z"/>' },
   shop: { attrs: { fill: 'none', stroke: 'currentColor', 'stroke-width': '1.8', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, inner: '<path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/>' },
 };
@@ -30,6 +31,7 @@ const sideAds = partners.filter((p) => p.placement.includes('sidebar'));
 
   <div class="nav-group">{t(lang, 'guides')}</div>
   <a href={url(lang, '/guides/')} class:list={['nav-link', { active: here('/guides/') }]}><Icon icon={I.guides} class="nav-ico" />{t(lang, 'allGuides')}</a>
+  <a href={url(lang, '/guides/pvgis/')} class:list={['nav-link', { active: here('/guides/pvgis/') }]}><Icon icon={I.sun} class="nav-ico" />{t(lang, 'pvgis')}</a>
   <a href={url(lang, '/calculator/')} class:list={['nav-link', { active: here('/calculator/') }]}><Icon icon={I.calc} class="nav-ico" />{t(lang, 'calculator')}</a>
   <a href="/greece_energy.html" class="nav-link"><Icon icon={I.live} class="nav-ico" />{t(lang, 'greeceLive')}</a>
 

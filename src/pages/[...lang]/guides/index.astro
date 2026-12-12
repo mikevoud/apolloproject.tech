@@ -11,6 +11,7 @@ const guides = (await getCollection('guides', (g) => g.id.startsWith(lang + '/')
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 const stages = (await getCollection('stages')).sort((a, b) => a.data.order - b.data.order);
 const tools = [
+  { href: url(lang, '/guides/pvgis/'), title: t(lang, 'pvgis'), text: lang === 'el' ? 'Ετήσια και μηνιαία παραγωγή για οποιαδήποτε τοποθεσία, με δεδομένα της ΕΕ.' : 'Yearly and monthly production for any location, with EU data.' },
   { href: url(lang, '/calculator/'), title: t(lang, 'calculator'), text: lang === 'el' ? 'Σκίαση και μηνιαία παραγωγή για τα δικά σας πάνελ.' : 'Shading and monthly output for your own panels.' },
   { href: url(lang, '/components/'), title: t(lang, 'components'), text: lang === 'el' ? 'Τι χρησιμοποίησα, με τεχνικά φυλλάδια.' : 'What I used, with data sheets.' },
   { href: '/greece_energy.html', title: t(lang, 'greeceLive'), text: lang === 'el' ? 'Το ηλεκτρικό σύστημα της Ελλάδας σε πραγματικό χρόνο.' : 'The Greek power system in real time.' },

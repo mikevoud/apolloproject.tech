@@ -31,6 +31,7 @@
 | Μικρογραφίες live στην αρχική | `screens` στο `src/pages/[...lang]/index.astro` |
 | YouTube live στην αρχική (κανάλι) | `youtubeChannelId` στο `src/config/site.ts` |
 | Υπολογιστής σκιάσεων | `src/legacy/calculator.html`, `src/legacy/calculator.js`, `public/pv_model.js` |
+| Υπολογιστής PVGIS (Οδηγοί) | `src/pages/[...lang]/guides/pvgis.astro`, API: `api/pvgis.js` (χωρίς κλειδί, cache 7 ημέρες) |
 | Ενέργεια Ελλάδας live (αυτόνομη σελίδα 16:9) | `public/greece_energy.html`, API: `api/greece.js` |
 | Λογότυπα / favicon | `public/logo-dark.svg` (σκούρο φόντο), `public/logo-light.svg` (ανοιχτό), `public/logo-mark.svg`, `public/favicon.svg` |
 | Redirects παλιών URL (`zeus_switch.html` κ.λπ.) | `vercel.json` |

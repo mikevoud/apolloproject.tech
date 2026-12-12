@@ -31,6 +31,7 @@ export const UI = {
   myProject: { el: 'Το έργο μου', en: 'My build' },
   shop: { el: 'Κατάστημα', en: 'Shop' },
   components: { el: 'Εξαρτήματα συστήματος', en: 'System components' },
+  pvgis: { el: 'Υπολογιστής παραγωγής PVGIS', en: 'PVGIS production calculator' },
   calculator: { el: 'Υπολογιστής σκιάσεων & παραγωγής', en: 'Shade & production calculator' },
   apolloLive: { el: 'apolloproject live', en: 'apolloproject live' },
   greeceLive: { el: 'Ενέργεια Ελλάδας live', en: 'Greece energy live' },
