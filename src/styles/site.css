@@ -408,3 +408,4 @@ a.feature:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); 
 .tl-disclaimer b { font-size: 0.78rem; color: var(--text-color); }
 .tl-disclaimer p { margin: 2px 0 0; }
 .footer-box { max-width: 760px; margin: 12px auto 0; padding: 8px 12px; border: 1px solid var(--border-color); border-radius: 10px; font-size: 0.7rem; line-height: 1.45; opacity: 0.85; }
+.nav-partner-bottom { margin-top: auto !important; margin-bottom: 4px; }

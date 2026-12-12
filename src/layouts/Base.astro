@@ -50,7 +50,7 @@ const desc = description ?? subtitle ?? title;
   {image && <meta property="og:image" content={image} />}
   <script is:inline>
     try {
-      if (localStorage.getItem('apollo_theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+      if (localStorage.getItem('apollo_theme') !== 'light') document.documentElement.setAttribute('data-theme', 'dark'); /* προεπιλογή: σκούρο θέμα */
       /* καθαρισμός της παλιάς λογικής προόδου από τον browser των επισκεπτών */
       Object.keys(localStorage).forEach(function (k) { if (k.indexOf('apollo_tasks_') === 0) localStorage.removeItem(k); });
     } catch (e) {}
