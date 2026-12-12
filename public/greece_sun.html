@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ο ήλιος της Ελλάδας τώρα · apolloproject.tech</title>
-<meta name="description" content="Ζωντανή ηλιακή ακτινοβολία (W/m²) σε 30 πόλεις και νησιά της Ελλάδας και πρόβλεψη παραγωγής φωτοβολταϊκών ανά kWp για σήμερα και αύριο.">
+<title>Ο ήλιος της Ελλάδας σήμερα · apolloproject.tech</title>
+<meta name="description" content="Η ηλιακή ενέργεια της ημέρας (kWh/m²) σε 30 πόλεις και νησιά της Ελλάδας: μέχρι τώρα και πρόβλεψη για το υπόλοιπο της ημέρας, παραγωγή φωτοβολταϊκών ανά kWp και πρόβλεψη για αύριο.">
 <link rel="stylesheet" href="/fonts/commissioner.css">
 <script>/* ?tv=720: μεγαλύτερα μικρά κείμενα για μετάδοση σε 720p */if(/(?:^|[?&])tv=720\b/.test(location.search))document.documentElement.className+=" tv";</script>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -37,7 +37,7 @@ h1{font-size:44px;font-weight:700;flex:1;line-height:1}
 .city .v{font-size:17px;font-weight:700;fill:#fff}
 .city .n{font-size:14px;font-weight:600;fill:var(--mute)}
 .city.top .n{fill:var(--sun)}
-.legend{position:absolute;left:34px;top:10px;width:340px}
+.legend{position:absolute;left:34px;top:10px;width:420px}
 .legend .bar{height:12px;border-radius:6px;background:linear-gradient(90deg,#1e3a5f,#3b8ebb,#fbbf24,#ff7420)}
 .legend .ticks{display:flex;justify-content:space-between;font-size:14px;color:var(--mute);margin-top:4px}
 .legend .t{font-size:15px;color:var(--mute);margin-bottom:6px}
@@ -65,6 +65,8 @@ h2 .ps{font-weight:400;font-size:16px;color:var(--mute)}
 .rk .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rk .bar{height:14px;border-radius:7px;background:#1e3a5f;overflow:hidden}.rk .bar b{display:block;height:100%;border-radius:7px;background:linear-gradient(90deg,#3b8ebb,#fbbf24,#ff7420);transition:width 1s}
 .rk .val{text-align:right;font-weight:700}
+.rk .bar{display:flex}.rk .bar b.so{background:linear-gradient(90deg,#fbbf24,#ff7420);border-radius:7px 0 0 7px}.rk .bar b.re{background:#3b8ebb;border-radius:0 7px 7px 0;opacity:.75}
+.city .ring{fill:none;stroke:var(--orange);stroke-width:4;stroke-linecap:round;transform-box:fill-box;transform-origin:center;transform:rotate(-90deg)}
 .rk.me .nm{color:var(--sun);font-weight:700}
 .sunt{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 .sc{background:#0f223bcc;border:1px solid var(--line);border-top:3px solid var(--sun);border-radius:6px;padding:14px 18px}
@@ -84,33 +86,34 @@ footer .src{font-size:16px;opacity:.85}
 <div id="wrap"><div id="stage">
 <header>
   <span class="live"><i></i>LIVE</span>
-  <h1>Ο ήλιος της Ελλάδας τώρα</h1>
+  <h1>Ο ήλιος της Ελλάδας σήμερα</h1>
   <span class="chip" id="sample" hidden>Δείγμα δεδομένων, όχι πραγματικές τιμές</span>
   <span class="clock" id="clock">--:--:--</span>
   <span class="date" id="date"></span>
 </header>
 <div id="left">
-  <div class="legend"><div class="t">Ηλιακή ακτινοβολία τώρα (W/m²)</div><div class="bar"></div><div class="ticks"><span>0</span><span>250</span><span>500</span><span>750</span><span>1000</span></div></div>
+  <div class="legend"><div class="t">Ηλιακή ενέργεια σήμερα (kWh/m²) · δακτύλιος = μέχρι τώρα</div><div class="bar"></div><div class="ticks"><span>0</span><span>2</span><span>4</span><span>6</span><span>8</span></div></div>
   <svg id="map" aria-label="Χάρτης ακτινοβολίας"></svg>
   <a id="brand" href="https://apolloproject.tech/" target="_top" rel="noopener"><img src="/logo-dark.svg" alt="apolloproject.tech" width="1135" height="301"></a>
 </div>
 <div id="right">
   <div class="kpis">
-    <div class="kpi"><div class="l">Περισσότερος ήλιος τώρα</div><div class="city-name" id="kTopN">–</div><div class="big" id="kTop">–</div><div class="d" id="kTopD">&nbsp;</div></div>
+    <div class="kpi"><div class="l">Περισσότερος ήλιος σήμερα</div><div class="city-name" id="kTopN">–</div><div class="big" id="kTop">–</div><div class="d" id="kTopD">&nbsp;</div></div>
     <div class="kpi"><div class="l">Μέσος όρος χώρας</div><div class="big" id="kAvg">–</div><div class="d" id="kAvgD">&nbsp;</div></div>
-    <div class="kpi"><div class="l">Νέφωση</div><div class="big" id="kCld">–</div><div class="d" id="kCldD">&nbsp;</div></div>
+    <div class="kpi"><div class="l">Ακτινοβολία τώρα</div><div class="big" id="kNow">–</div><div class="d" id="kNowD">&nbsp;</div></div>
   </div>
   <div class="panel">
     <h2><span id="rotT">&nbsp;</span><span class="ps" id="rotS"></span><span class="dots" id="rotD"></span></h2>
     <div class="rot" id="rot">
-      <section data-t="Πρόβλεψη για σήμερα" data-s="kWh ανά kWp φωτοβολταϊκού"><div class="rank" id="rkToday"></div></section>
-      <section data-t="Πρόβλεψη για αύριο" data-s="kWh ανά kWp φωτοβολταϊκού"><div class="rank" id="rkTom"></div></section>
+      <section data-t="Σήμερα ανά περιοχή" data-s="kWh/m² · μέχρι τώρα + πρόβλεψη για το υπόλοιπο"><div class="rank" id="rkDay"></div></section>
+      <section data-t="Παραγωγή σήμερα" data-s="kWh ανά kWp φωτοβολταϊκού"><div class="rank" id="rkPv"></div></section>
+      <section data-t="Πρόβλεψη για αύριο" data-s="kWh/m² ανά περιοχή"><div class="rank" id="rkTom"></div></section>
       <section data-t="Ηλιακή μέρα" data-s="ανατολή, δύση και ώρες ηλιοφάνειας">
         <div class="sunt" id="sunt"></div>
         <div class="note" style="margin-top:18px" id="sunN"></div>
       </section>
     </div>
-    <div class="note" style="margin-top:8px">Εκτίμηση για πάνελ με κλίση ~30° προς Νότο και συνολικές απώλειες ~15%. Δεδομένα καιρού: Open-Meteo.</div>
+    <div class="note" style="margin-top:8px"><b style="color:var(--orange)">■</b> μέχρι τώρα: εκτίμηση μετεωρολογικών μοντέλων για τις ώρες που πέρασαν (όχι μέτρηση σταθμού) · <b style="color:#3b8ebb">■</b> υπόλοιπο: πρόβλεψη · kWh/kWp για πάνελ ~30° προς Νότο, απώλειες ~15% · Open-Meteo</div>
   </div>
 </div>
 <footer><span class="tt" id="tt">--:--</span><span id="tick"></span><span class="src" id="src">Open-Meteo</span></footer>
@@ -159,12 +162,12 @@ var hm = function (d) { return d.toLocaleTimeString('el-GR', { hour: '2-digit', 
 function clock() { var d = new Date(); $('clock').textContent = d.toLocaleTimeString('el-GR', { hour12: false }); $('date').textContent = d.toLocaleDateString('el-GR', { weekday: 'long', day: 'numeric', month: 'long' }); $('tt').textContent = hm(d); }
 setInterval(clock, 1000); clock();
 
-function color(w) { // 0 → σκούρο μπλε, 1000 → πορτοκαλί
-  var stops = [[0, [30, 58, 95]], [250, [59, 142, 187]], [600, [251, 191, 36]], [1000, [255, 116, 32]]];
-  w = Math.max(0, Math.min(1000, w || 0));
-  for (var i = 1; i < stops.length; i++) if (w <= stops[i][0]) {
-    var a = stops[i - 1], b = stops[i], t = (w - a[0]) / (b[0] - a[0]);
-    return 'rgb(' + a[1].map(function (c, k) { return Math.round(c + (b[1][k] - c) * t); }).join(',') + ')';
+function color(k) { // kWh/m²: 0 → σκούρο μπλε, 8 → πορτοκαλί
+  var stops = [[0, [30, 58, 95]], [2, [59, 142, 187]], [4.5, [251, 191, 36]], [8, [255, 116, 32]]];
+  k = Math.max(0, Math.min(8, k || 0));
+  for (var i = 1; i < stops.length; i++) if (k <= stops[i][0]) {
+    var a = stops[i - 1], b = stops[i], t = (k - a[0]) / (b[0] - a[0]);
+    return 'rgb(' + a[1].map(function (c, j) { return Math.round(c + (b[1][j] - c) * t); }).join(',') + ')';
   }
   return 'rgb(255,116,32)';
 }
@@ -181,28 +184,45 @@ function drawBase() {
 }
 function drawCities() {
   if (!D) return;
-  var top = D.slice().sort(function (a, b) { return b.now - a.now; })[0];
+  var top = D.slice().sort(function (a, b) { return b.total - a.total; })[0];
   var g = '';
   D.forEach(function (c) {
-    var p = window.GR_PR(c.lat, c.lon), r = 7 + Math.sqrt(Math.max(0, c.now)) * 0.55, col = color(c.now);
-    var dx = c.pos === 'r' ? r + 6 : c.pos === 'l' ? -r - 6 : 0, dy = c.pos === 't' ? -r - 8 : c.pos === 'b' ? r + 18 : 5;
+    var p = window.GR_PR(c.lat, c.lon), r = 9 + Math.max(0, c.total) * 2.6, col = color(c.total);
+    var dx = c.pos === 'r' ? r + 8 : c.pos === 'l' ? -r - 8 : 0, dy = c.pos === 't' ? -r - 8 : c.pos === 'b' ? r + 18 : 5;
     var an = c.pos === 'r' ? 'start' : c.pos === 'l' ? 'end' : 'middle';
-    g += '<g class="city' + (c === top && c.now > 20 ? ' top' : '') + '">' +
-      (c === top && c.now > 20 ? '<circle class="halo" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="' + r.toFixed(1) + '" fill="none" stroke="' + col + '" stroke-width="3"/>' : '') +
-      '<circle class="dot" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="' + r.toFixed(1) + '" fill="' + col + '"/>' +
+    var rr = r + 4, circ = 2 * Math.PI * rr, frac = c.total > 0 ? Math.min(1, c.sofar / c.total) : 0;
+    var X = p[0].toFixed(1), Y = p[1].toFixed(1);
+    g += '<g class="city' + (c === top ? ' top' : '') + '">' +
+      (c === top ? '<circle class="halo" cx="' + X + '" cy="' + Y + '" r="' + r.toFixed(1) + '" fill="none" stroke="' + col + '" stroke-width="3"/>' : '') +
+      '<circle class="dot" cx="' + X + '" cy="' + Y + '" r="' + r.toFixed(1) + '" fill="' + col + '"/>' +
+      '<circle class="ring" cx="' + X + '" cy="' + Y + '" r="' + rr.toFixed(1) + '" stroke-dasharray="' + (circ * frac).toFixed(1) + ' ' + circ.toFixed(1) + '"/>' +
       '<text class="n" x="' + (p[0] + dx).toFixed(1) + '" y="' + (p[1] + dy - (c.pos === 't' ? 16 : 0)).toFixed(1) + '" text-anchor="' + an + '">' + c.name + '</text>' +
-      '<text class="v" x="' + (p[0] + dx).toFixed(1) + '" y="' + (p[1] + dy + (c.pos === 't' ? 2 : 18)).toFixed(1) + '" text-anchor="' + an + '">' + nf(c.now) + '</text></g>';
+      '<text class="v" x="' + (p[0] + dx).toFixed(1) + '" y="' + (p[1] + dy + (c.pos === 't' ? 2 : 18)).toFixed(1) + '" text-anchor="' + an + '">' + nf(c.total, 1) + '</text></g>';
   });
   $('cities').innerHTML = g;
 }
 
-/* ---------- δεδομένα (Open-Meteo, όλες οι πόλεις σε μία κλήση) ---------- */
+/* ---------- δεδομένα (Open-Meteo, όλες οι πόλεις σε μία κλήση) ----------
+   Ωριαία ακτινοβολία της ημέρας: για τις ώρες που πέρασαν είναι η εκτίμηση των μοντέλων (όχι μέτρηση σταθμού),
+   για τις υπόλοιπες πρόβλεψη. Κάθε ωριαία τιμή είναι ο μέσος όρος της ώρας που τελειώνει στη συγκεκριμένη ώρα. */
+function split(times, vals, now, day, off) {
+  // times: τοπική ώρα Ελλάδας χωρίς ζώνη · off: utc_offset_seconds · day: "YYYY-MM-DD" της σημερινής ημέρας
+  var sofar = 0, total = 0;
+  for (var i = 0; i < times.length; i++) {
+    if (times[i].slice(0, 10) !== day) continue;
+    var end = Date.parse(times[i] + ':00Z') - off * 1000, start = end - 36e5, v = vals[i] || 0;
+    total += v;
+    if (end <= now) sofar += v; else if (start < now) sofar += v * (now - start) / 36e5;
+  }
+  return { sofar: sofar / 1000, total: total / 1000 };
+}
 function sample() {
-  var h = new Date().getHours() + new Date().getMinutes() / 60, sun = Math.max(0, Math.sin((h - 7.5) / 9.5 * Math.PI));
+  var now = new Date(), h = now.getHours() + now.getMinutes() / 60;
   return CITIES.map(function (c, i) {
-    var cl = (i * 37) % 90;
-    return { name: c[0], lat: c[1], lon: c[2], pos: c[3], now: Math.round(sun * (650 - c[1] * 6) * (1 - cl / 130)), cloud: cl, temp: 14 - (c[1] - 35),
-      today: 9 - (c[1] - 35) * 0.6 - cl / 30, tomorrow: 11 - (c[1] - 35) * 0.5 - ((i * 53) % 70) / 25, sunshine: [5.5 - cl / 30, 7 - ((i * 53) % 70) / 20],
+    var cl = (i * 37) % 90, tot = Math.max(0.6, 4.2 - (c[1] - 35) * 0.45 - cl / 40), f = Math.max(0, Math.min(1, (h - 7.5) / 9.5));
+    var frac = f < 1 ? (1 - Math.cos(f * Math.PI)) / 2 : 1;
+    return { name: c[0], lat: c[1], lon: c[2], pos: c[3], total: tot, sofar: tot * frac, now: Math.round(Math.max(0, Math.sin(f * Math.PI)) * 520 * (1 - cl / 130)),
+      cloud: cl, tomorrow: Math.max(0.5, 4.6 - (c[1] - 35) * 0.4 - ((i * 53) % 70) / 30), sunshine: [5.5 - cl / 30, 7 - ((i * 53) % 70) / 20],
       sunrise: '07:' + (30 + Math.round(c[2] - 20)), sunset: '17:' + (10 + Math.round(c[2] - 20)) };
   });
 }
@@ -211,58 +231,65 @@ async function load() {
     if (LOCAL) throw 0;
     var u = 'https://api.open-meteo.com/v1/forecast?latitude=' + CITIES.map(function (c) { return c[1]; }).join(',') +
       '&longitude=' + CITIES.map(function (c) { return c[2]; }).join(',') +
-      '&current=shortwave_radiation,cloud_cover,temperature_2m&daily=shortwave_radiation_sum,sunshine_duration,sunrise,sunset&timezone=Europe%2FAthens&forecast_days=2';
+      '&current=shortwave_radiation,cloud_cover&hourly=shortwave_radiation&daily=shortwave_radiation_sum,sunshine_duration,sunrise,sunset&timezone=Europe%2FAthens&forecast_days=2';
     var r = await fetch(u); if (!r.ok) throw 0;
     var j = await r.json(); if (!Array.isArray(j)) j = [j];
-    var mo = new Date().getMonth(), mo2 = new Date(Date.now() + 864e5).getMonth();
+    var now = Date.now();
     D = j.map(function (x, i) {
-      var c = CITIES[i], dd = x.daily || {};
-      return { name: c[0], lat: c[1], lon: c[2], pos: c[3], now: x.current ? x.current.shortwave_radiation : 0, cloud: x.current ? x.current.cloud_cover : null,
-        temp: x.current ? x.current.temperature_2m : null,
-        today: dd.shortwave_radiation_sum ? dd.shortwave_radiation_sum[0] / 3.6 * TILT[mo] * PR : null,
-        tomorrow: dd.shortwave_radiation_sum ? dd.shortwave_radiation_sum[1] / 3.6 * TILT[mo2] * PR : null,
+      var c = CITIES[i], dd = x.daily || {}, hh = x.hourly || { time: [], shortwave_radiation: [] };
+      var sp = split(hh.time, hh.shortwave_radiation, now, dd.time ? dd.time[0] : '', x.utc_offset_seconds || 0);
+      return { name: c[0], lat: c[1], lon: c[2], pos: c[3], total: sp.total, sofar: sp.sofar,
+        now: x.current ? x.current.shortwave_radiation : 0, cloud: x.current ? x.current.cloud_cover : null,
+        tomorrow: dd.shortwave_radiation_sum ? dd.shortwave_radiation_sum[1] / 3.6 : null,
         sunshine: dd.sunshine_duration ? [dd.sunshine_duration[0] / 3600, dd.sunshine_duration[1] / 3600] : [null, null],
         sunrise: dd.sunrise ? dd.sunrise[0].slice(11, 16) : '', sunset: dd.sunset ? dd.sunset[0].slice(11, 16) : '' };
     });
     SAMPLE = false;
   } catch (e) {
-    if (!D) { D = sample(); SAMPLE = true; }
+    if (!D || SAMPLE) { D = sample(); SAMPLE = true; }
   }
+  var mo = new Date().getMonth();
+  D.forEach(function (c) { c.pv = c.total * TILT[mo] * PR; });
   $('sample').hidden = !SAMPLE;
   render();
 }
 
-function rank(id, key) {
-  var list = D.slice().sort(function (a, b) { return (b[key] || 0) - (a[key] || 0); }).slice(0, 30);
+function rank(id, key, stacked) {
+  var list = D.slice().sort(function (a, b) { return (b[key] || 0) - (a[key] || 0); });
   var mx = Math.max.apply(null, list.map(function (c) { return c[key] || 0; }).concat([0.1]));
   $(id).innerHTML = list.map(function (c, i) {
+    var w = (c[key] || 0) / mx * 100, bar;
+    if (stacked) { var so = c.total > 0 ? c.sofar / c.total * w : 0; bar = '<b class="so" style="width:' + so.toFixed(1) + '%"></b><b class="re" style="width:' + (w - so).toFixed(1) + '%"></b>'; }
+    else bar = '<b style="width:' + w.toFixed(0) + '%"></b>';
     return '<div class="rk' + (c.name === MINE ? ' me' : '') + '"><span class="i">' + (i + 1) + '</span><span class="nm">' + c.name + '</span>' +
-      '<span class="bar"><b style="width:' + ((c[key] || 0) / mx * 100).toFixed(0) + '%"></b></span><span class="val">' + nf(c[key], 1) + '</span></div>';
+      '<span class="bar">' + bar + '</span><span class="val">' + nf(c[key], 1) + '</span></div>';
   }).join('');
 }
 function render() {
   if (!D) return;
   drawCities();
-  var by = D.slice().sort(function (a, b) { return b.now - a.now; }), top = by[0];
-  var avg = D.reduce(function (a, c) { return a + (c.now || 0); }, 0) / D.length;
+  var top = D.slice().sort(function (a, b) { return b.total - a.total; })[0];
+  var avg = D.reduce(function (a, c) { return a + c.total; }, 0) / D.length;
+  var avgSo = D.reduce(function (a, c) { return a + c.sofar; }, 0) / D.length;
+  var avgNow = D.reduce(function (a, c) { return a + (c.now || 0); }, 0) / D.length;
   var cld = D.reduce(function (a, c) { return a + (c.cloud || 0); }, 0) / D.length;
-  $('kTopN').textContent = top.now > 5 ? top.name : 'Νύχτα';
-  $('kTop').innerHTML = nf(top.now) + '<small>W/m²</small>';
-  $('kTopD').textContent = top.now > 5 ? 'νέφωση ' + nf(top.cloud) + '% · ' + nf(top.temp, 1) + ' °C' : 'ο ήλιος έχει δύσει παντού';
-  $('kAvg').innerHTML = nf(avg) + '<small>W/m²</small>';
-  $('kAvgD').textContent = 'σε ' + D.length + ' πόλεις και νησιά';
-  $('kCld').innerHTML = nf(cld) + '<small>%</small>';
-  var clear = D.filter(function (c) { return c.cloud != null && c.cloud < 20; }).length;
-  $('kCldD').textContent = clear + ' περιοχές με καθαρό ουρανό';
-  rank('rkToday', 'today'); rank('rkTom', 'tomorrow');
+  $('kTopN').textContent = top.name;
+  $('kTop').innerHTML = nf(top.total, 1) + '<small>kWh/m²</small>';
+  $('kTopD').textContent = 'μέχρι τώρα ' + nf(top.sofar, 1) + ' · ' + nf(top.pv, 1) + ' kWh ανά kWp';
+  $('kAvg').innerHTML = nf(avg, 1) + '<small>kWh/m²</small>';
+  $('kAvgD').textContent = 'έχει «πέσει» το ' + nf(avg > 0 ? avgSo / avg * 100 : 0) + '% · ' + D.length + ' περιοχές';
+  $('kNow').innerHTML = nf(avgNow) + '<small>W/m²</small>';
+  $('kNowD').textContent = avgNow < 5 ? 'ο ήλιος έχει δύσει · νέφωση ' + nf(cld) + '%' : 'μέσος όρος · νέφωση ' + nf(cld) + '%';
+  rank('rkDay', 'total', true); rank('rkPv', 'pv'); rank('rkTom', 'tomorrow');
   var me = D.filter(function (c) { return c.name === MINE; })[0] || D[0];
   var longest = D.slice().sort(function (a, b) { return (b.sunshine[0] || 0) - (a.sunshine[0] || 0); })[0];
+  var bestTom = D.slice().sort(function (a, b) { return (b.tomorrow || 0) - (a.tomorrow || 0); })[0];
   $('sunt').innerHTML =
     '<div class="sc"><div class="l">Ανατολή · ' + me.name + '</div><div class="v">' + me.sunrise + '</div></div>' +
     '<div class="sc"><div class="l">Δύση · ' + me.name + '</div><div class="v">' + me.sunset + '</div></div>' +
     '<div class="sc"><div class="l">Ηλιοφάνεια σήμερα · ' + me.name + '</div><div class="v">' + nf(me.sunshine[0], 1) + '</div><div class="s">ώρες</div></div>' +
     '<div class="sc"><div class="l">Περισσότερη ηλιοφάνεια σήμερα</div><div class="v" style="font-size:32px">' + longest.name + '</div><div class="s">' + nf(longest.sunshine[0], 1) + ' ώρες</div></div>' +
-    '<div class="sc"><div class="l">Καλύτερη αυριανή πρόβλεψη</div><div class="v" style="font-size:32px">' + D.slice().sort(function (a, b) { return (b.tomorrow || 0) - (a.tomorrow || 0); })[0].name + '</div><div class="s">kWh ανά kWp</div></div>' +
+    '<div class="sc"><div class="l">Καλύτερη πρόβλεψη για αύριο</div><div class="v" style="font-size:32px">' + bestTom.name + '</div><div class="s">' + nf(bestTom.tomorrow, 1) + ' kWh/m²</div></div>' +
     '<div class="sc"><div class="l">Ηλιοφάνεια αύριο · ' + me.name + '</div><div class="v">' + nf(me.sunshine[1], 1) + '</div><div class="s">ώρες</div></div>';
   var east = D.slice().sort(function (a, b) { return b.lon - a.lon; })[0], west = D.slice().sort(function (a, b) { return a.lon - b.lon; })[0];
   $('sunN').textContent = 'Ο ήλιος ανατέλλει πρώτα στη ' + east.name + ' (' + east.sunrise + ') και δύει τελευταίος στην ' + west.name + ' (' + west.sunset + ').';
@@ -283,14 +310,13 @@ function render() {
 var TI = 0;
 function ticker() {
   if (!D) return;
-  var by = D.slice().sort(function (a, b) { return b.now - a.now; }), a = [];
-  if (by[0].now > 5) {
-    a.push('Τώρα ο περισσότερος ήλιος είναι στην περιοχή: ' + by[0].name + ', με ' + nf(by[0].now) + ' W/m²');
-    var low = by.filter(function (c) { return c.now > 0; }).slice(-1)[0];
-    if (low) a.push('Τον λιγότερο έχει αυτή τη στιγμή η περιοχή: ' + low.name + ' (' + nf(low.now) + ' W/m², νέφωση ' + nf(low.cloud) + '%)');
-  } else a.push('Ο ήλιος έχει δύσει σε όλη την Ελλάδα · αύριο η καλύτερη πρόβλεψη είναι για την περιοχή: ' + D.slice().sort(function (a, b) { return (b.tomorrow || 0) - (a.tomorrow || 0); })[0].name);
-  var t = D.slice().sort(function (a, b) { return (b.today || 0) - (a.today || 0); });
-  a.push('Σήμερα ένα φωτοβολταϊκό 1 kWp δίνει περίπου ' + nf(t[0].today, 1) + ' kWh στην περιοχή ' + t[0].name + ' και ' + nf(t[t.length - 1].today, 1) + ' kWh στην περιοχή ' + t[t.length - 1].name);
+  var a = [], by = D.slice().sort(function (x, y) { return y.total - x.total; }), lo = by[by.length - 1];
+  a.push('Σήμερα τον περισσότερο ήλιο παίρνει η περιοχή: ' + by[0].name + ' με ' + nf(by[0].total, 1) + ' kWh/m², τον λιγότερο η περιοχή: ' + lo.name + ' με ' + nf(lo.total, 1));
+  a.push('Ένα φωτοβολταϊκό 1 kWp δίνει σήμερα περίπου ' + nf(by[0].pv, 1) + ' kWh στην περιοχή ' + by[0].name + ' και ' + nf(lo.pv, 1) + ' kWh στην περιοχή ' + lo.name);
+  var nowTop = D.slice().sort(function (x, y) { return y.now - x.now; })[0];
+  if (nowTop.now > 5) a.push('Αυτή τη στιγμή τον περισσότερο ήλιο έχει η περιοχή: ' + nowTop.name + ' (' + nf(nowTop.now) + ' W/m²)');
+  var bt = D.slice().sort(function (x, y) { return (y.tomorrow || 0) - (x.tomorrow || 0); })[0];
+  a.push('Αύριο η καλύτερη πρόβλεψη είναι για την περιοχή: ' + bt.name + ' (' + nf(bt.tomorrow, 1) + ' kWh/m²)');
   var me = D.filter(function (c) { return c.name === MINE; })[0];
   if (me) a.push('Αθήνα: ανατολή ' + me.sunrise + ' · δύση ' + me.sunset + ' · ' + nf(me.sunshine[0], 1) + ' ώρες ηλιοφάνειας σήμερα');
   a.push('Υπολογίστε την ετήσια παραγωγή για τη δική σας στέγη στο apolloproject.tech/guides/pvgis');
@@ -299,7 +325,7 @@ function ticker() {
 }
 
 drawBase();
-load(); setInterval(load, 15 * 60e3);
+load(); setInterval(load, 10 * 60e3);
 setTimeout(ticker, 1500); setInterval(ticker, 9e3);
 })();
 </script>

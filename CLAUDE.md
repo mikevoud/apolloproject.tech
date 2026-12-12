@@ -33,7 +33,7 @@
 | Υπολογιστής σκιάσεων | `src/legacy/calculator.html`, `src/legacy/calculator.js`, `public/pv_model.js` |
 | Υπολογιστής PVGIS (Οδηγοί) | `src/pages/[...lang]/guides/pvgis.astro`, API: `api/pvgis.js` (χωρίς κλειδί, cache 7 ημέρες) |
 | Ενέργεια Ελλάδας live (αυτόνομη σελίδα 16:9) | `public/greece_energy.html`, API: `api/greece.js` |
-| Ο ήλιος της Ελλάδας live (16:9, W/m² σε 30 πόλεις) | `public/greece_sun.html` (Open-Meteo απευθείας από τον browser), χάρτης: `public/js/greece-map.js` |
+| Ο ήλιος της Ελλάδας σήμερα (16:9, kWh/m² ημέρας σε 30 πόλεις: μέχρι τώρα + πρόβλεψη) | `public/greece_sun.html` (Open-Meteo απευθείας από τον browser), χάρτης: `public/js/greece-map.js` |
 | Λογότυπα / favicon | `public/logo-dark.svg` (σκούρο φόντο), `public/logo-light.svg` (ανοιχτό), `public/logo-mark.svg`, `public/favicon.svg` |
 | Redirects παλιών URL (`zeus_switch.html` κ.λπ.) | `vercel.json` |
 
