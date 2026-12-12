@@ -9,7 +9,7 @@
 - **Γλώσσες:** Ελληνικά στο `/`, Αγγλικά στο `/en/`. Κάθε κείμενο είναι `{ "el": "...", "en": "..." }`.
 - **Εικόνες:** στο Cloudinary (cloud `dt0szquq`). Στα δεδομένα βάζεις το πλήρες URL ή το public id· το `cld()` (`src/lib/cloudinary.ts`) προσθέτει `f_auto,q_auto` και μέγεθος.
 - **Κατάστημα:** κρυφό. Ανάβει με `shopEnabled: true` στο `src/config/site.ts`.
-- Οι live οθόνες στο `public/` (`apollo_live.html`, `greece_energy.html`) έχουν το ίδιο στυλ: σκούρο μπλε Victron, πορτοκαλί έμφαση, 1920×1080 που κλιμακώνεται.
+- Οι live οθόνες στο `public/` (`apollo_live.html`, `greece_energy.html`, `greece_sun.html`) έχουν το ίδιο στυλ: σκούρο μπλε Victron, πορτοκαλί έμφαση, 1920×1080 που κλιμακώνεται.
 - Το `package.json` έχει `"type": "module"`: οι συναρτήσεις στο `api/` γράφονται με `export default`, όχι `module.exports`.
 - Πριν από commit: `npm run build` πρέπει να περνάει.
 
@@ -33,6 +33,7 @@
 | Υπολογιστής σκιάσεων | `src/legacy/calculator.html`, `src/legacy/calculator.js`, `public/pv_model.js` |
 | Υπολογιστής PVGIS (Οδηγοί) | `src/pages/[...lang]/guides/pvgis.astro`, API: `api/pvgis.js` (χωρίς κλειδί, cache 7 ημέρες) |
 | Ενέργεια Ελλάδας live (αυτόνομη σελίδα 16:9) | `public/greece_energy.html`, API: `api/greece.js` |
+| Ο ήλιος της Ελλάδας live (16:9, W/m² σε 30 πόλεις) | `public/greece_sun.html` (Open-Meteo απευθείας από τον browser), χάρτης: `public/js/greece-map.js` |
 | Λογότυπα / favicon | `public/logo-dark.svg` (σκούρο φόντο), `public/logo-light.svg` (ανοιχτό), `public/logo-mark.svg`, `public/favicon.svg` |
 | Redirects παλιών URL (`zeus_switch.html` κ.λπ.) | `vercel.json` |
 

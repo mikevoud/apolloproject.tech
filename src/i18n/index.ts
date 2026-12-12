@@ -34,6 +34,7 @@ export const UI = {
   pvgis: { el: 'Υπολογιστής παραγωγής PVGIS', en: 'PVGIS production calculator' },
   calculator: { el: 'Υπολογιστής σκιάσεων & παραγωγής', en: 'Shade & production calculator' },
   apolloLive: { el: 'apolloproject live', en: 'apolloproject live' },
+  greeceSun: { el: 'Ο ήλιος της Ελλάδας live', en: 'Greece sunshine live' },
   greeceLive: { el: 'Ενέργεια Ελλάδας live', en: 'Greece energy live' },
   darkMode: { el: 'Σκοτεινό θέμα', en: 'Dark mode' },
   switchLang: { el: 'English', en: 'Ελληνικά' },

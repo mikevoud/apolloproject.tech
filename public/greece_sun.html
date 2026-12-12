@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ο ήλιος της Ελλάδας τώρα · apolloproject.tech</title>
+<meta name="description" content="Ζωντανή ηλιακή ακτινοβολία (W/m²) σε 30 πόλεις και νησιά της Ελλάδας και πρόβλεψη παραγωγής φωτοβολταϊκών ανά kWp για σήμερα και αύριο.">
+<link rel="stylesheet" href="/fonts/commissioner.css">
+<script>/* ?tv=720: μεγαλύτερα μικρά κείμενα για μετάδοση σε 720p */if(/(?:^|[?&])tv=720\b/.test(location.search))document.documentElement.className+=" tv";</script>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+/* Ίδιο στυλ με τις άλλες live οθόνες – χρώματα Victron */
+:root{color-scheme:dark;--bg:#0a1729;--line:#1e3a5f;--ink:#f1f5f9;--mute:#9fb6cc;--blue:#235a99;--orange:#ff7420;--sun:#fbbf24}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#07121f;overflow:hidden}
+body{color:var(--ink);font:20px/1.35 "Commissioner Variable",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#wrap{position:fixed;inset:0;overflow:hidden}
+#stage{position:absolute;left:0;top:0;transform-origin:0 0;width:1920px;height:1080px;background:radial-gradient(1200px 900px at 20% 40%,#16375e,var(--bg));overflow:hidden;display:grid;grid-template-columns:820px minmax(0,1fr);grid-template-rows:96px minmax(0,1fr) 66px}
+h1,h2{margin:0}
+header{grid-column:1/3;display:flex;align-items:center;gap:22px;padding:0 44px;border-bottom:1px solid var(--line)}
+.live{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:20px;background:var(--orange);padding:5px 14px;border-radius:6px}
+.live i{width:10px;height:10px;border-radius:50%;background:#fff;animation:p 1.6s infinite}
+@keyframes p{50%{opacity:.25}}
+h1{font-size:44px;font-weight:700;flex:1;line-height:1}
+.chip{font-size:17px;padding:4px 12px;border-radius:6px;font-weight:600;background:#ffd34d;color:#111}
+.clock{font-size:50px;font-weight:700;line-height:1}
+.date{color:var(--mute);font-size:21px}
+/* χάρτης */
+#left{position:relative;padding:6px 10px 12px 30px;min-height:0}
+#map{width:100%;height:100%;display:block}
+.c{fill:#11294a;stroke:#24476f;stroke-width:1;vector-effect:non-scaling-stroke}
+.c.gr{fill:#1c4673;stroke:#3b8ebb;stroke-width:1.3}
+.city circle.dot{stroke:#07121f;stroke-width:2;transition:r 1s,fill 1s}
+.city .halo{transform-box:fill-box;transform-origin:center;animation:halo 2.6s ease-out infinite}
+@keyframes halo{from{transform:scale(1);opacity:.6}to{transform:scale(2.2);opacity:0}}
+.city text{font-family:"Commissioner Variable",sans-serif;paint-order:stroke;stroke:#0a1729;stroke-width:4px;stroke-linejoin:round}
+.city .v{font-size:17px;font-weight:700;fill:#fff}
+.city .n{font-size:14px;font-weight:600;fill:var(--mute)}
+.city.top .n{fill:var(--sun)}
+.legend{position:absolute;left:34px;top:10px;width:340px}
+.legend .bar{height:12px;border-radius:6px;background:linear-gradient(90deg,#1e3a5f,#3b8ebb,#fbbf24,#ff7420)}
+.legend .ticks{display:flex;justify-content:space-between;font-size:14px;color:var(--mute);margin-top:4px}
+.legend .t{font-size:15px;color:var(--mute);margin-bottom:6px}
+#brand{position:absolute;left:34px;bottom:14px;display:block;padding:8px 12px;border-radius:8px;background:#07121fb3}
+#brand img{display:block;width:260px;height:auto}
+/* δεξιά */
+#right{padding:6px 44px 14px 22px;display:grid;grid-template-rows:auto minmax(0,1fr);gap:20px;min-height:0;overflow:hidden}
+.kpis{display:grid;grid-template-columns:1.3fr 1fr 1fr}
+.kpi{padding:0 24px;border-left:1px solid var(--line)}.kpi:first-child{padding-left:0;border:0}
+.kpi .l{font-size:22px;color:#cfdceb;font-weight:500}
+.big{font-size:104px;font-weight:700;line-height:1;letter-spacing:-2px;margin:6px 0 4px}
+.big small{font-size:32px;font-weight:600;letter-spacing:0;margin-left:8px;color:#dde7f2}
+.kpi .d{font-size:20px;color:var(--mute)}
+.kpi .city-name{font-size:40px;font-weight:700;color:var(--sun);line-height:1.1;margin-top:8px}
+.panel{display:flex;flex-direction:column;min-height:0}
+h2{font-size:24px;font-weight:600;display:flex;align-items:baseline;gap:14px}
+h2 .ps{font-weight:400;font-size:16px;color:var(--mute)}
+.dots{display:flex;gap:7px;margin-left:auto;align-self:center}.dots i{width:9px;height:9px;border-radius:50%;background:#24476f}.dots i.on{background:var(--orange)}
+.rot{position:relative;flex:1;min-height:0;margin-top:10px}
+.rot>section{position:absolute;inset:0;opacity:0;transition:opacity .8s}
+.rot>section.on{opacity:1}
+.rank{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(15,1fr);column-gap:36px;height:100%}
+.rk{display:grid;grid-template-columns:28px 190px minmax(0,1fr) 74px;align-items:center;gap:10px;font-size:18px;border-bottom:1px solid #1e3a5f80}
+.rk .i{color:var(--mute);font-size:15px;text-align:right}
+.rk .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rk .bar{height:14px;border-radius:7px;background:#1e3a5f;overflow:hidden}.rk .bar b{display:block;height:100%;border-radius:7px;background:linear-gradient(90deg,#3b8ebb,#fbbf24,#ff7420);transition:width 1s}
+.rk .val{text-align:right;font-weight:700}
+.rk.me .nm{color:var(--sun);font-weight:700}
+.sunt{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.sc{background:#0f223bcc;border:1px solid var(--line);border-top:3px solid var(--sun);border-radius:6px;padding:14px 18px}
+.sc .l{font-size:16px;color:var(--mute)}.sc .v{font-size:40px;font-weight:700;line-height:1.15}.sc .s{font-size:16px;color:var(--mute)}
+.note{font-size:15px;color:var(--mute)}
+footer{grid-column:1/3;background:linear-gradient(90deg,#16375e,#235a99);border-top:4px solid var(--orange);display:flex;align-items:center;gap:22px;padding:0 44px;font-size:25px;font-weight:500}
+footer .tt{font-weight:700;font-size:22px;opacity:.85}
+#tick{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity .5s,transform .5s}#tick.out{opacity:0;transform:translateY(14px)}
+footer .src{font-size:16px;opacity:.85}
+@media (prefers-reduced-motion:reduce){.halo,.live i{animation:none}}
+.tv .city .n{font-size:18px}.tv .city .v{font-size:21px}.tv .legend .ticks,.tv .legend .t{font-size:19px}
+.tv .kpi .d{font-size:25px}.tv h2 .ps{font-size:21px}.tv .rk{font-size:22px}.tv .rk .i{font-size:19px}
+.tv .sc .l,.tv .sc .s{font-size:20px}.tv .note{font-size:20px}.tv .date{font-size:24px}.tv footer .src{font-size:20px}.tv .chip{font-size:21px}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+<header>
+  <span class="live"><i></i>LIVE</span>
+  <h1>Ο ήλιος της Ελλάδας τώρα</h1>
+  <span class="chip" id="sample" hidden>Δείγμα δεδομένων, όχι πραγματικές τιμές</span>
+  <span class="clock" id="clock">--:--:--</span>
+  <span class="date" id="date"></span>
+</header>
+<div id="left">
+  <div class="legend"><div class="t">Ηλιακή ακτινοβολία τώρα (W/m²)</div><div class="bar"></div><div class="ticks"><span>0</span><span>250</span><span>500</span><span>750</span><span>1000</span></div></div>
+  <svg id="map" aria-label="Χάρτης ακτινοβολίας"></svg>
+  <a id="brand" href="https://apolloproject.tech/" target="_top" rel="noopener"><img src="/logo-dark.svg" alt="apolloproject.tech" width="1135" height="301"></a>
+</div>
+<div id="right">
+  <div class="kpis">
+    <div class="kpi"><div class="l">Περισσότερος ήλιος τώρα</div><div class="city-name" id="kTopN">–</div><div class="big" id="kTop">–</div><div class="d" id="kTopD">&nbsp;</div></div>
+    <div class="kpi"><div class="l">Μέσος όρος χώρας</div><div class="big" id="kAvg">–</div><div class="d" id="kAvgD">&nbsp;</div></div>
+    <div class="kpi"><div class="l">Νέφωση</div><div class="big" id="kCld">–</div><div class="d" id="kCldD">&nbsp;</div></div>
+  </div>
+  <div class="panel">
+    <h2><span id="rotT">&nbsp;</span><span class="ps" id="rotS"></span><span class="dots" id="rotD"></span></h2>
+    <div class="rot" id="rot">
+      <section data-t="Πρόβλεψη για σήμερα" data-s="kWh ανά kWp φωτοβολταϊκού"><div class="rank" id="rkToday"></div></section>
+      <section data-t="Πρόβλεψη για αύριο" data-s="kWh ανά kWp φωτοβολταϊκού"><div class="rank" id="rkTom"></div></section>
+      <section data-t="Ηλιακή μέρα" data-s="ανατολή, δύση και ώρες ηλιοφάνειας">
+        <div class="sunt" id="sunt"></div>
+        <div class="note" style="margin-top:18px" id="sunN"></div>
+      </section>
+    </div>
+    <div class="note" style="margin-top:8px">Εκτίμηση για πάνελ με κλίση ~30° προς Νότο και συνολικές απώλειες ~15%. Δεδομένα καιρού: Open-Meteo.</div>
+  </div>
+</div>
+<footer><span class="tt" id="tt">--:--</span><span id="tick"></span><span class="src" id="src">Open-Meteo</span></footer>
+</div></div>
+<script>
+/* Κλιμάκωση 1920x1080 (ίδια με τις άλλες οθόνες). ?fit=none = σταθερά 1920x1080. */
+(function () {
+  var st = document.getElementById('stage');
+  var none = /(?:^|[?&])fit=none\b/.test(location.search);
+  function fit() {
+    if (none) { st.style.transform = 'none'; document.body.style.overflow = 'auto'; return; }
+    var w = window.innerWidth || document.documentElement.clientWidth || 1920;
+    var h = window.innerHeight || document.documentElement.clientHeight || 1080;
+    var s = Math.min(w / 1920, h / 1080) || 1;
+    st.style.left = Math.round((w - 1920 * s) / 2) + 'px';
+    st.style.top = Math.round((h - 1080 * s) / 2) + 'px';
+    st.style.transform = 'scale(' + s + ')';
+  }
+  fit(); window.addEventListener('resize', fit); window.addEventListener('load', fit); setInterval(fit, 2000);
+})();
+</script>
+<script src="/js/greece-map.js"></script>
+<script>
+(function () {
+'use strict';
+var $ = function (id) { return document.getElementById(id); };
+var LOCAL = location.protocol === 'file:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+// Πόλεις: [όνομα, γεωγρ. πλάτος, μήκος, θέση ετικέτας: r=δεξιά l=αριστερά t=πάνω b=κάτω]
+var CITIES = [
+  ['Αθήνα', 37.98, 23.73, 'r'], ['Θεσσαλονίκη', 40.64, 22.94, 'b'], ['Πάτρα', 38.25, 21.73, 'l'], ['Ηράκλειο', 35.34, 25.13, 't'],
+  ['Χανιά', 35.51, 24.02, 't'], ['Λάρισα', 39.64, 22.42, 'l'], ['Βόλος', 39.36, 22.94, 'r'], ['Ιωάννινα', 39.66, 20.85, 'b'],
+  ['Καβάλα', 40.94, 24.41, 'b'], ['Αλεξανδρούπολη', 40.85, 25.87, 'b'], ['Σέρρες', 41.09, 23.55, 't'], ['Κοζάνη', 40.30, 21.79, 'l'],
+  ['Φλώρινα', 40.78, 21.41, 't'], ['Κέρκυρα', 39.62, 19.92, 'l'], ['Ζάκυνθος', 37.79, 20.90, 'l'], ['Αργοστόλι', 38.18, 20.49, 'l'],
+  ['Καλαμάτα', 37.04, 22.11, 'l'], ['Τρίπολη', 37.51, 22.37, 'r'], ['Λαμία', 38.90, 22.43, 'l'], ['Χαλκίδα', 38.46, 23.60, 'r'],
+  ['Ρόδος', 36.43, 28.22, 't'], ['Κως', 36.89, 27.29, 't'], ['Σάμος', 37.76, 26.98, 'r'], ['Χίος', 38.37, 26.14, 'r'],
+  ['Μυτιλήνη', 39.11, 26.55, 'r'], ['Λήμνος', 39.88, 25.06, 'r'], ['Νάξος', 37.10, 25.38, 'r'], ['Σαντορίνη', 36.42, 25.43, 'r'],
+  ['Σύρος', 37.45, 24.94, 'l'], ['Άγ. Νικόλαος', 35.19, 25.72, 'b']
+];
+// Κέρδος κλίσης 30° Νότος έναντι οριζόντιου (Ιαν..Δεκ), × απόδοση συστήματος 0,85
+var TILT = [1.48, 1.32, 1.16, 1.05, 0.97, 0.93, 0.95, 1.02, 1.12, 1.27, 1.43, 1.52], PR = 0.85;
+var D = null, SAMPLE = false, MINE = 'Αθήνα';
+
+function fit() {}
+var nf = function (n, d) { return isFinite(n) ? Number(n).toLocaleString('el-GR', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }) : '–'; };
+var hm = function (d) { return d.toLocaleTimeString('el-GR', { hour: '2-digit', minute: '2-digit', hour12: false }); };
+function clock() { var d = new Date(); $('clock').textContent = d.toLocaleTimeString('el-GR', { hour12: false }); $('date').textContent = d.toLocaleDateString('el-GR', { weekday: 'long', day: 'numeric', month: 'long' }); $('tt').textContent = hm(d); }
+setInterval(clock, 1000); clock();
+
+function color(w) { // 0 → σκούρο μπλε, 1000 → πορτοκαλί
+  var stops = [[0, [30, 58, 95]], [250, [59, 142, 187]], [600, [251, 191, 36]], [1000, [255, 116, 32]]];
+  w = Math.max(0, Math.min(1000, w || 0));
+  for (var i = 1; i < stops.length; i++) if (w <= stops[i][0]) {
+    var a = stops[i - 1], b = stops[i], t = (w - a[0]) / (b[0] - a[0]);
+    return 'rgb(' + a[1].map(function (c, k) { return Math.round(c + (b[1][k] - c) * t); }).join(',') + ')';
+  }
+  return 'rgb(255,116,32)';
+}
+
+/* ---------- χάρτης ---------- */
+var VB = [-10, 120, 720, 640];
+function drawBase() {
+  var M = window.GR_MAP, svg = $('map');
+  svg.setAttribute('viewBox', VB.join(' '));
+  var s = '';
+  for (var k in M.paths) s += '<path class="c' + (k === 'GRC' ? ' gr' : '') + '" d="' + M.paths[k] + '"/>';
+  s += '<g id="cities"></g>';
+  svg.innerHTML = s;
+}
+function drawCities() {
+  if (!D) return;
+  var top = D.slice().sort(function (a, b) { return b.now - a.now; })[0];
+  var g = '';
+  D.forEach(function (c) {
+    var p = window.GR_PR(c.lat, c.lon), r = 7 + Math.sqrt(Math.max(0, c.now)) * 0.55, col = color(c.now);
+    var dx = c.pos === 'r' ? r + 6 : c.pos === 'l' ? -r - 6 : 0, dy = c.pos === 't' ? -r - 8 : c.pos === 'b' ? r + 18 : 5;
+    var an = c.pos === 'r' ? 'start' : c.pos === 'l' ? 'end' : 'middle';
+    g += '<g class="city' + (c === top && c.now > 20 ? ' top' : '') + '">' +
+      (c === top && c.now > 20 ? '<circle class="halo" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="' + r.toFixed(1) + '" fill="none" stroke="' + col + '" stroke-width="3"/>' : '') +
+      '<circle class="dot" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="' + r.toFixed(1) + '" fill="' + col + '"/>' +
+      '<text class="n" x="' + (p[0] + dx).toFixed(1) + '" y="' + (p[1] + dy - (c.pos === 't' ? 16 : 0)).toFixed(1) + '" text-anchor="' + an + '">' + c.name + '</text>' +
+      '<text class="v" x="' + (p[0] + dx).toFixed(1) + '" y="' + (p[1] + dy + (c.pos === 't' ? 2 : 18)).toFixed(1) + '" text-anchor="' + an + '">' + nf(c.now) + '</text></g>';
+  });
+  $('cities').innerHTML = g;
+}
+
+/* ---------- δεδομένα (Open-Meteo, όλες οι πόλεις σε μία κλήση) ---------- */
+function sample() {
+  var h = new Date().getHours() + new Date().getMinutes() / 60, sun = Math.max(0, Math.sin((h - 7.5) / 9.5 * Math.PI));
+  return CITIES.map(function (c, i) {
+    var cl = (i * 37) % 90;
+    return { name: c[0], lat: c[1], lon: c[2], pos: c[3], now: Math.round(sun * (650 - c[1] * 6) * (1 - cl / 130)), cloud: cl, temp: 14 - (c[1] - 35),
+      today: 9 - (c[1] - 35) * 0.6 - cl / 30, tomorrow: 11 - (c[1] - 35) * 0.5 - ((i * 53) % 70) / 25, sunshine: [5.5 - cl / 30, 7 - ((i * 53) % 70) / 20],
+      sunrise: '07:' + (30 + Math.round(c[2] - 20)), sunset: '17:' + (10 + Math.round(c[2] - 20)) };
+  });
+}
+async function load() {
+  try {
+    if (LOCAL) throw 0;
+    var u = 'https://api.open-meteo.com/v1/forecast?latitude=' + CITIES.map(function (c) { return c[1]; }).join(',') +
+      '&longitude=' + CITIES.map(function (c) { return c[2]; }).join(',') +
+      '&current=shortwave_radiation,cloud_cover,temperature_2m&daily=shortwave_radiation_sum,sunshine_duration,sunrise,sunset&timezone=Europe%2FAthens&forecast_days=2';
+    var r = await fetch(u); if (!r.ok) throw 0;
+    var j = await r.json(); if (!Array.isArray(j)) j = [j];
+    var mo = new Date().getMonth(), mo2 = new Date(Date.now() + 864e5).getMonth();
+    D = j.map(function (x, i) {
+      var c = CITIES[i], dd = x.daily || {};
+      return { name: c[0], lat: c[1], lon: c[2], pos: c[3], now: x.current ? x.current.shortwave_radiation : 0, cloud: x.current ? x.current.cloud_cover : null,
+        temp: x.current ? x.current.temperature_2m : null,
+        today: dd.shortwave_radiation_sum ? dd.shortwave_radiation_sum[0] / 3.6 * TILT[mo] * PR : null,
+        tomorrow: dd.shortwave_radiation_sum ? dd.shortwave_radiation_sum[1] / 3.6 * TILT[mo2] * PR : null,
+        sunshine: dd.sunshine_duration ? [dd.sunshine_duration[0] / 3600, dd.sunshine_duration[1] / 3600] : [null, null],
+        sunrise: dd.sunrise ? dd.sunrise[0].slice(11, 16) : '', sunset: dd.sunset ? dd.sunset[0].slice(11, 16) : '' };
+    });
+    SAMPLE = false;
+  } catch (e) {
+    if (!D) { D = sample(); SAMPLE = true; }
+  }
+  $('sample').hidden = !SAMPLE;
+  render();
+}
+
+function rank(id, key) {
+  var list = D.slice().sort(function (a, b) { return (b[key] || 0) - (a[key] || 0); }).slice(0, 30);
+  var mx = Math.max.apply(null, list.map(function (c) { return c[key] || 0; }).concat([0.1]));
+  $(id).innerHTML = list.map(function (c, i) {
+    return '<div class="rk' + (c.name === MINE ? ' me' : '') + '"><span class="i">' + (i + 1) + '</span><span class="nm">' + c.name + '</span>' +
+      '<span class="bar"><b style="width:' + ((c[key] || 0) / mx * 100).toFixed(0) + '%"></b></span><span class="val">' + nf(c[key], 1) + '</span></div>';
+  }).join('');
+}
+function render() {
+  if (!D) return;
+  drawCities();
+  var by = D.slice().sort(function (a, b) { return b.now - a.now; }), top = by[0];
+  var avg = D.reduce(function (a, c) { return a + (c.now || 0); }, 0) / D.length;
+  var cld = D.reduce(function (a, c) { return a + (c.cloud || 0); }, 0) / D.length;
+  $('kTopN').textContent = top.now > 5 ? top.name : 'Νύχτα';
+  $('kTop').innerHTML = nf(top.now) + '<small>W/m²</small>';
+  $('kTopD').textContent = top.now > 5 ? 'νέφωση ' + nf(top.cloud) + '% · ' + nf(top.temp, 1) + ' °C' : 'ο ήλιος έχει δύσει παντού';
+  $('kAvg').innerHTML = nf(avg) + '<small>W/m²</small>';
+  $('kAvgD').textContent = 'σε ' + D.length + ' πόλεις και νησιά';
+  $('kCld').innerHTML = nf(cld) + '<small>%</small>';
+  var clear = D.filter(function (c) { return c.cloud != null && c.cloud < 20; }).length;
+  $('kCldD').textContent = clear + ' περιοχές με καθαρό ουρανό';
+  rank('rkToday', 'today'); rank('rkTom', 'tomorrow');
+  var me = D.filter(function (c) { return c.name === MINE; })[0] || D[0];
+  var longest = D.slice().sort(function (a, b) { return (b.sunshine[0] || 0) - (a.sunshine[0] || 0); })[0];
+  $('sunt').innerHTML =
+    '<div class="sc"><div class="l">Ανατολή · ' + me.name + '</div><div class="v">' + me.sunrise + '</div></div>' +
+    '<div class="sc"><div class="l">Δύση · ' + me.name + '</div><div class="v">' + me.sunset + '</div></div>' +
+    '<div class="sc"><div class="l">Ηλιοφάνεια σήμερα · ' + me.name + '</div><div class="v">' + nf(me.sunshine[0], 1) + '</div><div class="s">ώρες</div></div>' +
+    '<div class="sc"><div class="l">Περισσότερη ηλιοφάνεια σήμερα</div><div class="v" style="font-size:32px">' + longest.name + '</div><div class="s">' + nf(longest.sunshine[0], 1) + ' ώρες</div></div>' +
+    '<div class="sc"><div class="l">Καλύτερη αυριανή πρόβλεψη</div><div class="v" style="font-size:32px">' + D.slice().sort(function (a, b) { return (b.tomorrow || 0) - (a.tomorrow || 0); })[0].name + '</div><div class="s">kWh ανά kWp</div></div>' +
+    '<div class="sc"><div class="l">Ηλιοφάνεια αύριο · ' + me.name + '</div><div class="v">' + nf(me.sunshine[1], 1) + '</div><div class="s">ώρες</div></div>';
+  var east = D.slice().sort(function (a, b) { return b.lon - a.lon; })[0], west = D.slice().sort(function (a, b) { return a.lon - b.lon; })[0];
+  $('sunN').textContent = 'Ο ήλιος ανατέλλει πρώτα στη ' + east.name + ' (' + east.sunrise + ') και δύει τελευταίος στην ' + west.name + ' (' + west.sunset + ').';
+  $('src').textContent = (SAMPLE ? 'Δείγμα δεδομένων · ' : 'Open-Meteo · ') + 'ενημέρωση ' + hm(new Date());
+}
+
+/* ---------- εναλλαγή καρτελών & ticker ---------- */
+(function () {
+  var secs = $('rot').querySelectorAll('section'), i = -1;
+  $('rotD').innerHTML = Array.prototype.map.call(secs, function () { return '<i></i>'; }).join('');
+  function show() {
+    i = (i + 1) % secs.length;
+    Array.prototype.forEach.call(secs, function (x, k) { x.classList.toggle('on', k === i); $('rotD').children[k].classList.toggle('on', k === i); });
+    $('rotT').textContent = secs[i].getAttribute('data-t'); $('rotS').textContent = secs[i].getAttribute('data-s');
+  }
+  show(); setInterval(show, 15e3);
+})();
+var TI = 0;
+function ticker() {
+  if (!D) return;
+  var by = D.slice().sort(function (a, b) { return b.now - a.now; }), a = [];
+  if (by[0].now > 5) {
+    a.push('Τώρα ο περισσότερος ήλιος είναι στην περιοχή: ' + by[0].name + ', με ' + nf(by[0].now) + ' W/m²');
+    var low = by.filter(function (c) { return c.now > 0; }).slice(-1)[0];
+    if (low) a.push('Τον λιγότερο έχει αυτή τη στιγμή η περιοχή: ' + low.name + ' (' + nf(low.now) + ' W/m², νέφωση ' + nf(low.cloud) + '%)');
+  } else a.push('Ο ήλιος έχει δύσει σε όλη την Ελλάδα · αύριο η καλύτερη πρόβλεψη είναι για την περιοχή: ' + D.slice().sort(function (a, b) { return (b.tomorrow || 0) - (a.tomorrow || 0); })[0].name);
+  var t = D.slice().sort(function (a, b) { return (b.today || 0) - (a.today || 0); });
+  a.push('Σήμερα ένα φωτοβολταϊκό 1 kWp δίνει περίπου ' + nf(t[0].today, 1) + ' kWh στην περιοχή ' + t[0].name + ' και ' + nf(t[t.length - 1].today, 1) + ' kWh στην περιοχή ' + t[t.length - 1].name);
+  var me = D.filter(function (c) { return c.name === MINE; })[0];
+  if (me) a.push('Αθήνα: ανατολή ' + me.sunrise + ' · δύση ' + me.sunset + ' · ' + nf(me.sunshine[0], 1) + ' ώρες ηλιοφάνειας σήμερα');
+  a.push('Υπολογίστε την ετήσια παραγωγή για τη δική σας στέγη στο apolloproject.tech/guides/pvgis');
+  var el = $('tick'); el.classList.add('out');
+  setTimeout(function () { el.textContent = a[TI++ % a.length]; el.classList.remove('out'); }, 450);
+}
+
+drawBase();
+load(); setInterval(load, 15 * 60e3);
+setTimeout(ticker, 1500); setInterval(ticker, 9e3);
+})();
+</script>
+</body>
+</html>
