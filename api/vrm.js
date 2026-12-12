@@ -265,30 +265,36 @@ export default async function handler(req, res) {
       return send(200, { success: true, records: out }, true);
     }
     if (type === 'energy') {
-      // solar kWh per month since the start of the logs → this month, this year, total
-      // VRM returns nothing for interval=months, so daily values for the last ~3 years are summed
-      const end = Math.floor(Date.now() / 1000), start = end - 3 * 366 * 24 * 3600;
-      const r = await vrm('/stats?type=kwh&interval=days&start=' + start + '&end=' + end, token, id, 20000);
-      if (req.query.debug) return send(200, { status: r.status, head: String(r.text || '').slice(0, 600) }, false);
-      if (!r.ok || !r.json) return send(r.status || 502, { success: false, error: 'VRM kwh stats failed', status: r.status }, false);
-      const rec = r.json.records || {};
-      const m = {};
-      ['Pc', 'Pb', 'Pg'].forEach(function (c) {
-        (Array.isArray(rec[c]) ? rec[c] : []).forEach(function (p) {
-          const d = new Date(p[0]); const key = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1);
-          m[key] = (m[key] || 0) + (num(p[1]) || 0);
-        });
-      });
-      const months = Object.keys(m).map(Number).sort(function (a, b) { return a - b; }).map(function (t) { return { ts: t, solar: Math.round(m[t] * 100) / 100 }; }).filter(function (x) { return x.solar > 0; });
-      const now = new Date(), y = now.getFullYear(), mo = now.getMonth();
-      const inMonth = function (x) { const d = new Date(x.ts); return d.getFullYear() === y && d.getMonth() === mo; };
-      const inYear = function (x) { return new Date(x.ts).getFullYear() === y; };
+      // VRM returns nothing for long ranges, so the current year is asked month by month (in parallel).
+      // All-time solar = the MPPTs' lifetime "User yield" (/Yield/User) from diagnostics.
+      const now = new Date(), y = now.getUTCFullYear(), mNow = now.getUTCMonth();
+      const ranges = [];
+      for (let mo = 0; mo <= mNow; mo++) {
+        const s0 = Date.UTC(y, mo, 1) / 1000, e0 = Math.min(Date.UTC(y, mo + 1, 1) / 1000, Math.floor(Date.now() / 1000));
+        ranges.push([s0, e0]);
+      }
+      const [diag, ...parts] = await Promise.all([vrm('/diagnostics?count=1000', token, id, 9000)].concat(ranges.map(function (rg) {
+        return vrm('/stats?type=kwh&interval=days&start=' + rg[0] + '&end=' + rg[1], token, id, 12000);
+      })));
+      const solarOf = function (r) {
+        const rec = (r && r.json && r.json.records) || {};
+        let t = 0;
+        ['Pc', 'Pb', 'Pg'].forEach(function (c) { (Array.isArray(rec[c]) ? rec[c] : []).forEach(function (p) { t += num(p[1]) || 0; }); });
+        return t;
+      };
+      const months = parts.map(function (r, i) { return { ts: ranges[i][0] * 1000, solar: Math.round(solarOf(r) * 100) / 100, ok: !!(r && r.ok) }; });
+      const list = (diag.json && Array.isArray(diag.json.records)) ? diag.json.records : [];
+      const yu = list.filter(function (r) { return r.code === 'YU' || String(r.dbusPath || '') === '/Yield/User'; })
+                     .map(function (r) { return num(r.rawValue !== undefined ? r.rawValue : r.value); }).filter(function (v) { return v !== null; });
       const r2 = function (v) { return Math.round(v * 10) / 10; };
+      const year = sum(months.map(function (x) { return x.solar; }));
+      const first = months.find(function (x) { return x.solar > 0; });
+      if (req.query.debug) return send(200, { months: months, yu: yu }, false);
       return send(200, { success: true, records: {
-        month: r2(sum(months.filter(inMonth).map(function (x) { return x.solar; }))),
-        year: r2(sum(months.filter(inYear).map(function (x) { return x.solar; }))),
-        total: r2(sum(months.map(function (x) { return x.solar; }))),
-        since: months.length ? months[0].ts : null,
+        month: r2(months.length ? months[months.length - 1].solar : 0),
+        year: r2(year),
+        total: r2(yu.length ? Math.max(sum(yu), year) : year),
+        since: first ? first.ts : null,
         months: months
       } }, true);
     }
