@@ -29,6 +29,7 @@
 | Αρχική σελίδα | `src/pages/[...lang]/index.astro` |
 | Live οθόνη του συστήματος (16:9, VRM + καιρός) | `public/apollo_live.html` (`?lang=en` για αγγλικά), API: `api/vrm.js` |
 | Μικρογραφίες live στην αρχική | `screens` στο `src/pages/[...lang]/index.astro` |
+| YouTube live στην αρχική (κανάλι) | `youtubeChannelId` στο `src/config/site.ts` |
 | Υπολογιστής σκιάσεων | `src/legacy/calculator.html`, `src/legacy/calculator.js`, `public/pv_model.js` |
 | Ενέργεια Ελλάδας live (αυτόνομη σελίδα 16:9) | `public/greece_energy.html`, API: `api/greece.js` |
 | Λογότυπα / favicon | `public/logo-dark.svg` (σκούρο φόντο), `public/logo-light.svg` (ανοιχτό), `public/logo-mark.svg`, `public/favicon.svg` |

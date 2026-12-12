@@ -10,6 +10,9 @@ export const SITE = {
    *  και οι τιμές/κουμπιά αγοράς στα προϊόντα που έχουν shop.enabled = true. */
   shopEnabled: false,
 
+  /** YouTube: το κανάλι που μεταδίδει live (εμφανίζεται στην αρχική κάτω από τις μικρογραφίες). */
+  youtubeChannelId: 'UC3AhPJ7dzODR_lFB4-QSk0w',
+
   /** Cloudinary: όλες οι εικόνες περνάνε από εδώ (src/lib/cloudinary.ts). */
   cloudinary: { cloudName: 'dt0szquq' },
 
