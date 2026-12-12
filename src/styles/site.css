@@ -402,3 +402,9 @@ a.feature:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); 
 .yt-text h3 { margin: 2px 0 4px; font-size: 1.35rem; color: var(--victron-blue); }
 .yt-text p { margin: 0; color: var(--card-text); }
 .yt-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+/* αποποίηση ευθύνης: μικρό κουτάκι (εργαλεία, οδηγοί, footer) */
+.tl-disclaimer { margin: 24px 0 0; font-size: 0.72rem; line-height: 1.45; color: var(--muted); padding: 10px 14px; border: 1px solid var(--border-color); border-left: 4px solid var(--victron-orange); border-radius: 10px; background: var(--card-bg); }
+.tl-disclaimer b { font-size: 0.78rem; color: var(--text-color); }
+.tl-disclaimer p { margin: 2px 0 0; }
+.footer-box { max-width: 760px; margin: 12px auto 0; padding: 8px 12px; border: 1px solid var(--border-color); border-radius: 10px; font-size: 0.7rem; line-height: 1.45; opacity: 0.85; }

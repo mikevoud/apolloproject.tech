@@ -78,9 +78,6 @@
 .tl-panels label { display: flex !important; }
 #tbl.cmp td:first-child { min-width: 170px; }
 #tbl.cmp td.n, #tbl.cmp th.n { white-space: normal; min-width: 110px; }
-.tl-disclaimer { margin: 24px 0 0; padding: 14px 18px; border: 1px dashed var(--border-color); border-left: 4px solid var(--victron-orange); border-radius: 10px; font-size: 0.82rem; color: var(--muted); background: color-mix(in srgb, var(--card-bg) 50%, transparent); }
-.tl-disclaimer b { color: var(--text-color); }
-.tl-disclaimer p { margin: 4px 0 0; }
 .tl-links { font-size: 0.82rem; font-weight: 600; white-space: nowrap; }
 .tl-links a { color: var(--victron-blue); }
 .tl-table tr.faint td { opacity: 0.45; }

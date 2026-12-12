@@ -9,7 +9,7 @@ const { lang } = Astro.props;
   <img class="footer-logo only-dark" src="/logo-dark.svg" alt="" width="1135" height="301" />
   <p class="footer-copy">&copy; {new Date().getFullYear()} Pean to Apollo &bull; {SITE.author}</p>
   <p class="footer-note">{t(lang, 'footerPaean')} <a href="https://en.wikipedia.org/wiki/Paean" target="_blank" rel="noopener">{t(lang, 'footerWiki')} ➔</a></p>
-  <p class="footer-aff">{lang === 'el'
+  <p class="footer-box">{lang === 'el'
     ? 'Το περιεχόμενο και τα εργαλεία του apolloproject.tech είναι ενημερωτικά και βασίζονται στο προσωπικό έργο του δημιουργού. Δεν αποτελούν τεχνική ή επαγγελματική συμβουλή· για κάθε εγκατάσταση απευθυνθείτε σε αδειούχο ηλεκτρολόγο. Το apolloproject.tech δεν φέρει ευθύνη για ζημιές ή απώλειες από τη χρήση του.'
     : 'The content and tools of apolloproject.tech are for information and are based on the author’s personal project. They are not technical or professional advice; for any installation consult a licensed electrician. apolloproject.tech accepts no liability for damage or loss from its use.'}</p>
   <p class="footer-aff">{lang === 'el'

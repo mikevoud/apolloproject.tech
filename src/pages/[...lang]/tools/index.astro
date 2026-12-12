@@ -29,11 +29,6 @@ const tools = [
       </a>
     ))}
   </div>
-  <a class="card feature" href={url(lang, '/guides/')} style="margin-top:22px;display:block">
-    <h3>{t(lang, 'guides')}</h3>
-    <p>{lang === 'el' ? 'Τι υπολογίζει κάθε εργαλείο και πώς διαλέγετε τα υλικά, βήμα-βήμα.' : 'What each tool calculates and how to choose equipment, step by step.'}</p>
-    <span class="link-arrow">{t(lang, 'open')} ➔</span>
-  </a>
   <ToolDisclaimer lang={lang} />
   <PartnerBanner lang={lang} />
 </Base>

@@ -32,12 +32,5 @@ const fmt = new Intl.DateTimeFormat(lang === 'el' ? 'el-GR' : 'en-GB', { dateSty
     <section class="card accent" style="margin-top:28px"><p style="margin:0">{t(lang, 'noGuidesYet')}</p></section>
   )}
 
-  <a class="card feature" href={url(lang, '/tools/')} style="margin-top:22px;display:block">
-    <h3>{t(lang, 'tools')}</h3>
-    <p>{lang === 'el' ? 'Σχεδιασμός συστήματος, MPPT, πάνελ, μπαταρία, καλώδια, απόσβεση, PVGIS και σκιάσεις.' : 'System design, MPPT, panels, battery, cables, payback, PVGIS and shading.'}</p>
-    <span class="link-arrow">{t(lang, 'open')} ➔</span>
-  </a>
 
-  <div class="section-head"><h2>{lang === 'el' ? 'Βήμα-βήμα: η δική μου εγκατάσταση' : 'Step by step: my own installation'}</h2></div>
-  <div class="grid grid-3">{stages.map((s) => <StageCard lang={lang} stage={s} />)}</div>
 </Base>

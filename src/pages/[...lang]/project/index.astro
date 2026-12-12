@@ -13,16 +13,11 @@ const stages = (await getCollection('stages')).sort((a, b) => a.data.order - b.d
 ---
 <Base lang={lang} title={t(lang, 'myProject')}
   subtitle={L('Τα εξαρτήματα και τα στάδια της κατασκευής του αυτόνομου συστήματος', 'The components and build stages of the off-grid system')}>
-  <div class="grid grid-2" style="margin-top:28px">
+  <div style="margin-top:28px">
     <a class="card feature" href={url(lang, '/components/')}>
       <h3><svg class="title-icon" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg>{t(lang, 'components')}</h3>
       <p>{L('Όλα τα εξαρτήματα Victron και εγκατάστασης, με φωτογραφίες και τεχνικά φυλλάδια.', 'Every Victron and installation component, with photos and data sheets.')}</p>
       <span class="link-arrow">{t(lang, 'open')} ➔</span>
-    </a>
-    <a class="card feature" href={lang === 'en' ? '/apollo_live.html?lang=en' : '/apollo_live.html'} data-live="apolloproject live">
-      <h3><svg class="title-icon" viewBox="0 0 24 24"><path d="M3 21h18M6 17V9M11 17V4M16 17v-6"/></svg>{t(lang, 'systemLive')}</h3>
-      <p>{L('Παραγωγή, κατανάλωση, μπαταρία και θερμοκρασίες σε πραγματικό χρόνο από το Victron VRM.', 'Production, consumption, battery and temperatures in real time from Victron VRM.')}</p>
-      <span class="link-arrow">{t(lang, 'open')} ⤢</span>
     </a>
   </div>
   <div class="section-head"><div><div class="eyebrow">{t(lang, 'myProject')}</div><h2>{t(lang, 'buildStages')}</h2>
