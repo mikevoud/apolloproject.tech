@@ -61,7 +61,7 @@ const desc = description ?? subtitle ?? title;
   <div class="nav-scrim" hidden></div>
   <div class="page">
     <Header lang={lang} title={title} subtitle={subtitle} kicker={kicker} home={home} />
-    <main class="page-main">
+    <main class:list={["page-main", { "page-wide": home }]}>
       <slot />
     </main>
     <Footer lang={lang} />

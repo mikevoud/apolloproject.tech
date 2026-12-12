@@ -350,3 +350,7 @@ a.feature:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); 
 .yt-head p { margin: 0; max-width: 720px; font-size: 0.92rem; }
 .yt-frame { position: relative; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: #07121f; }
 .yt-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+
+/* αρχική: όλο το πλάτος, 1 cm περιθώριο από το μενού και την άκρη της οθόνης */
+.page-main.page-wide { max-width: none; padding-left: 1cm; padding-right: 1cm; }
+@media (max-width: 700px) { .page-main.page-wide { padding-left: 16px; padding-right: 16px; } }
