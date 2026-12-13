@@ -1,22 +1,138 @@
 {
   "_doc": "Δεδομένα της παρουσίασης public/weather_station.html (κατηγορία «Μετεωρολογικός σταθμός»). Τα ενημερώνει ο watchdog από το spec του έργου «Μετεωρολογικός σταθμός και μέτρηση ηλιακής ακτινοβολίας». Κάθε αλλαγή = νέα γραμμή στο changelog.",
   "updated": "2026-12-13",
-  "project": { "el": "Μετεωρολογικός σταθμός και μέτρηση ηλιακής ακτινοβολίας", "en": "Weather station and solar irradiance measurement" },
-  "controller": { "el": "ελεγκτής · υπό αναθεώρηση", "en": "controller · under review" },
+  "project": {
+    "el": "Μετεωρολογικός σταθμός και μέτρηση ηλιακής ακτινοβολίας",
+    "en": "Weather station and solar irradiance measurement"
+  },
+  "controller": {
+    "el": "ESP32-S3 · ESP-IDF",
+    "en": "ESP32-S3 · ESP-IDF"
+  },
   "sensors": [
-    { "icon": "☀️", "color": "var(--solar)", "unit": "W/m²", "el": ["Ηλιακή ακτινοβολία", "Πόσο φως φτάνει αυτή τη στιγμή στα πάνελ."], "en": ["Solar irradiance", "How much sunlight reaches the panels right now."] },
-    { "icon": "🌡️", "color": "var(--bad)", "unit": "°C", "el": ["Θερμοκρασία πάνελ", "Ζεστά πάνελ παράγουν λιγότερο: περίπου −0,4% ανά °C."], "en": ["Panel temperature", "Hot panels produce less: about −0.4% per °C."] },
-    { "icon": "💧", "color": "var(--sky)", "unit": "°C · %", "el": ["Θερμοκρασία & υγρασία αέρα", "Οι συνθήκες γύρω από την εγκατάσταση."], "en": ["Air temperature & humidity", "The conditions around the installation."] },
-    { "icon": "🌬️", "color": "var(--batt)", "unit": "m/s", "el": ["Ταχύτητα & ριπές ανέμου", "Δροσίζει τα πάνελ, αλλά φορτίζει τη βάση."], "en": ["Wind speed & gusts", "Cools the panels, but loads the frame."] },
-    { "icon": "🧭", "color": "var(--orange)", "unit": "°", "el": ["Κατεύθυνση ανέμου", "Από ποια πλευρά «σπρώχνεται» η βάση."], "en": ["Wind direction", "From which side the frame is pushed."] },
-    { "icon": "📳", "color": "var(--grid)", "unit": "g", "el": ["Δονήσεις βάσης", "Πόσο κινείται η βάση στήριξης με τον αέρα."], "en": ["Frame vibration", "How much the mounting structure moves in the wind."] }
+    {
+      "icon": "☀️",
+      "color": "var(--solar)",
+      "unit": "W/m²",
+      "el": [
+        "Ηλιακή ακτινοβολία",
+        "Πόσο φως φτάνει αυτή τη στιγμή στα πάνελ."
+      ],
+      "en": [
+        "Solar irradiance",
+        "How much sunlight reaches the panels right now."
+      ]
+    },
+    {
+      "icon": "🌡️",
+      "color": "var(--bad)",
+      "unit": "°C",
+      "el": [
+        "Θερμοκρασία πάνελ",
+        "Ζεστά πάνελ παράγουν λιγότερο: περίπου −0,4% ανά °C."
+      ],
+      "en": [
+        "Panel temperature",
+        "Hot panels produce less: about −0.4% per °C."
+      ]
+    },
+    {
+      "icon": "💧",
+      "color": "var(--sky)",
+      "unit": "°C · %",
+      "el": [
+        "Θερμοκρασία & υγρασία αέρα",
+        "Οι συνθήκες γύρω από την εγκατάσταση."
+      ],
+      "en": [
+        "Air temperature & humidity",
+        "The conditions around the installation."
+      ]
+    },
+    {
+      "icon": "🌬️",
+      "color": "var(--batt)",
+      "unit": "m/s",
+      "el": [
+        "Ταχύτητα & ριπές ανέμου",
+        "Δροσίζει τα πάνελ, αλλά φορτίζει τη βάση."
+      ],
+      "en": [
+        "Wind speed & gusts",
+        "Cools the panels, but loads the frame."
+      ]
+    },
+    {
+      "icon": "🧭",
+      "color": "var(--orange)",
+      "unit": "°",
+      "el": [
+        "Κατεύθυνση ανέμου",
+        "Από ποια πλευρά «σπρώχνεται» η βάση."
+      ],
+      "en": [
+        "Wind direction",
+        "From which side the frame is pushed."
+      ]
+    },
+    {
+      "icon": "📳",
+      "color": "var(--grid)",
+      "unit": "g",
+      "el": [
+        "Δονήσεις βάσης",
+        "Πόσο κινείται η βάση στήριξης με τον αέρα."
+      ],
+      "en": [
+        "Frame vibration",
+        "How much the mounting structure moves in the wind."
+      ]
+    }
   ],
   "status": {
-    "today": { "el": ["Μέτρηση ηλιακής ακτινοβολίας και καιρού για φωτοβολταϊκά", "Ο σχεδιασμός του hardware αναθεωρείται"], "en": ["Solar irradiance and weather measurement for PV", "The hardware design is being revised"] },
-    "progress": { "el": ["Hardware και λίστα υλικών", "Αισθητήρας ανέμου + δονήσεων για τη βάση", "Εκδόσεις Wi-Fi και LoRaWAN"], "en": ["Hardware and parts list", "Wind + vibration sensor for the frame", "Wi-Fi and LoRaWAN versions"] },
-    "next": { "el": ["Λογισμικό: ζωντανή εικόνα, ιστορικό, ειδοποιήσεις"], "en": ["Software: live view, history, alerts"] }
+    "today": {
+      "el": [
+        "Κύρια μονάδα: ESP32-S3 (DevKitC-1 N32R16V)",
+        "Ασύρματα κουτάκια υγείας βάσης με ESP32-C3",
+        "Firmware σε ESP-IDF"
+      ],
+      "en": [
+        "Main unit: ESP32-S3 (DevKitC-1 N32R16V)",
+        "Wireless frame-health boxes with ESP32-C3",
+        "Firmware in ESP-IDF"
+      ]
+    },
+    "progress": {
+      "el": [
+        "Hardware και λίστα υλικών",
+        "Αισθητήρας ανέμου + δονήσεων για τη βάση",
+        "Εκδόσεις Wi-Fi και LoRaWAN"
+      ],
+      "en": [
+        "Hardware and parts list",
+        "Wind + vibration sensor for the frame",
+        "Wi-Fi and LoRaWAN versions"
+      ]
+    },
+    "next": {
+      "el": [
+        "Λογισμικό: ζωντανή εικόνα, ιστορικό, ειδοποιήσεις"
+      ],
+      "en": [
+        "Software: live view, history, alerts"
+      ]
+    }
   },
   "changelog": [
-    { "date": "2026-12-13", "el": "Πρώτη παρουσίαση του έργου στο site. Ο ελεγκτής (παλιό Arduino Mega 2560) αλλάζει· ο νέος σχεδιασμός θα προστεθεί.", "en": "First presentation of the project on the site. The controller (formerly an Arduino Mega 2560) is changing; the new design will be added." }
+    {
+      "date": "2026-12-13",
+      "el": "Νέος σχεδιασμός: κύρια μονάδα ESP32-S3 (DevKitC-1 N32R16V), ασύρματα κουτάκια υγείας βάσης με ESP32-C3, firmware σε ESP-IDF.",
+      "en": "New design: ESP32-S3 main unit (DevKitC-1 N32R16V), wireless frame-health boxes with ESP32-C3, firmware in ESP-IDF."
+    },
+    {
+      "date": "2026-12-09",
+      "el": "Το Arduino Mega 2560 αποσύρεται από τον σχεδιασμό.",
+      "en": "The Arduino Mega 2560 is dropped from the design."
+    }
   ]
 }
