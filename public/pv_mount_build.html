@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Κατασκευή βάσης PV – έκδοση 4 · apolloproject.tech</title>
+<link rel="stylesheet" href="/fonts/commissioner.css">
+<link rel="stylesheet" href="/css/apollo-deck.css">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+.draw{stroke-dasharray:var(--len,3000);stroke-dashoffset:var(--len,3000)}
+.sl.on .draw{animation:drw 1.4s cubic-bezier(.4,.1,.2,1) forwards;animation-delay:calc(var(--d,0) * 1ms)}
+@keyframes drw{to{stroke-dashoffset:0}}
+.pop{opacity:0;transform-box:fill-box;transform-origin:center}
+.sl.on .pop{animation:pop .6s cubic-bezier(.2,.9,.3,1.3) forwards;animation-delay:calc(var(--d,0) * 1ms)}
+@keyframes pop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+.slide-in{opacity:0}
+.sl.on .slide-in{animation:sin .8s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--d,0) * 1ms)}
+@keyframes sin{from{opacity:0;transform:translate(var(--dx,0),var(--dy,-60px))}to{opacity:1;transform:none}}
+.flash{opacity:0}.sl.on .flash{animation:fsh 1.2s ease-out 1 both;animation-delay:calc(var(--d,0) * 1ms)}
+@keyframes fsh{0%{opacity:0}20%{opacity:1}100%{opacity:0}}
+.mem{fill:none;stroke-linecap:round;stroke-width:12}
+.dim{font-size:20px;fill:#9fb6cc}.lbl{font-size:22px;font-weight:700;fill:#f1f5f9}
+.bar{display:flex;height:26px;border-radius:5px;overflow:hidden;background:#1e3a5f;margin:4px 0}
+.bar b{display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#0a1729;border-right:2px solid #0a1729;transform-origin:left;transform:scaleX(0)}
+.sl.on .bar b{animation:grow .5s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--d,0) * 1ms)}
+@keyframes grow{to{transform:none}}
+.rodn{font-size:14px;color:#9fb6cc;width:64px;flex:none}
+.keys span{display:inline-flex;align-items:center;gap:6px;margin-right:16px;font-size:18px;color:#cfdceb}.keys i{width:16px;height:16px;border-radius:3px;display:inline-block}
+.num{font-size:58px;font-weight:800;color:var(--solar)}
+.spec{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;font-size:23px}.spec b{color:var(--solar)}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+<header>
+  <a href="/" target="_top" rel="noopener"><img src="/logo-dark.svg" alt="apolloproject.tech" width="1135" height="301"></a>
+  <span class="tag">Βάση PV · έκδοση 4</span>
+  <h1 id="ttl">&nbsp;</h1><span id="cnt"></span>
+</header>
+<main id="deck">
+<button class="nav" id="prev" aria-label="Προηγούμενη">‹</button>
+<button class="nav" id="next" aria-label="Επόμενη">›</button>
+
+<!-- 1 -->
+<section class="sl" data-t="Τριγωνική βάση ταράτσας">
+  <div style="display:grid;grid-template-columns:1fr 820px;gap:40px;height:100%;align-items:center">
+    <div>
+      <div class="a l" style="font-size:84px;font-weight:800;line-height:1.05;letter-spacing:-2px">Βάση πάνελ<br><span style="color:var(--solar)">έκδοση 4 «λιτή»</span></div>
+      <div class="spec a l" style="margin-top:30px">
+        <span class="mute">Προφίλ</span><span><b>Elval C 40×40×2</b> διάτρητο, βέργες 3 m</span>
+        <span class="mute">Πάνελ</span><span><b>Suntech STP245-20/Wd</b></span>
+        <span class="mute">Βέργες</span><span><b>30</b> (αντί για 44 στην έκδοση 2)</span>
+        <span class="mute">Αγκύρωση</span><span><b>3 ντίζες M10</b> ανά βάση, χωρίς τραβέρσες</span>
+      </div>
+    </div>
+    <svg viewBox="0 0 820 700" class="a z">
+      <line class="draw" style="--len:620;--d:200" x1="100" y1="600" x2="720" y2="600" stroke="#1e3a5f" stroke-width="6"/>
+      <line class="mem draw" style="--len:560;--d:500" x1="120" y1="590" x2="520" y2="590" stroke="#38bdf8"/>
+      <line class="mem draw" style="--len:400;--d:900" x1="520" y1="590" x2="520" y2="210" stroke="#a78bfa"/>
+      <line class="mem draw" style="--len:620;--d:1300" x1="120" y1="590" x2="620" y2="100" stroke="#fbbf24"/>
+      <line class="mem draw" style="--len:200;--d:1700" x1="320" y1="590" x2="320" y2="395" stroke="#10b981"/>
+      <g class="pop" style="--d:2200"><polygon points="140,560 300,404 340,445 180,600" fill="#1e3a8a" stroke="#fbbf24" stroke-width="3"/></g>
+      <g class="pop" style="--d:2450"><polygon points="300,404 460,248 500,289 340,445" fill="#1e3a8a" stroke="#fbbf24" stroke-width="3"/></g>
+      <g class="pop" style="--d:2700"><polygon points="460,248 620,92 660,133 500,289" fill="#1e3a8a" stroke="#fbbf24" stroke-width="3"/></g>
+      <text class="lbl pop" style="--d:3000" x="590" y="430">45°</text>
+      <circle class="halo" cx="720" cy="80" r="40" fill="none" stroke="#fbbf24" stroke-width="3"/><circle cx="720" cy="80" r="30" fill="#fbbf24"/>
+    </svg>
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="sl" data-t="Δύο σχέδια, ένα σύστημα">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:40px;height:100%;align-items:center">
+    <div class="card a l" style="--c:var(--solar)"><h3>Σχέδιο Α · 45° · 3×3 = 9 πάνελ</h3>
+      <svg viewBox="0 0 700 520" style="width:100%;height:auto">
+        <line class="mem draw" style="--len:460;--d:300" x1="60" y1="470" x2="440" y2="470" stroke="#38bdf8"/>
+        <line class="mem draw" style="--len:400;--d:700" x1="440" y1="470" x2="440" y2="95" stroke="#a78bfa"/>
+        <line class="mem draw" style="--len:640;--d:1100" x1="60" y1="470" x2="530" y2="5" stroke="#fbbf24"/>
+        <line class="mem draw" style="--len:200;--d:1500" x1="250" y1="470" x2="250" y2="282" stroke="#10b981"/>
+        <line class="mem draw" style="--len:540;--d:1800;stroke-width:6;stroke-dasharray:12 8" x1="250" y1="282" x2="440" y2="470" stroke="#f472b6"/>
+        <text class="dim pop" style="--d:2000" x="200" y="505">βάση 1722</text><text class="dim pop" style="--d:2100" x="455" y="300">ορθοστάτης 1681</text>
+        <text class="dim pop" style="--d:2200" x="150" y="200" transform="rotate(-45 150 200)">ράγα 3000</text><text class="dim pop" style="--d:2300" x="140" y="380">ενδιάμεσος 855</text>
+      </svg></div>
+    <div class="card a r" style="--c:var(--sky)"><h3>Σχέδιο Β · 20° · 2×3 = 6 πάνελ</h3>
+      <svg viewBox="0 0 700 520" style="width:100%;height:auto">
+        <line class="mem draw" style="--len:500;--d:300" x1="60" y1="470" x2="520" y2="470" stroke="#38bdf8"/>
+        <line class="mem draw" style="--len:200;--d:700" x1="520" y1="470" x2="520" y2="300" stroke="#a78bfa"/>
+        <line class="mem draw" style="--len:700;--d:1100" x1="60" y1="470" x2="680" y2="245" stroke="#fbbf24"/>
+        <text class="dim pop" style="--d:2000" x="230" y="505">βάση 1301</text><text class="dim pop" style="--d:2100" x="535" y="400">ορθοστάτης 481</text>
+        <text class="dim pop" style="--d:2200" x="210" y="370" transform="rotate(-20 210 370)">ράγα 1982</text>
+      </svg></div>
+  </div>
+  <div class="a mute" style="position:absolute;left:120px;right:120px;bottom:30px;text-align:center">Το τρίγωνο ράγα–ορθοστάτης–βάση είναι ήδη άκαμπτο: χωρίς λοξές αντηρίδες. Η 45° δίνει περισσότερο χειμώνα, η 20° πιάνει λιγότερο αέρα.</div>
+</section>
+
+<!-- 3 -->
+<section class="sl" data-t="Υλικά και εργαλεία">
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:26px;height:100%;align-content:center">
+    <div class="card a z" style="--c:var(--solar)"><h3>Προφίλ</h3><ul class="li" style="--c:var(--solar)"><li>C 40×40×2 διάτρητο</li><li>30 βέργες των 3 m (Α + Β)</li><li>Κοπές όλες 90°</li></ul></div>
+    <div class="card a z" style="--c:var(--sky)"><h3>Κόμβοι</h3><ul class="li" style="--c:var(--sky)"><li>Κοχλίες M8 με σωληνάκι-αποστάτη</li><li>Ροδέλες, παξιμάδια ασφαλείας</li><li>Πίσω διαγώνιοι M8×25</li></ul></div>
+    <div class="card a z" style="--c:var(--batt)"><h3>Πάνελ</h3><ul class="li" style="--c:var(--batt)"><li>Καροτσόβιδες M8×25 (4 ανά πάνελ)</li><li>Ροδέλες Ø24</li><li>Τάκος 12 mm για το κενό</li></ul></div>
+    <div class="card a z" style="--c:var(--orange)"><h3>Αγκύρωση</h3><ul class="li"><li>Ντίζες M10 + χημικό</li><li>Ροδέλες Ø30</li><li>EPDM 3–5 mm, μαστίχη πολυουρεθάνης</li></ul></div>
+    <div class="card a z" style="--c:var(--grid)"><h3>Τρύπημα</h3><ul class="li" style="--c:var(--grid)"><li>Ø9 κόμβοι</li><li>Ø12 πάνελ / πλάκα</li><li>Ø13 ντίζες στις βάσεις</li></ul></div>
+    <div class="card a z" style="--c:var(--ac)"><h3>Εργαλεία</h3><ul class="li" style="--c:var(--ac)"><li>Πριόνι αλουμινίου, σφιγκτήρες</li><li>Ροπόκλειδο</li><li>Καρυδάκι 13 λεπτού τοιχώματος, γερμανοπολύγωνο 13</li></ul></div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="sl" data-t="Πλάνο κοπής: 30 βέργες των 3 m">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 50px" id="cut"></div>
+  <div class="keys a" id="cutk" style="margin-top:14px"></div>
+</section>
+
+<!-- 5 -->
+<section class="sl" data-t="Τρύπημα με πρότυπο">
+  <div style="display:grid;grid-template-columns:760px 1fr;gap:50px;height:100%;align-items:center">
+    <svg viewBox="0 0 760 600" class="a z">
+      <g transform="translate(60,80)">
+        <path class="draw" style="--len:900;--d:200" d="M0 0 H600 V40 H0 Z" fill="#1e3a5f" stroke="#38bdf8" stroke-width="3"/>
+        <text class="lbl" x="0" y="-16">Ράγα (ράχη πάνω)</text>
+        <g class="pop" style="--d:900"><circle cx="70" cy="20" r="9" fill="#0a1729" stroke="#fbbf24" stroke-width="3"/></g>
+        <g class="pop" style="--d:1100"><circle cx="300" cy="20" r="9" fill="#0a1729" stroke="#fbbf24" stroke-width="3"/></g>
+        <g class="pop" style="--d:1300"><circle cx="530" cy="20" r="9" fill="#0a1729" stroke="#fbbf24" stroke-width="3"/></g>
+        <text class="dim pop" style="--d:1500" x="0" y="80">οπές πάνελ Ø12</text>
+        <path class="draw" style="--len:900;--d:1700" d="M0 180 H600 V220 H0 Z" fill="#1e3a5f" stroke="#a78bfa" stroke-width="3"/>
+        <text class="lbl" x="0" y="164">Βάση / πατούρα (ράχη πάνω)</text>
+        <g class="pop" style="--d:2300"><circle cx="120" cy="200" r="10" fill="#0a1729" stroke="#ff7420" stroke-width="3"/></g>
+        <g class="pop" style="--d:2450"><circle cx="300" cy="200" r="10" fill="#0a1729" stroke="#ff7420" stroke-width="3"/></g>
+        <g class="pop" style="--d:2600"><circle cx="480" cy="200" r="10" fill="#0a1729" stroke="#ff7420" stroke-width="3"/></g>
+        <text class="dim pop" style="--d:2800" x="0" y="260">οπές ντιζών Ø13</text>
+        <g class="slide-in" style="--d:3100;--dy:-40px"><rect x="250" y="320" width="100" height="160" rx="10" fill="#334155"/><rect x="290" y="480" width="20" height="60" fill="#94a3b8"/><text class="dim" x="370" y="420">ένα τρυπημένο κομμάτι</text><text class="dim" x="370" y="448">= οδηγός για τα υπόλοιπα</text></g>
+      </g>
+    </svg>
+    <div class="grid">
+      <div class="card a r" style="--c:var(--solar)"><h3>Προσανατολισμός του C</h3><ul class="li" style="--c:var(--solar)"><li>Ράγα: ράχη πάνω</li><li>Βάση: ράχη πάνω</li><li>Ορθοστάτης: ράχη πίσω</li><li>Πατούρα: ράχη πάνω</li></ul></div>
+      <div class="card a r" style="--c:var(--orange)"><h3>Πρώτα ένα από κάθε είδος</h3><p style="margin:0">Τρυπήστε ένα κομμάτι και χρησιμοποιήστε το ως πρότυπο. Όλα βγαίνουν ίδια, χωρίς μέτρημα κάθε φορά.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 -->
+<section class="sl" data-t="Το πρώτο τρίγωνο ως πρότυπο">
+  <div style="display:grid;grid-template-columns:900px 1fr;gap:40px;height:100%;align-items:center">
+    <svg viewBox="0 0 900 640" class="a z">
+      <rect x="20" y="20" width="860" height="600" rx="16" fill="#132a46" stroke="#1e3a5f"/>
+      <path class="draw" style="--len:2000;--d:200;stroke-dasharray:14 10" d="M120 560 L620 560 L620 160 Z" fill="none" stroke="#cbd5e1" stroke-width="3"/>
+      <text class="dim pop" style="--d:900" x="130" y="600">1. σχέδιο 1:1 στο δάπεδο (κιμωλία / κόντρα πλακέ)</text>
+      <line class="mem slide-in" style="--d:1400;--dx:80px;--dy:0" x1="620" y1="560" x2="620" y2="160" stroke="#a78bfa"/>
+      <text class="dim pop" style="--d:1700" x="640" y="350">2. ορθοστάτες (εξωτ.)</text>
+      <line class="mem slide-in" style="--d:2200;--dx:-60px;--dy:-60px" x1="120" y1="560" x2="700" y2="100" stroke="#fbbf24"/>
+      <text class="dim pop" style="--d:2500" x="300" y="300">3. ράγα + αποστάτες (μέση)</text>
+      <line class="mem slide-in" style="--d:3000;--dx:0;--dy:60px" x1="120" y1="560" x2="620" y2="560" stroke="#38bdf8"/>
+      <text class="dim pop" style="--d:3300" x="300" y="545">4. βάση (εσωτ.)</text>
+      <g class="pop" style="--d:3900"><circle cx="135" cy="555" r="16" fill="none" stroke="#ff7420" stroke-width="4"/><circle cx="615" cy="555" r="16" fill="none" stroke="#ff7420" stroke-width="4"/><circle cx="615" cy="175" r="16" fill="none" stroke="#ff7420" stroke-width="4"/></g>
+      <g class="flash" style="--d:4300"><circle cx="135" cy="555" r="34" fill="#fbbf24" opacity=".5"/><circle cx="615" cy="555" r="34" fill="#fbbf24" opacity=".5"/><circle cx="615" cy="175" r="34" fill="#fbbf24" opacity=".5"/></g>
+      <text class="dim pop" style="--d:4400" x="660" y="200">5. σφιγκτήρες, Ø9</text>
+    </svg>
+    <div class="card a r" style="--c:var(--orange)"><h3>Τρύπημα όλων των στρώσεων μαζί</h3>
+      <p>Με τα μέλη στρωμένα και σφιγμένα, ανοίγετε <b>Ø9</b> περνώντας όλες τις στρώσεις μαζί. Οι τρύπες πέφτουν τέλεια η μία πάνω στην άλλη.</p>
+      <p style="margin:0">Τα κομμάτια του πρώτου τριγώνου γίνονται <b>οδηγός για τα άλλα 11</b>.</p></div>
+  </div>
+</section>
+
+<!-- 7 -->
+<section class="sl" data-t="Βίδωμα των κόμβων">
+  <div style="display:grid;grid-template-columns:900px 1fr;gap:40px;height:100%;align-items:center">
+    <svg viewBox="0 0 900 560" class="a z">
+      <g transform="translate(450,280)">
+        <rect x="-60" y="-200" width="120" height="400" fill="#1e3a5f" stroke="#a78bfa" stroke-width="3"/>
+        <rect x="-60" y="-40" width="120" height="80" fill="#334155" stroke="#38bdf8" stroke-width="3"/>
+        <g class="slide-in" style="--d:500;--dx:-260px;--dy:0"><rect x="-330" y="-12" width="300" height="24" rx="4" fill="#cbd5e1"/><rect x="-350" y="-30" width="26" height="60" rx="4" fill="#94a3b8"/><text class="dim" x="-350" y="-50">κοχλίας M8</text></g>
+        <g class="slide-in" style="--d:1100;--dx:0;--dy:-120px"><rect x="-55" y="-14" width="110" height="28" rx="6" fill="#fbbf24" opacity=".85"/><text class="dim" x="-80" y="-80">σωληνάκι-αποστάτης μέσα στο C</text></g>
+        <g class="slide-in" style="--d:1700;--dx:220px;--dy:0"><rect x="70" y="-34" width="12" height="68" fill="#94a3b8"/><rect x="88" y="-26" width="34" height="52" rx="4" fill="#64748b"/><text class="dim" x="130" y="-40">ροδέλα + παξιμάδι ασφαλείας</text></g>
+        <g class="pop" style="--d:2400"><path d="M150 60 a60 60 0 1 1 -6 -40" fill="none" stroke="#ff7420" stroke-width="6"/><polygon points="140,10 160,24 138,34" fill="#ff7420"/></g>
+        <text class="lbl pop" style="--d:2600" x="120" y="150" fill="#ff7420">12–15 Nm</text>
+      </g>
+    </svg>
+    <div class="card a r" style="--c:var(--sky)"><h3>Σε κάθε κόμβο</h3><ul class="li" style="--c:var(--sky)"><li>Σωληνάκι-αποστάτης μέσα στο C, για να μη «μαζευτεί» το προφίλ</li><li>Κοχλίας, ροδέλες, παξιμάδι ασφαλείας</li><li>Σφίξιμο 12–15 Nm</li><li>Τίποτα δεν εξέχει πάνω από τη ράχη της ράγας: εκεί κάθεται το πάνελ</li></ul></div>
+  </div>
+</section>
+
+<!-- 8 -->
+<section class="sl" data-t="Αγκύρωση στην πλάκα">
+  <div style="display:grid;grid-template-columns:860px 1fr;gap:40px;height:100%;align-items:center">
+    <svg viewBox="0 0 860 600" class="a z">
+      <rect x="40" y="380" width="780" height="180" fill="#334155"/><text class="dim" x="60" y="545">πλάκα + μόνωση</text>
+      <rect class="pop" style="--d:400" x="260" y="364" width="340" height="16" fill="#111827"/><text class="dim pop" style="--d:500" x="620" y="378">EPDM 3–5 mm</text>
+      <rect class="slide-in" style="--d:900" x="280" y="320" width="300" height="44" fill="#1e3a5f" stroke="#38bdf8" stroke-width="3"/><text class="dim pop" style="--d:1100" x="600" y="340">πατούρα 100 (ράχη πάνω)</text>
+      <rect class="slide-in" style="--d:1500" x="240" y="270" width="380" height="50" fill="#1e3a5f" stroke="#a78bfa" stroke-width="3"/><text class="dim pop" style="--d:1700" x="640" y="290">βάση (ράχη πάνω)</text>
+      <g class="pop" style="--d:2200"><rect x="420" y="380" width="24" height="120" fill="#fbbf24" opacity=".35"/><text class="dim" x="460" y="470">χημικό, βάθος 80–90</text></g>
+      <rect class="slide-in" style="--d:2700;--dy:-120px" x="424" y="200" width="16" height="300" fill="#cbd5e1"/><text class="dim pop" style="--d:2900" x="300" y="190">ντίζα M10</text>
+      <g class="slide-in" style="--d:3300;--dy:-60px"><rect x="400" y="256" width="64" height="12" fill="#94a3b8"/><rect x="414" y="236" width="36" height="22" rx="3" fill="#64748b"/></g>
+      <text class="lbl pop" style="--d:3600" x="480" y="250" fill="#ff7420">Ø30 + παξιμάδι · 10–15 Nm</text>
+    </svg>
+    <div class="grid">
+      <div class="card a r" style="--c:var(--orange)"><h3>Σειρά εργασιών</h3><ul class="li"><li>Χάραξη αξόνων ραγών (απόσταση 1385 mm)</li><li>3 πατούρες ανά βάση πάνω σε EPDM</li><li>Στήσιμο, έλεγχος ευθυγράμμισης και κλίσης</li><li>Τρύπημα πλάκας Ø12 μέσα από τις Ø13</li><li>Χημικό και ντίζα M10, προσωρινή πήχη</li><li>Σφράγιση κάθε τρύπας της μόνωσης</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 -->
+<section class="sl" data-t="Πίσω διαγώνιοι: πριν από τα πάνελ">
+  <div style="display:grid;grid-template-columns:900px 1fr;gap:40px;height:100%;align-items:center">
+    <svg viewBox="0 0 900 560" class="a z">
+      <rect x="40" y="480" width="820" height="20" fill="#334155"/>
+      <line class="mem draw" style="--len:400;--d:300" x1="200" y1="480" x2="200" y2="120" stroke="#a78bfa"/>
+      <line class="mem draw" style="--len:400;--d:500" x1="700" y1="480" x2="700" y2="120" stroke="#a78bfa"/>
+      <text class="dim pop" style="--d:900" x="150" y="100">ορθοστάτης</text><text class="dim pop" style="--d:1000" x="650" y="100">ορθοστάτης</text>
+      <line class="mem draw" style="--len:640;--d:1400;stroke-width:14" x1="210" y1="460" x2="690" y2="140" stroke="#f472b6"/>
+      <g class="pop" style="--d:2200"><circle cx="210" cy="460" r="14" fill="#ff7420"/><circle cx="690" cy="140" r="14" fill="#ff7420"/></g>
+      <text class="lbl pop" style="--d:2400" x="420" y="280" fill="#f472b6">M8×25, ράχη με ράχη</text>
+      <g class="pop" style="--d:3000"><path d="M450 520 l-60 0 m60 0 l60 0" stroke="#ef4444" stroke-width="6"/><polygon points="380,520 398,510 398,530" fill="#ef4444"/><polygon points="520,520 502,510 502,530" fill="#ef4444"/></g>
+    </svg>
+    <div class="card a r" style="--c:var(--ac)"><h3>Μία ανά ζεύγος τριγώνων</h3><p>Χωρίς τραβέρσες, η πίσω διαγώνιος μαζί με τα πάνελ (που λειτουργούν σαν διάφραγμα) κρατάει το ζεύγος να μη γείρει στο πλάι.</p><p style="margin:0"><b>Μπαίνει πριν από τα πάνελ</b>: μετά δεν υπάρχει πρόσβαση.</p></div>
+  </div>
+</section>
+
+<!-- 10 -->
+<section class="sl" data-t="Προετοιμασία των πάνελ">
+  <div style="display:grid;grid-template-columns:900px 1fr;gap:40px;height:100%;align-items:center">
+    <svg viewBox="0 0 900 560" class="a z">
+      <rect x="80" y="160" width="740" height="260" rx="8" fill="#1e3a8a" stroke="#cbd5e1" stroke-width="6"/>
+      <text class="dim" x="320" y="300">πάνελ ανάποδα σε μαλακή επιφάνεια</text>
+      <g class="pop" style="--d:600"><rect x="200" y="152" width="40" height="18" rx="3" fill="#0a1729" stroke="#fbbf24" stroke-width="3"/></g>
+      <g class="pop" style="--d:800"><rect x="660" y="152" width="40" height="18" rx="3" fill="#0a1729" stroke="#fbbf24" stroke-width="3"/></g>
+      <g class="pop" style="--d:1000"><rect x="200" y="410" width="40" height="18" rx="3" fill="#0a1729" stroke="#fbbf24" stroke-width="3"/></g>
+      <g class="pop" style="--d:1200"><rect x="660" y="410" width="40" height="18" rx="3" fill="#0a1729" stroke="#fbbf24" stroke-width="3"/></g>
+      <text class="dim pop" style="--d:1400" x="190" y="135">οπές 14×9 πάνω στις ράγες (1385)</text>
+      <g class="slide-in" style="--d:1900;--dy:-80px"><rect x="212" y="100" width="16" height="70" fill="#cbd5e1"/><rect x="200" y="90" width="40" height="14" rx="6" fill="#94a3b8"/></g>
+      <g class="slide-in" style="--d:2200;--dy:-80px"><rect x="672" y="100" width="16" height="70" fill="#cbd5e1"/><rect x="660" y="90" width="40" height="14" rx="6" fill="#94a3b8"/></g>
+      <g class="pop" style="--d:2700"><rect x="180" y="80" width="540" height="14" rx="4" fill="#fbbf24" opacity=".6"/><text class="dim" x="320" y="70">ταινία στα κεφάλια</text></g>
+    </svg>
+    <div class="card a r" style="--c:var(--batt)"><h3>4 καροτσόβιδες M8×25</h3><p>Από μέσα από το πλαίσιο. Ο τετράγωνος λαιμός κλειδώνει στην οπή και <b>δεν γυρίζει</b>, άρα σφίγγετε μόνο από κάτω.</p><p style="margin:0">Λύνει το δυσκολότερο σημείο: η κάτω οπή είναι μόλις 40–60 mm πάνω από την πλάκα.</p></div>
+  </div>
+</section>
+
+<!-- 11 -->
+<section class="sl" data-t="Τοποθέτηση των πάνελ">
+  <div style="display:grid;grid-template-columns:900px 1fr;gap:40px;height:100%;align-items:center">
+    <svg viewBox="0 0 900 600" class="a z" id="panels"></svg>
+    <div class="grid">
+      <div class="card a r" style="--c:var(--solar)"><h3>Στήλη-στήλη, από κάτω προς τα πάνω</h3><ul class="li" style="--c:var(--solar)"><li>Πρώτα οι κάτω οπές, μετά οι πάνω · 10 Nm</li><li>Κενό 12 mm με τάκο-οδηγό</li><li>Ροδέλες Ø24 πλάγια μέσα στο C</li><li>Ξεκινήστε από τη στήλη με τη δυσκολότερη πρόσβαση</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- 12 -->
+<section class="sl" data-t="Τελικός έλεγχος">
+  <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:30px;text-align:center">
+    <div class="a z num" style="font-size:110px">2–4 εβδομάδες</div>
+    <div class="a" style="font-size:40px;font-weight:700">Ξανασφίξτε όλα τα παξιμάδια, και ξανά μετά τον πρώτο δυνατό αέρα</div>
+    <div class="a mute" style="max-width:1200px">Τα σχέδια είναι για τα δικά μου πάνελ και την ταράτσα μου. Για άλλο πάνελ, κλίση ή κτίριο ξαναϋπολογίστε αποστάσεις, άνεμο και αγκύρωση, με τη γνώμη μηχανικού.</div>
+    <a class="a fb" href="/files/pv-vaseis-v4.pdf" target="_blank" rel="noopener" style="font-size:26px;padding:12px 28px;text-decoration:none;color:#fff;background:#ff7420">Όλα τα σχέδια (PDF, 11 σελίδες) ↗</a>
+  </div>
+</section>
+</main>
+<footer>
+  <button class="fb" id="play">▶ Αυτόματα</button>
+  <div class="dots" id="dots"></div>
+  <button class="fb" id="fs">⛶ Πλήρης οθόνη</button>
+  <a href="https://apolloproject.tech/" target="_top">apolloproject.tech · @ApolloProject_tech</a>
+</footer>
+</div></div>
+<script src="/js/apollo-deck.js"></script>
+<script>
+(function () {
+'use strict';
+/* πλάνο κοπής (mm), όπως στη σελίδα 2 του PDF */
+var COL = { A1: '#fbbf24', A2: '#38bdf8', A3: '#a78bfa', A6: '#f472b6', A8: '#10b981', A11: '#94a3b8', B1: '#fde68a', B2: '#7dd3fc', B3: '#c4b5fd', B6: '#f9a8d4', B11: '#cbd5e1' };
+var NAME = { A1: 'Ράγα Α', A2: 'Βάση Α', A3: 'Ορθοστάτης Α', A6: 'Διαγώνιος Α', A8: 'Ενδιάμεσος Α', A11: 'Πατούρα', B1: 'Ράγα Β', B2: 'Βάση Β', B3: 'Ορθοστάτης Β', B6: 'Διαγώνιος Β' };
+var L = { A1: 3000, A2: 1722, A3: 1681, A6: 2091, A8: 855, A11: 100, B1: 1982, B2: 1301, B3: 481, B6: 1548, B11: 100 };
+var R = [];
+for (var i = 0; i < 6; i++) R.push(['A1']);
+for (i = 0; i < 3; i++) R.push(['A6', 'A8']);
+for (i = 0; i < 3; i++) R.push(['B1', 'A8', 'A11']);
+for (i = 0; i < 3; i++) R.push(['B1', 'B3', 'B3']);
+R.push(['A2'].concat(Array(12).fill('A11'))); R.push(['A2', 'A11', 'A11', 'A11'].concat(Array(9).fill('B11'))); R.push(['A2'].concat(Array(9).fill('B11')));
+R.push(['A2'], ['A2'], ['A2']);
+for (i = 0; i < 6; i++) R.push(['A3', 'B2']);
+for (i = 0; i < 3; i++) R.push(['B6']);
+var h = '', d = 300;
+R.forEach(function (r, k) {
+  h += '<div style="display:flex;align-items:center;gap:10px" class="a"><span class="rodn">Βέργα ' + (k + 1) + '</span><div class="bar" style="flex:1">';
+  r.forEach(function (c) { var w = L[c] / 3000 * 100; h += '<b style="width:' + w + '%;background:' + COL[c] + ';--d:' + d + '" title="' + c + ' ' + L[c] + '">' + (w > 9 ? c : '') + '</b>'; d += 25; });
+  h += '</div></div>';
+});
+document.getElementById('cut').innerHTML = h;
+document.getElementById('cutk').innerHTML = Object.keys(NAME).map(function (c) { return '<span><i style="background:' + COL[c] + '"></i>' + c + ' ' + NAME[c] + ' ' + L[c] + '</span>'; }).join('') + '<span class="mute">· γκρι κομμάτια: από ρετάλια · πριόνισμα 3 mm · σκούρο = υπόλοιπο</span>';
+
+/* τοποθέτηση πάνελ 1→9 (σχέδιο Α, πρόσοψη) */
+var p = '<rect x="40" y="560" width="820" height="16" fill="#334155"/>';
+[160, 440, 720].forEach(function (x) { p += '<line x1="' + x + '" y1="560" x2="' + x + '" y2="40" stroke="#a78bfa" stroke-width="10" opacity=".55"/>'; });
+var n = 0;
+for (var col = 0; col < 3; col++) for (var row = 0; row < 3; row++) {
+  n++; var x = 60 + col * 280, y = 400 - row * 170;
+  p += '<g class="slide-in" style="--d:' + (300 + n * 450) + ';--dy:-80px"><rect x="' + x + '" y="' + y + '" width="250" height="160" rx="6" fill="#1e3a8a" stroke="#fbbf24" stroke-width="3"/>' +
+    '<path d="M' + (x + 83) + ' ' + y + 'v160M' + (x + 166) + ' ' + y + 'v160M' + x + ' ' + (y + 80) + 'h250" stroke="#fbbf24" stroke-opacity=".35"/>' +
+    '<text x="' + (x + 125) + '" y="' + (y + 96) + '" text-anchor="middle" style="font-size:44px;font-weight:800;fill:#fff">' + n + '</text></g>';
+}
+p += '<text class="dim" x="60" y="30">κενό 12 mm ανάμεσα στα πάνελ · σφίξιμο 10 Nm</text>';
+document.getElementById('panels').innerHTML = p;
+APD.init({ ms: 10000 });
+})();
+</script>
+</body>
+</html>

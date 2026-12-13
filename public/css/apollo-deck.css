@@ -1,0 +1,56 @@
+/* Κοινό στυλ για τις κινούμενες παρουσιάσεις/γραφικά των οδηγών (ίδιο με τις live οθόνες: σκούρο μπλε Victron, πορτοκαλί, 1920×1080) */
+:root{color-scheme:dark;--bg:#0a1729;--bg2:#0f223b;--line:#1e3a5f;--ink:#f1f5f9;--mute:#9fb6cc;--blue:#235a99;--sky:#38bdf8;--orange:#ff7420;
+--solar:#fbbf24;--batt:#10b981;--load:#ff7420;--grid:#a78bfa;--bad:#ef4444;--prot:#34d399;--ac:#f472b6}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#07121f;overflow:hidden}
+body{color:var(--ink);font:24px/1.35 "Commissioner Variable",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#wrap{position:fixed;inset:0;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;background:radial-gradient(1200px 900px at 20% 40%,#16375e,var(--bg));overflow:hidden;display:grid;grid-template-rows:96px minmax(0,1fr) 72px}
+header{display:flex;align-items:center;gap:22px;padding:0 44px;border-bottom:1px solid var(--line)}
+header img{height:58px;width:auto;display:block}
+.tag{font-weight:700;font-size:20px;background:var(--orange);padding:5px 14px;border-radius:6px;white-space:nowrap}
+#ttl{font-size:42px;font-weight:700;flex:1;line-height:1;margin:0;transition:opacity .35s,transform .35s}#ttl.out{opacity:0;transform:translateY(-10px)}
+#cnt{font-size:24px;color:var(--mute);font-weight:600}#cnt b{color:var(--ink);font-size:34px}
+main{position:relative;overflow:hidden}
+.sl{position:absolute;inset:0;padding:40px 120px 30px;opacity:0;transform:translateX(70px);transition:opacity .6s ease,transform .7s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.sl.left{transform:translateX(-70px)}
+.sl.on{opacity:1;transform:none;pointer-events:auto}
+.sl.on .a{animation:up .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 110ms + 150ms)}
+.sl.on .a.l{animation-name:fl}.sl.on .a.r{animation-name:fr}.sl.on .a.z{animation-name:zm}
+@keyframes up{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+@keyframes fl{from{opacity:0;transform:translateX(-50px)}to{opacity:1;transform:none}}
+@keyframes fr{from{opacity:0;transform:translateX(50px)}to{opacity:1;transform:none}}
+@keyframes zm{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+.sl:not(.on) .a{opacity:0}
+/* σκηνή (μόνιμο γραφικό) + λεζάντα ανά βήμα */
+.scene{position:absolute;inset:0}
+.sl.cap{left:auto;right:40px;top:26px;bottom:auto;width:560px;padding:0}
+.capbox{background:#07121fe8;border:1px solid var(--line);border-left:5px solid var(--c,var(--orange));border-radius:10px;padding:22px 26px}
+.capbox h2{margin:0 0 10px;font-size:32px;line-height:1.15;color:var(--c,var(--ink))}
+.capbox p{margin:0 0 10px;color:#cfdceb;font-size:23px}
+.capbox .step{font-size:17px;color:var(--mute);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}
+/* κοινά */
+.card{background:#0f223bcc;border:1px solid var(--line);border-top:4px solid var(--c,var(--blue));border-radius:10px;padding:22px 26px}
+h2{margin:0 0 14px;font-size:34px;line-height:1.15}
+h3{margin:0 0 8px;font-size:27px;color:var(--c,var(--ink))}
+.mute{color:var(--mute)}
+ul.li{margin:0;padding:0;list-style:none}ul.li li{position:relative;padding:5px 0 5px 30px}ul.li li:before{content:"";position:absolute;left:4px;top:17px;width:10px;height:10px;border-radius:50%;background:var(--c,var(--orange))}
+.grid{display:grid;gap:22px}
+.big{font-size:90px;font-weight:700;line-height:1;letter-spacing:-2px}
+.flw{fill:none;stroke-width:5;stroke-linecap:round;stroke-dasharray:4 14;animation:dash 1s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-36}}
+.halo{transform-box:fill-box;transform-origin:center;animation:halo 2.4s ease-out infinite}
+@keyframes halo{from{transform:scale(1);opacity:.7}to{transform:scale(1.8);opacity:0}}
+svg text{font-family:"Commissioner Variable",sans-serif}
+/* χειριστήρια */
+.nav{position:absolute;top:50%;margin-top:-40px;width:80px;height:80px;border-radius:50%;border:2px solid #3b8ebb;background:#07121fcc;color:var(--ink);font-size:40px;line-height:1;display:grid;place-items:center;cursor:pointer;z-index:5;transition:background .2s,transform .2s,opacity .3s}
+.nav:hover{background:var(--blue);transform:scale(1.08)}.nav:disabled{opacity:.25;cursor:default;transform:none}
+#prev{left:22px}#next{right:22px}
+footer{background:linear-gradient(90deg,#16375e,#235a99);border-top:4px solid var(--orange);display:flex;align-items:center;gap:22px;padding:0 44px;font-size:20px}
+.dots{display:flex;gap:9px;flex:1;justify-content:center}
+.dots button{width:14px;height:14px;border-radius:50%;border:0;background:#0a1729aa;cursor:pointer;padding:0;transition:transform .2s,background .2s}
+.dots button.on{background:var(--orange);transform:scale(1.35)}
+.fb{background:#07121f66;border:1px solid #ffffff44;color:var(--ink);font:inherit;font-size:19px;border-radius:8px;padding:6px 14px;cursor:pointer}
+.fb:hover{background:#07121faa}
+footer a{color:var(--ink);opacity:.85;text-decoration:none}
+@media (prefers-reduced-motion:reduce){.sl.on .a,.flw,.halo{animation:none}.sl{transition:none}}

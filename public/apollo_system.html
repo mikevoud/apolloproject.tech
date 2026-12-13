@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Το σύστημα Apollo: πολυγραμμικό σε κίνηση · apolloproject.tech</title>
+<link rel="stylesheet" href="/fonts/commissioner.css">
+<link rel="stylesheet" href="/css/apollo-deck.css">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+#scene svg{position:absolute;left:24px;top:14px;width:1310px;height:880px;overflow:visible}
+.b{fill:#0f223b;stroke:#3b8ebb;stroke-width:2;rx:10}
+.b.p{stroke:#34d399;fill:#0d2f2b}.b.m{stroke:#38bdf8}.b.dc{stroke:#10b981}.b.pv{stroke:#fbbf24;fill:#2a2410}.b.g{stroke:#a78bfa}
+.t{font-size:18px;font-weight:700;fill:#f1f5f9}.s{font-size:14px;fill:#9fb6cc}.c{font-size:13px;fill:#ff7420;font-weight:700}
+.frame{fill:none;stroke:#3b8ebb;stroke-width:2;stroke-dasharray:8 6;opacity:.7}
+.fl{font-size:16px;fill:#9fb6cc;font-weight:600}
+.w{fill:none;stroke:#1e3a5f;stroke-width:8;stroke-linecap:round;stroke-linejoin:round}
+.f{fill:none;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:4 14;animation:dash 1s linear infinite}
+.grp{transition:opacity .7s}
+#scene.focus .grp{opacity:.18}#scene.focus .grp.hl{opacity:1}
+.sw{transition:transform .8s cubic-bezier(.4,1.6,.5,1);transform-box:fill-box;transform-origin:left center}
+.leg{font-size:15px;fill:#9fb6cc}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+<header>
+  <a href="/" target="_top" rel="noopener"><img src="/logo-dark.svg" alt="apolloproject.tech" width="1135" height="301"></a>
+  <span class="tag">Πολυγραμμικό</span>
+  <h1 id="ttl">&nbsp;</h1><span id="cnt"></span>
+</header>
+<main id="deck">
+  <div class="scene" id="scene"><svg viewBox="0 0 1310 880" id="sv"></svg></div>
+
+  <section class="sl cap" data-t="Το σύστημα με μια ματιά"><div class="capbox a r" style="--c:var(--sky)"><div class="step">Βήμα 1</div><h2>Από τον ήλιο και το δίκτυο στο σπίτι</h2>
+    <p>Δύο φωτοβολταϊκά πεδία φορτίζουν τη μπαταρία μέσω δύο MPPT. Το <b>MultiPlus-II 6k5</b> τροφοδοτεί το σπίτι.</p><p>Το δίκτυο ΔΕΔΔΗΕ μένει ως εφεδρεία, μέσα από μηχανικά μανδαλωμένους μεταγωγείς.</p></div></section>
+  <section class="sl cap" data-t="Παροχή ΔΕΔΔΗΕ και υποπίνακας" data-g="grid"><div class="capbox a r" style="--c:var(--grid)"><div class="step">Βήμα 2</div><h2>Τριφασική παροχή 3×40A</h2>
+    <p>Ρολόι → κουτί ΟΒΟ IP66 → υποπίνακας: γενικός 4P 63A, 3 × C40, απαγωγέας υπερτάσεων Τύπου 1+2, ενδεικτικά L1-L2-L3.</p>
+    <p>Ο <b>EM540</b> μετράει. Το ρελέ <b>KWS-306WF</b> κόβει σε υπέρταση 250V, υπόταση 190V, 40A, 8000W ή 60°C.</p></div></section>
+  <section class="sl cap" data-t="Μεταγωγή Δίκτυο / Victron" data-g="mts"><div class="capbox a r" style="--c:var(--orange)"><div class="step">Βήμα 3</div><h2>MTS1 και MTS2 με μανδάλωση</h2>
+    <p>Δύο χειροκίνητοι μεταγωγείς 4P 63A. Η <b>μηχανική μανδάλωση</b> αποκλείει την παράλληλη λειτουργία δικτύου και inverter.</p>
+    <p>Η κοινή έξοδος πηγαίνει στον κεντρικό πίνακα του σπιτιού (μονοφασικά φορτία).</p></div></section>
+  <section class="sl cap" data-t="MultiPlus-II: AC-IN και AC-OUT" data-g="mp"><div class="capbox a r" style="--c:var(--sky)"><div class="step">Βήμα 4</div><h2>Inverter 48/6k5/100-50</h2>
+    <p><b>AC-IN</b>: μετά το KWS, με C32 και RCCB 40A 30mA, όριο ≤ 30 A.</p>
+    <p><b>AC-OUT-1</b>: C32 + RCCB, γεφυρωμένο στις L1-L2-L3 του MTS2. <b>AC-OUT-2</b>: σε OFF, χωρίς έξοδο.</p></div></section>
+  <section class="sl cap" data-t="Πλευρά DC: μπαταρία και Lynx" data-g="dc"><div class="capbox a r" style="--c:var(--batt)"><div class="step">Βήμα 5</div><h2>16,08 kWh με προστασίες</h2>
+    <p><b>EEL V6-PRO</b>, 16 × EVE MB31 314Ah, BMS JK-PB2A16S20P στον αρνητικό.</p>
+    <p>Θετικός: ασφάλεια <b>T-Class 200A 100kA</b> → διακόπτης DC 200A → <b>Lynx</b> → MEGA 200A → MultiPlus. Καλώδια 2×50 mm².</p></div></section>
+  <section class="sl cap" data-t="Φωτοβολταϊκά πεδία" data-g="pv"><div class="capbox a r" style="--c:var(--solar)"><div class="step">Βήμα 6</div><h2>Ανατολή και Δύση</h2>
+    <p><b>Ανατολικό</b>: 9 × Suntech 245W, 3 σειρές × 3 = 2.205 W. <b>Δυτικό</b>: 12 πάνελ, 4 σειρές × 3 = 2.940 W.</p>
+    <p>Combiner boxes με ασφάλειες gPV 20A και διακόπτες DC, δύο <b>SmartSolar MPPT 150/45</b>, ασφάλειες 60A στο Lynx.</p></div></section>
+  <section class="sl cap" data-t="Παρακολούθηση" data-g="mon"><div class="capbox a r" style="--c:var(--sky)"><div class="step">Βήμα 7</div><h2>Cerbo GX στο κέντρο</h2>
+    <p>Τροφοδοσία από το Lynx (γυάλινη 3,15A). Επικοινωνεί με MultiPlus (VE.Bus), BMS (CAN), MPPT και EM540 (RS485).</p><p>Στέλνει τα δεδομένα στο <b>VRM</b> και τρέχει τον Load Manager για τα Shelly.</p></div></section>
+  <section class="sl cap" data-t="Γείωση και έλεγχος" data-g="pe"><div class="capbox a r" style="--c:var(--prot)"><div class="step">Βήμα 8</div><h2>Σύστημα TT</h2>
+    <p>Συνεχής αγωγός PE 10 mm²: MultiPlus, μπαταρία, κεντρική μπάρα, 2 ηλεκτρόδια (παροχή και κεντρικός πίνακας). RCD 30mA στον κεντρικό πίνακα.</p>
+    <p class="note" style="font-size:18px;color:#9fb6cc">Πρότυπο ΕΛΟΤ 60364. Το σχέδιο ελέγχεται και υπογράφεται από αδειούχο ηλεκτρολόγο.</p></div></section>
+</main>
+<footer>
+  <button class="fb" id="play">▶ Αυτόματα</button>
+  <div class="dots" id="dots"></div>
+  <button class="fb" id="fs">⛶ Πλήρης οθόνη</button>
+  <a href="/files/apollo-polygrammiko.pdf" target="_blank" rel="noopener">Πολυγραμμικό (PDF) ↗</a>
+</footer>
+</div></div>
+<script src="/js/apollo-deck.js"></script>
+<script>
+(function () {
+'use strict';
+var sv = document.getElementById('sv'), g = '';
+function B(x, y, w, h, t, s, cls, code) {
+  return '<rect class="b ' + (cls || '') + '" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="10"/>' +
+    '<text class="t" x="' + (x + 12) + '" y="' + (y + 26) + '">' + t + '</text>' + (s ? '<text class="s" x="' + (x + 12) + '" y="' + (y + 48) + '">' + s + '</text>' : '') +
+    (code ? '<text class="c" x="' + (x + w - 8) + '" y="' + (y + h - 8) + '" text-anchor="end">' + code + '</text>' : '');
+}
+function W(id, d, col) { return '<path class="w" d="' + d + '"/><path class="f" id="' + id + '" d="' + d + '" stroke="' + col + '"/>'; }
+function G(name, inner) { return '<g class="grp" data-g="' + name + '">' + inner + '</g>'; }
+
+/* ---- AC δικτύου ---- */
+var grid = '';
+grid += W('fGrid', 'M170 95 H200 M320 95 H370 M470 95 H500 M600 95 H630 M730 95 H760 M860 95 H890', '#a78bfa');
+grid += B(20, 60, 150, 70, 'Ρολόι ΔΕΔΔΗΕ', '3 × 40A', 'g', '[1]');
+grid += B(200, 60, 120, 70, 'Κουτί ΟΒΟ', 'IP66', 'g', '[2]');
+grid += '<rect class="frame" x="352" y="34" width="680" height="300" rx="14"/><text class="fl" x="364" y="26">Υποπίνακας Τεχνοπλάστ IP65 [3]</text>';
+grid += B(370, 60, 100, 70, 'Γενικός', '4P 63A', 'p', '[4]');
+grid += B(500, 60, 100, 70, '3 × C40', '6kA', 'p', '[6]');
+grid += B(630, 60, 100, 70, 'SPD', 'Τύπου 1+2', 'p', '[9]');
+grid += B(760, 60, 100, 70, 'EM540', '3Φ 65A', 'm', '[11]');
+grid += B(890, 60, 125, 70, 'KWS-306WF', 'υπέρ/υπό-τάση', 'p', '[12]');
+var mts = '';
+mts += W('fMts', 'M952 130 V190', '#a78bfa');
+mts += B(890, 190, 125, 64, 'MTS1', 'Δίκτυο 4P', 'g', '[28]');
+mts += B(890, 262, 125, 64, 'MTS2', 'Victron 4P', '', '[29]');
+mts += '<g class="sw" id="lever"><rect x="1018" y="196" width="10" height="56" rx="4" fill="#ff7420"/></g><text class="s" x="1034" y="268">μανδάλωση [30]</text>';
+mts += W('fOut', 'M1015 222 H1080 V110 H1110', '#ff7420');
+mts += B(1110, 60, 180, 90, 'Κεντρικός πίνακας', 'σπιτιού · RCD 30mA', '', '[32]');
+mts += '<text class="s" x="1110" y="172">κρίσιμα φορτία, μονοφασικά</text>';
+/* ---- MultiPlus ---- */
+var mp = '';
+mp += W('fAcin', 'M890 110 H875 V160 H560 V190', '#a78bfa');
+mp += B(500, 190, 130, 64, 'C32 + RCCB', 'AC-IN ≤ 30A', 'p', '[15][16]');
+mp += B(700, 190, 150, 64, 'C32 + RCCB', 'AC-OUT-1', 'p', '[19][20]');
+mp += W('fAcin2', 'M565 254 V380', '#a78bfa');
+mp += W('fAcout', 'M700 380 V300 H775 V254 M850 222 H870 V294 H890', '#ff7420');
+mp += B(480, 380, 340, 100, 'Victron MultiPlus-II', '48/6k5/100-50 · ESS EN 50549', 'm', '[34]');
+mp += '<text class="s" x="640" y="462">AC-OUT-2: OFF [23]</text>';
+/* ---- DC ---- */
+var dc = '';
+dc += W('fDc', 'M260 785 H290 M450 785 H480 M620 785 H650 M725 750 V660 M640 600 V480', '#10b981');
+dc += B(30, 740, 230, 100, 'Μπαταρία EEL V6-PRO', '16 × EVE MB31 · 16,08 kWh', 'dc', '[41]');
+dc += B(290, 750, 160, 70, 'BMS JK', 'PB2A16S20P (−)', 'dc', '[40]');
+dc += B(480, 750, 140, 70, 'T-Class', '200A 100kA', 'p', '[39]');
+dc += B(650, 750, 150, 70, 'Διακόπτης DC', '200A 250V', 'p', '[38]');
+dc += B(430, 600, 420, 60, 'Victron Lynx Distributor', 'MEGA 200A προς MultiPlus [35]', 'dc', '[36]');
+dc += '<text class="s" x="40" y="728">DC: NYAF 2 × 50 mm² ανά πόλο</text>';
+/* ---- PV ---- */
+var pv = '';
+pv += W('fPv1', 'M985 760 V700 M985 630 V630 H850', '#fbbf24');
+pv += W('fPv2', 'M1195 760 V700 M1195 630 V645 H850', '#fbbf24');
+pv += B(895, 760, 180, 90, 'Ανατολικό πεδίο', '9 × 245W · 3p3s · 2.205W', 'pv', '[48]');
+pv += B(1105, 760, 185, 90, 'Δυτικό πεδίο', '12 × 245W · 4p3s · 2.940W', 'pv', '[49]');
+pv += B(895, 630, 180, 70, 'MPPT 150/45', 'gPV 20A · ασφ. 60A', 'pv', '[44]');
+pv += B(1105, 630, 185, 70, 'MPPT 150/45', 'gPV 20A · ασφ. 60A', 'pv', '[45]');
+pv += '<g><circle class="halo" cx="1240" cy="545" r="26" fill="none" stroke="#fbbf24" stroke-width="3"/><circle cx="1240" cy="545" r="20" fill="#fbbf24"/></g>';
+/* ---- παρακολούθηση ---- */
+var mon = '';
+mon += '<path class="w" d="M905 420 H820 M980 470 V600 M960 470 V560 H1000 V630 M1040 470 V520 H1200 V630 M1100 420 H1130 V130 H860" style="stroke-dasharray:4 6;stroke:#38bdf866;stroke-width:3"/>';
+mon += B(905, 380, 200, 90, 'Cerbo GX', 'VE.Bus · CAN · RS485', 'm', '[42]');
+mon += '<text class="s" x="905" y="368">→ VRM · Node-RED</text>';
+/* ---- γείωση ---- */
+var pe = '';
+pe += '<path d="M60 860 H1290" stroke="#34d399" stroke-width="3" stroke-dasharray="10 6" fill="none"/><text class="leg" x="60" y="876" style="fill:#34d399">PE NYY 10 mm² · σύστημα TT · 2 ηλεκτρόδια</text>';
+pe += '<path d="M95 130 V860 M650 480 V500 H60 M1200 150 V860" stroke="#34d399" stroke-width="2" stroke-dasharray="6 6" fill="none" opacity=".7"/>';
+
+g += G('pe', pe) + G('grid', grid) + G('mts', mts) + G('mp', mp) + G('dc', dc) + G('pv', pv) + G('mon', mon);
+sv.innerHTML = g;
+
+var scene = document.getElementById('scene');
+APD.init({ ms: 10000, auto: true, onStep: function (i, el) {
+  var k = el.getAttribute('data-g');
+  scene.classList.toggle('focus', !!k);
+  Array.prototype.forEach.call(sv.querySelectorAll('.grp'), function (x) {
+    var gg = x.getAttribute('data-g');
+    x.classList.toggle('hl', gg === k || (k === 'mp' && gg === 'mts') || (k === 'dc' && gg === 'mp') || (k === 'pv' && gg === 'dc') || (k === 'mts' && gg === 'grid'));
+  });
+  var lv = document.getElementById('lever'); lv.style.transform = k === 'mts' ? 'translateY(72px)' : '';
+  if (k === 'mts') setTimeout(function () { lv.style.transform = ''; }, 2600);
+} });
+})();
+</script>
+</body>
+</html>

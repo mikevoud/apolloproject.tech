@@ -73,7 +73,7 @@ export const UI = {
   partners: { el: 'Συνεργάτες', en: 'Partners' },
   sponsored: { el: 'Χορηγούμενο', en: 'Sponsored' },
   open: { el: 'Άνοιγμα', en: 'Open' },
-  tools: { el: 'Εργαλεία', en: 'Tools' },
+  tools: { el: 'Εργαλεία για σχεδιασμό', en: 'Design tools' },
   readMore: { el: 'Διαβάστε', en: 'Read' },
   noGuidesYet: { el: 'Οι πρώτοι γραπτοί οδηγοί ετοιμάζονται. Μέχρι τότε, ξεκινήστε από τα εργαλεία και τα στάδια του έργου.', en: 'The first written guides are on the way. Meanwhile, start with the tools and the build stages.' },
   disclaimer: { el: 'Είμαι ερασιτέχνης τεχνικός και ό,τι κάνω γίνεται με δική μου ευθύνη. Μην το δοκιμάσετε στο σπίτι σας χωρίς αδειούχο ηλεκτρολόγο.', en: 'I am an amateur and everything here is done at my own risk. Do not try this at home without a licensed electrician.' },

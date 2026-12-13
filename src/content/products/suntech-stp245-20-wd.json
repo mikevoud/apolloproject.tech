@@ -1,8 +1,8 @@
 {
-  "order": 6,
+  "order": 1,
   "name": {
-    "el": "Suntech STP245-20/Wd",
-    "en": "Suntech STP245-20/Wd"
+    "el": "21 × Suntech STP245-20/Wd",
+    "en": "21 × Suntech STP245-20/Wd"
   },
   "category": "pv-panels",
   "status": "installed",
@@ -14,8 +14,8 @@
     "https://res.cloudinary.com/dt0szquq/image/upload/v1786273499/images_4.jpg"
   ],
   "description": {
-    "el": "Φωτοβολταϊκό πάνελ 245 W.",
-    "en": "245 W PV panel."
+    "el": "Τα φωτοβολταϊκά πάνελ του συστήματος: 21 πάνελ των 245 Wp, 9 στο ανατολικό πεδίο (2,2 kWp) και 12 στο δυτικό (2,9 kWp), σύνολο 5,1 kWp.",
+    "en": "The system’s PV panels: 21 × 245 Wp, 9 on the east field (2.2 kWp) and 12 on the west field (2.9 kWp), 5.1 kWp in total."
   },
   "datasheet": {
     "url": "https://www.yumpu.com/de/document/read/35205585/suntech-power-stp-245s-20-wd-datenblattpdf-nwcomp-solar/2",

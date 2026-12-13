@@ -422,3 +422,27 @@ a.feature:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); 
 
 /* live οθόνες σε όλο το πλάτος, η μία κάτω από την άλλη (Ενέργεια στην Ελλάδα, Το σύστημά μου live) */
 .live-grid-full { grid-template-columns: 1fr; }
+
+/* το hidden να κρύβει πάντα (π.χ. φίλτρα εξαρτημάτων: το .product έχει display:flex) */
+[hidden] { display: none !important; }
+
+/* κίνηση εμφάνισης (Base.astro) */
+.rv { opacity: 0; transform: translateY(22px) scale(.985); transition: opacity .7s ease, transform .8s cubic-bezier(.2,.8,.2,1); }
+.rv.rv-in { opacity: 1; transform: none; }
+/* απαλή «λάμψη» στα εικονίδια τίτλων και στις κάρτες live */
+.live-card .live-frame::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(110deg, transparent 40%, rgba(255,255,255,.06) 50%, transparent 60%); background-size: 250% 100%; animation: sheen 6s ease-in-out infinite; }
+@keyframes sheen { 0%, 60% { background-position: 150% 0; } 100% { background-position: -100% 0; } }
+@media (prefers-reduced-motion: reduce) { .rv { opacity: 1; transform: none; } .live-card .live-frame::after { animation: none; } }
+
+/* κινούμενα γραφικά/παρουσιάσεις μέσα στους οδηγούς */
+.embed16x9 { position: relative; aspect-ratio: 16 / 9; margin: 1.4rem 0 .4rem; border-radius: 12px; overflow: hidden; border: 1px solid var(--border-color); border-top: 4px solid var(--victron-orange); background: #07121f; box-shadow: var(--shadow, 0 10px 30px rgba(0,0,0,.25)); }
+.embed16x9 iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.embed-cap { font-size: .88rem; color: var(--card-text); margin: 0 0 1.4rem; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+/* κάρτα-σύνδεσμος προς οδηγό (σελίδες κατηγοριών) */
+  .guide-link { display:flex; align-items:center; gap:16px; margin-top:28px; text-decoration:none; color:inherit; border-left:4px solid var(--victron-orange); }
+  .guide-link > span { font-size:32px; }
+  .guide-link div { flex:1; display:flex; flex-direction:column; gap:2px; }
+  .guide-link b { font-size:1.1rem; color:var(--victron-blue); }
+  .guide-link small { color:var(--card-text); }
+  .guide-link em { font-style:normal; white-space:nowrap; }

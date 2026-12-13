@@ -47,5 +47,9 @@
     "en": "Used Suntech STP245 PV panels, 6 mm² cable, MC4 connectors, ferrule crimper, combiner box material, heavy-duty plastic conduit, mounting hardware, etc."
   },
   "slug": "phaethons-grid",
-  "legacy": "phaethons_grid.html"
+  "legacy": "phaethons_grid.html",
+  "products": [
+    "suntech-stp245-20-wd",
+    "pv-combiner-boxes"
+  ]
 }

@@ -592,13 +592,15 @@ function renderBms(d, v, a) {
   var cyc = num(d.charge_cycles), cap = num(d.battery_capacity);
   $('bmsSub').textContent = 'LiFePO4 · 16S · JK BMS' + (cap != null ? ' · ' + fmt(cap, 0) + ' Ah' : '') + (cyc != null ? ' · ' + fmt(cyc, 0) + (EN ? ' cycles' : ' κύκλοι') : '') + (dv != null ? ' · ΔV ' + (dv <= 20 ? (EN ? 'excellent' : 'άριστη ισορροπία') : dv <= 50 ? (EN ? 'ok' : 'καλή ισορροπία') : (EN ? 'high' : 'υψηλή')) : '');
 }
+function tsDate(t) { t = +t; return new Date(t > 1e12 ? t : t * 1000); }
 function renderWeek() {
   var s = STATS; if (!s) return;
   $('s7s').textContent = fmt(s.total_solar_yield_7d, 1);
   $('s7c').textContent = fmt(s.total_consumption_7d, 1);
   $('s7p').textContent = s.total_consumption_7d > 0 ? fmt(Math.min(100, s.total_solar_yield_7d / s.total_consumption_7d * 100), 0) + '%' : '–';
   $('s7k').textContent = fmt(s.peak_solar_power, 0);
-  var days = Array.isArray(s.daily) ? s.daily.slice(-7) : [];
+  /* το VRM δίνει χρόνο σε ms (το δείγμα σε s): ταξινόμηση με τη σειρά των ημερών, οι 7 τελευταίες */
+  var days = Array.isArray(s.daily) ? s.daily.slice().sort(function (x, y) { return tsDate(x.ts) - tsDate(y.ts); }).slice(-7) : [];
   var svg = $('week'), W = svg.clientWidth || 800, H = svg.clientHeight || 300, m = { l: 44, r: 8, t: 10, b: 34 };
   if (!days.length) { svg.innerHTML = ''; return; }
   var mx = Math.max.apply(null, days.map(function (x) { return x.solar + x.battery + x.grid; }).concat([1]));
@@ -613,7 +615,7 @@ function renderWeek() {
     });
     var tot = (d.solar || 0) + (d.battery || 0) + (d.grid || 0);
     g += '<text x="' + (x + bw / 2) + '" y="' + (y - 6) + '" text-anchor="middle" style="fill:#f1f5f9;font-weight:600">' + fmt(tot, 1) + '</text>';
-    var dt = new Date(d.ts * 1000);
+    var dt = tsDate(d.ts);
     g += '<text x="' + (x + bw / 2) + '" y="' + (H - 10) + '" text-anchor="middle">' + dt.toLocaleDateString(EN ? 'en-GB' : 'el-GR', { weekday: 'short' }) + '</text>';
   });
   svg.innerHTML = g;

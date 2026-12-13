@@ -3,7 +3,7 @@
 import Base from '../../../layouts/Base.astro';
 import PartnerBanner from '../../../components/PartnerBanner.astro';
 import diagrams from '../../../data/diagrams.json';
-import { langPaths, toLang, tr } from '../../../i18n';
+import { langPaths, toLang, tr, url } from '../../../i18n';
 import { cld } from '../../../lib/cloudinary';
 
 export const getStaticPaths = langPaths;
@@ -13,6 +13,13 @@ const L = (a: string, b: string) => (lang === 'el' ? a : b);
 <Base lang={lang} title={L('Σχέδια συστήματος', 'System drawings')}
   subtitle={L('Σχέδια & διαγράμματα της εγκατάστασης', 'Drawings & diagrams of the installation')}>
   <div style="margin-top:28px"></div>
+  <a class="card guide-link" href={url(lang, '/guides/system-drawings/')}>
+    <span>🔌</span>
+    <div><b>{L('Οδηγός: το πολυγραμμικό σε κίνηση', 'Guide: the wiring diagram in motion')}</b>
+    <small>{L('Κάθε κομμάτι του συστήματος βήμα-βήμα, με κινούμενες ροές ενέργειας', 'Every part of the system step by step, with animated energy flows')}</small></div>
+    <em class="link-arrow">{L('Διαβάστε', 'Read')} ➔</em>
+  </a>
+  <div style="margin-top:22px"></div>
   <div class="grid grid-2">
     {diagrams.map((d) => (
       <figure class="card diagram">

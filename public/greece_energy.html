@@ -45,6 +45,13 @@ h1{font-size:44px;font-weight:700;flex:1;line-height:1}
 .rs text{font-family:"Commissioner Variable",sans-serif;paint-order:stroke;stroke:#0a1729;stroke-width:4px;stroke-linejoin:round}
 .rs .rl{font-size:14px;font-weight:700}.rs .rv{font-size:12.5px;fill:#cfdceb}
 .pvg{transform-box:fill-box;transform-origin:center;animation:pvs 3.4s ease-in-out infinite}
+/* κορεσμός δικτύου: εμφανίζεται μόνο στη στάση «Κορεσμός του δικτύου» */
+#map .satz{opacity:0;transition:opacity .8s;pointer-events:none}#map.sat .satz{opacity:1}
+#map.sat .satp{transform-box:fill-box;transform-origin:center;animation:satp 2.2s ease-out infinite}
+@keyframes satp{from{transform:scale(1);opacity:.9}to{transform:scale(1.35);opacity:0}}
+#map .satl{font:700 15px "Commissioner Variable",sans-serif;paint-order:stroke;stroke:#0a1729;stroke-width:4px}
+#map.sat .cab,#map.sat .cabbg{opacity:.25}
+#left:has(#map.sat) #card{left:auto;right:14px;top:150px;width:420px}
 /* υποβρύχιες διασυνδέσεις νησιών */
 .cab{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .cab.op{stroke:#38bdf8;stroke-width:2.2;stroke-dasharray:7 7;animation:cabf 2.4s linear infinite;opacity:.9}
@@ -148,7 +155,7 @@ footer .src{font-size:16px;opacity:.85}
     <span><i style="background:var(--gas)"></i>Μονάδα αερίου</span><span><i style="background:var(--lignite)"></i>Λιγνιτική μονάδα</span>
     <span><i style="background:var(--hydro)"></i>Υδροηλεκτρικό</span><span><i style="background:var(--wind)"></i>Αιολικά πάρκα</span>
     <span><i style="background:var(--solar)"></i>Φ/Β πάρκα</span><span><i style="background:none;border-top:3px dashed #38bdf8;height:0;border-radius:0"></i>Νησιωτική διασύνδεση</span>
-    <span></span><span><i style="background:none;border-top:3px dotted #ffd34d;height:0;border-radius:0"></i>Μελλοντική διασύνδεση</span>
+    <span><i style="background:repeating-linear-gradient(45deg,#ef4444 0 3px,transparent 3px 6px);border:1px dashed #ef4444"></i>Κορεσμένο δίκτυο</span><span><i style="background:none;border-top:3px dotted #ffd34d;height:0;border-radius:0"></i>Μελλοντική διασύνδεση</span>
   </div>
   <svg id="map"></svg>
   <div id="card"></div><svg id="inset"></svg>
@@ -378,7 +385,7 @@ function sample(){
 // ---------- Map ----------
 function drawMap(D){
  const svg=$('map');svg.setAttribute('viewBox',`0 0 ${MAP.W} ${MAP.H}`);
- let s='';for(const k in MAP.paths)s+=`<path class="c${k==='GRC'?' gr':''}" d="${MAP.paths[k]}"/>`;
+ let s='<defs><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#ef4444" stroke-opacity=".45" stroke-width="3"/></pattern></defs>';for(const k in MAP.paths)s+=`<path class="c${k==='GRC'?' gr':''}" d="${MAP.paths[k]}"/>`;
  for(const [n,la,lo] of SEAS){const [x,y]=PR(la,lo);s+=`<text class="sea" x="${x}" y="${y}" text-anchor="middle">${n}</text>`}
  // wind farms spin with national wind output
  const L=D.series.at(-1),wf=Math.min(1,(L.gen.wind||0)/4500),dur=wf>.03?(3.2-2.6*wf).toFixed(2)+'s':'0s';
@@ -393,6 +400,9 @@ function drawMap(D){
   if(p.f==='wind'){s+=`<line y1="0" y2="16" stroke="#6fd3c0" stroke-width="2.2"/><circle class="halo" r="6" fill="none" stroke="var(--wind)" stroke-width="1.5" style="animation-delay:${(i*.41%2.4).toFixed(2)}s"/><g class="tb" style="animation-duration:${dur}"><circle r="13" fill="none"/>${[0,120,240].map(a=>`<path d="M0 0 L-2 -5 L0 -13 L2 -5 Z" fill="var(--wind)" stroke="#d1fae5" stroke-width=".6" transform="rotate(${a})"/>`).join('')}</g><circle r="2.2" fill="#d1fae5"/>`}
   else{const w=10+Math.sqrt(p.cap)/2.2,h=w*.62;s+=`<rect class="halo" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="2" fill="none" stroke="var(--solar)" stroke-width="1.5" style="animation-delay:${(i*.53%2.4).toFixed(2)}s"/><g class="pvg" style="animation-delay:${(i*.7%3.4).toFixed(2)}s" transform="skewX(-12)"><rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="1.5" fill="#1e3a8a" stroke="var(--solar)" stroke-width="1.6"/><path d="M${-w/6} ${-h/2}V${h/2}M${w/6} ${-h/2}V${h/2}M${-w/2} 0H${w/2}" stroke="#fbbf24" stroke-opacity=".7" stroke-width=".8"/></g>`}
   const ox=p.f==='wind'?16:12;s+=`<text class="rl" x="${ox}" y="-2" style="fill:var(--${p.f==='wind'?'wind':'solar'})">${esc(p.n)}</text><text class="rv" x="${ox}" y="13">${lab}</text></g>`}
+ // ζώνες κορεσμού δικτύου
+ for(const z of [[37.45,22.25,78,66,'#ef4444','Πελοπόννησος','b'],[35.25,24.85,140,28,'#ef4444','Κρήτη'],[40.5,21.72,42,36,'#f97316','Δ. Μακεδονία']]){const [x,y]=PR(z[0],z[1]);
+  s+=`<g class="satz"><ellipse class="sath" cx="${x}" cy="${y}" rx="${z[2]}" ry="${z[3]}" fill="url(#hatch)" stroke="${z[4]}" stroke-width="2" stroke-dasharray="6 5"/><ellipse class="satp" cx="${x}" cy="${y}" rx="${z[2]}" ry="${z[3]}" fill="${z[4]}" fill-opacity=".18" stroke="${z[4]}" stroke-width="2"/> <text class="satl" x="${x}" y="${z[6]?y+z[3]+20:y-z[3]-8}" text-anchor="middle" fill="${z[4]}">${z[5]} · κορεσμός</text></g>`}
  // νησιωτικές διασυνδέσεις
  for(const c of CAB){const pts=[c.a,...(c.v||[]),c.b].map(q=>PR(...q)),d='M'+pts.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' L');
   const m=pts[Math.floor((pts.length-1)/2)],m2=pts[Math.ceil((pts.length-1)/2)],mx=(m[0]+m2[0])/2,my=(m[1]+m2[1])/2;
@@ -434,6 +444,10 @@ const REG=[
  {n:'Θράκη',c:[41.05,25.6],z:2.8,t:'Μονάδες αερίου της Κομοτηνής, αιολικά πάρκα και η γραμμή προς την Τουρκία.',r:.9},
  {n:'Τα βόρεια σύνορα',c:[41.25,22.9],z:2.4,t:'Από εδώ περνούν οι γραμμές προς Βουλγαρία και Βόρεια Μακεδονία.',r:.9,b:['MK','BG']},
  {n:'Αχελώος και Ήπειρος',g:['io'],c:[39.2,20.9],z:2.4,t:'Τα μεγάλα υδροηλεκτρικά Κρεμαστά και Καστράκι, αιολικά στα βουνά της Ηπείρου και το υποθαλάσσιο καλώδιο προς την Ιταλία.',r:.75,b:['IT','AL']},
+ {n:'Κορεσμός του δικτύου',sat:1,c:[38.5,23.5],z:1,r:.01,t:'Σε αρκετές περιοχές το δίκτυο δεν «χωράει» άλλα έργα ΑΠΕ. Οι διαχειριστές δίνουν πια όρους σύνδεσης με περιορισμούς, και τις ώρες με πολύ ήλιο μέρος της παραγωγής περικόπτεται.',
+  chips:[['#ef4444','Πελοπόννησος','κορεσμένο δίκτυο · ενιαία λίστα ΑΔΜΗΕ–ΔΕΔΔΗΕ'],['#ef4444','Κρήτη','κορεσμός υποσταθμών · σύνδεση με περιθώρια ισχύος'],
+   ['#f97316','Δυτική Μακεδονία','πολλά έργα ακυρώθηκαν λόγω αδυναμίας σύνδεσης'],['#f97316','Περικοπές ΑΠΕ 2026','≈ 3,5 TWh (εκτίμηση ΑΠΘ)'],
+   ['#ffd34d','Ισχύς ΑΠΕ','17,9 GW σε λειτουργία · 84 GW δεσμευμένος χώρος',1]]},
  {n:'Κυκλάδες',c:[37.05,25.0],z:2.5,t:'Όλα τα μεγάλα νησιά των Κυκλάδων συνδέονται πια με υποβρύχια καλώδια στο ηπειρωτικό σύστημα· οι τοπικοί σταθμοί πετρελαίου αποσύρονται.',r:.01,g:['cy','at']},
  {n:'Κρήτη',c:[35.75,24.4],z:2.3,t:'Δύο διασυνδέσεις: μέσω Πελοποννήσου (2021) και η μεγάλη HVDC Αττικής–Κρήτης 1.000 MW (2025). Από εδώ θα ξεκινά και ο GSI προς την Κύπρο.',r:.01,g:['cr','gsi']},
  {n:'Δωδεκάνησα και Ανατολική Μεσόγειος',c:[35.9,27.4],z:2.2,t:'Μελλοντικά: HVDC Κορίνθου–Κω 1.000 MW, μετά Ρόδος και Κάρπαθος· νοτιοανατολικά ο Great Sea Interconnector προς την Κύπρο.',r:.01,g:['do','gsi']},
@@ -467,8 +481,8 @@ function resVis(z){const gs=[...document.querySelectorAll('#map .rs')];if(!gs.le
  for(const g of gs)g.classList.toggle('vis',on.has(g))}
 function camera(){
 const full=[0,0,MAP.W,MAP.H],from=(VB||full).slice();let to=full,R0=null;
- if(ZI%2===0){R0=REG[(ZI/2)%REG.length];const [cx,cy]=PR(...R0.c),w=MAP.W/R0.z,h=MAP.H/R0.z;to=[cx-w*.6,cy-h*.62,w,h]}
- $('card').classList.remove('on');
+ if(ZI%2===0){R0=REG[(ZI/2)%REG.length];if(!R0.sat){const [cx,cy]=PR(...R0.c),w=MAP.W/R0.z,h=MAP.H/R0.z;to=[cx-w*.6,cy-h*.62,w,h]}}
+ $('card').classList.remove('on');$('map').classList.toggle('sat',!!(R0&&R0.sat));
  ZI++;tween(2600,e=>setVB(from.map((v,i)=>v+(to[i]-v)*e)),()=>{if(R0&&DATA)showCard(R0)});
 }
 // για δοκιμές/προβολή: window.apolloCam(i) πηγαίνει στην περιοχή REG[i]
@@ -483,6 +497,7 @@ function showCard(R0){
  const nc=CAB.filter(c=>(R0.g||[]).includes(c.g)).sort((a,b)=>(a.st===b.st?0:a.st==='op'?-1:1)).slice(0,6);
  for(const c of nc)chips.push(chip(c.st==='op'?'#38bdf8':'#ffd34d',esc(c.n.replace('Great Sea Interconnector: ','GSI ')),cabTxt(c),c.g==='gsi'||(c.t&&c.t.length>20)));
  for(const k of R0.b||[]){const v=DATA.flows[k]??0;chips.push(chip(v>=0?'var(--imp)':'var(--exp)',BORDERS[k].n,Math.abs(v)<10?'χωρίς ροή':nf(Math.abs(v))+' MW '+(v>=0?'εισαγωγή':'εξαγωγή')))}
+ if(R0.chips)chips.splice(0,chips.length,...R0.chips.map(c=>chip(c[0],c[1],c[2],c[3])));
  $('card').innerHTML=`<h3>${esc(R0.n)}</h3><p>${esc(R0.t)}</p><div class="chips">${chips.join('')}</div>`;$('card').classList.add('on');
 }
 

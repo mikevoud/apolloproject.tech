@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Διαχείριση ενέργειας με Shelly · apolloproject.tech</title>
+<link rel="stylesheet" href="/fonts/commissioner.css">
+<link rel="stylesheet" href="/css/apollo-deck.css">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+#scene svg{position:absolute;left:30px;top:20px;width:1300px;height:870px;overflow:visible}
+.box{fill:#0f223b;stroke:#3b8ebb;stroke-width:2}
+.bt{font-size:24px;font-weight:700;fill:#f1f5f9}.bs{font-size:18px;fill:#9fb6cc}
+.dev .bg{fill:#0f223b;stroke:#1e3a5f;stroke-width:2;transition:stroke .5s,fill .5s}
+.dev.on .bg{stroke:var(--batt);fill:#0d2a2a}.dev.off .bg{stroke:#475569}.dev.cut .bg{stroke:var(--bad);fill:#2a1216}
+.dev .ip{font-size:17px;fill:#9fb6cc;transition:opacity .6s}.dev.noip .ip{opacity:0}
+.dev .st{font-size:17px;font-weight:700}
+.dev .w{font-size:30px;font-weight:700;fill:var(--orange)}
+.dev .pr{font-size:15px;fill:#9fb6cc}
+.dev .ico{font-size:40px}
+.wire{fill:none;stroke:#1e3a5f;stroke-width:8;stroke-linecap:round}
+.lan{fill:none;stroke:#38bdf8;stroke-width:3;stroke-dasharray:6 8;opacity:.6}
+.acbus{fill:none;stroke:var(--orange);stroke-width:5;stroke-dasharray:4 14;animation:dash 1s linear infinite;opacity:.9}
+.pkt{fill:#38bdf8;filter:drop-shadow(0 0 6px #38bdf8)}
+.pkt.cmd{fill:var(--bad);filter:drop-shadow(0 0 8px #ef4444)}
+.mt{font-size:18px;fill:#9fb6cc}.mv{font-size:40px;font-weight:700;fill:#f1f5f9}
+.gb{fill:#1e3a5f}.gf{transition:width 1s cubic-bezier(.2,.8,.2,1),fill .6s}
+.lim{stroke:var(--bad);stroke-width:3;stroke-dasharray:6 5}
+.note{font-size:17px;color:var(--mute);margin-top:12px}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+<header>
+  <a href="/" target="_top" rel="noopener"><img src="/logo-dark.svg" alt="apolloproject.tech" width="1135" height="301"></a>
+  <span class="tag">Shelly · Load Manager</span>
+  <h1 id="ttl">&nbsp;</h1><span id="cnt"></span>
+</header>
+<main id="deck">
+  <div class="scene" id="scene"><svg viewBox="0 0 1300 870" id="sv"></svg></div>
+
+  <section class="sl cap" data-t="Το σύστημα"><div class="capbox a r" style="--c:var(--sky)"><div class="step">Βήμα 1</div><h2>Ποιος ελέγχει τι</h2>
+    <p>Το <b>MultiPlus-II 6k5</b> τροφοδοτεί το σπίτι από την μπαταρία και τον ήλιο. Το <b>Cerbo GX</b> τρέχει το Node-RED με το <b>Load Manager</b>, που βλέπει μπαταρία, ήλιο και φορτίο.</p>
+    <p>Έξι <b>Shelly</b> μετρούν και ανάβουν ή σβήνουν τις μεγάλες καταναλώσεις μέσω Wi-Fi.</p></div></section>
+
+  <section class="sl cap" data-t="Εγκατάσταση: σταθερές IP"><div class="capbox a r" style="--c:var(--sky)"><div class="step">Βήμα 2</div><h2>Κάθε Shelly με σταθερή IP</h2>
+    <p>Το Load Manager «μιλάει» σε κάθε Shelly με τη διεύθυνσή του. Αν το router την αλλάξει, η συσκευή χάνεται.</p>
+    <p>Λύση: <b>δέσμευση IP στο router</b> (MAC → IP) ή <b>Static IP</b> μέσα στο Shelly. Διευθύνσεις <b>192.168.1.101–110</b>, εκτός του εύρους του DHCP.</p></div></section>
+
+  <section class="sl cap" data-t="Ρυθμίσεις κάθε Shelly"><div class="capbox a r" style="--c:var(--solar)"><div class="step">Βήμα 3</div><h2>Συμπεριφορά μετά από διακοπή</h2>
+    <p><b>Σίδερο → OFF</b>: δεν ξανανάβει μόνο του.</p>
+    <p>Πλυντήριο, φριτέζα, μικροκύματα, καφετιέρα → <b>Restore last</b>.</p>
+    <p><b>Ψυγείο</b>: μόνο μέτρηση, πάντα ON.</p>
+    <p>Χωρίς «Auto-off» και timers που συγκρούονται με το Load Manager.</p></div></section>
+
+  <section class="sl cap" data-t="Κανονική λειτουργία"><div class="capbox a r" style="--c:var(--batt)"><div class="step">Βήμα 4</div><h2>Μετράει και δεν επεμβαίνει</h2>
+    <p>Με αρκετή μπαταρία και λογικό φορτίο, όλα δουλεύουν κανονικά. Τα Shelly στέλνουν κάθε λίγα δευτερόλεπτα ισχύ και κατάσταση στο Cerbo.</p></div></section>
+
+  <section class="sl cap" data-t="Κίνδυνος υπερφόρτωσης"><div class="capbox a r" style="--c:var(--bad)"><div class="step">Βήμα 5</div><h2>Πάνω από το όριο του inverter</h2>
+    <p>Σίδερο, φριτέζα, μικροκύματα και πλυντήριο μαζί ξεπερνούν τα <b>6.500 VA</b>.</p>
+    <p>Το Load Manager κόβει πρώτα τη συσκευή με τη <b>χαμηλότερη προτεραιότητα</b> (σίδερο) πριν ο inverter μπει σε υπερφόρτωση.</p></div></section>
+
+  <section class="sl cap" data-t="Χαμηλή μπαταρία"><div class="capbox a r" style="--c:var(--orange)"><div class="step">Βήμα 6</div><h2>Χωρίς ήλιο, κρατάμε τα απαραίτητα</h2>
+    <p>Το βράδυ, με τη μπαταρία κάτω από ένα όριο, σβήνουν τα μη απαραίτητα (φριτέζα, μικροκύματα, καφετιέρα).</p>
+    <p>Το <b>ψυγείο δεν κόβεται ποτέ</b>.</p></div></section>
+
+  <section class="sl cap" data-t="Πλεόνασμα ήλιου"><div class="capbox a r" style="--c:var(--solar)"><div class="step">Βήμα 7</div><h2>Ο ήλιος περισσεύει</h2>
+    <p>Το μεσημέρι, με γεμάτη μπαταρία και πολλή παραγωγή, όλα επιτρέπονται. Καλή ώρα για <b>πλυντήριο</b> και σίδερο: η ενέργεια αλλιώς θα χανόταν.</p></div></section>
+
+  <section class="sl cap" data-t="Μετά από διακοπή ρεύματος"><div class="capbox a r" style="--c:var(--grid)"><div class="step">Βήμα 8</div><h2>Επανεκκίνηση με ασφάλεια</h2>
+    <p>Όταν επανέλθει το ρεύμα, κάθε Shelly γυρίζει στην κατάσταση που ορίσαμε: το <b>σίδερο μένει σβηστό</b>, τα υπόλοιπα επανέρχονται.</p>
+    <p class="note">Τα όρια και οι προτεραιότητες στο γραφικό είναι ενδεικτικά.</p></div></section>
+</main>
+<footer>
+  <button class="fb" id="play">▶ Αυτόματα</button>
+  <div class="dots" id="dots"></div>
+  <button class="fb" id="fs">⛶ Πλήρης οθόνη</button>
+  <a href="https://apolloproject.tech/" target="_top">apolloproject.tech · @ApolloProject_tech</a>
+</footer>
+</div></div>
+<script src="/js/apollo-deck.js"></script>
+<script>
+(function () {
+'use strict';
+var NS = 'http://www.w3.org/2000/svg', sv = document.getElementById('sv');
+var nf = function (n) { return Number(n).toLocaleString('el-GR', { maximumFractionDigits: 0 }); };
+/* συσκευές: προτεραιότητα 1 = πιο σημαντική (δεν κόβεται) */
+var D = [
+  { k: 'fridge', n: 'Ψυγείο', ico: '🧊', m: 'Plug S Gen3', ip: '192.168.1.110', pr: 1, w: 120 },
+  { k: 'washer', n: 'Πλυντήριο', ico: '🫧', m: '1PM Gen3', ip: '192.168.1.102', pr: 2, w: 2000 },
+  { k: 'coffee', n: 'Καφετιέρα', ico: '☕', m: 'Plug S Gen3', ip: '192.168.1.105', pr: 3, w: 1200 },
+  { k: 'micro', n: 'Μικροκύματα', ico: '🍲', m: 'Plug S Gen3', ip: '192.168.1.104', pr: 4, w: 1000 },
+  { k: 'fryer', n: 'Φριτέζα', ico: '🍟', m: 'Plug S Gen3', ip: '192.168.1.103', pr: 5, w: 1500 },
+  { k: 'iron', n: 'Σίδερο', ico: '👔', m: 'Plug S Gen3', ip: '192.168.1.101', pr: 6, w: 2200 }];
+var POS = [[40, 470], [455, 470], [870, 470], [40, 690], [455, 690], [870, 690]];
+var DW = 390, DH = 170, BASE = 400, LIMIT = 6500;
+var g = '';
+/* γραμμές */
+g += '<path class="wire" d="M235 250 L235 420 L1065 420"/>';
+g += '<path class="acbus" d="M235 250 L235 420 L1065 420"/>';
+POS.forEach(function (p, i) { var x = p[0] + DW / 2; g += '<path class="wire" d="M' + x + ' 420 L' + x + ' ' + p[1] + '"/><path class="acbus" id="ac' + i + '" d="M' + x + ' 420 L' + x + ' ' + p[1] + '"/>'; });
+g += '<path class="lan" id="lanCR" d="M800 160 L1010 160"/>';
+POS.forEach(function (p, i) { g += '<path class="lan" id="lan' + i + '" d="M1120 210 C 1200 ' + (p[1] - 60) + ', ' + (p[0] + DW + 40) + ' ' + (p[1] + 40) + ', ' + (p[0] + DW - 6) + ' ' + (p[1] + 40) + '" style="opacity:.25"/>'; });
+/* κουτιά */
+g += '<rect class="box" x="60" y="70" width="350" height="180" rx="14"/><text class="bt" x="80" y="110">Victron MultiPlus-II</text><text class="bs" x="80" y="138">48/6k5 · AC-OUT-1 → σπίτι</text>';
+g += '<text class="mt" x="80" y="168">Φορτίο</text><text class="mv" id="mLoad" x="80" y="206">–</text><text class="bs" x="390" y="206" text-anchor="end" style="font-size:15px">όριο 6.500 VA</text><rect class="gb" x="80" y="220" width="310" height="14" rx="7"/><rect class="gf" id="gLoad" x="80" y="220" width="0" height="14" rx="7" fill="#10b981"/><line class="lim" x1="349" y1="214" x2="349" y2="240"/>';
+g += '<rect class="box" x="450" y="70" width="350" height="180" rx="14" style="stroke:#38bdf8"/><text class="bt" x="470" y="110">Cerbo GX</text><text class="bs" x="470" y="138">Node-RED · Load Manager</text>';
+g += '<text class="mt" x="470" y="176">Μπαταρία</text><text class="mv" id="mSoc" x="470" y="218">–</text><text class="mt" x="640" y="176">Ήλιος</text><text class="mv" id="mPv" x="640" y="218" style="fill:#fbbf24">–</text>';
+g += '<circle class="halo" id="lmHalo" cx="780" cy="90" r="10" fill="none" stroke="#38bdf8" stroke-width="3"/><circle cx="780" cy="90" r="7" fill="#38bdf8"/>';
+g += '<rect class="box" x="1010" y="100" width="230" height="110" rx="14"/><text class="bt" x="1030" y="140">📶 Router</text><text class="bs" x="1030" y="168">192.168.1.1 · Wi-Fi</text><text class="bs" x="1030" y="192" id="dhcp">DHCP</text>';
+/* συσκευές */
+D.forEach(function (d, i) {
+  var p = POS[i];
+  g += '<g class="dev noip" id="d' + i + '" transform="translate(' + p[0] + ',' + p[1] + ')"><rect class="bg" width="' + DW + '" height="' + DH + '" rx="14"/>' +
+    '<text class="ico" x="22" y="62">' + d.ico + '</text><text class="bt" x="80" y="44">' + d.n + '</text><text class="bs" x="80" y="70">Shelly ' + d.m + '</text>' +
+    '<text class="ip" x="22" y="112">IP ' + d.ip + '</text><text class="pr" x="22" y="146">προτεραιότητα ' + d.pr + (d.pr === 1 ? ' · μόνο μέτρηση' : '') + '</text>' +
+    '<rect id="sp' + i + '" x="' + (DW - 112) + '" y="20" width="92" height="30" rx="15" fill="#1e3a5f"/><text class="st" id="st' + i + '" x="' + (DW - 66) + '" y="41" text-anchor="middle" fill="#9fb6cc">–</text>' +
+    '<text class="w" id="w' + i + '" x="' + (DW - 20) + '" y="140" text-anchor="end">–</text></g>';
+});
+sv.innerHTML = g;
+
+function packet(pathId, cmd, delay) {
+  var p = document.getElementById(pathId); if (!p) return;
+  setTimeout(function () {
+    var c = document.createElementNS(NS, 'circle'); c.setAttribute('r', cmd ? 10 : 7); c.setAttribute('class', 'pkt' + (cmd ? ' cmd' : ''));
+    var am = document.createElementNS(NS, 'animateMotion'); am.setAttribute('dur', cmd ? '1.2s' : '1.6s'); am.setAttribute('fill', 'freeze');
+    var mp = document.createElementNS(NS, 'mpath'); mp.setAttributeNS('http://www.w3.org/1999/xlink', 'href', '#' + pathId); mp.setAttribute('href', '#' + pathId);
+    am.appendChild(mp); c.appendChild(am); sv.appendChild(c); am.beginElement();
+    setTimeout(function () { c.remove(); }, 1800);
+  }, delay || 0);
+}
+function setDev(i, s, ipShown) {
+  var e = document.getElementById('d' + i), d = D[i], on = s === 'on', cut = s === 'cut';
+  e.setAttribute('class', 'dev ' + (on ? 'on' : cut ? 'cut' : 'off') + (ipShown ? '' : ' noip'));
+  document.getElementById('st' + i).textContent = on ? 'ON' : cut ? 'ΚΟΠΗΚΕ' : 'OFF';
+  document.getElementById('st' + i).setAttribute('fill', on ? '#34d399' : cut ? '#fca5a5' : '#9fb6cc');
+  document.getElementById('sp' + i).setAttribute('fill', on ? '#10b98133' : cut ? '#ef444433' : '#1e3a5f');
+  document.getElementById('w' + i).textContent = on ? nf(d.w) + ' W' : '0 W';
+  document.getElementById('ac' + i).style.opacity = on ? .9 : 0;
+}
+function meters(states, soc, pv) {
+  var tot = BASE; states.forEach(function (s, i) { if (s === 'on') tot += D[i].w; });
+  document.getElementById('mLoad').textContent = nf(tot) + ' W';
+  var gl = document.getElementById('gLoad'); gl.setAttribute('width', Math.min(310, tot / 7500 * 310)); gl.setAttribute('fill', tot > LIMIT ? '#ef4444' : tot > 5000 ? '#f97316' : '#10b981');
+  document.getElementById('mSoc').textContent = soc + '%';
+  document.getElementById('mSoc').style.fill = soc < 30 ? '#f97316' : '#34d399';
+  document.getElementById('mPv').textContent = pv >= 1000 ? (pv / 1000).toLocaleString('el-GR', { maximumFractionDigits: 1 }) + ' kW' : nf(pv) + ' W';
+}
+var T = [];
+function later(f, ms) { T.push(setTimeout(f, ms)); }
+function clearT() { T.forEach(clearTimeout); T = []; }
+function apply(states, ip) { states.forEach(function (s, i) { setDev(i, s, ip); }); }
+var ALL = function (s) { return D.map(function () { return s; }); };
+var STEP = [
+  function () { apply(['on', 'off', 'off', 'off', 'off', 'off'], true); meters(['on', 'off', 'off', 'off', 'off', 'off'], 76, 1800); },
+  function () {
+    apply(ALL('off'), false); meters(ALL('off'), 76, 1800); document.getElementById('dhcp').textContent = 'δέσμευση MAC → IP';
+    D.forEach(function (d, i) { later(function () { packet('lan' + i, false, 0); }, 300 + i * 650); later(function () { setDev(i, 'off', true); }, 1500 + i * 650); });
+  },
+  function () { apply(['on', 'off', 'off', 'off', 'off', 'off'], true); meters(['on', 'off', 'off', 'off', 'off', 'off'], 76, 1800); later(function () { setDev(5, 'cut', true); }, 900); later(function () { setDev(5, 'off', true); }, 2600); },
+  function () {
+    var s = ['on', 'on', 'on', 'off', 'off', 'off']; apply(s, true); meters(s, 72, 2600);
+    D.forEach(function (d, i) { later(function () { packet('lan' + i, false, 0); }, 400 + i * 300); });
+    later(function () { packet('lanCR', false, 0); }, 2300);
+  },
+  function () {
+    var s = ['on', 'on', 'off', 'on', 'on', 'off']; apply(s, true); meters(s, 64, 1500);
+    later(function () { s[5] = 'on'; setDev(5, 'on', true); meters(s, 64, 1500); }, 1300);
+    later(function () { packet('lan5', true, 0); }, 2600);
+    later(function () { s[5] = 'cut'; setDev(5, 'cut', true); meters(s, 64, 1500); }, 3800);
+  },
+  function () {
+    var s = ['on', 'off', 'on', 'on', 'on', 'off']; apply(s, true); meters(s, 24, 0);
+    [4, 3, 2].forEach(function (i, k) { later(function () { packet('lan' + i, true, 0); }, 900 + k * 700); later(function () { s[i] = 'cut'; setDev(i, 'cut', true); meters(s, 24, 0); }, 2100 + k * 700); });
+  },
+  function () {
+    var s = ['on', 'off', 'off', 'off', 'off', 'off']; apply(s, true); meters(s, 96, 4200);
+    [1, 5].forEach(function (i, k) { later(function () { packet('lan' + i, false, 0); }, 900 + k * 900); later(function () { s[i] = 'on'; setDev(i, 'on', true); meters(s, 96, 4200); }, 2100 + k * 900); });
+  },
+  function () {
+    var s = ALL('off'); apply(s, true); meters(s, 70, 900); document.getElementById('mLoad').textContent = '—';
+    later(function () { var r = ['on', 'on', 'on', 'on', 'on', 'off']; r.forEach(function (x, i) { later(function () { setDev(i, x, true); meters(r.slice(0, i + 1).concat(ALL('off').slice(i + 1)), 70, 900); }, i * 350); }); }, 1200);
+  }];
+APD.init({ ms: 11000, auto: true, onStep: function (i) { clearT(); document.getElementById('dhcp').textContent = 'DHCP'; STEP[i](); } });
+})();
+</script>
+</body>
+</html>

@@ -4,7 +4,7 @@ import Base from '../../../layouts/Base.astro';
 import DocGallery from '../../../components/DocGallery.astro';
 import PartnerBanner from '../../../components/PartnerBanner.astro';
 import data from '../../../data/shelly.json';
-import { langPaths, toLang, tr } from '../../../i18n';
+import { langPaths, toLang, tr, url } from '../../../i18n';
 import { cld } from '../../../lib/cloudinary';
 
 export const getStaticPaths = langPaths;
@@ -25,6 +25,12 @@ const L = (a: string, b: string) => (lang === 'el' ? a : b);
       </a>
     ))}
   </div>
+  <a class="card guide-link" href={url(lang, '/guides/shelly-energy-management/')}>
+    <span>⚡</span>
+    <div><b>{L('Οδηγός: διαχείριση ενέργειας με Shelly', 'Guide: energy management with Shelly')}</b>
+    <small>{L('Σταθερές IP, ρυθμίσεις και κινούμενο γραφικό λειτουργίας', 'Fixed IPs, settings and an animation of how it works')}</small></div>
+    <em class="link-arrow">{L('Διαβάστε', 'Read')} ➔</em>
+  </a>
   <DocGallery lang={lang} pages={data.pages} pdf={data.pdf}
     title={L('Οδηγίες: σταθερές IP & ρυθμίσεις Shelly', 'Guide: fixed IPs & Shelly settings')} />
   <PartnerBanner lang={lang} />
