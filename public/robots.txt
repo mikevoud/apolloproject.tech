@@ -3,4 +3,4 @@ User-agent: *
 Allow: /
 Disallow: /api/
 
-Sitemap: https://apolloproject.tech/sitemap-index.xml
+Sitemap: https://www.apolloproject.tech/sitemap-index.xml

@@ -3,7 +3,7 @@ import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
 export default defineConfig({
-  site: 'https://apolloproject.tech',
+  site: 'https://www.apolloproject.tech',
   trailingSlash: 'ignore',
   build: { format: 'directory' },
   /* sitemap-index.xml (+ sitemap-0.xml) με ελληνικές/αγγλικές εκδόσεις κάθε σελίδας (hreflang) */

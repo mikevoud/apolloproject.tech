@@ -3,7 +3,7 @@
 // ─────────────────────────────────────────────────────────────
 export const SITE = {
   name: 'apolloproject.tech',
-  url: 'https://apolloproject.tech',
+  url: 'https://www.apolloproject.tech',
   author: 'Mike Voudigaris',
   /** Google Search Console: ο κωδικός από τη μέθοδο «HTML tag» (μόνο το content="..."). Κενό = δεν μπαίνει. */
   googleSiteVerification: '',
