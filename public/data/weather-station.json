@@ -210,14 +210,14 @@
   ],
   "addons": {
     "el": [
-      "Υγεία βάσης: 1ο κουτάκι ενσύρματο (έως 3 m, 10 m με επέκταση), 2ο και 3ο ασύρματα με ESP-NOW, δικό τους πάνελ και μπαταρία",
+      "Υγεία βάσης: 1ο κουτάκι ενσύρματο (έως 3 m, 10 m με επέκταση), 2ο και 3ο ασύρματα με ESP-NOW, με δικό τους κλισίμετρο ακριβείας, μέτρηση μπαταρίας και μικρό πάνελ",
       "Κουτί φωτός (lux, UV, κεραυνοί) · πάνελ αναφοράς · ομίχλη με laser",
-      "Μόνιτορ τοίχου 5″ στο μηχανοστάσιο: χωρίς αισθητήρες, σειρήνα ή ρελέ σε συναγερμό"
+      "Μόνιτορ τοίχου 5″ στο μηχανοστάσιο: χωρίς αισθητήρες· δείχνει τις μετρήσεις, σειρήνα ή ρελέ σε συναγερμό"
     ],
     "en": [
-      "Frame health: 1st box wired (up to 3 m, 10 m with extension), 2nd and 3rd wireless over ESP-NOW, with their own panel and battery",
+      "Frame health: 1st box wired (up to 3 m, 10 m with extension), 2nd and 3rd wireless over ESP-NOW, with their own precision inclinometer, battery reading and small panel",
       "Light box (lux, UV, lightning) · reference panels · laser fog sensor",
-      "5″ wall monitor in the plant room: no sensors, siren or relay on alarm"
+      "5″ wall monitor in the plant room: no sensors; shows the readings, siren or relay on alarm"
     ]
   }
 }
