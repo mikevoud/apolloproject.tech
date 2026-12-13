@@ -1,0 +1,25 @@
+---
+/** Πλέγμα σελίδων ενός PDF (προεπισκοπήσεις στο public/files/previews) με lightbox και σύνδεσμο λήψης. */
+import { tr, type Lang } from '../i18n';
+interface Page { image: string; preview: string; caption: { el: string; en: string } }
+interface Props { lang: Lang; pages: Page[]; pdf: string; title: string }
+const { lang, pages, pdf, title } = Astro.props;
+const L = (a: string, b: string) => (lang === 'el' ? a : b);
+const all = pages.map((p) => p.image).join(',');
+---
+<section class="card" style="margin-top:20px">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+    <h2 style="margin:0">{title}</h2>
+    <a class="btn" href={pdf} target="_blank" rel="noopener" download>{L('Λήψη PDF', 'Download PDF')} ↓</a>
+  </div>
+  <div class="grid grid-3" style="margin-top:16px">
+    {pages.map((p, i) => (
+      <figure class="diagram" style="margin:0">
+        <button class="gallery-trigger" type="button" data-images={pages.slice(i).concat(pages.slice(0, i)).map((x) => x.image).join(',')} aria-label={tr(lang, p.caption)}>
+          <img src={p.preview} alt={tr(lang, p.caption)} loading="lazy" />
+        </button>
+        <figcaption>{i + 1}. {tr(lang, p.caption)}</figcaption>
+      </figure>
+    ))}
+  </div>
+</section>

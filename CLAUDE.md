@@ -7,7 +7,7 @@
 - **Χρώματα:** μόνο Victron μπλε `#235a99` (σκούρο `#16375e`) και πορτοκαλί `#ff7420`, sidebar `#3b8ebb`. Ορίζονται στο `src/styles/site.css` (`:root`).
 - **ΧΩΡΙΣ λογική προόδου:** καμία μπάρα/ποσοστό/checkbox ολοκλήρωσης. Τα στάδια δείχνουν απλώς τα βήματα.
 - **Γλώσσες:** Ελληνικά στο `/`, Αγγλικά στο `/en/`. Κάθε κείμενο είναι `{ "el": "...", "en": "..." }`.
-- **Εικόνες:** στο Cloudinary (cloud `dt0szquq`). Στα δεδομένα βάζεις το πλήρες URL ή το public id· το `cld()` (`src/lib/cloudinary.ts`) προσθέτει `f_auto,q_auto` και μέγεθος.
+- **Εικόνες:** στο Cloudinary (cloud `dt0szquq`). Στα δεδομένα βάζεις το πλήρες URL ή το public id (τοπικά αρχεία `/files/...` μένουν ως έχουν)· το `cld()` (`src/lib/cloudinary.ts`) προσθέτει `f_auto,q_auto` και μέγεθος.
 - **Κατάστημα:** κρυφό. Ανάβει με `shopEnabled: true` στο `src/config/site.ts`.
 - Οι live οθόνες στο `public/` (`apollo_live.html`, `greece_energy.html`, `greece_sun.html`) έχουν το ίδιο στυλ: σκούρο μπλε Victron, πορτοκαλί έμφαση, 1920×1080 που κλιμακώνεται.
 - Το `package.json` έχει `"type": "module"`: οι συναρτήσεις στο `api/` γράφονται με `export default`, όχι `module.exports`.
@@ -20,7 +20,9 @@
 | Ένα εξάρτημα / προϊόν (περιγραφή, φωτογραφίες, datasheet, καταστήματα, τιμή) | `src/content/products/<slug>.json` |
 | Νέος οδηγός | αντίγραψε το `src/content/guides/_template.md` σε `guides/el/<όνομα>.md` (+ `guides/en/<όνομα>.md`) |
 | Κατηγορίες προϊόντων / φίλτρα | `src/data/categories.ts` |
-| Σχέδια | Διαγράμματα αρχικής | `src/data/diagrams.json` | διαγράμματα (σελίδα «Σχέδια συστήματος» `src/pages/[...lang]/drawings/index.astro`) | `src/data/diagrams.json` |
+| Σχέδια (σελίδα «Σχέδια συστήματος»· `images` = σελίδες για το lightbox, `pdf` = σύνδεσμος PDF) | `src/data/diagrams.json` · `src/pages/[...lang]/drawings/index.astro` |
+| Βάση φωτοβολταϊκού (τίτλος «Σε αναμονή...», σελίδες PDF) | δεδομένα `src/data/pv-mount.json` · σελίδα `src/pages/[...lang]/pv-mount/index.astro` · PDF/προεπισκοπήσεις `public/files/`, `public/files/previews/` |
+| Ενσωμάτωση Shelly (τίτλος «Σε αναμονή...», συσκευές με link, οδηγίες IP) | δεδομένα `src/data/shelly.json` · σελίδα `src/pages/[...lang]/shelly/index.astro` · κοινό πλέγμα σελίδων PDF: `src/components/DocGallery.astro` |
 | Χορηγοί / affiliate | `src/data/partners.json` (`placement`: `sidebar` ή `home`) |
 | Κείμενα μενού/κουμπιών | `src/i18n/index.ts` (`UI`) |
 | Μενού (sidebar) | `src/components/Sidebar.astro` |

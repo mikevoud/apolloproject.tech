@@ -1,0 +1,35 @@
+---
+/* Κατηγορία «Ενσωμάτωση Shelly» (δεδομένα: src/data/shelly.json, PDF στο public/files/) */
+import Base from '../../../layouts/Base.astro';
+import DocGallery from '../../../components/DocGallery.astro';
+import PartnerBanner from '../../../components/PartnerBanner.astro';
+import data from '../../../data/shelly.json';
+import { langPaths, toLang, tr } from '../../../i18n';
+import { cld } from '../../../lib/cloudinary';
+
+export const getStaticPaths = langPaths;
+const lang = toLang(Astro.params.lang);
+const L = (a: string, b: string) => (lang === 'el' ? a : b);
+---
+<Base lang={lang} title={L('Σε αναμονή...', 'Pending...')}
+  subtitle={L('Ενσωμάτωση Shelly – μέτρηση και έλεγχος καταναλώσεων', 'Shelly integration – metering and control of loads')}>
+  <div class="grid grid-2" style="margin-top:28px">
+    {data.devices.map((d) => (
+      <a class="card shelly-dev" href={d.url} target="_blank" rel="noopener">
+        <img src={cld(d.image, { w: 400 })} alt={d.name} loading="lazy" />
+        <div>
+          <h3 style="margin:0 0 6px">{d.name}</h3>
+          <p style="margin:0 0 8px">{tr(lang, d.desc)}</p>
+          <span class="link-arrow">shelly.com ↗</span>
+        </div>
+      </a>
+    ))}
+  </div>
+  <DocGallery lang={lang} pages={data.pages} pdf={data.pdf}
+    title={L('Οδηγίες: σταθερές IP & ρυθμίσεις Shelly', 'Guide: fixed IPs & Shelly settings')} />
+  <PartnerBanner lang={lang} />
+</Base>
+<style>
+  .shelly-dev { display:flex; gap:18px; align-items:center; text-decoration:none; color:inherit; }
+  .shelly-dev img { width:140px; height:140px; object-fit:contain; background:#fff; border-radius:12px; padding:8px; flex:none; }
+</style>

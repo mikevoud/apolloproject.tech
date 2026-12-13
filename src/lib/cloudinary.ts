@@ -13,6 +13,8 @@ export interface CldOptions { w?: number; h?: number; crop?: 'fill' | 'fit' | 'l
 
 export function cld(src: string, o: CldOptions = {}): string {
   if (!src) return src;
+  // τοπικά αρχεία του public/ (π.χ. /files/previews/...) μένουν όπως είναι
+  if (src.startsWith('/files/')) return src;
   const t = ['f_auto', `q_${o.q ?? 'auto'}`];
   if (o.w) t.push(`w_${o.w}`);
   if (o.h) t.push(`h_${o.h}`);

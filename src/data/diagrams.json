@@ -1,17 +1,36 @@
 [
   {
+    "image": "/files/previews/apollo-monogrammiko-1.jpg",
+    "preview": "/files/previews/apollo-monogrammiko-1-sm.jpg",
+    "images": [
+      "/files/previews/apollo-monogrammiko-1.jpg",
+      "/files/previews/apollo-monogrammiko-2.jpg"
+    ],
+    "pdf": "/files/apollo-monogrammiko.pdf",
+    "caption": {
+      "el": "Μονογραμμικό ηλεκτρολογικό διάγραμμα – σύστημα Apollo (+ πίνακας υλικών)",
+      "en": "Single-line electrical diagram – Apollo system (+ bill of materials)"
+    }
+  },
+  {
+    "image": "/files/previews/apollo-polygrammiko-1.jpg",
+    "preview": "/files/previews/apollo-polygrammiko-1-sm.jpg",
+    "images": [
+      "/files/previews/apollo-polygrammiko-1.jpg",
+      "/files/previews/apollo-polygrammiko-2.jpg"
+    ],
+    "pdf": "/files/apollo-polygrammiko.pdf",
+    "caption": {
+      "el": "Πολυγραμμικό ηλεκτρολογικό διάγραμμα – σύστημα Apollo (+ πίνακας υλικών)",
+      "en": "Multi-line electrical diagram – Apollo system (+ bill of materials)"
+    }
+  },
+  {
     "image": "https://res.cloudinary.com/dt0szquq/image/upload/v1786423939/%CE%A3%CF%87%CE%AD%CE%B4%CE%B9%CE%BF_pages-to-jpg-0001.jpg",
     "preview": "https://res.cloudinary.com/dt0szquq/image/upload/v1786424918/%CE%A3%CF%87%CE%AD%CE%B4%CE%B9%CE%BF_.png",
     "caption": {
       "el": "Διάγραμμα αρχιτεκτονικής συστήματος",
       "en": "System architecture diagram"
-    }
-  },
-  {
-    "image": "https://res.cloudinary.com/dt0szquq/image/upload/v1792401703/Apollo_polygrammiko.png",
-    "caption": {
-      "el": "Πολυγραμμικό σχέδιο της εγκατάστασης",
-      "en": "Single-line diagram of the installation"
     }
   },
   {

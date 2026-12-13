@@ -1,0 +1,41 @@
+{
+  "pdf": "/files/apollo-shelly-ip.pdf",
+  "pages": [
+    {
+      "image": "/files/previews/shelly-ip-1.jpg",
+      "preview": "/files/previews/shelly-ip-1-sm.jpg",
+      "caption": {
+        "el": "Σταθερές διευθύνσεις IP για τα Shelly",
+        "en": "Fixed IP addresses for the Shelly devices"
+      }
+    },
+    {
+      "image": "/files/previews/shelly-ip-2.jpg",
+      "preview": "/files/previews/shelly-ip-2-sm.jpg",
+      "caption": {
+        "el": "Ρυθμίσεις στο μενού κάθε Shelly",
+        "en": "Settings in each Shelly's menu"
+      }
+    }
+  ],
+  "devices": [
+    {
+      "name": "Shelly Plug S Gen3",
+      "image": "https://res.cloudinary.com/dt0szquq/image/upload/v1797144381/shelly/shelly-plug-s-gen3.png",
+      "url": "https://www.shelly.com/products/shelly-plug-s-gen3-1",
+      "desc": {
+        "el": "Έξυπνη πρίζα με μέτρηση κατανάλωσης (σίδερο, φριτέζα, μικροκύματα, καφετιέρα, ψυγείο).",
+        "en": "Smart plug with power metering (iron, fryer, microwave, coffee maker, fridge)."
+      }
+    },
+    {
+      "name": "Shelly 1PM Gen3",
+      "image": "https://res.cloudinary.com/dt0szquq/image/upload/v1797144380/shelly/shelly-1pm-gen3.png",
+      "url": "https://www.shelly.com/products/shelly-1pm-gen3",
+      "desc": {
+        "el": "Ρελέ με μέτρηση ισχύος για χωνευτή εγκατάσταση (πλυντήριο).",
+        "en": "In-wall relay with power metering (washing machine)."
+      }
+    }
+  ]
+}

@@ -18,6 +18,8 @@ const inProject = here('/project/') || here('/components/') || cur.startsWith(no
 const inGuides = !inTools && cur.startsWith(norm(url(lang, '/guides/')));
 
 const I = {
+  mount: { attrs: { fill: 'none', stroke: 'currentColor', 'stroke-width': '1.8', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, inner: '<path d="M3 20h18"/><path d="M5 20L19 6v14"/><path d="M4 13l10-9"/><path d="M12 20v-6"/>' },
+  plug: { attrs: { fill: 'none', stroke: 'currentColor', 'stroke-width': '1.8', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, inner: '<path d="M9 3v5M15 3v5"/><path d="M6 8h12v3a6 6 0 0 1-12 0z"/><path d="M12 17v4"/>' },
   home: { attrs: { fill: 'currentColor', stroke: 'none' }, inner: '<path d="M12 3 2 11h3v9h6v-6h2v6h6v-9h3z"/>' },
   guides: { attrs: { fill: 'none', stroke: 'currentColor', 'stroke-width': '1.8', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, inner: '<path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2.5z"/><path d="M8 7h7M8 11h7"/>' },
   calc: { attrs: { fill: 'currentColor', stroke: 'none' }, inner: '<path fill-rule="evenodd" d="M6 3h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm1 3v3h10V6H7zm0 5v2h2v-2H7zm4 0v2h2v-2h-2zm4 0v2h2v-2h-2zm-8 4v2h2v-2H7zm4 0v2h2v-2h-2zm4 0v2h2v-2h-2z"/>' },
@@ -47,6 +49,8 @@ const sideAds = partners.filter((p) => p.placement.includes('sidebar'));
   <a href={url(lang, '/greece/')} class:list={['nav-link', { active: here('/greece/') }]}><Icon icon={I.live} class="nav-ico" />{t(lang, 'greeceCat')}</a>
   <a href={lang === 'en' ? '/apollo_live.html?lang=en' : '/apollo_live.html'} class="nav-link" data-live="apolloproject live"><Icon icon={I.live} class="nav-ico" />{t(lang, 'systemLive')}</a>
   <a href={url(lang, '/drawings/')} class:list={['nav-link', { active: here('/drawings/') }]}><Icon icon={I.design} class="nav-ico" />{t(lang, 'drawings')}</a>
+  <a href={url(lang, '/pv-mount/')} class:list={['nav-link', { active: here('/pv-mount/') }]}><Icon icon={I.mount} class="nav-ico" />{t(lang, 'pvMount')}</a>
+  <a href={url(lang, '/shelly/')} class:list={['nav-link', { active: here('/shelly/') }]}><Icon icon={I.plug} class="nav-ico" />{t(lang, 'shelly')}</a>
   <a href={url(lang, '/settings/')} class:list={['nav-link', { active: here('/settings/') }]}><Icon icon={I.gear} class="nav-ico" />{t(lang, 'sysSettings')}</a>
   <a href={url(lang, '/project/')} class:list={['nav-link', { active: inProject }]}><Icon icon={I.chip} class="nav-ico" />{t(lang, 'myProject')}</a>
   <a href={url(lang, '/guides/')} class:list={['nav-link', { active: inGuides }]}><Icon icon={I.guides} class="nav-ico" />{t(lang, 'guides')}</a>

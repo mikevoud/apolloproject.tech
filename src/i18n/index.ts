@@ -42,6 +42,8 @@ export const UI = {
   apolloLive: { el: 'apolloproject live', en: 'apolloproject live' },
   drawings: { el: 'Σχέδια συστήματος', en: 'System drawings' },
   sysSettings: { el: 'Ρυθμίσεις συστήματος', en: 'System settings' },
+  pvMount: { el: 'Βάση φωτοβολταϊκού', en: 'PV mounting base' },
+  shelly: { el: 'Ενσωμάτωση Shelly', en: 'Shelly integration' },
   youtube: { el: 'Κανάλι YouTube', en: 'YouTube channel' },
   systemLive: { el: 'Το σύστημά μου live', en: 'My system live' },
   greeceSun: { el: 'Ο ήλιος της Ελλάδας σήμερα', en: 'Greece sunshine today' },

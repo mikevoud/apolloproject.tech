@@ -1,0 +1,18 @@
+---
+/* Κατηγορία «Βάση φωτοβολταϊκού» (δεδομένα: src/data/pv-mount.json, PDF στο public/files/) */
+import Base from '../../../layouts/Base.astro';
+import DocGallery from '../../../components/DocGallery.astro';
+import PartnerBanner from '../../../components/PartnerBanner.astro';
+import data from '../../../data/pv-mount.json';
+import { langPaths, toLang } from '../../../i18n';
+
+export const getStaticPaths = langPaths;
+const lang = toLang(Astro.params.lang);
+const L = (a: string, b: string) => (lang === 'el' ? a : b);
+---
+<Base lang={lang} title={L('Σε αναμονή...', 'Pending...')}
+  subtitle={L('Βάση φωτοβολταϊκού – τριγωνικές βάσεις από προφίλ αλουμινίου 40×40×2', 'PV mounting base – triangular frames from 40×40×2 aluminium profile')}>
+  <DocGallery lang={lang} pages={data.pages} pdf={data.pdf}
+    title={L('Τριγωνικές βάσεις PV – έκδοση 4 (λιτή)', 'Triangular PV bases – version 4 (lean)')} />
+  <PartnerBanner lang={lang} />
+</Base>

@@ -1,0 +1,93 @@
+{
+  "pdf": "/files/pv-vaseis-v4.pdf",
+  "pages": [
+    {
+      "image": "/files/previews/pv-vaseis-01.jpg",
+      "preview": "/files/previews/pv-vaseis-01-sm.jpg",
+      "caption": {
+        "el": "Κατάλογος κοπής & σύγκριση τρόπων",
+        "en": "Cut list & comparison of methods"
+      }
+    },
+    {
+      "image": "/files/previews/pv-vaseis-02.jpg",
+      "preview": "/files/previews/pv-vaseis-02-sm.jpg",
+      "caption": {
+        "el": "Πλάνο κοπής βεργών 3 m",
+        "en": "Cutting plan for 3 m bars"
+      }
+    },
+    {
+      "image": "/files/previews/pv-vaseis-03.jpg",
+      "preview": "/files/previews/pv-vaseis-03-sm.jpg",
+      "caption": {
+        "el": "Σειρά συναρμολόγησης & βίδωμα πάνελ",
+        "en": "Assembly order & panel fixing"
+      }
+    },
+    {
+      "image": "/files/previews/pv-vaseis-04.jpg",
+      "preview": "/files/previews/pv-vaseis-04-sm.jpg",
+      "caption": {
+        "el": "Σχέδιο Α – 45°, 3×3 πάνελ (9): πλάγια όψη",
+        "en": "Design A – 45°, 3×3 panels (9): side view"
+      }
+    },
+    {
+      "image": "/files/previews/pv-vaseis-05.jpg",
+      "preview": "/files/previews/pv-vaseis-05-sm.jpg",
+      "caption": {
+        "el": "Σχέδιο Α: μπροστινή & πίσω όψη",
+        "en": "Design A: front & rear view"
+      }
+    },
+    {
+      "image": "/files/previews/pv-vaseis-06.jpg",
+      "preview": "/files/previews/pv-vaseis-06-sm.jpg",
+      "caption": {
+        "el": "Σχέδιο Α: κομμάτια & διατρήσεις",
+        "en": "Design A: parts & drilling"
+      }
+    },
+    {
+      "image": "/files/previews/pv-vaseis-07.jpg",
+      "preview": "/files/previews/pv-vaseis-07-sm.jpg",
+      "caption": {
+        "el": "Σχέδιο Α: κόμβοι",
+        "en": "Design A: joints"
+      }
+    },
+    {
+      "image": "/files/previews/pv-vaseis-08.jpg",
+      "preview": "/files/previews/pv-vaseis-08-sm.jpg",
+      "caption": {
+        "el": "Σχέδιο Β – 20°, 2×3 πάνελ (6): πλάγια όψη",
+        "en": "Design B – 20°, 2×3 panels (6): side view"
+      }
+    },
+    {
+      "image": "/files/previews/pv-vaseis-09.jpg",
+      "preview": "/files/previews/pv-vaseis-09-sm.jpg",
+      "caption": {
+        "el": "Σχέδιο Β: μπροστινή & πίσω όψη",
+        "en": "Design B: front & rear view"
+      }
+    },
+    {
+      "image": "/files/previews/pv-vaseis-10.jpg",
+      "preview": "/files/previews/pv-vaseis-10-sm.jpg",
+      "caption": {
+        "el": "Σχέδιο Β: κομμάτια & διατρήσεις",
+        "en": "Design B: parts & drilling"
+      }
+    },
+    {
+      "image": "/files/previews/pv-vaseis-11.jpg",
+      "preview": "/files/previews/pv-vaseis-11-sm.jpg",
+      "caption": {
+        "el": "Σχέδιο Β: κόμβοι",
+        "en": "Design B: joints"
+      }
+    }
+  ]
+}
