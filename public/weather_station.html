@@ -65,7 +65,7 @@
       <!-- πάνελ με αισθητήρα -->
       <g transform="translate(470,520)"><polygon points="0,0 200,-90 250,-40 50,50" fill="#1e3a8a" stroke="#fbbf24" stroke-width="3"/><circle cx="125" cy="-20" r="9" fill="#ef4444" class="blink"/><text class="sm" x="90" y="80" data-en="panel temperature">θερμοκρασία πάνελ</text></g>
       <!-- κουτί ηλεκτρονικών -->
-      <g transform="translate(200,430)"><rect width="130" height="150" rx="12" fill="#0f223b" stroke="#38bdf8" stroke-width="3"/><rect x="18" y="20" width="94" height="56" rx="4" fill="#065f46"/><text x="65" y="55" text-anchor="middle" style="font-size:16px;font-weight:700;fill:#a7f3d0">MCU</text><circle cx="40" cy="110" r="8" fill="#10b981" class="blink"/><text class="sm" x="40" y="180" text-anchor="middle" data-en="electronics · Arduino">ηλεκτρονικά · Arduino</text>
+      <g transform="translate(200,430)"><rect width="130" height="150" rx="12" fill="#0f223b" stroke="#38bdf8" stroke-width="3"/><rect x="18" y="20" width="94" height="56" rx="4" fill="#065f46"/><text x="65" y="55" text-anchor="middle" style="font-size:16px;font-weight:700;fill:#a7f3d0">MCU</text><circle cx="40" cy="110" r="8" fill="#10b981" class="blink"/><text class="sm" x="40" y="180" text-anchor="middle" id="ctl">ελεγκτής</text>
         <line x1="110" y1="0" x2="110" y2="-60" stroke="#cbd5e1" stroke-width="5"/><path class="wave" d="M90 -80 a28 28 0 0 1 40 0"/><path class="wave d2" d="M80 -92 a42 42 0 0 1 60 0"/><path class="wave d3" d="M70 -104 a56 56 0 0 1 80 0"/></g>
     </svg>
   </div>
@@ -73,15 +73,8 @@
 
 <!-- 2 -->
 <section class="sl" data-t="Τι μετράει" data-t-en="What it measures">
-  <div class="sens">
-    <div class="card a z" style="--c:var(--solar)"><div class="ico">☀️</div><div><h3 data-en="Solar irradiance">Ηλιακή ακτινοβολία</h3><p data-en="How much sunlight reaches the panels right now.">Πόσο φως φτάνει αυτή τη στιγμή στα πάνελ.</p><div class="u">W/m²</div></div></div>
-    <div class="card a z" style="--c:var(--bad)"><div class="ico">🌡️</div><div><h3 data-en="Panel temperature">Θερμοκρασία πάνελ</h3><p data-en="Hot panels produce less: about −0.4% per °C.">Ζεστά πάνελ παράγουν λιγότερο: περίπου −0,4% ανά °C.</p><div class="u">°C</div></div></div>
-    <div class="card a z" style="--c:var(--sky)"><div class="ico">💧</div><div><h3 data-en="Air temperature &amp; humidity">Θερμοκρασία &amp; υγρασία αέρα</h3><p data-en="The conditions around the installation.">Οι συνθήκες γύρω από την εγκατάσταση.</p><div class="u">°C · %</div></div></div>
-    <div class="card a z" style="--c:var(--batt)"><div class="ico">🌬️</div><div><h3 data-en="Wind speed &amp; gusts">Ταχύτητα &amp; ριπές ανέμου</h3><p data-en="Cools the panels, but loads the frame.">Δροσίζει τα πάνελ, αλλά φορτίζει τη βάση.</p><div class="u">m/s</div></div></div>
-    <div class="card a z" style="--c:var(--orange)"><div class="ico">🧭</div><div><h3 data-en="Wind direction">Κατεύθυνση ανέμου</h3><p data-en="From which side the frame is pushed.">Από ποια πλευρά «σπρώχνεται» η βάση.</p><div class="u">°</div></div></div>
-    <div class="card a z" style="--c:var(--grid)"><div class="ico">📳</div><div><h3 data-en="Frame vibration">Δονήσεις βάσης</h3><p data-en="How much the mounting structure moves in the wind.">Πόσο κινείται η βάση στήριξης με τον αέρα.</p><div class="u">g</div></div></div>
-  </div>
-  <div class="note a" style="position:absolute;left:120px;bottom:24px" data-en="The sensor list is the planned set and may change.">Η λίστα αισθητήρων είναι η προγραμματισμένη και μπορεί να αλλάξει.</div>
+  <div class="sens" id="sens"></div>
+  <div class="note a" style="position:absolute;left:120px;bottom:24px" data-en="The sensor list follows the current design and may change.">Η λίστα αισθητήρων ακολουθεί τον τρέχοντα σχεδιασμό και μπορεί να αλλάξει.</div>
 </section>
 
 <!-- 3 -->
@@ -145,12 +138,17 @@
 <section class="sl" data-t="Πού βρίσκεται το έργο" data-t-en="Where the project stands">
   <div style="display:flex;flex-direction:column;justify-content:center;gap:40px;height:100%">
   <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:30px">
-    <div class="card a z" style="--c:var(--batt)"><h3 data-en="Today">Σήμερα</h3><ul class="li" style="--c:var(--batt)"><li data-en="Built on an Arduino Mega 2560">Βασίζεται σε Arduino Mega 2560</li><li data-en="Sensors dedicated to PV">Αισθητήρες ειδικά για φωτοβολταϊκά</li></ul></div>
-    <div class="card a z" style="--c:var(--orange)"><h3 data-en="Now in progress">Τώρα σε εξέλιξη</h3><ul class="li"><li data-en="Hardware and parts list first">Πρώτα το hardware και η λίστα υλικών</li><li data-en="Wind + vibration sensor for the frame">Αισθητήρας ανέμου + δονήσεων για τη βάση</li><li data-en="Wi-Fi and LoRaWAN versions">Εκδόσεις Wi-Fi και LoRaWAN</li></ul></div>
-    <div class="card a z" style="--c:var(--sky)"><h3 data-en="Next">Επόμενα</h3><ul class="li" style="--c:var(--sky)"><li data-en="Software: live view, history, alerts">Λογισμικό: ζωντανή εικόνα, ιστορικό, ειδοποιήσεις</li><li data-en="Maybe a newer controller than the Mega">Ίσως νεότερος ελεγκτής από το Mega</li></ul></div>
+    <div class="card a z" style="--c:var(--batt)"><h3 data-en="Today">Σήμερα</h3><ul class="li" style="--c:var(--batt)" id="st-today"></ul></div>
+    <div class="card a z" style="--c:var(--orange)"><h3 data-en="Now in progress">Τώρα σε εξέλιξη</h3><ul class="li" id="st-progress"></ul></div>
+    <div class="card a z" style="--c:var(--sky)"><h3 data-en="Next">Επόμενα</h3><ul class="li" style="--c:var(--sky)" id="st-next"></ul></div>
   </div>
   <div class="a" style="text-align:center;font-size:56px;font-weight:800;color:var(--solar)" data-en="Pending…">Σε αναμονή…</div>
   </div>
+</section>
+
+<!-- 9 -->
+<section class="sl" data-t="Τι άλλαξε" data-t-en="What changed">
+  <div style="display:flex;flex-direction:column;justify-content:center;height:100%;gap:18px" id="log"></div>
 </section>
 </main>
 <footer>
@@ -231,11 +229,24 @@ function gauges(on) {
   };
   tick(); gt = setInterval(tick, 900);
 }
+function esc(x) { return String(x).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
+function render(D) {
+  var lg = APD.EN ? 'en' : 'el';
+  $('ctl').textContent = D.controller[lg];
+  $('sens').innerHTML = D.sensors.map(function (x) { return '<div class="card a z" style="--c:' + x.color + '"><div class="ico">' + x.icon + '</div><div><h3>' + esc(x[lg][0]) + '</h3><p>' + esc(x[lg][1]) + '</p><div class="u">' + esc(x.unit) + '</div></div></div>'; }).join('');
+  ['today', 'progress', 'next'].forEach(function (k) { $('st-' + k).innerHTML = D.status[k][lg].map(function (t) { return '<li>' + esc(t) + '</li>'; }).join(''); });
+  var fmt = function (d) { return new Date(d + 'T12:00:00').toLocaleDateString(APD.EN ? 'en-GB' : 'el-GR', { day: 'numeric', month: 'long', year: 'numeric' }); };
+  $('log').innerHTML = D.changelog.slice(0, 5).map(function (c, i) { return '<div class="card a l" style="--c:' + (i ? 'var(--line)' : 'var(--orange)') + ';display:grid;grid-template-columns:260px 1fr;gap:24px;align-items:center"><b style="color:var(--solar);font-size:24px">' + fmt(c.date) + '</b><span style="font-size:24px;color:#cfdceb">' + esc(c[lg]) + '</span></div>'; }).join('') +
+    '<div class="note a">' + (APD.EN ? 'Project: ' : 'Έργο: ') + esc(D.project[lg]) + ' · ' + (APD.EN ? 'last update ' : 'τελευταία ενημέρωση ') + fmt(D.updated) + '</div>';
+}
+fetch('/data/weather-station.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(render).catch(function () {}).then(start);
+function start() {
 APD.init({ ms: 10000, onStep: function (i, el) {
   if (i === 2) ['ae', 'aa', 'ag', 'at'].forEach(function (id, k) { setTimeout(function () { var a = document.getElementById(id); a.beginElement(); }, k < 2 ? 300 + k * 300 : 2400); });
   if (i === 5) packets(); else { pk.forEach(clearInterval); pk = []; }
   gauges(i === 6);
 } });
+}
 })();
 </script>
 </body>
