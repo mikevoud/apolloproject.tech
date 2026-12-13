@@ -8,7 +8,7 @@ export const getStaticPaths = langPaths;
 const lang = toLang(Astro.params.lang);
 const L = (a: string, b: string) => (lang === 'el' ? a : b);
 const screens = [
-  { href: '/greece_sun.html', title: L('Ο ήλιος της Ελλάδας σήμερα', 'Sunshine across Greece today'),
+  { href: '/greece_sun.html' + (lang === 'en' ? '?lang=en' : ''), title: L('Ο ήλιος της Ελλάδας σήμερα', 'Sunshine across Greece today'),
     text: L('Χάρτης ακτινοβολίας: ηλιακή ενέργεια της ημέρας σε 30 πόλεις και νησιά, μέχρι τώρα και πρόβλεψη, ανά kWp, και αύριο. Πατήστε για μεγάλη οθόνη.', 'Solar irradiation map: today’s solar energy in 30 towns and islands, so far plus forecast, per kWp, and tomorrow (in Greek). Click for full screen.') },
 ];
 ---

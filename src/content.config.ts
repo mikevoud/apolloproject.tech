@@ -58,6 +58,8 @@ const guides = defineCollection({
     cover: z.string().optional(),
     tags: z.array(z.string()).default([]),
     products: z.array(z.string()).default([]),
+    /** επιπλέον ενότητες κάτω από το κείμενο: shelly-devices, shelly-pdf, pvmount-pdf, drawings */
+    extras: z.array(z.string()).default([]),
     draft: z.boolean().default(false),
   }),
 });

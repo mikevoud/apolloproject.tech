@@ -1,0 +1,15 @@
+---
+/** Κινούμενο γραφικό/παρουσίαση (public/*.html) στο κύριο μέρος μιας κατηγορίας. Στα αγγλικά ανοίγει με ?lang=en. */
+import type { Lang } from '../i18n';
+interface Props { lang: Lang; src: string; title: string; text?: string }
+const { lang, src, title, text } = Astro.props;
+const L = (a: string, b: string) => (lang === 'el' ? a : b);
+const href = lang === 'en' ? `${src}?lang=en` : src;
+---
+<div class="card live-card pres" style="margin-top:28px">
+  <div class="live-frame"><iframe src={href} title={title} loading="lazy" allow="fullscreen" allowfullscreen></iframe></div>
+  <div class="live-meta">
+    <div><h3>{title}</h3><p>{text ?? L('Βελάκια ‹ › ή πλήκτρα ← → για μπρος-πίσω · «Αυτόματα» για να παίζει μόνο του.', 'Use the ‹ › arrows or ← → keys to step through, or “Auto” to play it by itself.')}</p></div>
+    <a class="link-arrow" href={href} target="_blank" rel="noopener">{L('Πλήρης οθόνη', 'Full screen')} ⤢</a>
+  </div>
+</div>

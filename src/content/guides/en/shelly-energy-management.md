@@ -3,13 +3,13 @@ title: "Energy management with Shelly: fixed IPs and settings"
 description: "How the Shelly plugs and relays (fridge, iron, air fryer, microwave, washing machine, coffee maker) work with the Cerbo GX Load Manager: fixed IP addresses, settings and operation."
 date: 2026-12-13
 tags: [Shelly, Node-RED, Cerbo GX, load management]
+extras: [shelly-devices, shelly-pdf]
 products: [victron-cerbo-gx-core, victron-multiplus-ii-48-6k5]
 ---
 
 In an off-grid system the inverter and battery have limits. The **Shelly** devices measure the big household loads and can switch them on or off. The **Load Manager**, a Node-RED flow running on the **Cerbo GX**, decides when each appliance is allowed, based on the battery, the sun and the MultiPlus-II load.
 
-<div class="embed16x9"><iframe src="/shelly_em.html" title="Energy management with Shelly" loading="lazy" allow="fullscreen" allowfullscreen></iframe></div>
-<p class="embed-cap"><span>The animation plays by itself · ‹ › arrows or ← → keys to step (in Greek). Limits and priorities are indicative.</span><a href="/shelly_em.html" target="_blank" rel="noopener">Full screen ⤢</a></p>
+> 🎬 See how it works in the animation of the [Shelly integration](/en/shelly/) category.
 
 ## The devices
 
@@ -61,4 +61,4 @@ Use it if the router has no reservation option or its pool overlaps these addres
 - **Solar surplus:** with a full battery everything is allowed, a good time for the washing machine and ironing.
 - **After a power cut:** each Shelly returns to the state you set. The iron stays off for safety.
 
-The devices and instruction PDFs are in the [Shelly integration](/en/shelly/) category, and their live values on [My system live](/en/live/).
+The devices and the instruction PDF follow below. Their live values are on [My system live](/en/live/).

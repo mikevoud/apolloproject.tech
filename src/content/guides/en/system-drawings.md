@@ -3,13 +3,13 @@ title: "The system drawings: the wiring diagram in motion"
 description: "The electrical design of the Apollo off-grid system step by step: grid supply, changeover switches, MultiPlus-II, battery, Lynx, PV, Cerbo GX and earthing."
 date: 2026-12-13
 tags: [drawings, wiring diagram, Victron, electrical]
+extras: [drawings]
 products: [victron-multiplus-ii-48-6k5, victron-lynx-distributor-m10, victron-smartsolar-mppt-150-45, energy-meter-em540, ess-diy-battery-bank]
 ---
 
 The multi-line diagram shows every line, protection device and cable of the installation. Here the same drawing became an animation: each step highlights one part of the system, and the lines show how energy flows.
 
-<div class="embed16x9"><iframe src="/apollo_system.html" title="The Apollo system in motion" loading="lazy" allow="fullscreen" allowfullscreen></iframe></div>
-<p class="embed-cap"><span>Plays by itself · ‹ › arrows or ← → keys to step (in Greek). Numbers [1], [2]… are the diagram's item codes.</span><a href="/apollo_system.html" target="_blank" rel="noopener">Full screen ⤢</a></p>
+> 🎬 The animated wiring diagram is in the [System drawings](/en/drawings/) category.
 
 ## The eight parts
 
@@ -41,6 +41,4 @@ The multi-line diagram shows every line, protection device and cable of the inst
 - [Single-line diagram](/files/apollo-monogrammiko.pdf) (A1, with bill of materials)
 - [Multi-line diagram](/files/apollo-polygrammiko.pdf) (A1, with bill of materials, legend and notes)
 
-![Multi-line diagram, page 1](/files/previews/apollo-polygrammiko-1-sm.jpg)
-
-All drawings and diagrams are also in the [System drawings](/en/drawings/) category.
+All drawings and diagrams follow below.

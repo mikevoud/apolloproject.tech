@@ -1,0 +1,16 @@
+---
+/* Κατηγορία «Μετεωρολογικός σταθμός»: κινούμενη παρουσίαση (public/weather_station.html) στο κύριο μέρος */
+import Base from '../../../layouts/Base.astro';
+import EmbedDeck from '../../../components/EmbedDeck.astro';
+import PartnerBanner from '../../../components/PartnerBanner.astro';
+import { langPaths, toLang } from '../../../i18n';
+
+export const getStaticPaths = langPaths;
+const lang = toLang(Astro.params.lang);
+const L = (a: string, b: string) => (lang === 'el' ? a : b);
+---
+<Base lang={lang} title={L('Σε αναμονή...', 'Pending...')}
+  subtitle={L('Μετεωρολογικός σταθμός για φωτοβολταϊκά – ήλιος, θερμοκρασία πάνελ, άνεμος και δονήσεις της βάσης', 'PV weather station – sunlight, panel temperature, wind and vibration of the mounting frame')}>
+  <EmbedDeck lang={lang} src="/weather_station.html" title={L('Ο μετεωρολογικός σταθμός και οι λειτουργίες του', 'The weather station and what it does')} />
+  <PartnerBanner lang={lang} />
+</Base>

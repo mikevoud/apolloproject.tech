@@ -1,6 +1,7 @@
 ---
-/* Κατηγορία «Apollo Power_S»: η παρουσίαση (public/apollo_powers.html) στο κύριο μέρος, με βελάκια και κινήσεις */
+/* Κατηγορία «Apollo Power_S»: η παρουσίαση (public/apollo_powers.html) στο κύριο μέρος· στα αγγλικά με ?lang=en */
 import Base from '../../../layouts/Base.astro';
+import EmbedDeck from '../../../components/EmbedDeck.astro';
 import PartnerBanner from '../../../components/PartnerBanner.astro';
 import { langPaths, toLang } from '../../../i18n';
 
@@ -10,16 +11,6 @@ const L = (a: string, b: string) => (lang === 'el' ? a : b);
 ---
 <Base lang={lang} title={L('Σε αναμονή...', 'Pending...')}
   subtitle={L('Apollo Power_S – φορητός σταθμός ενέργειας DIY: μπαταρία 5 kWh, inverter 6,5 kW, φόρτιση από ήλιο, αυτοκίνητο και δίκτυο', 'Apollo Power_S – DIY portable power station: 5 kWh battery, 6.5 kW inverter, charged by sun, car and grid')}>
-  <div class="card live-card pres" style="margin-top:28px">
-    <div class="live-frame"><iframe src="/apollo_powers.html" title="Apollo_PowerS" loading="lazy" allow="fullscreen" allowfullscreen></iframe></div>
-    <div class="live-meta">
-      <div><h3>Apollo_PowerS</h3><p>{L('Πατήστε τα βελάκια ‹ › (ή τα πλήκτρα ← →) για να πάτε μπρος-πίσω, ή «Αυτόματα» για να παίζει μόνη της. Η παρουσίαση είναι στα ελληνικά.', 'Use the ‹ › arrows (or the ← → keys) to move back and forth, or “Αυτόματα” to play it automatically. The presentation is in Greek.')}</p></div>
-      <a class="link-arrow" href="/apollo_powers.html" target="_blank" rel="noopener">{L('Πλήρης οθόνη', 'Full screen')} ⤢</a>
-    </div>
-  </div>
+  <EmbedDeck lang={lang} src="/apollo_powers.html" title="Apollo_PowerS" />
   <PartnerBanner lang={lang} />
 </Base>
-<style>
-  .pres:hover { transform: none; }
-  .pres .live-frame iframe { pointer-events: auto; }
-</style>

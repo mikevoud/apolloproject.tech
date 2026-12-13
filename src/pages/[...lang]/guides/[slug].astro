@@ -6,6 +6,7 @@ import { toLang, t, url } from '../../../i18n';
 import { cld } from '../../../lib/cloudinary';
 import ToolDisclaimer from '../../../components/ToolDisclaimer.astro';
 import PartnerBanner from '../../../components/PartnerBanner.astro';
+import GuideExtras from '../../../components/GuideExtras.astro';
 
 export async function getStaticPaths() {
   const guides = await getCollection('guides', (g) => !g.data.draft);
@@ -23,12 +24,15 @@ const tool = TOOL[guide.id.split('/').slice(1).join('/')];
 const fmt = new Intl.DateTimeFormat(lang === 'el' ? 'el-GR' : 'en-GB', { dateStyle: 'long' });
 ---
 <Base lang={lang} title={guide.data.title} subtitle={guide.data.description} kicker={fmt.format(guide.data.date)}
+  type="article" published={guide.data.date}
+  crumbs={[{ name: t(lang, 'guides'), path: url(lang, '/guides/') }, { name: guide.data.title, path: url(lang, `/guides/${guide.id.split('/').slice(1).join('/')}/`) }]}
   image={guide.data.cover ? cld(guide.data.cover, { w: 1200, h: 630, crop: 'fill' }) : undefined}>
   <article class="card prose" style="margin-top:28px">
     {guide.data.cover && <img src={cld(guide.data.cover, { w: 1200 })} alt="" />}
     <Content />
     {tool && <p style="margin-top:22px"><a class="btn" href={url(lang, `/guides/${tool}/`)}>{lang === 'el' ? 'Άνοιγμα του εργαλείου' : 'Open the tool'} →</a></p>}
   </article>
+  <GuideExtras lang={lang} extras={guide.data.extras} />
   {products.length > 0 && (
     <>
       <div class="section-head"><h2>{lang === 'el' ? 'Προϊόντα του οδηγού' : 'Products in this guide'}</h2></div>

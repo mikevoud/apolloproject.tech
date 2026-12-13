@@ -44,6 +44,8 @@ export const UI = {
   sysSettings: { el: 'Ρυθμίσεις συστήματος', en: 'System settings' },
   sunCat: { el: 'Ο ήλιος της Ελλάδας', en: 'Sunshine in Greece' },
   powerS: { el: 'Apollo Power_S', en: 'Apollo Power_S' },
+  weather: { el: 'Μετεωρολογικός σταθμός', en: 'Weather station' },
+  sitemap: { el: 'Χάρτης ιστότοπου', en: 'Site map' },
   pvMount: { el: 'Βάση φωτοβολταϊκού', en: 'PV mounting base' },
   shelly: { el: 'Ενσωμάτωση Shelly', en: 'Shelly integration' },
   youtube: { el: 'Κανάλι YouTube', en: 'YouTube channel' },

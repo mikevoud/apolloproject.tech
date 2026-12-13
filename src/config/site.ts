@@ -5,6 +5,12 @@ export const SITE = {
   name: 'apolloproject.tech',
   url: 'https://apolloproject.tech',
   author: 'Mike Voudigaris',
+  /** Google Search Console: ο κωδικός από τη μέθοδο «HTML tag» (μόνο το content="..."). Κενό = δεν μπαίνει. */
+  googleSiteVerification: '',
+  /** Bing Webmaster Tools (προαιρετικό): ο κωδικός msvalidate.01 */
+  bingSiteVerification: '',
+  /** Προφίλ που ανήκουν στο site (για τα structured data της Google) */
+  sameAs: ['https://www.youtube.com/channel/UC3AhPJ7dzODR_lFB4-QSk0w', 'https://github.com/mikevoud/apolloproject.tech'],
 
   /** Κατάστημα: όταν γίνει true εμφανίζονται το μενού «Κατάστημα», οι σελίδες /shop
    *  και οι τιμές/κουμπιά αγοράς στα προϊόντα που έχουν shop.enabled = true. */

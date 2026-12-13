@@ -25,9 +25,9 @@ const poem = {
 const screens = [
   { href: lang === 'en' ? '/apollo_live.html?lang=en' : '/apollo_live.html', title: 'apolloproject live',
     text: L('Victron VRM: παραγωγή, κατανάλωση, μπαταρία, θερμοκρασίες και πρόβλεψη παραγωγής από τον καιρό.', 'Victron VRM: production, consumption, battery, temperatures and a weather-based production forecast.') },
-  { href: '/greece_energy.html', title: L('Η ενέργεια της Ελλάδας', 'Greece’s power system'),
+  { href: '/greece_energy.html' + (lang === 'en' ? '?lang=en' : ''), title: L('Η ενέργεια της Ελλάδας', 'Greece’s power system'),
     text: L('ENTSO-E: κατανάλωση, μίγμα παραγωγής, εισαγωγές/εξαγωγές και κόστος της ημέρας.', 'ENTSO-E: demand, generation mix, imports/exports and the day’s cost (in Greek).') },
-  { href: '/greece_sun.html', title: L('Ο ήλιος της Ελλάδας σήμερα', 'Sunshine across Greece today'),
+  { href: '/greece_sun.html' + (lang === 'en' ? '?lang=en' : ''), title: L('Ο ήλιος της Ελλάδας σήμερα', 'Sunshine across Greece today'),
     text: L('Ηλιακή ενέργεια της ημέρας σε 30 πόλεις και νησιά: μέχρι τώρα και πρόβλεψη για το υπόλοιπο, ανά kWp, και αύριο.', 'Today’s solar energy in 30 towns and islands: so far plus forecast for the rest of the day, per kWp, and tomorrow (in Greek).') },
 ];
 const banner = partners.filter((p) => p.placement.includes('home'));
@@ -39,7 +39,7 @@ const features = [
     title: t(lang, 'calculator'), text: L('Υπολογίστε τη σκίαση από τα γύρω κτίρια και τη μηνιαία παραγωγή των πάνελ σας.', 'Estimate shading from nearby buildings and the monthly output of your panels.') },
   { href: url(lang, '/components/'), icon: '<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>',
     title: t(lang, 'components'), text: L('Όλα τα εξαρτήματα Victron και εγκατάστασης, με φωτογραφίες και τεχνικά φυλλάδια.', 'Every Victron and installation component, with photos and data sheets.') },
-  { href: '/greece_energy.html', icon: '<path d="M3 21h18M6 17V9M11 17V4M16 17v-6"/>',
+  { href: '/greece_energy.html' + (lang === 'en' ? '?lang=en' : ''), icon: '<path d="M3 21h18M6 17V9M11 17V4M16 17v-6"/>',
     title: t(lang, 'greeceLive'), text: L('Ζωντανά: πόσο ρεύμα καταναλώνει η Ελλάδα και από πού έρχεται.', 'Live: how much power Greece uses and where it comes from.') },
 ];
 ---

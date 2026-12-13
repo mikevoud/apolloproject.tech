@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Μετεωρολογικός σταθμός για φωτοβολταϊκά · apolloproject.tech</title>
+<link rel="stylesheet" href="/fonts/commissioner.css">
+<link rel="stylesheet" href="/css/apollo-deck.css">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+.spin{transform-box:fill-box;transform-origin:center;animation:spin 1.4s linear infinite}
+.spin.slow{animation-duration:5s}
+@keyframes spin{to{transform:rotate(360deg)}}
+.vane{transform-box:view-box;animation:vane 7s ease-in-out infinite}
+@keyframes vane{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(18deg)}}
+.wave{fill:none;stroke:#38bdf8;stroke-width:4;opacity:0;animation:wv 2.4s ease-out infinite}
+.wave.d2{animation-delay:.8s}.wave.d3{animation-delay:1.6s}
+@keyframes wv{0%{opacity:.9;transform:scale(.6)}100%{opacity:0;transform:scale(1.3)}}
+.ray{stroke:#fbbf24;stroke-width:5;stroke-linecap:round;stroke-dasharray:10 16;animation:dash 1.2s linear infinite}
+.shake{transform-box:fill-box;transform-origin:bottom center;animation:shk .35s ease-in-out infinite alternate}
+@keyframes shk{from{transform:rotate(-1.4deg)}to{transform:rotate(1.4deg)}}
+.blink{animation:bl 1.2s steps(1) infinite}@keyframes bl{50%{opacity:.2}}
+.lbl{font-size:22px;font-weight:700;fill:#f1f5f9}.sm{font-size:17px;fill:#9fb6cc}
+.sens{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;height:100%;align-content:center}
+.sens .card{display:flex;gap:18px;align-items:flex-start;min-height:200px}
+.sens .ico{font-size:52px;line-height:1}
+.sens h3{margin:0 0 6px}.sens p{margin:0;color:#cfdceb;font-size:21px}
+.sens .u{font-size:34px;font-weight:800;color:var(--solar);margin-top:6px}
+.gauge text{font-family:"Commissioner Variable",sans-serif}
+.note{font-size:18px;color:var(--mute)}
+.tagm{display:inline-block;font-size:16px;font-weight:700;padding:3px 10px;border-radius:999px;background:#ff742033;color:#fdba74;margin-left:8px;vertical-align:middle}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+<header>
+  <a href="/" target="_top" rel="noopener"><img src="/logo-dark.svg" alt="apolloproject.tech" width="1135" height="301"></a>
+  <span class="tag" data-en="PV weather station">Μετεωρολογικός σταθμός</span>
+  <h1 id="ttl">&nbsp;</h1><span id="cnt"></span>
+</header>
+<main id="deck">
+<button class="nav" id="prev" aria-label="‹">‹</button>
+<button class="nav" id="next" aria-label="›">›</button>
+
+<!-- 1 -->
+<section class="sl" data-t="Ένας σταθμός μόνο για φωτοβολταϊκά" data-t-en="A weather station just for solar">
+  <div style="display:grid;grid-template-columns:1fr 760px;gap:40px;height:100%;align-items:center">
+    <div>
+      <div class="a l" style="font-size:78px;font-weight:800;line-height:1.05;letter-spacing:-2px" data-en="Weather station<br><span style='color:var(--solar)'>for photovoltaics</span>">Μετεωρολογικός σταθμός<br><span style="color:var(--solar)">για φωτοβολταϊκά</span></div>
+      <p class="a l" style="font-size:28px;color:#cfdceb;margin-top:26px" data-en="Measures what decides how much a PV system produces: sunlight, panel temperature, wind and the vibration of the mounting frame.">Μετράει ό,τι καθορίζει πόσο παράγει ένα φωτοβολταϊκό: τον ήλιο, τη θερμοκρασία των πάνελ, τον άνεμο και τις δονήσεις της βάσης.</p>
+      <p class="a l note" data-en="Separate project from the Apollo installation · status: pending">Ξεχωριστό έργο από την εγκατάσταση Apollo · κατάσταση: σε αναμονή</p>
+    </div>
+    <svg viewBox="0 0 760 760" class="a z">
+      <circle class="halo" cx="640" cy="110" r="46" fill="none" stroke="#fbbf24" stroke-width="3"/><circle cx="640" cy="110" r="38" fill="#fbbf24"/>
+      <line class="ray" x1="600" y1="150" x2="470" y2="300"/><line class="ray" x1="620" y1="160" x2="560" y2="420"/>
+      <rect x="370" y="150" width="14" height="560" rx="6" fill="#94a3b8"/>
+      <rect x="250" y="700" width="260" height="20" rx="6" fill="#334155"/>
+      <!-- ανεμόμετρο -->
+      <g transform="translate(377,150)"><line x1="0" y1="0" x2="0" y2="-40" stroke="#cbd5e1" stroke-width="6"/>
+        <g class="spin" transform="translate(0,-48)"><circle r="60" fill="none"/><g fill="#38bdf8"><circle cx="0" cy="-54" r="16"/><circle cx="47" cy="27" r="16"/><circle cx="-47" cy="27" r="16"/></g><path d="M0 0 L0 -54 M0 0 L47 27 M0 0 L-47 27" stroke="#cbd5e1" stroke-width="5"/><circle r="9" fill="#f1f5f9"/></g></g>
+      <!-- ανεμοδείκτης -->
+      <g transform="translate(377,250)"><line x1="0" y1="0" x2="-120" y2="0" stroke="#94a3b8" stroke-width="6"/><g transform="translate(-120,0)"><g class="vane"><path d="M-70 0 L40 0 M-70 0 l-24 -22 v44 z M40 0 l-18 -10 v20 z" stroke="#ff7420" stroke-width="6" fill="#ff7420"/></g></g></g>
+      <!-- πυρανόμετρο -->
+      <g transform="translate(377,330)"><line x1="0" y1="0" x2="110" y2="0" stroke="#94a3b8" stroke-width="6"/><ellipse cx="130" cy="-6" rx="34" ry="14" fill="#e2e8f0"/><path d="M106 -10 a24 24 0 0 1 48 0" fill="#bae6fd" opacity=".8"/><text class="sm" x="80" y="40" data-en="irradiance">ακτινοβολία</text></g>
+      <!-- πάνελ με αισθητήρα -->
+      <g transform="translate(470,520)"><polygon points="0,0 200,-90 250,-40 50,50" fill="#1e3a8a" stroke="#fbbf24" stroke-width="3"/><circle cx="125" cy="-20" r="9" fill="#ef4444" class="blink"/><text class="sm" x="90" y="80" data-en="panel temperature">θερμοκρασία πάνελ</text></g>
+      <!-- κουτί ηλεκτρονικών -->
+      <g transform="translate(200,430)"><rect width="130" height="150" rx="12" fill="#0f223b" stroke="#38bdf8" stroke-width="3"/><rect x="18" y="20" width="94" height="56" rx="4" fill="#065f46"/><text x="65" y="55" text-anchor="middle" style="font-size:16px;font-weight:700;fill:#a7f3d0">MCU</text><circle cx="40" cy="110" r="8" fill="#10b981" class="blink"/><text class="sm" x="40" y="180" text-anchor="middle" data-en="electronics · Arduino">ηλεκτρονικά · Arduino</text>
+        <line x1="110" y1="0" x2="110" y2="-60" stroke="#cbd5e1" stroke-width="5"/><path class="wave" d="M90 -80 a28 28 0 0 1 40 0"/><path class="wave d2" d="M80 -92 a42 42 0 0 1 60 0"/><path class="wave d3" d="M70 -104 a56 56 0 0 1 80 0"/></g>
+    </svg>
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="sl" data-t="Τι μετράει" data-t-en="What it measures">
+  <div class="sens">
+    <div class="card a z" style="--c:var(--solar)"><div class="ico">☀️</div><div><h3 data-en="Solar irradiance">Ηλιακή ακτινοβολία</h3><p data-en="How much sunlight reaches the panels right now.">Πόσο φως φτάνει αυτή τη στιγμή στα πάνελ.</p><div class="u">W/m²</div></div></div>
+    <div class="card a z" style="--c:var(--bad)"><div class="ico">🌡️</div><div><h3 data-en="Panel temperature">Θερμοκρασία πάνελ</h3><p data-en="Hot panels produce less: about −0.4% per °C.">Ζεστά πάνελ παράγουν λιγότερο: περίπου −0,4% ανά °C.</p><div class="u">°C</div></div></div>
+    <div class="card a z" style="--c:var(--sky)"><div class="ico">💧</div><div><h3 data-en="Air temperature &amp; humidity">Θερμοκρασία &amp; υγρασία αέρα</h3><p data-en="The conditions around the installation.">Οι συνθήκες γύρω από την εγκατάσταση.</p><div class="u">°C · %</div></div></div>
+    <div class="card a z" style="--c:var(--batt)"><div class="ico">🌬️</div><div><h3 data-en="Wind speed &amp; gusts">Ταχύτητα &amp; ριπές ανέμου</h3><p data-en="Cools the panels, but loads the frame.">Δροσίζει τα πάνελ, αλλά φορτίζει τη βάση.</p><div class="u">m/s</div></div></div>
+    <div class="card a z" style="--c:var(--orange)"><div class="ico">🧭</div><div><h3 data-en="Wind direction">Κατεύθυνση ανέμου</h3><p data-en="From which side the frame is pushed.">Από ποια πλευρά «σπρώχνεται» η βάση.</p><div class="u">°</div></div></div>
+    <div class="card a z" style="--c:var(--grid)"><div class="ico">📳</div><div><h3 data-en="Frame vibration">Δονήσεις βάσης</h3><p data-en="How much the mounting structure moves in the wind.">Πόσο κινείται η βάση στήριξης με τον αέρα.</p><div class="u">g</div></div></div>
+  </div>
+  <div class="note a" style="position:absolute;left:120px;bottom:24px" data-en="The sensor list is the planned set and may change.">Η λίστα αισθητήρων είναι η προγραμματισμένη και μπορεί να αλλάξει.</div>
+</section>
+
+<!-- 3 -->
+<section class="sl" data-t="Γιατί χρειάζεται" data-t-en="Why it matters">
+  <div style="display:grid;grid-template-columns:1000px 1fr;gap:40px;height:100%;align-items:center">
+    <svg viewBox="0 0 1000 620" class="a z" id="pr"></svg>
+    <div class="grid">
+      <div class="card a r" style="--c:var(--solar)"><h3 data-en="Expected vs actual">Αναμενόμενη και πραγματική</h3><p style="margin:0" data-en="From the measured sunlight and temperature the station calculates what the panels <b>should</b> produce, and compares it with what they <b>actually</b> produce.">Από τον ήλιο και τη θερμοκρασία που μετράει, ο σταθμός υπολογίζει τι <b>πρέπει</b> να παράγουν τα πάνελ και το συγκρίνει με ό,τι <b>παράγουν</b>.</p></div>
+      <div class="card a r" style="--c:var(--orange)"><h3 data-en="What the gap shows">Τι δείχνει η διαφορά</h3><ul class="li"><li data-en="Dirt on the panels">Σκόνη και βρωμιά στα πάνελ</li><li data-en="New shading">Νέα σκίαση</li><li data-en="A faulty string or connector">Πρόβλημα σε σειρά ή βύσμα</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="sl" data-t="Ο αισθητήρας ανέμου για τη βάση" data-t-en="The wind sensor for the frame">
+  <div style="display:grid;grid-template-columns:860px 1fr;gap:40px;height:100%;align-items:center">
+    <svg viewBox="0 0 860 640" class="a z">
+      <rect x="40" y="560" width="780" height="22" fill="#334155"/>
+      <g class="shake"><line x1="160" y1="560" x2="640" y2="140" stroke="#fbbf24" stroke-width="14" stroke-linecap="round"/><line x1="160" y1="560" x2="560" y2="560" stroke="#38bdf8" stroke-width="14"/><line x1="560" y1="560" x2="560" y2="210" stroke="#a78bfa" stroke-width="14"/>
+        <polygon points="190,505 610,135 640,170 220,540" fill="#1e3a8a" stroke="#fbbf24" stroke-width="3" opacity=".9"/>
+        <rect x="540" y="330" width="40" height="40" rx="6" fill="#0f223b" stroke="#10b981" stroke-width="3"/><circle cx="560" cy="350" r="7" fill="#10b981" class="blink"/></g>
+      <g transform="translate(700,140)"><g class="spin"><circle r="44" fill="none"/><g fill="#38bdf8"><circle cx="0" cy="-38" r="11"/><circle cx="33" cy="19" r="11"/><circle cx="-33" cy="19" r="11"/></g><path d="M0 0 L0 -38 M0 0 L33 19 M0 0 L-33 19" stroke="#cbd5e1" stroke-width="4"/></g><line x1="0" y1="0" x2="0" y2="420" stroke="#94a3b8" stroke-width="8"/></g>
+      <g stroke="#9fb6cc" stroke-width="4" fill="none" stroke-linecap="round" opacity=".8"><path class="ray" d="M10 200 H140"/><path class="ray" d="M10 280 H120"/><path class="ray" d="M10 360 H140"/></g>
+      <text class="sm" x="420" y="480" text-anchor="middle" data-en="vibration sensor">αισθητήρας δονήσεων</text><text class="sm" x="640" y="610" data-en="anemometer">ανεμόμετρο</text>
+    </svg>
+    <div class="grid">
+      <div class="card a r" style="--c:var(--batt)"><h3 data-en="Live and history">Ζωντανά και ιστορικό</h3><p style="margin:0" data-en="Wind speed, gusts and vibration of the frame, now and over time.">Ταχύτητα, ριπές και δονήσεις της βάσης, τώρα και στον χρόνο.</p></div>
+      <div class="card a r" style="--c:var(--bad)"><h3 data-en="When the gusts get close to the limit">Όταν οι ριπές πλησιάζουν το όριο</h3><p style="margin:0" data-en="An alert, with a suggestion: more ballast, a check of the anchors, or replacing parts.">Ειδοποίηση με πρόταση: περισσότερο έρμα, έλεγχος αγκυρώσεων ή αντικατάσταση εξαρτημάτων.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 -->
+<section class="sl" data-t="Δύο τρόποι να ξέρει το όριο" data-t-en="Two ways to know the limit">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:40px;height:100%;align-items:center">
+    <div class="card a l" style="--c:var(--orange)"><h3 data-en="1 · You set the limit">1 · Το ορίζετε εσείς</h3>
+      <svg viewBox="0 0 700 300" style="width:100%"><line x1="20" y1="90" x2="680" y2="90" stroke="#ef4444" stroke-width="3" stroke-dasharray="10 8"/><text x="24" y="78" style="font-size:20px;fill:#fca5a5" data-en="frame limit">όριο βάσης</text>
+        <path id="w1" fill="none" stroke="#38bdf8" stroke-width="4"/></svg>
+      <p style="margin:0;color:#cfdceb" data-en="From the frame’s design: e.g. the wind speed it was calculated for.">Από τη μελέτη της βάσης: π.χ. την ταχύτητα ανέμου για την οποία υπολογίστηκε.</p></div>
+    <div class="card a r" style="--c:var(--batt)"><h3 data-en="2 · It learns by itself">2 · Μαθαίνει μόνος του</h3>
+      <svg viewBox="0 0 700 300" style="width:100%"><path id="band" fill="#10b98133" stroke="none"/><path id="w2" fill="none" stroke="#38bdf8" stroke-width="4"/><circle id="anom" r="12" fill="none" stroke="#ef4444" stroke-width="4" class="blink"/></svg>
+      <p style="margin:0;color:#cfdceb" data-en="It records how the frame normally behaves and flags anything unusual.">Καταγράφει πώς συμπεριφέρεται κανονικά η βάση και επισημαίνει ό,τι ξεφεύγει.</p></div>
+  </div>
+</section>
+
+<!-- 6 -->
+<section class="sl" data-t="Συνδεσιμότητα" data-t-en="Connectivity">
+  <div style="position:relative;height:100%">
+    <svg viewBox="0 0 1680 800" style="width:100%;height:100%" id="net"></svg>
+  </div>
+</section>
+
+<!-- 7 -->
+<section class="sl" data-t="Ζωντανή εικόνα" data-t-en="Live view">
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:28px;height:100%;align-content:center" id="gauges"></div>
+  <div class="card a" id="alert" style="--c:var(--bad);margin-top:30px;padding:16px 26px;opacity:0;transition:opacity .6s"><b style="color:#fca5a5" data-en="⚠ Gust 21 m/s: check the anchors of row 2">⚠ Ριπή 21 m/s: έλεγχος αγκυρώσεων στη σειρά 2</b></div>
+  <div class="note a" style="margin-top:14px" data-en="Sample values to show how the dashboard will work.">Ενδεικτικές τιμές, για να φανεί πώς θα δουλεύει η οθόνη.</div>
+</section>
+
+<!-- 8 -->
+<section class="sl" data-t="Πού βρίσκεται το έργο" data-t-en="Where the project stands">
+  <div style="display:flex;flex-direction:column;justify-content:center;gap:40px;height:100%">
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:30px">
+    <div class="card a z" style="--c:var(--batt)"><h3 data-en="Today">Σήμερα</h3><ul class="li" style="--c:var(--batt)"><li data-en="Built on an Arduino Mega 2560">Βασίζεται σε Arduino Mega 2560</li><li data-en="Sensors dedicated to PV">Αισθητήρες ειδικά για φωτοβολταϊκά</li></ul></div>
+    <div class="card a z" style="--c:var(--orange)"><h3 data-en="Now in progress">Τώρα σε εξέλιξη</h3><ul class="li"><li data-en="Hardware and parts list first">Πρώτα το hardware και η λίστα υλικών</li><li data-en="Wind + vibration sensor for the frame">Αισθητήρας ανέμου + δονήσεων για τη βάση</li><li data-en="Wi-Fi and LoRaWAN versions">Εκδόσεις Wi-Fi και LoRaWAN</li></ul></div>
+    <div class="card a z" style="--c:var(--sky)"><h3 data-en="Next">Επόμενα</h3><ul class="li" style="--c:var(--sky)"><li data-en="Software: live view, history, alerts">Λογισμικό: ζωντανή εικόνα, ιστορικό, ειδοποιήσεις</li><li data-en="Maybe a newer controller than the Mega">Ίσως νεότερος ελεγκτής από το Mega</li></ul></div>
+  </div>
+  <div class="a" style="text-align:center;font-size:56px;font-weight:800;color:var(--solar)" data-en="Pending…">Σε αναμονή…</div>
+  </div>
+</section>
+</main>
+<footer>
+  <button class="fb" id="play">▶ Αυτόματα</button>
+  <div class="dots" id="dots"></div>
+  <button class="fb" id="fs">⛶ Πλήρης οθόνη</button>
+  <a href="https://apolloproject.tech/" target="_top">apolloproject.tech · @ApolloProject_tech</a>
+</footer>
+</div></div>
+<script src="/js/apollo-deck.js"></script>
+<script>
+(function () {
+'use strict';
+var L = APD.L, $ = function (id) { return document.getElementById(id); };
+/* 3 · αναμενόμενη και πραγματική παραγωγή μιας μέρας */
+(function () {
+  var W = 1000, H = 620, m = { l: 70, r: 20, t: 30, b: 60 }, iw = W - m.l - m.r, ih = H - m.t - m.b;
+  var X = function (h) { return m.l + (h - 6) / 14 * iw; }, Y = function (v) { return m.t + ih - v * ih; };
+  var exp = '', act = '', gap = '';
+  for (var h = 6; h <= 20; h += 0.25) {
+    var v = Math.max(0, Math.sin((h - 6.5) / 13 * Math.PI)), a = v * (h > 11 && h < 15.5 ? 0.72 : 0.95);
+    exp += (h === 6 ? 'M' : 'L') + X(h).toFixed(1) + ' ' + Y(v).toFixed(1);
+    act += (h === 6 ? 'M' : 'L') + X(h).toFixed(1) + ' ' + Y(a).toFixed(1);
+  }
+  var g = '<line x1="' + m.l + '" y1="' + (m.t + ih) + '" x2="' + (W - m.r) + '" y2="' + (m.t + ih) + '" stroke="#1e3a5f" stroke-width="2"/>';
+  [6, 9, 12, 15, 18].forEach(function (h) { g += '<text x="' + X(h) + '" y="' + (H - 20) + '" text-anchor="middle" style="font-size:20px;fill:#9fb6cc">' + h + ':00</text>'; });
+  g += '<path d="' + exp + '" fill="none" stroke="#fbbf24" stroke-width="5" stroke-dasharray="2000" stroke-dashoffset="2000"><animate attributeName="stroke-dashoffset" from="2000" to="0" dur="2s" begin="indefinite" fill="freeze" id="ae"/></path>';
+  g += '<path d="' + act + '" fill="none" stroke="#38bdf8" stroke-width="5" stroke-dasharray="2000" stroke-dashoffset="2000"><animate attributeName="stroke-dashoffset" from="2000" to="0" dur="2s" begin="indefinite" fill="freeze" id="aa"/></path>';
+  g += '<rect x="' + X(11) + '" y="' + m.t + '" width="' + (X(15.5) - X(11)) + '" height="' + ih + '" fill="#ef444422" opacity="0"><animate attributeName="opacity" from="0" to="1" dur=".8s" begin="indefinite" fill="freeze" id="ag"/></rect>';
+  g += '<text x="' + X(13.2) + '" y="' + (m.t + 30) + '" text-anchor="middle" style="font-size:22px;font-weight:700;fill:#fca5a5" opacity="0">' + L('−25%: σκιά ή σκόνη;', '−25%: shade or dust?') + '<animate attributeName="opacity" from="0" to="1" dur=".8s" begin="indefinite" fill="freeze" id="at"/></text>';
+  g += '<g transform="translate(' + (m.l + 20) + ',' + (m.t + 10) + ')"><rect width="16" height="16" fill="#fbbf24"/><text x="24" y="14" style="font-size:20px;fill:#cfdceb">' + L('αναμενόμενη', 'expected') + '</text><rect x="200" width="16" height="16" fill="#38bdf8"/><text x="224" y="14" style="font-size:20px;fill:#cfdceb">' + L('πραγματική', 'actual') + '</text></g>';
+  $('pr').innerHTML = g;
+})();
+/* 5 · όριο και μάθηση */
+function wind(seed, peak) { var d = '', w = 700; for (var x = 0; x <= w; x += 10) { var y = 210 - 50 * Math.abs(Math.sin(x / 47 + seed)) - 30 * Math.abs(Math.sin(x / 13 + seed * 2)) - (x > 470 && x < 540 ? peak : 0); d += (x ? 'L' : 'M') + x + ' ' + y.toFixed(1); } return d; }
+$('w1').setAttribute('d', wind(1, 80)); $('w2').setAttribute('d', wind(2.4, 90));
+$('band').setAttribute('d', 'M0 120 H700 V230 H0 Z'); $('anom').setAttribute('cx', 505); $('anom').setAttribute('cy', 70);
+/* 6 · συνδεσιμότητα */
+(function () {
+  var g = '', P = function (id, d, c) { return '<path id="' + id + '" d="' + d + '" fill="none" stroke="' + c + '" stroke-width="4" stroke-dasharray="8 10" opacity=".6"/>'; };
+  g += P('p1', 'M300 260 C 500 200, 600 200, 760 240', '#38bdf8') + P('p2', 'M300 540 C 500 600, 600 600, 760 560', '#10b981') + P('p3', 'M960 240 C 1080 260, 1120 380, 1200 400', '#38bdf8') + P('p4', 'M960 560 C 1080 540, 1120 420, 1200 400', '#10b981') + P('p5', 'M1400 400 H1520', '#fbbf24');
+  var box = function (x, y, w, h, t, s, c) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="14" fill="#0f223b" stroke="' + c + '" stroke-width="3"/><text x="' + (x + w / 2) + '" y="' + (y + 46) + '" text-anchor="middle" style="font-size:28px;font-weight:700;fill:#f1f5f9">' + t + '</text><text x="' + (x + w / 2) + '" y="' + (y + 80) + '" text-anchor="middle" style="font-size:19px;fill:#9fb6cc">' + s + '</text>'; };
+  g += box(60, 190, 240, 130, L('Σταθμός Wi-Fi', 'Wi-Fi station'), L('έκδοση για σπίτι', 'home version'), '#38bdf8');
+  g += box(60, 470, 240, 130, L('Σταθμός LoRaWAN', 'LoRaWAN station'), L('έκδοση για μακριά', 'long-range version'), '#10b981');
+  g += box(760, 180, 200, 120, 'Router', 'Wi-Fi', '#38bdf8');
+  g += box(760, 500, 200, 120, 'Gateway', 'LoRaWAN', '#10b981');
+  g += box(1200, 330, 200, 140, 'Cloud', L('δεδομένα · ιστορικό', 'data · history'), '#fbbf24');
+  g += box(1520, 320, 140, 160, '📱', L('οθόνη', 'dashboard'), '#ff7420');
+  g += '<text x="180" y="370" text-anchor="middle" style="font-size:19px;fill:#9fb6cc">' + L('κοντά σε σπίτι', 'near a house') + '</text><text x="180" y="650" text-anchor="middle" style="font-size:19px;fill:#9fb6cc">' + L('χωράφια, πάρκα, χιλιόμετρα', 'fields, PV parks, kilometres') + '</text>';
+  $('net').innerHTML = g;
+})();
+var NS = 'http://www.w3.org/2000/svg', pk = [];
+function packets() {
+  pk.forEach(clearInterval); pk = [];
+  ['p1', 'p3', 'p5', 'p2', 'p4'].forEach(function (id, k) {
+    var fire = function () {
+      var c = document.createElementNS(NS, 'circle'); c.setAttribute('r', 10); c.setAttribute('fill', id === 'p2' || id === 'p4' ? '#10b981' : id === 'p5' ? '#fbbf24' : '#38bdf8');
+      var a = document.createElementNS(NS, 'animateMotion'); a.setAttribute('dur', '1.6s'); a.setAttribute('fill', 'freeze');
+      var mp = document.createElementNS(NS, 'mpath'); mp.setAttribute('href', '#' + id); a.appendChild(mp); c.appendChild(a); $('net').appendChild(c); a.beginElement(); setTimeout(function () { c.remove(); }, 1700);
+    };
+    setTimeout(fire, k * 500); pk.push(setInterval(fire, 2600));
+  });
+}
+/* 7 · ζωντανοί δείκτες */
+var G = [[L('Ακτινοβολία', 'Irradiance'), 'W/m²', 1200, '#fbbf24'], [L('Πάνελ', 'Panel'), '°C', 80, '#ef4444'], [L('Άνεμος', 'Wind'), 'm/s', 30, '#10b981'], [L('Δονήσεις', 'Vibration'), 'g', 2, '#a78bfa']];
+$('gauges').innerHTML = G.map(function (g, i) {
+  return '<div class="card a z gauge" style="--c:' + g[3] + ';text-align:center"><svg viewBox="0 0 300 200" style="width:100%"><path d="M30 170 A120 120 0 0 1 270 170" fill="none" stroke="#1e3a5f" stroke-width="22" stroke-linecap="round"/><path id="ga' + i + '" d="M30 170 A120 120 0 0 1 270 170" fill="none" stroke="' + g[3] + '" stroke-width="22" stroke-linecap="round" stroke-dasharray="0 400" style="transition:stroke-dasharray 1.2s"/><text id="gv' + i + '" x="150" y="160" text-anchor="middle" style="font-size:46px;font-weight:800;fill:#f1f5f9">–</text></svg><h3 style="margin:0">' + g[0] + '</h3><div class="mute">' + g[1] + '</div></div>';
+}).join('');
+var gt = null;
+function gauges(on) {
+  clearInterval(gt); $('alert').style.opacity = 0; if (!on) return;
+  var t = 0;
+  var tick = function () {
+    t++;
+    var vals = [760 + 120 * Math.sin(t / 3), 46 + 4 * Math.sin(t / 5), 9 + 5 * Math.abs(Math.sin(t / 2)) + (t % 9 === 0 ? 12 : 0), 0.3 + 0.2 * Math.abs(Math.sin(t)) + (t % 9 === 0 ? 1.1 : 0)];
+    vals.forEach(function (v, i) { var f = Math.min(1, v / G[i][2]); $('ga' + i).setAttribute('stroke-dasharray', (f * 377).toFixed(0) + ' 400'); $('gv' + i).textContent = v.toLocaleString(APD.EN ? 'en-GB' : 'el-GR', { maximumFractionDigits: i === 3 ? 2 : 0 }); });
+    $('alert').style.opacity = t % 9 === 0 ? 1 : $('alert').style.opacity * 0.6;
+  };
+  tick(); gt = setInterval(tick, 900);
+}
+APD.init({ ms: 10000, onStep: function (i, el) {
+  if (i === 2) ['ae', 'aa', 'ag', 'at'].forEach(function (id, k) { setTimeout(function () { var a = document.getElementById(id); a.beginElement(); }, k < 2 ? 300 + k * 300 : 2400); });
+  if (i === 5) packets(); else { pk.forEach(clearInterval); pk = []; }
+  gauges(i === 6);
+} });
+})();
+</script>
+</body>
+</html>

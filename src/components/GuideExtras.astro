@@ -1,0 +1,43 @@
+---
+/** Επιπλέον ενότητες ενός οδηγού (frontmatter `extras`): συσκευές Shelly, σελίδες PDF, διαγράμματα. */
+import DocGallery from './DocGallery.astro';
+import shelly from '../data/shelly.json';
+import pvmount from '../data/pv-mount.json';
+import diagrams from '../data/diagrams.json';
+import { tr, type Lang } from '../i18n';
+import { cld } from '../lib/cloudinary';
+interface Props { lang: Lang; extras: string[] }
+const { lang, extras } = Astro.props;
+const L = (a: string, b: string) => (lang === 'el' ? a : b);
+const has = (k: string) => extras.includes(k);
+---
+{has('shelly-devices') && (
+  <>
+    <div class="section-head"><h2>{L('Οι συσκευές Shelly', 'The Shelly devices')}</h2></div>
+    <div class="grid grid-2">
+      {shelly.devices.map((d) => (
+        <a class="card shelly-dev" href={d.url} target="_blank" rel="noopener">
+          <img src={cld(d.image, { w: 400 })} alt={d.name} loading="lazy" />
+          <div><h3 style="margin:0 0 6px">{d.name}</h3><p style="margin:0 0 8px">{tr(lang, d.desc)}</p><span class="link-arrow">shelly.com ↗</span></div>
+        </a>
+      ))}
+    </div>
+  </>
+)}
+{has('shelly-pdf') && <DocGallery lang={lang} pages={shelly.pages} pdf={shelly.pdf} title={L('Οδηγίες: σταθερές IP & ρυθμίσεις Shelly (PDF)', 'Guide: fixed IPs & Shelly settings (PDF)')} />}
+{has('pvmount-pdf') && <DocGallery lang={lang} pages={pvmount.pages} pdf={pvmount.pdf} title={L('Τριγωνικές βάσεις PV – έκδοση 4 (λιτή): όλα τα σχέδια', 'Triangular PV bases – version 4 (lean): all drawings')} />}
+{has('drawings') && (
+  <>
+    <div class="section-head"><h2>{L('Σχέδια & διαγράμματα', 'Drawings & diagrams')}</h2></div>
+    <div class="grid grid-2">
+      {diagrams.map((d) => (
+        <figure class="card diagram">
+          <button class="gallery-trigger" type="button" data-images={((d as any).images ?? [d.image]).map((x: string) => cld(x, { w: 2400 })).join(',')} aria-label={tr(lang, d.caption)}>
+            <img src={cld((d as any).preview ?? d.image, { w: 900 })} alt={tr(lang, d.caption)} loading="lazy" />
+          </button>
+          <figcaption>{tr(lang, d.caption)} · <a class="link-arrow" href={d.image} target="_blank" rel="noopener">{L('Πλήρες μέγεθος', 'Full size')} ⤢</a>{(d as any).pdf && <> · <a class="link-arrow" href={(d as any).pdf} target="_blank" rel="noopener">PDF ↗</a></>}{(d as any).link && <> · <a class="link-arrow" href={(d as any).link.url} target="_blank" rel="noopener">{tr(lang, (d as any).link.label)} ➔</a></>}</figcaption>
+        </figure>
+      ))}
+    </div>
+  </>
+)}

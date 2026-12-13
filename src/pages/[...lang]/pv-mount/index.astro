@@ -1,9 +1,8 @@
 ---
-/* Κατηγορία «Βάση φωτοβολταϊκού» (δεδομένα: src/data/pv-mount.json, PDF στο public/files/) */
+/* Κατηγορία «Βάση φωτοβολταϊκού»: η παρουσίαση κατασκευής στο κύριο μέρος (public/pv_mount_build.html). Κείμενο και σελίδες PDF: οδηγός pv-mount-build */
 import Base from '../../../layouts/Base.astro';
-import DocGallery from '../../../components/DocGallery.astro';
+import EmbedDeck from '../../../components/EmbedDeck.astro';
 import PartnerBanner from '../../../components/PartnerBanner.astro';
-import data from '../../../data/pv-mount.json';
 import { langPaths, toLang, url } from '../../../i18n';
 
 export const getStaticPaths = langPaths;
@@ -12,14 +11,12 @@ const L = (a: string, b: string) => (lang === 'el' ? a : b);
 ---
 <Base lang={lang} title={L('Σε αναμονή...', 'Pending...')}
   subtitle={L('Βάση φωτοβολταϊκού – τριγωνικές βάσεις από προφίλ αλουμινίου 40×40×2', 'PV mounting base – triangular frames from 40×40×2 aluminium profile')}>
+  <EmbedDeck lang={lang} src="/pv_mount_build.html" title={L('Κατασκευή και συναρμολόγηση της βάσης', 'Building and assembling the frame')} />
   <a class="card guide-link" href={url(lang, '/guides/pv-mount-build/')}>
     <span>📐</span>
     <div><b>{L('Οδηγός κατασκευής βάσης βήμα-βήμα', 'Step-by-step build guide')}</b>
-    <small>{L('Κοπή, τρύπημα, τρίγωνα, αγκύρωση με ντίζες και βίδωμα των πάνελ', 'Cutting, drilling, triangles, anchoring with rods and fixing the panels')}</small></div>
+    <small>{L('Το κείμενο του οδηγού και όλες οι σελίδες των σχεδίων (PDF)', 'The guide text and every page of the drawings (PDF)')}</small></div>
     <em class="link-arrow">{L('Διαβάστε', 'Read')} ➔</em>
   </a>
-  <DocGallery lang={lang} pages={data.pages} pdf={data.pdf}
-    title={L('Τριγωνικές βάσεις PV – έκδοση 4 (λιτή)', 'Triangular PV bases – version 4 (lean)')} />
   <PartnerBanner lang={lang} />
 </Base>
-

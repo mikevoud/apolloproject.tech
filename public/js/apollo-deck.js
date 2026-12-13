@@ -12,9 +12,19 @@
   }
   fit(); addEventListener('resize', fit); addEventListener('load', fit);
 
-  window.APD = { init: function (o) {
+  /* Γλώσσα: ?lang=en → κάθε στοιχείο με data-en παίρνει το αγγλικό του κείμενο, οι διαφάνειες το data-t-en */
+  var EN = /(?:^|[?&])lang=en\b/.test(location.search);
+  function applyLang(root) {
+    if (!EN) return;
+    Array.prototype.forEach.call((root || document).querySelectorAll('[data-en]'), function (e) { e.innerHTML = e.getAttribute('data-en'); });
+    Array.prototype.forEach.call((root || document).querySelectorAll('[data-en-title]'), function (e) { e.setAttribute('title', e.getAttribute('data-en-title')); });
+  }
+  if (EN) { document.documentElement.lang = 'en'; applyLang(document); }
+  window.APD = { EN: EN, L: function (el, en) { return EN ? en : el; }, applyLang: applyLang, init: function (o) {
     o = o || {};
     var $ = function (id) { return document.getElementById(id); };
+    var T = { auto: EN ? '▶ Auto' : '▶ Αυτόματα', pause: EN ? '❚❚ Pause' : '❚❚ Παύση', fs: EN ? '⛶ Full screen' : '⛶ Πλήρης οθόνη' };
+    $('play').textContent = T.auto; $('fs').textContent = T.fs;
     var S = Array.prototype.slice.call(document.querySelectorAll('#deck .sl')), cur = -1, timer = null, ms = o.ms || 9000;
     S.forEach(function (s) { Array.prototype.forEach.call(s.querySelectorAll('.a'), function (e, i) { if (!e.style.getPropertyValue('--i')) e.style.setProperty('--i', i); }); });
     $('dots').innerHTML = S.map(function (s, i) { return '<button aria-label="' + (i + 1) + '"></button>'; }).join('');
@@ -24,7 +34,7 @@
       var back = n < cur;
       if (cur >= 0) { S[cur].classList.remove('on'); S[cur].classList.toggle('left', !back); }
       var s = S[n]; s.classList.toggle('left', back); void s.offsetWidth; s.classList.add('on'); cur = n;
-      var t = $('ttl'); t.classList.add('out'); setTimeout(function () { t.textContent = s.getAttribute('data-t') || ''; t.classList.remove('out'); }, 250);
+      var t = $('ttl'); t.classList.add('out'); setTimeout(function () { t.textContent = (EN && s.getAttribute('data-t-en')) || s.getAttribute('data-t') || ''; t.classList.remove('out'); }, 250);
       $('cnt').innerHTML = '<b>' + (n + 1) + '</b> / ' + S.length;
       Array.prototype.forEach.call($('dots').children, function (b, i) { b.classList.toggle('on', i === n); });
       if ($('prev')) $('prev').disabled = n === 0;
@@ -33,8 +43,8 @@
       try { history.replaceState(null, '', location.search + '#' + (n + 1)); } catch (e) {}
     }
     function next() { go(cur === S.length - 1 ? 0 : cur + 1); }
-    function stop() { if (timer) { clearInterval(timer); timer = null; $('play').textContent = '▶ Αυτόματα'; } }
-    function play() { if (timer) return; $('play').textContent = '❚❚ Παύση'; timer = setInterval(next, ms); }
+    function stop() { if (timer) { clearInterval(timer); timer = null; $('play').textContent = T.auto; } }
+    function play() { if (timer) return; $('play').textContent = T.pause; timer = setInterval(next, ms); }
     if ($('prev')) $('prev').addEventListener('click', function () { stop(); go(cur - 1); });
     if ($('next')) $('next').addEventListener('click', function () { stop(); go(cur + 1); });
     addEventListener('keydown', function (e) {

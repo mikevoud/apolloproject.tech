@@ -4,20 +4,91 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "redirects": [
-    { "source": "/index.html", "destination": "/", "permanent": true },
-    { "source": "/system_components.html", "destination": "/components/", "permanent": true },
-    { "source": "/production_calculator.html", "destination": "/calculator/", "permanent": true },
-    { "source": "/phaethons_grid.html", "destination": "/project/phaethons-grid/", "permanent": true },
-    { "source": "/zeus_switch.html", "destination": "/project/zeus-switch/", "permanent": true },
-    { "source": "/flying_dutchman.html", "destination": "/project/flying-dutchman/", "permanent": true },
-    { "source": "/ariadnes_thread.html", "destination": "/project/ariadnes-thread/", "permanent": true },
-    { "source": "/cronus_vault.html", "destination": "/project/cronus-vault/", "permanent": true },
-    { "source": "/argus_vision.html", "destination": "/project/argus-vision/", "permanent": true },
-    { "source": "/daedalus_code.html", "destination": "/project/daedalus-code/", "permanent": true },
-    { "source": "/chirons_tests.html", "destination": "/project/chirons-tests/", "permanent": true },
-    { "source": "/talos_secure.html", "destination": "/project/talos-secure/", "permanent": true },
-    { "source": "/genesis_spark.html", "destination": "/project/genesis-spark/", "permanent": true },
-    { "source": "/themis_audit.html", "destination": "/project/themis-audit/", "permanent": true },
-    { "source": "/apolloproject-tech-logo-dark.svg", "destination": "/logo-dark.svg", "permanent": true }
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.apolloproject.tech"
+        }
+      ],
+      "destination": "https://apolloproject.tech/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/index.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/system_components.html",
+      "destination": "/components/",
+      "permanent": true
+    },
+    {
+      "source": "/production_calculator.html",
+      "destination": "/calculator/",
+      "permanent": true
+    },
+    {
+      "source": "/phaethons_grid.html",
+      "destination": "/project/phaethons-grid/",
+      "permanent": true
+    },
+    {
+      "source": "/zeus_switch.html",
+      "destination": "/project/zeus-switch/",
+      "permanent": true
+    },
+    {
+      "source": "/flying_dutchman.html",
+      "destination": "/project/flying-dutchman/",
+      "permanent": true
+    },
+    {
+      "source": "/ariadnes_thread.html",
+      "destination": "/project/ariadnes-thread/",
+      "permanent": true
+    },
+    {
+      "source": "/cronus_vault.html",
+      "destination": "/project/cronus-vault/",
+      "permanent": true
+    },
+    {
+      "source": "/argus_vision.html",
+      "destination": "/project/argus-vision/",
+      "permanent": true
+    },
+    {
+      "source": "/daedalus_code.html",
+      "destination": "/project/daedalus-code/",
+      "permanent": true
+    },
+    {
+      "source": "/chirons_tests.html",
+      "destination": "/project/chirons-tests/",
+      "permanent": true
+    },
+    {
+      "source": "/talos_secure.html",
+      "destination": "/project/talos-secure/",
+      "permanent": true
+    },
+    {
+      "source": "/genesis_spark.html",
+      "destination": "/project/genesis-spark/",
+      "permanent": true
+    },
+    {
+      "source": "/themis_audit.html",
+      "destination": "/project/themis-audit/",
+      "permanent": true
+    },
+    {
+      "source": "/apolloproject-tech-logo-dark.svg",
+      "destination": "/logo-dark.svg",
+      "permanent": true
+    }
   ]
 }

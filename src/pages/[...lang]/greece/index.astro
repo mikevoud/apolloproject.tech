@@ -8,7 +8,7 @@ export const getStaticPaths = langPaths;
 const lang = toLang(Astro.params.lang);
 const L = (a: string, b: string) => (lang === 'el' ? a : b);
 const screens = [
-  { href: '/greece_energy.html', title: L('Η ενέργεια της Ελλάδας', 'Greece’s power system'),
+  { href: '/greece_energy.html' + (lang === 'en' ? '?lang=en' : ''), title: L('Η ενέργεια της Ελλάδας', 'Greece’s power system'),
     text: L('Παραγωγή και κατανάλωση ρεύματος σε πραγματικό χρόνο (ENTSO-E): μίγμα παραγωγής, εισαγωγές/εξαγωγές και κόστος της ημέρας.', 'Real-time electricity production and consumption (ENTSO-E): generation mix, imports/exports and the day’s cost (in Greek).') },
 ];
 ---

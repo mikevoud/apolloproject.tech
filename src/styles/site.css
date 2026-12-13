@@ -446,3 +446,10 @@ a.feature:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); 
   .guide-link b { font-size:1.1rem; color:var(--victron-blue); }
   .guide-link small { color:var(--card-text); }
   .guide-link em { font-style:normal; white-space:nowrap; }
+
+.shelly-dev { display:flex; gap:18px; align-items:center; text-decoration:none; color:inherit; }
+.shelly-dev img { width:140px; height:140px; object-fit:contain; background:#fff; border-radius:12px; padding:8px; flex:none; }
+.pres:hover { transform: none; }
+.pres .live-frame iframe { pointer-events: auto; }
+
+.pres + .guide-link { margin-top: 22px; }

@@ -3,13 +3,13 @@ title: "Building a solar panel mounting frame, step by step"
 description: "How to build a triangular rooftop frame from 40×40×2 aluminium profile: drawings, cutting plan, assembly, anchoring with threaded rods and fixing the panels."
 date: 2026-12-13
 tags: [mounting, panels, build, DIY]
+extras: [pvmount-pdf]
 products: [suntech-stp245-20-wd]
 ---
 
-This guide describes the frame I designed for my flat roof: triangular frames made from **open C aluminium profile 40×40×2 mm, perforated, in 3 m bars** (Elval), for **Suntech STP245-20/Wd** panels. All drawings, dimensions and the cutting plan are in the PDF in the [PV mounting base](/en/pv-mount/) category. Here I explain the reasoning and the order of the work.
+This guide describes the frame I designed for my flat roof: triangular frames made from **open C aluminium profile 40×40×2 mm, perforated, in 3 m bars** (Elval), for **Suntech STP245-20/Wd** panels. All drawings, dimensions and the cutting plan are in the PDF at the end of this guide. Here I explain the reasoning and the order of the work.
 
-<div class="embed16x9"><iframe src="/pv_mount_build.html" title="Κατασκευή βάσης PV" loading="lazy" allow="fullscreen" allowfullscreen></iframe></div>
-<p class="embed-cap"><span>Use the ‹ › arrows or ← → keys · “Αυτόματα” plays it automatically (the animation is in Greek).</span><a href="/pv_mount_build.html" target="_blank" rel="noopener">Full screen ⤢</a></p>
+> 🎬 The animated build presentation is in the [PV mounting base](/en/pv-mount/) category.
 
 > The drawings fit my panels and my roof. For another panel, tilt or building, recalculate spacing, wind load and anchoring, and ask an engineer about structural adequacy.
 
@@ -110,4 +110,4 @@ Re-tighten every nut after 2–4 weeks and again after the first strong wind.
 
 I also looked at a version **without a base**, where the legs bolt to short pads on the slab. It saves about 4 bars, but the triangles cannot stand on their own before anchoring, the geometry depends on how accurately the slab is drilled, and all horizontal thrust goes into the rods.
 
-All 11 pages of drawings are in the [PV mounting base](/en/pv-mount/) category.
+All 11 pages of drawings follow below.

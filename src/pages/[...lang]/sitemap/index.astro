@@ -1,0 +1,50 @@
+---
+/* Χάρτης ιστότοπου (για επισκέπτες· για τη Google υπάρχει το /sitemap-index.xml). Οδηγοί, στάδια και εξαρτήματα έρχονται αυτόματα από τα δεδομένα. */
+import Base from '../../../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+import { langPaths, toLang, t, tr, url } from '../../../i18n';
+
+export const getStaticPaths = langPaths;
+const lang = toLang(Astro.params.lang);
+const L = (a: string, b: string) => (lang === 'el' ? a : b);
+const guides = (await getCollection('guides', (g) => g.id.startsWith(lang + '/') && !g.data.draft)).sort((a, b) => +b.data.date - +a.data.date);
+const stages = (await getCollection('stages')).sort((a, b) => a.data.order - b.data.order);
+const sections = [
+  { h: L('Κύριες σελίδες', 'Main pages'), items: [
+    [t(lang, 'home'), '/'], [t(lang, 'tools'), '/tools/'], [t(lang, 'greeceCat'), '/greece/'], [t(lang, 'sunCat'), '/sun/'], [t(lang, 'systemLive'), '/live/'],
+    [t(lang, 'drawings'), '/drawings/'], [t(lang, 'pvMount'), '/pv-mount/'], [t(lang, 'shelly'), '/shelly/'], [t(lang, 'powerS'), '/powers/'], [t(lang, 'weather'), '/weather/'],
+    [t(lang, 'sysSettings'), '/settings/'], [t(lang, 'myProject'), '/project/'], [t(lang, 'components'), '/components/'], [t(lang, 'guides'), '/guides/'],
+  ] },
+  { h: t(lang, 'tools'), items: [
+    [t(lang, 'design'), '/guides/design/'], [t(lang, 'mppt'), '/guides/mppt/'], [t(lang, 'panels'), '/guides/panels/'], [t(lang, 'battery'), '/guides/battery/'],
+    [t(lang, 'cables'), '/guides/cables/'], [t(lang, 'payback'), '/guides/payback/'], [t(lang, 'pvgis'), '/guides/pvgis/'], [t(lang, 'calculator'), '/calculator/'],
+  ] },
+  { h: t(lang, 'guides'), items: guides.map((g) => [g.data.title, `/guides/${g.id.split('/').slice(1).join('/')}/`]) },
+  { h: t(lang, 'buildStages'), items: stages.map((s) => [tr(lang, s.data.title), `/project/${s.data.slug}/`]) },
+];
+const screens = [
+  ['apolloproject live', '/apollo_live.html'], [L('Η ενέργεια της Ελλάδας', 'Greece’s energy'), '/greece_energy.html'], [L('Ο ήλιος της Ελλάδας σήμερα', 'Sunshine in Greece today'), '/greece_sun.html'],
+  ['Apollo_PowerS', '/apollo_powers.html'], [L('Διαχείριση ενέργειας με Shelly', 'Energy management with Shelly'), '/shelly_em.html'], [L('Κατασκευή βάσης PV', 'Building the PV frame'), '/pv_mount_build.html'],
+  [L('Το πολυγραμμικό σε κίνηση', 'The wiring diagram in motion'), '/apollo_system.html'], [L('Μετεωρολογικός σταθμός', 'Weather station'), '/weather_station.html'],
+];
+const q = lang === 'en' ? '?lang=en' : '';
+---
+<Base lang={lang} title={t(lang, 'sitemap')} subtitle={L('Όλες οι σελίδες του apolloproject.tech σε μία ματιά', 'Every page of apolloproject.tech at a glance')}>
+  <div class="grid grid-2 sitemap" style="margin-top:28px">
+    {sections.map((s) => (
+      <section class="card"><h2>{s.h}</h2><ul>{s.items.map(([n, p]) => <li><a href={url(lang, p)}>{n}</a></li>)}</ul></section>
+    ))}
+    <section class="card"><h2>{L('Οθόνες σε πλήρες μέγεθος', 'Full-size screens')}</h2><ul>{screens.map(([n, p]) => <li><a href={p + q} target="_blank" rel="noopener">{n} ⤢</a></li>)}</ul></section>
+    <section class="card"><h2>{L('Για μηχανές αναζήτησης', 'For search engines')}</h2><ul>
+      <li><a href="/sitemap-index.xml">sitemap-index.xml</a></li>
+      <li><a href={lang === 'en' ? '/en/rss.xml' : '/rss.xml'}>RSS {t(lang, 'guides')}</a></li>
+      <li><a href={lang === 'el' ? '/en/sitemap/' : '/sitemap/'} hreflang={lang === 'el' ? 'en' : 'el'}>{t(lang, 'switchLang')}</a></li>
+    </ul></section>
+  </div>
+</Base>
+<style>
+  .sitemap ul { margin: 0; padding-left: 1.1em; columns: 2; column-gap: 24px; }
+  .sitemap li { margin: 0 0 6px; break-inside: avoid; }
+  .sitemap h2 { margin: 0 0 12px; font-size: 1.15rem; }
+  @media (max-width: 640px) { .sitemap ul { columns: 1; } }
+</style>

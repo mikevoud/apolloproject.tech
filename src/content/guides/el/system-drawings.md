@@ -3,13 +3,13 @@ title: "Τα σχέδια του συστήματος: πολυγραμμικό 
 description: "Το ηλεκτρολογικό σχέδιο του αυτόνομου συστήματος Apollo βήμα-βήμα: παροχή ΔΕΔΔΗΕ, μεταγωγείς, MultiPlus-II, μπαταρία, Lynx, φωτοβολταϊκά, Cerbo GX και γείωση."
 date: 2026-12-13
 tags: [σχέδια, πολυγραμμικό, Victron, ηλεκτρολογικά]
+extras: [drawings]
 products: [victron-multiplus-ii-48-6k5, victron-lynx-distributor-m10, victron-smartsolar-mppt-150-45, energy-meter-em540, ess-diy-battery-bank]
 ---
 
 Το πολυγραμμικό δείχνει κάθε γραμμή, κάθε προστασία και κάθε καλώδιο της εγκατάστασης. Εδώ το ίδιο σχέδιο έγινε κινούμενο γραφικό: κάθε βήμα φωτίζει ένα κομμάτι του συστήματος, και οι γραμμές δείχνουν πώς κυλάει η ενέργεια.
 
-<div class="embed16x9"><iframe src="/apollo_system.html" title="Το σύστημα Apollo σε κίνηση" loading="lazy" allow="fullscreen" allowfullscreen></iframe></div>
-<p class="embed-cap"><span>Παίζει μόνο του · βελάκια ‹ › ή πλήκτρα ← → για μπρος-πίσω. Οι αριθμοί [1], [2]… είναι οι κωδικοί του πολυγραμμικού.</span><a href="/apollo_system.html" target="_blank" rel="noopener">Πλήρης οθόνη ⤢</a></p>
+> 🎬 Το πολυγραμμικό σε κίνηση είναι στην κατηγορία [Σχέδια συστήματος](/drawings/).
 
 ## Τα οκτώ κομμάτια
 
@@ -41,6 +41,4 @@ products: [victron-multiplus-ii-48-6k5, victron-lynx-distributor-m10, victron-sm
 - [Μονογραμμικό](/files/apollo-monogrammiko.pdf) (A1, με πίνακα υλικών)
 - [Πολυγραμμικό](/files/apollo-polygrammiko.pdf) (A1, με πίνακα υλικών, υπόμνημα και σημειώσεις)
 
-![Πολυγραμμικό: σελίδα 1](/files/previews/apollo-polygrammiko-1-sm.jpg)
-
-Όλα τα σχέδια και τα διαγράμματα είναι και στην κατηγορία [Σχέδια συστήματος](/drawings/).
+Όλα τα σχέδια και τα διαγράμματα ακολουθούν παρακάτω.

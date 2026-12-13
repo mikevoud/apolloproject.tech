@@ -1,41 +1,22 @@
 ---
-/* Κατηγορία «Ενσωμάτωση Shelly» (δεδομένα: src/data/shelly.json, PDF στο public/files/) */
+/* Κατηγορία «Ενσωμάτωση Shelly»: το κινούμενο γραφικό στο κύριο μέρος (public/shelly_em.html). Συσκευές, PDF και κείμενο: οδηγός shelly-energy-management */
 import Base from '../../../layouts/Base.astro';
-import DocGallery from '../../../components/DocGallery.astro';
+import EmbedDeck from '../../../components/EmbedDeck.astro';
 import PartnerBanner from '../../../components/PartnerBanner.astro';
-import data from '../../../data/shelly.json';
-import { langPaths, toLang, tr, url } from '../../../i18n';
-import { cld } from '../../../lib/cloudinary';
+import { langPaths, toLang, url } from '../../../i18n';
 
 export const getStaticPaths = langPaths;
 const lang = toLang(Astro.params.lang);
 const L = (a: string, b: string) => (lang === 'el' ? a : b);
 ---
 <Base lang={lang} title={L('Σε αναμονή...', 'Pending...')}
-  subtitle={L('Ενσωμάτωση Shelly – μέτρηση και έλεγχος καταναλώσεων', 'Shelly integration – metering and control of loads')}>
-  <div class="grid grid-2" style="margin-top:28px">
-    {data.devices.map((d) => (
-      <a class="card shelly-dev" href={d.url} target="_blank" rel="noopener">
-        <img src={cld(d.image, { w: 400 })} alt={d.name} loading="lazy" />
-        <div>
-          <h3 style="margin:0 0 6px">{d.name}</h3>
-          <p style="margin:0 0 8px">{tr(lang, d.desc)}</p>
-          <span class="link-arrow">shelly.com ↗</span>
-        </div>
-      </a>
-    ))}
-  </div>
+  subtitle={L('Ενσωμάτωση Shelly – μέτρηση και έλεγχος καταναλώσεων με το Load Manager', 'Shelly integration – metering and control of loads with the Load Manager')}>
+  <EmbedDeck lang={lang} src="/shelly_em.html" title={L('Διαχείριση ενέργειας με Shelly', 'Energy management with Shelly')} />
   <a class="card guide-link" href={url(lang, '/guides/shelly-energy-management/')}>
     <span>⚡</span>
-    <div><b>{L('Οδηγός: διαχείριση ενέργειας με Shelly', 'Guide: energy management with Shelly')}</b>
-    <small>{L('Σταθερές IP, ρυθμίσεις και κινούμενο γραφικό λειτουργίας', 'Fixed IPs, settings and an animation of how it works')}</small></div>
+    <div><b>{L('Οδηγός: σταθερές IP, ρυθμίσεις και συσκευές Shelly', 'Guide: fixed IPs, settings and Shelly devices')}</b>
+    <small>{L('Οι οδηγίες βήμα-βήμα, οι συσκευές με τα links τους και το PDF', 'Step-by-step instructions, the devices with links and the PDF')}</small></div>
     <em class="link-arrow">{L('Διαβάστε', 'Read')} ➔</em>
   </a>
-  <DocGallery lang={lang} pages={data.pages} pdf={data.pdf}
-    title={L('Οδηγίες: σταθερές IP & ρυθμίσεις Shelly', 'Guide: fixed IPs & Shelly settings')} />
   <PartnerBanner lang={lang} />
 </Base>
-<style>
-  .shelly-dev { display:flex; gap:18px; align-items:center; text-decoration:none; color:inherit; }
-  .shelly-dev img { width:140px; height:140px; object-fit:contain; background:#fff; border-radius:12px; padding:8px; flex:none; }
-</style>

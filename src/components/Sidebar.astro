@@ -35,6 +35,8 @@ const I = {
   cables: { attrs: { fill: 'none', stroke: 'currentColor', 'stroke-width': '1.8', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, inner: '<path d="M4 18c4 0 4-12 8-12s4 12 8 12"/><circle cx="4" cy="18" r="1.5"/><circle cx="20" cy="18" r="1.5"/>' },
   payback: { attrs: { fill: 'none', stroke: 'currentColor', 'stroke-width': '1.8', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, inner: '<circle cx="12" cy="12" r="9"/><path d="M15 9.5a3 3 0 0 0-5.6 1.5c0 3.5 5.6 1.5 5.6 4.5a3 3 0 0 1-5.6 1M12 6v1.5M12 16.5V18"/>' },
   gear: { attrs: { fill: 'none', stroke: 'currentColor', 'stroke-width': '1.8', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, inner: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>' },
+  wx: { attrs: { fill: 'none', stroke: 'currentColor', 'stroke-width': '1.8', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, inner: '<path d="M12 21V9"/><path d="M12 9l-5-3M12 9l5-3M12 9v-6"/><circle cx="7" cy="6" r="1.6"/><circle cx="17" cy="6" r="1.6"/><circle cx="12" cy="3" r="1.6"/><path d="M8 21h8"/>' },
+  map: { attrs: { fill: 'none', stroke: 'currentColor', 'stroke-width': '1.8', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, inner: '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>' },
   yt: { attrs: { fill: 'none', stroke: 'currentColor', 'stroke-width': '1.8', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, inner: '<rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="M10 9.2v5.6l5-2.8z"/>' },
   shop: { attrs: { fill: 'none', stroke: 'currentColor', 'stroke-width': '1.8', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, inner: '<path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/>' },
 };
@@ -55,10 +57,12 @@ const sideAds = partners.filter((p) => p.placement.includes('sidebar'));
   <a href={url(lang, '/pv-mount/')} class:list={['nav-link', { active: here('/pv-mount/') }]}><Icon icon={I.mount} class="nav-ico" />{t(lang, 'pvMount')}</a>
   <a href={url(lang, '/shelly/')} class:list={['nav-link', { active: here('/shelly/') }]}><Icon icon={I.plug} class="nav-ico" />{t(lang, 'shelly')}</a>
   <a href={url(lang, '/powers/')} class:list={['nav-link', { active: here('/powers/') }]}><Icon icon={I.cart} class="nav-ico" />{t(lang, 'powerS')}</a>
+  <a href={url(lang, '/weather/')} class:list={['nav-link', { active: here('/weather/') }]}><Icon icon={I.wx} class="nav-ico" />{t(lang, 'weather')}</a>
   <a href={url(lang, '/settings/')} class:list={['nav-link', { active: here('/settings/') }]}><Icon icon={I.gear} class="nav-ico" />{t(lang, 'sysSettings')}</a>
   <a href={url(lang, '/project/')} class:list={['nav-link', { active: inProject }]}><Icon icon={I.chip} class="nav-ico" />{t(lang, 'myProject')}</a>
   <a href={url(lang, '/guides/')} class:list={['nav-link', { active: inGuides }]}><Icon icon={I.guides} class="nav-ico" />{t(lang, 'guides')}</a>
   {SITE.youtubeChannelId && <a href={`https://www.youtube.com/channel/${SITE.youtubeChannelId}`} class="nav-link" target="_blank" rel="noopener"><Icon icon={I.yt} class="nav-ico" />{t(lang, 'youtube')} ↗</a>}
+  <a href={url(lang, '/sitemap/')} class:list={['nav-link', { active: here('/sitemap/') }]}><Icon icon={I.map} class="nav-ico" />{t(lang, 'sitemap')}</a>
 
   {SITE.shopEnabled && (
     <>

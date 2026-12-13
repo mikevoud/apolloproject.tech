@@ -1,36 +1,22 @@
 ---
-/* Κατηγορία «Σχέδια συστήματος»: σχέδια και διαγράμματα (δεδομένα: src/data/diagrams.json) */
+/* Κατηγορία «Σχέδια συστήματος»: το πολυγραμμικό σε κίνηση στο κύριο μέρος (public/apollo_system.html). Σχέδια/διαγράμματα και κείμενο: οδηγός system-drawings */
 import Base from '../../../layouts/Base.astro';
+import EmbedDeck from '../../../components/EmbedDeck.astro';
 import PartnerBanner from '../../../components/PartnerBanner.astro';
-import diagrams from '../../../data/diagrams.json';
-import { langPaths, toLang, tr, url } from '../../../i18n';
-import { cld } from '../../../lib/cloudinary';
+import { langPaths, toLang, url } from '../../../i18n';
 
 export const getStaticPaths = langPaths;
 const lang = toLang(Astro.params.lang);
 const L = (a: string, b: string) => (lang === 'el' ? a : b);
 ---
 <Base lang={lang} title={L('Σχέδια συστήματος', 'System drawings')}
-  subtitle={L('Σχέδια & διαγράμματα της εγκατάστασης', 'Drawings & diagrams of the installation')}>
-  <div style="margin-top:28px"></div>
+  subtitle={L('Το πολυγραμμικό της εγκατάστασης σε κίνηση', 'The installation’s wiring diagram in motion')}>
+  <EmbedDeck lang={lang} src="/apollo_system.html" title={L('Το σύστημα Apollo βήμα-βήμα', 'The Apollo system step by step')} />
   <a class="card guide-link" href={url(lang, '/guides/system-drawings/')}>
     <span>🔌</span>
-    <div><b>{L('Οδηγός: το πολυγραμμικό σε κίνηση', 'Guide: the wiring diagram in motion')}</b>
-    <small>{L('Κάθε κομμάτι του συστήματος βήμα-βήμα, με κινούμενες ροές ενέργειας', 'Every part of the system step by step, with animated energy flows')}</small></div>
+    <div><b>{L('Οδηγός: τα σχέδια του συστήματος', 'Guide: the system drawings')}</b>
+    <small>{L('Μονογραμμικό, πολυγραμμικό, διαγράμματα και επεξήγηση κάθε κομματιού', 'Single-line, multi-line, diagrams and an explanation of every part')}</small></div>
     <em class="link-arrow">{L('Διαβάστε', 'Read')} ➔</em>
   </a>
-  <div style="margin-top:22px"></div>
-  <div class="grid grid-2">
-    {diagrams.map((d) => (
-      <figure class="card diagram">
-        <button class="gallery-trigger" type="button" data-images={((d as any).images ?? [d.image]).map((x: string) => cld(x, { w: 2400 })).join(',')} aria-label={tr(lang, d.caption)}>
-          <img src={cld((d as any).preview ?? d.image, { w: 900 })} alt={tr(lang, d.caption)} loading="lazy" />
-        </button>
-        <figcaption>{tr(lang, d.caption)} · <a class="link-arrow" href={d.image} target="_blank" rel="noopener">{L('Πλήρες μέγεθος', 'Full size')} ⤢</a>{(d as any).pdf && <> · <a class="link-arrow" href={(d as any).pdf} target="_blank" rel="noopener">PDF ↗</a></>}{(d as any).link && <> · <a class="link-arrow" href={(d as any).link.url} target="_blank" rel="noopener">{tr(lang, (d as any).link.label)} ➔</a></>}</figcaption>
-      </figure>
-    ))}
-  </div>
-
-
   <PartnerBanner lang={lang} />
 </Base>
