@@ -6,6 +6,7 @@
 //
 //   /api/vrm?type=live   current values, already translated to the names the page expects
 //   /api/vrm?type=stats  last 7 days totals (kWh) + peak solar power
+//   /api/vrm?type=savings  kWh by month (this year) and by day (30 days) per flow + daily SOC min/max (apollo_savings.html)
 //   /api/vrm?type=diag   RAW list of every value your system reports (use it to check/adjust the mapping)
 //   /api/vrm?type=raw    RAW answer of VRM "stats?type=live_feed"
 
@@ -310,6 +311,44 @@ export default async function handler(req, res) {
         months: months
       } }, true);
     }
+    if (type === 'savings') {
+      // για το dashboard «Τι κερδίζει το σύστημά μου» (apollo_savings.html):
+      // kWh ανά μήνα του τρέχοντος έτους και ανά ημέρα των τελευταίων 30 ημερών, χωρισμένα σε
+      // Pc ήλιος→σπίτι, Pb ήλιος→μπαταρία, Bc μπαταρία→σπίτι, Gc δίκτυο→σπίτι, Gb δίκτυο→μπαταρία
+      // και ελάχιστο/μέγιστο SOC ανά ημέρα για τις τελευταίες 7 ημέρες.
+      const nowS = Math.floor(Date.now() / 1000), now = new Date(), y = now.getUTCFullYear(), mNow = now.getUTCMonth();
+      const ranges = [];
+      for (let mo = 0; mo <= mNow; mo++) ranges.push([Date.UTC(y, mo, 1) / 1000, Math.min(Date.UTC(y, mo + 1, 1) / 1000, nowS)]);
+      const CODES = ['Pc', 'Pb', 'Pg', 'Bc', 'Gc', 'Gb'];
+      const jobs = ranges.map(function (rg) { return vrm('/stats?type=kwh&interval=days&start=' + rg[0] + '&end=' + rg[1], token, id, 12000); });
+      jobs.push(vrm('/stats?type=kwh&interval=days&start=' + (nowS - 30 * 86400) + '&end=' + nowS, token, id, 12000));
+      jobs.push(vrm('/stats?type=venus&interval=hours&start=' + (nowS - 7 * 86400) + '&end=' + nowS, token, id, 12000));
+      const got = await Promise.all(jobs);
+      const venus = got.pop(), last30 = got.pop();
+      const tot = function (r) {
+        const rec = (r && r.json && r.json.records) || {}, o = {};
+        CODES.forEach(function (c) { o[c] = Math.round(sum((Array.isArray(rec[c]) ? rec[c] : []).map(function (p) { return num(p[1]) || 0; })) * 100) / 100; });
+        return o;
+      };
+      const months = got.map(function (r, i) { return Object.assign({ ts: ranges[i][0] * 1000, ok: !!(r && r.ok) }, tot(r)); });
+      const dmap = {}, rec30 = (last30.json && last30.json.records) || {};
+      CODES.forEach(function (c) {
+        (Array.isArray(rec30[c]) ? rec30[c] : []).forEach(function (p) {
+          const d = dmap[p[0]] || (dmap[p[0]] = { ts: p[0] });
+          d[c] = Math.round((num(p[1]) || 0) * 100) / 100;
+        });
+      });
+      const days = Object.keys(dmap).map(Number).sort(function (a, b) { return a - b; }).map(function (k) { return dmap[k]; });
+      const smap = {}, bs = venus.json && venus.json.records && venus.json.records.bs;
+      (Array.isArray(bs) ? bs : []).forEach(function (p) {
+        const v = num(p[1]); if (v === null) return;
+        const key = new Date(p[0] > 1e12 ? p[0] : p[0] * 1000).toISOString().slice(0, 10);
+        const d = smap[key] || (smap[key] = { day: key, min: v, max: v });
+        d.min = Math.min(d.min, v); d.max = Math.max(d.max, v);
+      });
+      if (!months.some(function (m) { return m.ok; }) && !last30.ok) return send(502, { success: false, error: 'VRM kwh stats failed' }, false);
+      return send(200, { success: true, records: { months: months, days: days, soc: Object.keys(smap).sort().map(function (k) { return smap[k]; }) } }, true);
+    }
     if (type === 'temps') {
       const pair = await Promise.all([vrm('/diagnostics?count=1000', token, id, 8000), vrm('/system-overview', token, id, 6000)]);
       const list = (pair[0].json && Array.isArray(pair[0].json.records)) ? pair[0].json.records : [];
@@ -361,7 +400,7 @@ export default async function handler(req, res) {
       Object.keys(hours).forEach(function (k) { hours[k] = Math.round(hours[k] * 100) / 100; });
       return send(200, { success: true, records: hours, samples: samples, sample: sample }, true);
     }
-    return send(400, { error: 'Use ?type=live, stats, stages, temps, diag or raw' }, false);
+    return send(400, { error: 'Use ?type=live, stats, day, energy, savings, stages, temps, diag or raw' }, false);
   } catch (err) {
     return send(502, { error: 'Upstream request to VRM failed' }, false);
   }

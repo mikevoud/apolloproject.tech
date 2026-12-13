@@ -10,6 +10,8 @@ const L = (a: string, b: string) => (lang === 'el' ? a : b);
 const screens = [
   { href: lang === 'en' ? '/apollo_live.html?lang=en' : '/apollo_live.html', title: 'apolloproject live',
     text: L('Το σύστημά μου σε πραγματικό χρόνο (Victron VRM): ήλιος, μπαταρία, σπίτι, δίκτυο, καταναλώσεις Shelly και καιρός. Πατήστε για μεγάλη οθόνη.', 'My system in real time (Victron VRM): sun, battery, home, grid, Shelly loads and weather. Click for full screen.') },
+  { href: lang === 'en' ? '/apollo_savings.html?lang=en' : '/apollo_savings.html', title: L('Τι κερδίζει το σύστημά μου', 'What my system earns'),
+    text: L('€ που δεν πληρώθηκαν στο δίκτυο, CO₂ που γλιτώσαμε, αυτονομία, μπαταρία, κόστος ανά συσκευή (Shelly) και παραγωγή απέναντι στην πρόβλεψη.', '€ not paid to the grid, CO₂ avoided, self-sufficiency, battery, cost per appliance (Shelly) and output against the forecast.') },
 ];
 ---
 <Base lang={lang} title={t(lang, 'systemLive')}

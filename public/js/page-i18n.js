@@ -45,12 +45,12 @@
     if (root.nodeType !== 1 && root.nodeType !== 9 && root.nodeType !== 11) return;
     if (root.nodeType === 1) {
       if (root.tagName === 'SCRIPT' || root.tagName === 'STYLE') return;
-      for (var a = 0; a < ATTR.length; a++) { var x = root.getAttribute(ATTR[a]); if (x && GR.test(x)) root.setAttribute(ATTR[a], tr(x)); }
+      for (var a = 0; a < ATTR.length; a++) { var x = root.getAttribute(ATTR[a]); if (x && GR.test(x)) { var x2 = tr(x); if (x2 !== x) root.setAttribute(ATTR[a], x2); } }
     }
     var tw = document.createTreeWalker(root, 5 /* SHOW_ELEMENT | SHOW_TEXT */, null), n;
     while ((n = tw.nextNode())) {
-      if (n.nodeType === 3) { if (GR.test(n.nodeValue)) { var p = n.parentNode; if (p && (p.tagName === 'SCRIPT' || p.tagName === 'STYLE')) continue; n.nodeValue = tr(n.nodeValue); } }
-      else for (var b = 0; b < ATTR.length; b++) { var y = n.getAttribute(ATTR[b]); if (y && GR.test(y)) n.setAttribute(ATTR[b], tr(y)); }
+      if (n.nodeType === 3) { if (GR.test(n.nodeValue)) { var p = n.parentNode; if (p && (p.tagName === 'SCRIPT' || p.tagName === 'STYLE')) continue; var t2 = tr(n.nodeValue); if (t2 !== n.nodeValue) n.nodeValue = t2; } }
+      else for (var b = 0; b < ATTR.length; b++) { var y = n.getAttribute(ATTR[b]); if (y && GR.test(y)) { var y2 = tr(y); if (y2 !== y) n.setAttribute(ATTR[b], y2); } }
     }
   }
   function start() {
@@ -58,8 +58,8 @@
     walk(document.body);
     new MutationObserver(function (ms) {
       ms.forEach(function (m) {
-        if (m.type === 'characterData') { if (GR.test(m.target.nodeValue)) m.target.nodeValue = tr(m.target.nodeValue); }
-        else if (m.type === 'attributes') { var v = m.target.getAttribute(m.attributeName); if (v && GR.test(v)) m.target.setAttribute(m.attributeName, tr(v)); }
+        if (m.type === 'characterData') { var c = m.target.nodeValue; if (GR.test(c)) { var c2 = tr(c); if (c2 !== c) m.target.nodeValue = c2; } }
+        else if (m.type === 'attributes') { var v = m.target.getAttribute(m.attributeName); if (v && GR.test(v)) { var v2 = tr(v); if (v2 !== v) m.target.setAttribute(m.attributeName, v2); } }
         else m.addedNodes.forEach(walk);
       });
     }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTR });

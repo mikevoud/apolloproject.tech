@@ -74,6 +74,17 @@ h2 .ps{font-weight:400;font-size:16px;color:var(--mute)}
 .sc{background:#0f223bcc;border:1px solid var(--line);border-top:3px solid var(--sun);border-radius:6px;padding:14px 18px}
 .sc .l{font-size:16px;color:var(--mute)}.sc .v{font-size:40px;font-weight:700;line-height:1.15}.sc .s{font-size:16px;color:var(--mute)}
 .note{font-size:15px;color:var(--mute)}
+/* σκόνη και απόδοση πάνελ */
+.dustw{display:grid;grid-template-rows:auto minmax(0,1fr);gap:14px;height:100%}
+.dustc{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:14px}
+.dustc .sc{border-top-color:#d6a35c}.dustc .sc.ap{border-top-color:var(--orange)}
+.dustc .v small{font-size:18px;color:var(--mute);font-weight:500;margin-left:4px}
+.dustc .s b{color:var(--ink)}
+.rank.d8{grid-template-rows:repeat(8,1fr)}
+.rk .bar b.du{background:linear-gradient(90deg,#8a6a3a,#d6a35c,#f5d0a0)}
+.lvl{display:inline-block;font-size:14px;font-weight:700;padding:1px 8px;border-radius:999px;margin-left:6px;vertical-align:middle}
+.lvl.l0{background:#10b98133;color:#6ee7b7}.lvl.l1{background:#fbbf2433;color:#fde68a}.lvl.l2{background:#ff742033;color:#fdba74}.lvl.l3{background:#ef444433;color:#fca5a5}
+.tv .dustc .s{font-size:20px}
 footer{grid-column:1/3;background:linear-gradient(90deg,#16375e,#235a99);border-top:4px solid var(--orange);display:flex;align-items:center;gap:22px;padding:0 44px;font-size:25px;font-weight:500}
 footer .tt{font-weight:700;font-size:22px;opacity:.85}
 #tick{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity .5s,transform .5s}#tick.out{opacity:0;transform:translateY(14px)}
@@ -127,12 +138,15 @@ footer .src{font-size:16px;opacity:.85}
       <section data-t="Σήμερα ανά περιοχή" data-s="kWh/m² · μέχρι τώρα + πρόβλεψη για το υπόλοιπο"><div class="rank" id="rkDay"></div></section>
       <section data-t="Παραγωγή σήμερα" data-s="kWh ανά kWp φωτοβολταϊκού"><div class="rank" id="rkPv"></div></section>
       <section data-t="Πρόβλεψη για αύριο" data-s="kWh/m² ανά περιοχή"><div class="rank" id="rkTom"></div></section>
+      <section data-t="Σκόνη και απόδοση πάνελ" data-s="σκόνη στον αέρα (µg/m³) · το σύστημα Apollo σήμερα">
+        <div class="dustw"><div class="dustc" id="dustc"></div><div class="rank d8" id="rkDust"></div></div>
+      </section>
       <section data-t="Ηλιακή μέρα" data-s="ανατολή, δύση και ώρες ηλιοφάνειας">
         <div class="sunt" id="sunt"></div>
         <div class="note" style="margin-top:18px" id="sunN"></div>
       </section>
     </div>
-    <div class="note" style="margin-top:8px"><b style="color:var(--orange)">■</b> μέχρι τώρα: εκτίμηση μετεωρολογικών μοντέλων για τις ώρες που πέρασαν (όχι μέτρηση σταθμού) · <b style="color:#3b8ebb">■</b> υπόλοιπο: πρόβλεψη · kWh/kWp για πάνελ ~30° προς Νότο, απώλειες ~15% · Open-Meteo</div>
+    <div class="note" style="margin-top:8px"><b style="color:var(--orange)">■</b> μέχρι τώρα: εκτίμηση μετεωρολογικών μοντέλων για τις ώρες που πέρασαν (όχι μέτρηση σταθμού) · <b style="color:#3b8ebb">■</b> υπόλοιπο: πρόβλεψη · kWh/kWp για πάνελ ~30° προς Νότο, απώλειες ~15% · σκόνη: Open-Meteo Air Quality (CAMS) · Open-Meteo</div>
   </div>
 </div>
 <footer><span class="tt" id="tt">--:--</span><span id="tick"></span><span class="src" id="src">Open-Meteo</span></footer>
@@ -259,6 +273,8 @@ function cityCard(c) {
     '<div><div class="l">Νέφωση</div><div class="v2">' + u(c.cloud, 0, '%') + '</div></div>' +
     '<div><div class="l">1 kWp δίνει σήμερα</div><div class="v2">' + u(c.pv, 1, 'kWh') + '</div></div>' +
     '<div><div class="l">Αύριο</div><div class="v2">' + u(c.tomorrow, 1, 'kWh/m²') + '</div></div>' +
+    '<div><div class="l">Σκόνη τώρα</div><div class="v2">' + u(c.dust, 0, 'µg/m³') + '</div></div>' +
+    '<div><div class="l">Σκόνη αύριο (μέγ.)</div><div class="v2">' + u(c.dustTom, 0, 'µg/m³') + '</div></div>' +
     '</div><div class="l" style="margin-top:8px">Ανατολή ' + (c.sunrise || '–') + ' · δύση ' + (c.sunset || '–') + ' · ' + nf(c.sunshine[0], 1) + ' ώρες ηλιοφάνειας</div>';
   $('scard').classList.add('on');
 }
@@ -330,10 +346,80 @@ async function load() {
   } catch (e) {
     if (!D || SAMPLE) { D = sample(); SAMPLE = true; }
   }
+  await loadDust();
+  await loadApollo();
   var mo = new Date().getMonth();
   D.forEach(function (c) { c.pv = c.total * TILT[mo] * PR; });
   $('sample').hidden = !SAMPLE;
   render();
+}
+
+/* ---------- σκόνη (Open-Meteo Air Quality, μοντέλο CAMS): τώρα, μέγιστο σήμερα και αύριο ---------- */
+var DUST_SAMPLE = false;
+function dustLvl(v) { return v == null ? -1 : v < 20 ? 0 : v < 50 ? 1 : v < 100 ? 2 : 3; }
+var LVL = ['χαμηλή', 'μέτρια', 'υψηλή', 'πολύ υψηλή'];
+async function loadDust() {
+  try {
+    if (LOCAL) throw 0;
+    var u = 'https://air-quality-api.open-meteo.com/v1/air-quality?latitude=' + CITIES.map(function (c) { return c[1]; }).join(',') +
+      '&longitude=' + CITIES.map(function (c) { return c[2]; }).join(',') +
+      '&current=dust,aerosol_optical_depth&hourly=dust&timezone=Europe%2FAthens&forecast_days=2';
+    var r = await fetch(u); if (!r.ok) throw 0;
+    var j = await r.json(); if (!Array.isArray(j)) j = [j];
+    j.forEach(function (x, i) {
+      var c = D[i]; if (!c) return;
+      var h = x.hourly || { time: [], dust: [] }, d0 = h.time.length ? h.time[0].slice(0, 10) : '', mx = [0, 0];
+      h.time.forEach(function (t, k) { var v = h.dust[k] || 0; if (t.slice(0, 10) === d0) mx[0] = Math.max(mx[0], v); else mx[1] = Math.max(mx[1], v); });
+      c.dust = x.current ? x.current.dust : null; c.aod = x.current ? x.current.aerosol_optical_depth : null;
+      c.dustMax = mx[0]; c.dustTom = mx[1];
+    });
+    DUST_SAMPLE = false;
+  } catch (e) {
+    DUST_SAMPLE = true;
+    D.forEach(function (c, i) { c.dust = 6 + (i * 29) % 70 * (c.lat < 37.5 ? 1.4 : 0.6); c.aod = 0.1 + c.dust / 300; c.dustMax = c.dust * 1.3; c.dustTom = 8 + (i * 41) % 90 * (c.lat < 37.5 ? 1.3 : 0.5); });
+  }
+}
+/* ---------- το σύστημα Apollo (Πειραιάς): παραγωγή σήμερα από το VRM και αναμενόμενη από την ακτινοβολία της Αθήνας ---------- */
+var AP = null;
+var PV_ARRAYS = [
+  { kwp: 2.205, f: [0.22, 0.36, 0.38, 0.38, 0.37, 0.35, 0.35, 0.36, 0.37, 0.36, 0.30, 0.11] },
+  { kwp: 2.940, f: [0.22, 0.34, 0.35, 0.34, 0.32, 0.30, 0.30, 0.32, 0.33, 0.34, 0.30, 0.11] }
+];
+async function loadApollo() {
+  var ath = D.filter(function (c) { return c.name === 'Αθήνα'; })[0]; if (!ath) return;
+  var mo = new Date().getMonth(), k = PV_ARRAYS.reduce(function (a, p) { return a + p.kwp * p.f[mo]; }, 0);
+  AP = { expSofar: ath.sofar * k, expTotal: ath.total * k, yield: null, soc: null, sample: true };
+  try {
+    if (LOCAL || SAMPLE) throw 0;
+    var r = await fetch('/api/vrm?type=live'); if (!r.ok) throw 0;
+    var j = await r.json(); var rec = j && j.records || {};
+    if (rec.total_solar_yield == null) throw 0;
+    AP.yield = rec.total_solar_yield; AP.soc = rec.soc; AP.sample = false;
+  } catch (e) { AP.yield = AP.expSofar * 0.9; AP.soc = 72; }
+}
+function dustPanel() {
+  var by = D.slice().sort(function (a, b) { return (b.dust || 0) - (a.dust || 0); }), top = by[0];
+  var tom = D.slice().sort(function (a, b) { return (b.dustTom || 0) - (a.dustTom || 0); })[0];
+  var ath = D.filter(function (c) { return c.name === 'Αθήνα'; })[0] || D[0];
+  var lv = function (v) { var l = dustLvl(v); return l < 0 ? '' : '<span class="lvl l' + l + '">' + LVL[l] + '</span>'; };
+  var ap = '';
+  if (AP) {
+    var pct = AP.expSofar > 0.05 ? AP.yield / AP.expSofar * 100 : null, full = AP.soc != null && AP.soc >= 97;
+    var why = pct == null ? 'πολύ νωρίς για σύγκριση'
+      : full ? 'μπαταρία γεμάτη: οι ρυθμιστές περιορίζουν την παραγωγή'
+      : pct < 80 && dustLvl(ath.dust) >= 2 ? 'χαμηλότερα από το αναμενόμενο · πιθανή σκόνη στα πάνελ'
+      : pct < 80 ? 'χαμηλότερα από το αναμενόμενο' : 'όπως αναμενόταν';
+    ap = '<div class="sc ap"><div class="l">Το σύστημα Apollo σήμερα' + (AP.sample ? ' (δείγμα)' : '') + '</div><div class="v">' + nf(AP.yield, 1) + '<small>kWh</small></div>' +
+      '<div class="s">αναμενόμενα μέχρι τώρα <b>' + nf(AP.expSofar, 1) + '</b> kWh' + (pct != null ? ' · <b>' + nf(pct) + '%</b>' : '') + '<br>' + why + '</div></div>';
+  }
+  $('dustc').innerHTML = ap +
+    '<div class="sc"><div class="l">Περισσότερη σκόνη τώρα</div><div class="v" style="font-size:32px">' + top.name + '</div><div class="s"><b>' + nf(top.dust) + '</b> µg/m³' + lv(top.dust) + '</div></div>' +
+    '<div class="sc"><div class="l">Σκόνη αύριο (μέγιστο)</div><div class="v" style="font-size:32px">' + tom.name + '</div><div class="s"><b>' + nf(tom.dustTom) + '</b> µg/m³' + lv(tom.dustTom) + '</div></div>';
+  var mx = Math.max.apply(null, by.map(function (c) { return c.dust || 0; }).concat([20]));
+  $('rkDust').innerHTML = by.slice(0, 16).map(function (c, i) {
+    return '<div class="rk' + (c.name === MINE ? ' me' : '') + '"><span class="i">' + (i + 1) + '</span><span class="nm">' + c.name + '</span>' +
+      '<span class="bar"><b class="du" style="width:' + ((c.dust || 0) / mx * 100).toFixed(0) + '%"></b></span><span class="val">' + nf(c.dust) + '</span></div>';
+  }).join('');
 }
 
 function rank(id, key, stacked) {
@@ -363,6 +449,7 @@ function render() {
   $('kNow').innerHTML = nf(avgNow) + '<small>W/m²</small>';
   $('kNowD').textContent = avgNow < 5 ? 'ο ήλιος έχει δύσει · νέφωση ' + nf(cld) + '%' : 'μέσος όρος · νέφωση ' + nf(cld) + '%';
   rank('rkDay', 'total', true); rank('rkPv', 'pv'); rank('rkTom', 'tomorrow');
+  dustPanel();
   var me = D.filter(function (c) { return c.name === MINE; })[0] || D[0];
   var longest = D.slice().sort(function (a, b) { return (b.sunshine[0] || 0) - (a.sunshine[0] || 0); })[0];
   var bestTom = D.slice().sort(function (a, b) { return (b.tomorrow || 0) - (a.tomorrow || 0); })[0];
@@ -375,7 +462,7 @@ function render() {
     '<div class="sc"><div class="l">Ηλιοφάνεια αύριο · ' + me.name + '</div><div class="v">' + nf(me.sunshine[1], 1) + '</div><div class="s">ώρες</div></div>';
   var east = D.slice().sort(function (a, b) { return b.lon - a.lon; })[0], west = D.slice().sort(function (a, b) { return a.lon - b.lon; })[0];
   $('sunN').textContent = 'Ο ήλιος ανατέλλει πρώτα στη ' + east.name + ' (' + east.sunrise + ') και δύει τελευταίος στην ' + west.name + ' (' + west.sunset + ').';
-  $('src').textContent = (SAMPLE ? 'Δείγμα δεδομένων · ' : 'Open-Meteo · ') + 'ενημέρωση ' + hm(new Date());
+  $('src').textContent = (SAMPLE ? 'Δείγμα δεδομένων · ' : 'Open-Meteo · ' + (DUST_SAMPLE ? 'σκόνη: δείγμα · ' : '')) + 'ενημέρωση ' + hm(new Date());
 }
 
 /* ---------- εναλλαγή καρτελών & ticker ---------- */
@@ -401,6 +488,10 @@ function ticker() {
   a.push('Αύριο η καλύτερη πρόβλεψη είναι για την περιοχή: ' + bt.name + ' (' + nf(bt.tomorrow, 1) + ' kWh/m²)');
   var me = D.filter(function (c) { return c.name === MINE; })[0];
   if (me) a.push('Αθήνα: ανατολή ' + me.sunrise + ' · δύση ' + me.sunset + ' · ' + nf(me.sunshine[0], 1) + ' ώρες ηλιοφάνειας σήμερα');
+  var dt = D.slice().sort(function (x, y) { return (y.dust || 0) - (x.dust || 0); })[0];
+  if (dt && dt.dust != null) a.push(dustLvl(dt.dust) >= 2 ? 'Σκόνη στον αέρα: ' + nf(dt.dust) + ' µg/m³ στην περιοχή ' + dt.name + ' · λιγότερος ήλιος στα πάνελ και πιθανό καθάρισμα μετά'
+    : 'Σκόνη στον αέρα: χαμηλή σε όλη τη χώρα · μέγιστο ' + nf(dt.dust) + ' µg/m³ (' + dt.name + ')');
+  if (AP && AP.expSofar > 0.05) a.push('Το σύστημα Apollo στον Πειραιά: ' + nf(AP.yield, 1) + ' kWh σήμερα, ' + nf(AP.yield / AP.expSofar * 100) + '% του αναμενόμενου μέχρι τώρα');
   a.push('Υπολογίστε την ετήσια παραγωγή για τη δική σας στέγη στο apolloproject.tech/guides/pvgis');
   var el = $('tick'); el.classList.add('out');
   setTimeout(function () { el.textContent = a[TI++ % a.length]; el.classList.remove('out'); }, 450);
