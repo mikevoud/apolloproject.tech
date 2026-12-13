@@ -5,17 +5,6 @@
   "outputDirectory": "dist",
   "redirects": [
     {
-      "source": "/:path*",
-      "has": [
-        {
-          "type": "host",
-          "value": "www.apolloproject.tech"
-        }
-      ],
-      "destination": "https://apolloproject.tech/:path*",
-      "permanent": true
-    },
-    {
       "source": "/index.html",
       "destination": "/",
       "permanent": true
