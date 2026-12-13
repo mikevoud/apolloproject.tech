@@ -33,14 +33,22 @@ h1{font-size:44px;font-weight:700;flex:1;line-height:1}
 #flow{position:absolute;left:30px;top:14px;width:730px;height:890px;display:block;overflow:visible}
 .halo{transform-box:fill-box;transform-origin:center;animation:halo 2.6s ease-out infinite}
 @keyframes halo{0%{transform:scale(1);opacity:.55}100%{transform:scale(1.55);opacity:0}}
-.lead{fill:none;stroke:#3b8ebb;stroke-width:2;stroke-dasharray:3 6;opacity:.8}
+.lead,.leadp{opacity:0;transition:opacity .6s}.lead{fill:none;stroke:#3b8ebb;stroke-width:2.5;stroke-dasharray:3 6;animation:ld 1.2s linear infinite}
+@keyframes ld{to{stroke-dashoffset:-18}}
+.lead.on,.leadp.on{opacity:.95}
+.icd.on{opacity:1;transform:none}
+.icd.enter .r,.icd.enter h3{animation:rin .55s both}
+.icd.enter h3{animation-delay:.15s}.icd.enter .r:nth-of-type(1){animation-delay:.25s}.icd.enter .r:nth-of-type(2){animation-delay:.35s}.icd.enter .r:nth-of-type(3){animation-delay:.45s}.icd.enter .r:nth-of-type(4){animation-delay:.55s}.icd.enter .r:nth-of-type(5){animation-delay:.65s}.icd.enter .r:nth-of-type(6){animation-delay:.75s}
+@keyframes rin{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:none}}
+.nfocus{transform-box:fill-box;transform-origin:center;animation:nf 1.8s ease-in-out infinite}
+@keyframes nf{50%{stroke-width:6}}
 /* κάρτες πληροφοριών γύρω από το γραφικό */
-.ic{position:absolute;width:300px;height:190px;background:#0f223be6;border:1px solid var(--line);border-top:4px solid var(--c);border-radius:8px;padding:10px 16px;display:flex;flex-direction:column;gap:3px;overflow:hidden}
-.ic h3{margin:0 0 2px;font-size:20px;font-weight:700;color:var(--c);display:flex;align-items:baseline;justify-content:space-between;gap:8px;white-space:nowrap}
-.ic h3 span{font-size:15px;color:var(--mute);font-weight:500}
-.ic .r{font-size:15px;color:#cfdceb;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ic .r b{color:var(--ink)}.ic .r.m{color:var(--mute)}
-.ic .r.hl{font-size:19px;color:var(--ink)}
+.icd{opacity:0;transform:translateY(16px) scale(.94);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.8,.2,1.2);pointer-events:none;position:absolute;width:300px;height:190px;background:#0f223be6;border:1px solid var(--line);border-top:4px solid var(--c);border-radius:8px;padding:10px 16px;display:flex;flex-direction:column;gap:3px;overflow:hidden}
+.icd h3{margin:0 0 2px;font-size:20px;font-weight:700;color:var(--c);display:flex;align-items:baseline;justify-content:space-between;gap:8px;white-space:nowrap}
+.icd h3 span{font-size:15px;color:var(--mute);font-weight:500}
+.icd .r{font-size:15px;color:#cfdceb;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.icd .r b{color:var(--ink)}.icd .r.m{color:var(--mute)}
+.icd .r.hl{font-size:19px;color:var(--ink)}
 /* Shelly: κυλιόμενη λίστα */
 .sh-box{position:relative;flex:1;min-height:0;overflow:hidden;margin-top:6px;-webkit-mask-image:linear-gradient(#000 88%,transparent);mask-image:linear-gradient(#000 88%,transparent)}
 .sh-in.roll{animation:shroll var(--dur,30s) linear infinite}
@@ -120,7 +128,7 @@ footer .tt{font-weight:700;font-size:22px;opacity:.85}
 footer .src{font-size:16px;opacity:.85}
 @media (prefers-reduced-motion:reduce){.flowl,.live i{animation:none}}
 /* ---- ?tv=720: τα μικρά κείμενα ~35% μεγαλύτερα, ώστε να διαβάζονται σε 720p ---- */
-.tv .nsub{font-size:24px}.tv .nlab{font-size:28px}.tv .ic .r{font-size:19px}.tv .ic h3 span{font-size:19px}.tv .shr .n small,.tv .shr .w small{font-size:19px}
+.tv .nsub{font-size:24px}.tv .nlab{font-size:28px}.tv .icd .r{font-size:19px}.tv .icd h3 span{font-size:19px}.tv .shr .n small,.tv .shr .w small{font-size:19px}
 .tv .kpi .d{font-size:25px}.tv .tile .l,.tv .tile .s{font-size:21px}
 .tv .ps{font-size:21px}.tv .note{font-size:20px}.tv .keys{font-size:20px}
 .tv svg.ch text{font-size:19px}.tv .wxd .m{font-size:20px}.tv .wxd .t{font-size:25px}
@@ -143,10 +151,10 @@ footer .src{font-size:16px;opacity:.85}
 
 <div id="left">
   <svg id="flow" viewBox="0 0 730 890" aria-label="Ροή ενέργειας"></svg>
-  <div class="ic" id="icGrid" style="--c:var(--grid);left:30px;top:14px"></div>
-  <div class="ic" id="icSun" style="--c:var(--solar);left:460px;top:14px"></div>
-  <div class="ic" id="icBatt" style="--c:var(--batt);left:30px;top:714px"></div>
-  <div class="ic" id="icHouse" style="--c:var(--load);left:460px;top:714px"></div>
+  <div class="icd" id="icGrid" style="--c:var(--grid);left:30px;top:14px"></div>
+  <div class="icd" id="icSun" style="--c:var(--solar);left:460px;top:14px"></div>
+  <div class="icd" id="icBatt" style="--c:var(--batt);left:30px;top:714px"></div>
+  <div class="icd" id="icHouse" style="--c:var(--load);left:460px;top:714px"></div>
 </div>
 
 <div id="right">
@@ -399,13 +407,15 @@ function renderFlow(d) {
   ['sun', 'house', 'batt', 'grid'].forEach(function (k) { g += '<path class="wire" d="' + line(k, 'inv') + '"/>'; });
   g += flow('sun', 'inv', pv, 'var(--solar)') + flow('inv', 'house', load, 'var(--load)') + flow('inv', 'batt', bp, 'var(--batt)') + flow('grid', 'inv', grid, 'var(--grid)');
   // γραμμές προς τις κάρτες
-  [[140, 383, 140, 190], [418, 222, 560, 190], [311, 679, 170, 700], [590, 511, 590, 700]].forEach(function (l) {
-    g += '<path class="lead" d="M' + l[0] + ' ' + l[1] + ' L' + l[2] + ' ' + l[3] + '"/><circle cx="' + l[2] + '" cy="' + l[3] + '" r="4" fill="#3b8ebb"/>';
+  [['grid', 140, 383, 140, 190], ['sun', 418, 222, 560, 190], ['batt', 311, 679, 170, 700], ['house', 590, 511, 590, 700]].forEach(function (l) {
+    var on = l[0] === IC_KEYS[IC_ACT] ? ' on' : '';
+    g += '<path class="lead' + on + '" data-k="' + l[0] + '" d="M' + l[1] + ' ' + l[2] + ' L' + l[3] + ' ' + l[4] + '"/><circle class="leadp' + on + '" data-k="' + l[0] + '" cx="' + l[3] + '" cy="' + l[4] + '" r="5" fill="#3b8ebb"/>';
   });
   function node(k, r, color, val, icon, active) {
     var x = N[k][0], y = N[k][1];
-    return '<g>' + (active ? '<circle class="halo" cx="' + x + '" cy="' + y + '" r="' + r + '" fill="none" stroke="' + color + '" stroke-width="3"/>' : '') +
-      '<circle class="node" cx="' + x + '" cy="' + y + '" r="' + r + '" style="stroke:' + color + '"/>' +
+    var foc = k === IC_KEYS[IC_ACT];
+    return '<g>' + (active || foc ? '<circle class="halo" cx="' + x + '" cy="' + y + '" r="' + r + '" fill="none" stroke="' + color + '" stroke-width="3"/>' : '') +
+      '<circle class="node' + (foc ? ' nfocus' : '') + '" cx="' + x + '" cy="' + y + '" r="' + r + '" style="stroke:' + color + '"/>' +
       '<text x="' + x + '" y="' + (y - 24) + '" text-anchor="middle" style="font-size:30px">' + icon + '</text>' +
       '<text class="nval" x="' + x + '" y="' + (y + 22) + '" text-anchor="middle" style="font-size:34px">' + val + '</text></g>';
   }
@@ -425,7 +435,22 @@ function renderFlow(d) {
        '<text x="' + N.inv[0] + '" y="' + (N.inv[1] + 36) + '" text-anchor="middle" class="nsub" style="font-size:15px">Cerbo GX</text></g>';
   $('flow').innerHTML = g;
   renderCards(d, pv, load, grid, bp, v, a, soc);
+  showIc();
 }
+/* οι κάρτες εμφανίζονται μία-μία, κυκλικά, μαζί με τη γραμμή προς τον κόμβο τους */
+var IC_IDS = ['icSun', 'icBatt', 'icHouse', 'icGrid'], IC_KEYS = ['sun', 'batt', 'house', 'grid'], IC_ACT = 0;
+function showIc() {
+  IC_IDS.forEach(function (id, i) {
+    var e = $(id), on = i === IC_ACT;
+    if (on && !e.classList.contains('on')) { e.classList.add('enter'); setTimeout(function () { e.classList.remove('enter'); }, 1600); }
+    e.classList.toggle('on', on);
+  });
+}
+setInterval(function () {
+  $(IC_IDS[IC_ACT]).classList.remove('on');
+  IC_ACT = (IC_ACT + 1) % IC_IDS.length;
+  setTimeout(function () { renderFlow(LIVE); }, 500);
+}, 8000);
 function renderCards(d, pv, load, grid, bp, v, a, soc) {
   var r = function (t, cls) { return '<div class="r' + (cls ? ' ' + cls : '') + '">' + t + '</div>'; };
   var h = function (t, sub) { return '<h3>' + t + (sub ? '<span>' + sub + '</span>' : '') + '</h3>'; };

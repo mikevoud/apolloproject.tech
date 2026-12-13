@@ -76,7 +76,23 @@ footer{grid-column:1/3;background:linear-gradient(90deg,#16375e,#235a99);border-
 footer .tt{font-weight:700;font-size:22px;opacity:.85}
 #tick{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity .5s,transform .5s}#tick.out{opacity:0;transform:translateY(14px)}
 footer .src{font-size:16px;opacity:.85}
-@media (prefers-reduced-motion:reduce){.halo,.live i{animation:none}}
+/* κίνηση χάρτη: περιήγηση κάμερας, αναπνοή, ακτίνες, λάμψη ήλιου */
+.city .dot{transform-box:fill-box;transform-origin:center;animation:br 3.2s ease-in-out infinite}
+@keyframes br{50%{transform:scale(1.1)}}
+.city .rays{fill:none;stroke:#fde68a;stroke-width:3;stroke-linecap:round;opacity:.75;transform-box:fill-box;transform-origin:center;animation:spin 14s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.city .n,.city .v{transition:opacity .6s}
+#map.zoomed .city.far .n,#map.zoomed .city.far .v{opacity:.35}
+.city.focus .dot{stroke:#fff;stroke-width:3}
+#sunglow{transition:cx 60s linear,cy 60s linear}
+#scard{position:absolute;left:34px;top:14px;width:440px;background:#07121fe8;border-left:4px solid var(--sun);border-radius:6px;padding:14px 18px;opacity:0;transform:translateY(-10px);transition:opacity .7s,transform .7s;pointer-events:none}
+#scard.on{opacity:1;transform:none}
+#scard h3{margin:0 0 6px;font:700 28px "Commissioner Variable",sans-serif;color:var(--sun)}
+#scard .g{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px}
+#scard .l{font-size:15px;color:var(--mute)}#scard .v2{font-size:26px;font-weight:700;line-height:1.15}#scard .v2 small{font-size:15px;color:var(--mute);font-weight:500;margin-left:3px}
+.legend{transition:opacity .6s}
+.tv #scard .l{font-size:19px}
+@media (prefers-reduced-motion:reduce){.halo,.live i,.city .dot,.city .rays{animation:none}}
 .tv .city .n{font-size:18px}.tv .city .v{font-size:21px}.tv .legend .ticks,.tv .legend .t{font-size:19px}
 .tv .kpi .d{font-size:25px}.tv h2 .ps{font-size:21px}.tv .rk{font-size:22px}.tv .rk .i{font-size:19px}
 .tv .sc .l,.tv .sc .s{font-size:20px}.tv .note{font-size:20px}.tv .date{font-size:24px}.tv footer .src{font-size:20px}.tv .chip{font-size:21px}
@@ -94,6 +110,7 @@ footer .src{font-size:16px;opacity:.85}
 <div id="left">
   <div class="legend"><div class="t">Ηλιακή ενέργεια σήμερα (kWh/m²) · δακτύλιος = μέχρι τώρα</div><div class="bar"></div><div class="ticks"><span>0</span><span>2</span><span>4</span><span>6</span><span>8</span></div></div>
   <svg id="map" aria-label="Χάρτης ακτινοβολίας"></svg>
+  <div id="scard"></div>
   <a id="brand" href="https://apolloproject.tech/" target="_top" rel="noopener"><img src="/logo-dark.svg" alt="apolloproject.tech" width="1135" height="301"></a>
 </div>
 <div id="right">
@@ -178,7 +195,9 @@ function drawBase() {
   var M = window.GR_MAP, svg = $('map');
   svg.setAttribute('viewBox', VB.join(' '));
   var s = '';
+  s += '<defs><radialGradient id="sg"><stop offset="0" stop-color="#fbbf24" stop-opacity=".22"/><stop offset=".6" stop-color="#fbbf24" stop-opacity=".06"/><stop offset="1" stop-color="#fbbf24" stop-opacity="0"/></radialGradient></defs>';
   for (var k in M.paths) s += '<path class="c' + (k === 'GRC' ? ' gr' : '') + '" d="' + M.paths[k] + '"/>';
+  s += '<circle id="sunglow" cx="360" cy="420" r="330" fill="url(#sg)" pointer-events="none"/>';
   s += '<g id="cities"></g>';
   svg.innerHTML = s;
 }
@@ -186,21 +205,82 @@ function drawCities() {
   if (!D) return;
   var top = D.slice().sort(function (a, b) { return b.total - a.total; })[0];
   var g = '';
-  D.forEach(function (c) {
+  D.forEach(function (c, i) {
     var p = window.GR_PR(c.lat, c.lon), r = 9 + Math.max(0, c.total) * 2.6, col = color(c.total);
     var dx = c.pos === 'r' ? r + 8 : c.pos === 'l' ? -r - 8 : 0, dy = c.pos === 't' ? -r - 8 : c.pos === 'b' ? r + 18 : 5;
     var an = c.pos === 'r' ? 'start' : c.pos === 'l' ? 'end' : 'middle';
     var rr = r + 4, circ = 2 * Math.PI * rr, frac = c.total > 0 ? Math.min(1, c.sofar / c.total) : 0;
-    var X = p[0].toFixed(1), Y = p[1].toFixed(1);
-    g += '<g class="city' + (c === top ? ' top' : '') + '">' +
-      (c === top ? '<circle class="halo" cx="' + X + '" cy="' + Y + '" r="' + r.toFixed(1) + '" fill="none" stroke="' + col + '" stroke-width="3"/>' : '') +
-      '<circle class="dot" cx="' + X + '" cy="' + Y + '" r="' + r.toFixed(1) + '" fill="' + col + '"/>' +
-      '<circle class="ring" cx="' + X + '" cy="' + Y + '" r="' + rr.toFixed(1) + '" stroke-dasharray="' + (circ * frac).toFixed(1) + ' ' + circ.toFixed(1) + '"/>' +
-      '<text class="n" x="' + (p[0] + dx).toFixed(1) + '" y="' + (p[1] + dy - (c.pos === 't' ? 16 : 0)).toFixed(1) + '" text-anchor="' + an + '">' + c.name + '</text>' +
-      '<text class="v" x="' + (p[0] + dx).toFixed(1) + '" y="' + (p[1] + dy + (c.pos === 't' ? 2 : 18)).toFixed(1) + '" text-anchor="' + an + '">' + nf(c.total, 1) + '</text></g>';
+    var rays = '';
+    if ((c.now || 0) > 120) { // ήλιος αυτή τη στιγμή: ακτίνες που γυρίζουν
+      var R1 = rr + 6, R2 = rr + 6 + Math.min(12, c.now / 50);
+      for (var k = 0; k < 12; k++) { var t = k * Math.PI / 6; rays += 'M' + (Math.cos(t) * R1).toFixed(1) + ' ' + (Math.sin(t) * R1).toFixed(1) + 'L' + (Math.cos(t) * R2).toFixed(1) + ' ' + (Math.sin(t) * R2).toFixed(1); }
+      rays = '<path class="rays" d="' + rays + '" style="animation-duration:' + (22 - Math.min(14, c.now / 60)).toFixed(1) + 's"/>';
+    }
+    g += '<g class="city' + (c === top ? ' top' : '') + '" data-n="' + c.name + '" data-x="' + p[0].toFixed(1) + '" data-y="' + p[1].toFixed(1) + '" transform="translate(' + p[0].toFixed(1) + ',' + p[1].toFixed(1) + ')">' + rays +
+      (c === top ? '<circle class="halo" r="' + r.toFixed(1) + '" fill="none" stroke="' + col + '" stroke-width="3"/>' : '') +
+      '<circle class="dot" r="' + r.toFixed(1) + '" fill="' + col + '" style="animation-delay:' + (i * 0.37 % 3.2).toFixed(2) + 's"/>' +
+      '<circle class="ring" r="' + rr.toFixed(1) + '" stroke-dasharray="' + (circ * frac).toFixed(1) + ' ' + circ.toFixed(1) + '"/>' +
+      '<text class="n" x="' + dx.toFixed(1) + '" y="' + (dy - (c.pos === 't' ? 16 : 0)).toFixed(1) + '" text-anchor="' + an + '">' + c.name + '</text>' +
+      '<text class="v" x="' + dx.toFixed(1) + '" y="' + (dy + (c.pos === 't' ? 2 : 18)).toFixed(1) + '" text-anchor="' + an + '">' + nf(c.total, 1) + '</text></g>';
   });
   $('cities').innerHTML = g;
+  setVB(CUR);
 }
+
+/* ---------- κάμερα: ζουμ σε μία πόλη κάθε φορά, με κάρτα στοιχείων ---------- */
+var VB0 = VB.slice(), CUR = VB0.slice(), FOCUS = null, ZI = 0;
+var TOUR = ['Αθήνα', 'Θεσσαλονίκη', 'Ηράκλειο', 'Ρόδος', 'Πάτρα', 'Ιωάννινα', 'Αλεξανδρούπολη', 'Νάξος', 'Καλαμάτα', 'Λάρισα', 'Μυτιλήνη', 'Χανιά'];
+var RMO = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function tween(ms, fn, done) {
+  if (RMO) { fn(1); if (done) done(); return; }
+  var t0 = performance.now();
+  (function st(n) { var k = Math.min(1, (n - t0) / ms), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; fn(e); if (k < 1) requestAnimationFrame(st); else if (done) done(); })(t0);
+}
+function setVB(v) {
+  CUR = v; var svg = $('map'); svg.setAttribute('viewBox', v.map(function (x) { return x.toFixed(1); }).join(' '));
+  var z = VB0[2] / v[2], sc = ((1 + .45 * Math.min(1, z - 1)) / z).toFixed(3);
+  svg.classList.toggle('zoomed', z > 1.4);
+  document.querySelectorAll('#map .city').forEach(function (g) {
+    g.setAttribute('transform', 'translate(' + g.getAttribute('data-x') + ',' + g.getAttribute('data-y') + ') scale(' + sc + ')');
+    var f = FOCUS && g.getAttribute('data-n') === FOCUS.name;
+    g.classList.toggle('focus', !!f);
+    g.classList.toggle('far', !!FOCUS && !f);
+  });
+  document.querySelector('.legend').style.opacity = z > 1.2 ? 0 : 1;
+}
+function cityCard(c) {
+  var u = function (v, d, unit) { return v == null ? '–' : nf(v, d) + '<small>' + unit + '</small>'; };
+  $('scard').innerHTML = '<h3>☀ ' + c.name + '</h3><div class="g">' +
+    '<div><div class="l">Σήμερα (σύνολο)</div><div class="v2">' + u(c.total, 1, 'kWh/m²') + '</div></div>' +
+    '<div><div class="l">Μέχρι τώρα</div><div class="v2">' + u(c.sofar, 1, 'kWh/m²') + '</div></div>' +
+    '<div><div class="l">Τώρα</div><div class="v2">' + u(c.now, 0, 'W/m²') + '</div></div>' +
+    '<div><div class="l">Νέφωση</div><div class="v2">' + u(c.cloud, 0, '%') + '</div></div>' +
+    '<div><div class="l">1 kWp δίνει σήμερα</div><div class="v2">' + u(c.pv, 1, 'kWh') + '</div></div>' +
+    '<div><div class="l">Αύριο</div><div class="v2">' + u(c.tomorrow, 1, 'kWh/m²') + '</div></div>' +
+    '</div><div class="l" style="margin-top:8px">Ανατολή ' + (c.sunrise || '–') + ' · δύση ' + (c.sunset || '–') + ' · ' + nf(c.sunshine[0], 1) + ' ώρες ηλιοφάνειας</div>';
+  $('scard').classList.add('on');
+}
+function camera() {
+  if (!D) return;
+  var from = CUR.slice(), to = VB0.slice(), c = null;
+  $('scard').classList.remove('on');
+  if (ZI % 2 === 0) {
+    var name = TOUR[(ZI / 2) % TOUR.length];
+    c = D.filter(function (x) { return x.name === name; })[0];
+    if (c) { var p = window.GR_PR(c.lat, c.lon), z = 2.4, w = VB0[2] / z, h = VB0[3] / z; to = [p[0] - w * .55, p[1] - h * .6, w, h]; }
+  }
+  FOCUS = c; ZI++;
+  tween(2600, function (e) { setVB(from.map(function (v, i) { return v + (to[i] - v) * e; })); }, function () { if (c) cityCard(c); });
+}
+setInterval(camera, 11e3);
+/* λάμψη ήλιου: κινείται από ανατολή (πρωί) προς δύση (απόγευμα) */
+function sunglow() {
+  var d = new Date(), h = d.getHours() + d.getMinutes() / 60, f = Math.max(0, Math.min(1, (h - 7) / 10));
+  var el = $('sunglow'); if (!el) return;
+  el.setAttribute('cx', (700 - f * 600).toFixed(0)); el.setAttribute('cy', (480 - Math.sin(f * Math.PI) * 160).toFixed(0));
+  el.style.opacity = h < 6.5 || h > 18 ? 0 : 1;
+}
+sunglow(); setInterval(sunglow, 60e3);
 
 /* ---------- δεδομένα (Open-Meteo, όλες οι πόλεις σε μία κλήση) ----------
    Ωριαία ακτινοβολία της ημέρας: για τις ώρες που πέρασαν είναι η εκτίμηση των μοντέλων (όχι μέτρηση σταθμού),

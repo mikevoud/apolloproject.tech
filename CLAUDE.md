@@ -32,7 +32,7 @@
 | Σελίδες κατηγοριών του μενού: Οδηγοί / Εργαλεία / Ενέργεια στην Ελλάδα / Το έργο μου (εξαρτήματα + στάδια) | `src/pages/[...lang]/guides/index.astro`, `tools/index.astro`, `greece/index.astro`, `project/index.astro` |
 | Ρυθμίσεις συστήματος (κουτί JK BMS PB2A16S20P: τιμή, εξήγηση, πηγή Off-Grid Garage / Akkudoktor wiki) · κουτί Victron (Cerbo GX, MultiPlus-II, MPPT) με κόκκινη σημείωση | δεδομένα `src/data/settings-jkbms.json`, `src/data/settings-victron.json` · σελίδα `src/pages/[...lang]/settings/index.astro` |
 | Αποτέλεσμα σχεδιασμού που προ-συμπληρώνει MPPT και καλώδια | `localStorage apollo_design_out` (γράφεται στο `design.astro`) |
-| Live οθόνη του συστήματος (16:9, VRM + καιρός· αριστερά γραφικό ήλιος/δίκτυο/σπίτι/μπαταρία με κάρτες πληροφοριών: `renderFlow`/`renderCards`· στοιχεία EM540 από την υπηρεσία `grid` του VRM) | `public/apollo_live.html` (`?lang=en` για αγγλικά), API: `api/vrm.js` |
+| Live οθόνη του συστήματος (16:9, VRM + καιρός· αριστερά γραφικό ήλιος/δίκτυο/σπίτι/μπαταρία με κάρτες πληροφοριών που εμφανίζονται μία-μία: `renderFlow`/`renderCards`/`IC_IDS`· στοιχεία EM540 από την υπηρεσία `grid` του VRM) | `public/apollo_live.html` (`?lang=en` για αγγλικά), API: `api/vrm.js` |
 | Σελίδα «Το σύστημά μου live» (dashboard στο κύριο μέρος, ανοίγει μεγάλο με κλικ) | `src/pages/[...lang]/live/index.astro` |
 | Shelly στη live οθόνη (κυλιόμενη καρτέλα on/off + W) | λίστα συσκευών και Device ID: `public/data/shelly-live.json` · API: `api/shelly.js` (Shelly Cloud v2) |
 | Μικρογραφίες live στην αρχική | `screens` στο `src/pages/[...lang]/index.astro` |
@@ -48,8 +48,8 @@
 | Γραμμή affiliate στο footer | `src/components/Footer.astro` |
 | Αναδυόμενο παράθυρο για τις live οθόνες (κλικ σε σύνδεσμο με `data-live`· οι αυτόνομες σελίδες μένουν για live stream) | `src/components/LiveModal.astro` |
 | Οδηγοί των εργαλείων (σχεδιασμός, MPPT, πάνελ, μπαταρία, καλώδια, απόσβεση) | `src/content/guides/{el,en}/{system-design,choosing-mppt,choosing-panels,battery-sizing,cable-sizing,solar-payback}.md` · σύνδεσμος στο κάτω μέρος της στήλης τιμών: `GUIDE` στο `ToolShell.astro` |
-| Ενέργεια Ελλάδας live (αυτόνομη σελίδα 16:9) | `public/greece_energy.html`, API: `api/greece.js` |
-| Ο ήλιος της Ελλάδας σήμερα (16:9, kWh/m² ημέρας σε 30 πόλεις: μέχρι τώρα + πρόβλεψη) | `public/greece_sun.html` (Open-Meteo απευθείας από τον browser), χάρτης: `public/js/greece-map.js` |
+| Ενέργεια Ελλάδας live (αυτόνομη σελίδα 16:9) | `public/greece_energy.html`, API: `api/greece.js` · μεγάλα Φ/Β και αιολικά πάρκα (ισχύς, θέση, κάτοχος): `RES` · περιοχές του ζουμ: `REG` · ποια φαίνονται χωρίς να μπλέκονται: `resVis()` |
+| Ο ήλιος της Ελλάδας σήμερα (16:9, kWh/m² ημέρας σε 30 πόλεις: μέχρι τώρα + πρόβλεψη) | `public/greece_sun.html` (Open-Meteo απευθείας από τον browser), χάρτης: `public/js/greece-map.js` · περιήγηση κάμερας ανά πόλη: `TOUR`, `camera()` |
 | Λογότυπα / favicon | `public/logo-dark.svg` (σκούρο φόντο), `public/logo-light.svg` (ανοιχτό), `public/logo-mark.svg`, `public/favicon.svg` |
 | Αρχική στα αγγλικά για επισκέπτες εκτός Ελλάδας (χώρα από το Vercel, cookie `apollo_lang` από το κουμπί γλώσσας, όχι για bots) | `middleware.js` (Vercel Routing Middleware) |
 | Redirects παλιών URL (`zeus_switch.html` κ.λπ.) | `vercel.json` |
