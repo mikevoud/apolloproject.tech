@@ -33,6 +33,20 @@
 .step3 b.n{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--c);color:#0a1729;font-size:22px;margin-right:8px}
 .series{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
 .series .card h3{font-size:40px}
+.inst{display:grid;grid-template-columns:1160px 1fr;gap:30px;height:100%;align-items:center}
+.inst svg{width:1160px;height:800px}
+.leg{display:flex;flex-direction:column;gap:9px}
+.leg .it{display:grid;grid-template-columns:52px 1fr;justify-items:start;gap:10px;align-items:start}
+.leg .it b.n{display:grid;place-items:center;min-width:30px;padding:0 5px;border-radius:15px!important;height:30px;border-radius:50%;background:var(--c);color:#0a1729;font-size:17px;margin-top:2px}
+.leg .it div{font-size:19px;line-height:1.25;color:#f1f5f9;font-weight:700}
+.leg .it span{display:block;font-size:16px;font-weight:400;color:#9fb6cc}
+.leg .ln{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;font-size:15px;color:#cfdceb;margin-top:6px}
+.leg .ln i{display:inline-block;width:34px;height:0;border-top:4px solid var(--c);vertical-align:middle;margin-right:8px}
+.leg .ln i.d{border-top-style:dashed}
+.leg a.pdf{display:inline-block;margin-top:8px;padding:9px 16px;border:2px solid var(--orange);border-radius:8px;color:#fdba74;font-weight:700;font-size:19px;text-decoration:none;width:max-content}
+.leg a.pdf:hover{background:#ff742022}
+.lz{animation:bl 1s steps(1) infinite}
+.sirn{animation:bl .8s steps(1) infinite}
 </style>
 </head>
 <body>
@@ -184,7 +198,23 @@
   </div>
 </section>
 
-<!-- 10 · ζωντανή εικόνα -->
+<!-- 10 · εγκατάσταση: κάτοψη (σχέδιο v1, 13/12/2026 · PDF: /files/weather-station-egkatastasi-v1.pdf) -->
+<section class="sl" data-t="Η εγκατάσταση από πάνω: Φ/Β με 2 σειρές πάνελ" data-t-en="The installation from above: a PV array with 2 rows">
+  <div class="inst">
+    <svg viewBox="0 0 1160 800" class="a z" id="plan"></svg>
+    <div class="leg a r" id="leg-plan"></div>
+  </div>
+</section>
+
+<!-- 11 · εγκατάσταση: πλάγια όψη -->
+<section class="sl" data-t="Η εγκατάσταση από το πλάι" data-t-en="The installation from the side">
+  <div class="inst">
+    <svg viewBox="0 0 1160 800" class="a z" id="side"></svg>
+    <div class="leg a r" id="leg-side"></div>
+  </div>
+</section>
+
+<!-- 12 · ζωντανή εικόνα -->
 <section class="sl" data-t="Ζωντανή εικόνα" data-t-en="Live view">
   <div style="display:flex;flex-direction:column;justify-content:center;gap:26px;height:100%">
     <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:28px" id="gauges"></div>
@@ -193,7 +223,7 @@
   </div>
 </section>
 
-<!-- 11 · κατάσταση -->
+<!-- 13 · κατάσταση -->
 <section class="sl" data-t="Πού βρίσκεται το έργο" data-t-en="Where the project stands">
   <div style="display:flex;flex-direction:column;justify-content:center;gap:40px;height:100%">
   <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:30px">
@@ -205,7 +235,7 @@
   </div>
 </section>
 
-<!-- 12 · αλλαγές -->
+<!-- 14 · αλλαγές -->
 <section class="sl" data-t="Τι άλλαξε" data-t-en="What changed">
   <div style="display:flex;flex-direction:column;justify-content:center;height:100%;gap:16px" id="log"></div>
 </section>
@@ -343,7 +373,132 @@ function packets(on) {
   $('exp').innerHTML = g;
 })();
 
-/* 10 · ζωντανοί δείκτες */
+/* 10-11 · εγκατάσταση σε Φ/Β με 2 σειρές πάνελ (σχηματικό, χωρίς κλίμακα · σχέδιο v1, 13/12/2026) */
+(function () {
+  var C = { base: '#38bdf8', add: '#10b981', wd: '#fbbf24', ww: '#ff7420', inf: '#9fb6cc', wifi: '#a78bfa', pw: '#ef4444', cab: '#3b82f6', batt: '#34d399' };
+  var T = function (x, y, s, o) { o = o || {}; return '<text x="' + x + '" y="' + y + '"' + (o.a ? ' text-anchor="' + o.a + '"' : '') + (o.tr ? ' transform="' + o.tr + '"' : '') + ' style="font-size:' + (o.f || 17) + 'px;' + (o.w ? 'font-weight:700;' : '') + 'fill:' + (o.c || '#cfdceb') + '">' + s + '</text>'; };
+  var N = function (x, y, n) { return '<g transform="translate(' + x + ',' + y + ')"><circle r="14" fill="#f1f5f9" stroke="#0a1729" stroke-width="2"/><text y="6" text-anchor="middle" style="font-size:16px;font-weight:800;fill:#0a1729">' + n + '</text></g>'; };
+  var BX = function (x, y, w, h, c, t, s, dash) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="8" fill="#0f223b" stroke="' + c + '" stroke-width="3"' + (dash ? ' stroke-dasharray="7 5"' : '') + '/>' + (t ? T(x + w / 2, y + h / 2 + (s ? -3 : 6), t, { a: 'middle', f: 16, w: 1, c: '#f1f5f9' }) : '') + (s ? T(x + w / 2, y + h / 2 + 17, s, { a: 'middle', f: 13, c: '#9fb6cc' }) : ''); };
+  var PV = function (x, y, w, h, n, st) { var g = '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="#1e3a8a" stroke="' + (st || '#64748b') + '" stroke-width="2"/>'; for (var i = 1; i < n; i++) g += '<line x1="' + (x + i * w / n) + '" y1="' + y + '" x2="' + (x + i * w / n) + '" y2="' + (y + h) + '" stroke="#94a3b8" stroke-width="2" opacity=".6"/>'; return g + '<line x1="' + x + '" y1="' + (y + h / 2) + '" x2="' + (x + w) + '" y2="' + (y + h / 2) + '" stroke="#94a3b8" opacity=".35"/>'; };
+  var W = function (d, c, w) { return '<path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="' + (w || 4) + '" stroke-linecap="round" stroke-dasharray="10 9"><animate attributeName="stroke-dashoffset" from="38" to="0" dur="1s" repeatCount="indefinite"/></path>'; };
+  var Ln = function (d, c, w) { return '<path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="' + (w || 3) + '" stroke-linejoin="round"/>'; };
+  var cups = function (r) { return '<g><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="1.4s" repeatCount="indefinite"/><path d="M0 0 L0 -' + r + ' M0 0 L' + (r * .866).toFixed(1) + ' ' + r / 2 + ' M0 0 L-' + (r * .866).toFixed(1) + ' ' + r / 2 + '" stroke="#cbd5e1" stroke-width="3"/><g fill="#38bdf8"><circle cy="-' + r + '" r="7"/><circle cx="' + (r * .866).toFixed(1) + '" cy="' + r / 2 + '" r="7"/><circle cx="-' + (r * .866).toFixed(1) + '" cy="' + r / 2 + '" r="7"/></g><circle r="5" fill="#f1f5f9"/></g>'; };
+
+  /* Α · κάτοψη */
+  var g = '';
+  g += T(70, 66, L('Σειρά 2 (πίσω, βόρεια)', 'Row 2 (rear, north)'), { w: 1, f: 19, c: '#f1f5f9' }) + PV(70, 80, 720, 110, 8);
+  g += T(70, 306, L('Σειρά 1 (μπροστά, νότια)', 'Row 1 (front, south)'), { w: 1, f: 19, c: '#f1f5f9' }) + PV(70, 320, 720, 110, 8);
+  g += '<path d="M36 196 V314 M28 206 L36 194 L44 206 M28 304 L36 316 L44 304" stroke="#9fb6cc" stroke-width="2" fill="none"/>' + T(22, 255, L('απόσταση σειρών (σκίαση)', 'row spacing (shading)'), { a: 'middle', f: 14, c: '#9fb6cc', tr: 'rotate(-90 22 255)' });
+  /* πυξίδα */
+  g += '<g transform="translate(1110,58)"><circle r="26" fill="#0f223b" stroke="#9fb6cc" stroke-width="2"/><path d="M0 -20 L8 10 L0 4 L-8 10Z" fill="#f1f5f9"/>' + T(0, -32, L('Β', 'N'), { a: 'middle', f: 16, w: 1, c: '#f1f5f9' }) + '</g>' + T(1136, 112, L('ήλιος από νότο ↓', 'sun from the south ↓'), { a: 'end', f: 14, c: '#fdba74' });
+  /* ασύρματα Δ-W (12, 11): κρυμμένα κάτω από τα πάνελ της σειράς 2, δικό τους μικρό πάνελ */
+  [[150, 12], [520, 11]].forEach(function (p) { var x = p[0]; g += BX(x, 140, 60, 34, C.ww, 'Δ-W', '', 1) + PV(x - 4, 200, 68, 24, 3) + Ln('M' + (x + 30) + ' 174 V200', C.pw, 3) + '<circle cx="' + (x + 92) + '" cy="157" r="6" fill="' + C.cab + '"/>' + Ln('M' + (x + 60) + ' 157 H' + (x + 86), C.cab, 2) + N(x + 30, 122, p[1]); });
+  g += T(596, 216, L('← δικό του μικρό πάνελ + μπαταρία', '← its own small panel + battery'), { f: 14, c: '#fdba74' });
+  /* ESP-NOW από τα Δ-W στη βάση */
+  g += W('M180 226 C 450 250, 760 262, 900 330', C.ww) + W('M550 226 C 700 246, 840 270, 920 330', C.ww);
+  g += T(250, 284, L('ESP-NOW (κρυπτογραφημένο)', 'ESP-NOW (encrypted)'), { f: 16, w: 1, c: '#ff7420' });
+  /* ενσύρματο Δ (10) κάτω από τη σειρά 1 + θερμόμετρο πλάτης πάνελ (13) */
+  g += Ln('M470 404 V466 H856 V372 H880', C.cab, 3) + BX(440, 370, 60, 34, C.wd, 'Δ', '', 1) + '<circle cx="388" cy="387" r="6" fill="' + C.cab + '"/>' + Ln('M394 387 H440', C.cab, 2) + N(470, 352, 10) + N(388, 360, 13);
+  g += T(560, 490, L('καλώδιο Υγείας βάσης έως 3 m (10 m με επέκταση)', 'frame-health cable up to 3 m (10 m with extension)'), { a: 'middle', f: 14, c: '#93c5fd' }) + T(470, 452, L('βιδωμένο στη δοκό, κάτω από τα πάνελ', 'bolted to the beam, under the panels'), { a: 'middle', f: 13, c: '#fde68a' });
+  /* πάνελ αναφοράς (8): ένα καθαρό, ένα που λερώνεται */
+  g += PV(804, 322, 46, 48, 1, C.add) + PV(804, 378, 46, 48, 1, C.add) + T(827, 351, L('καθ.', 'clean'), { a: 'middle', f: 12, c: '#a7f3d0' }) + T(827, 407, L('βρώμ.', 'dirty'), { a: 'middle', f: 12, c: '#a7f3d0' }) + Ln('M850 346 H880', C.cab, 2) + Ln('M850 402 H866 V380 H880', C.cab, 2) + N(827, 304, 8) + '<circle cx="796" cy="400" r="5" fill="' + C.cab + '"/>';
+  /* βάση (1), ισχύς (2), πάνελ φόρτισης (3) */
+  g += BX(880, 330, 120, 64, C.base, L('ΒΑΣΗ', 'BASE'), L('καιρού', 'weather')) + BX(1024, 330, 110, 64, C.batt, L('ισχύς', 'power'), 'LiFePO4') + Ln('M1000 362 H1024', C.pw, 3);
+  g += PV(890, 420, 130, 44, 4) + Ln('M1020 442 H1079 V394', C.pw, 3) + N(880, 324, 1) + N(1134, 324, 2) + N(1036, 442, 3);
+  /* κουτί φωτός (7), θωράκιση (6), ιστός ανεμομέτρου (4) + βροχόμετρο (5) */
+  g += BX(870, 206, 64, 48, C.add, 'lux·UV', '⚡') + N(858, 200, 7);
+  g += '<g transform="translate(990,232)"><circle r="22" fill="#0f223b" stroke="' + C.base + '" stroke-width="3"/><circle r="13" fill="none" stroke="' + C.base + '" stroke-width="2"/><circle r="5" fill="' + C.base + '"/></g>' + N(990, 198, 6);
+  g += '<g transform="translate(1084,226)">' + cups(26) + '</g>' + N(1118, 200, 4);
+  g += '<circle cx="1084" cy="294" r="15" fill="#0f223b" stroke="' + C.base + '" stroke-width="3"/>' + T(1084, 299, '☂', { a: 'middle', f: 15, c: '#38bdf8' }) + N(1118, 294, 5);
+  g += Ln('M902 254 V330 M990 254 V300 H940 V330 M1084 252 V270 M1069 294 H1040 Q1000 300 980 330', C.cab, 3);
+  /* ομίχλη (9): δέσμη laser ανάμεσα σε 2 κουτάκια */
+  g += BX(888, 510, 46, 28, C.add) + BX(1084, 510, 46, 28, C.add) + '<line class="lz" x1="934" y1="524" x2="1084" y2="524" stroke="#f87171" stroke-width="3" stroke-dasharray="8 6"/>' + N(911, 556, 9) + T(1010, 556, L('δέσμη laser', 'laser beam'), { a: 'middle', f: 13, c: '#fca5a5' });
+  /* μηχανοστάσιο: inverter, μόνιτορ (14), router / πύλη LoRa (15), σειρήνα */
+  g += '<rect x="40" y="580" width="590" height="196" rx="12" fill="#07121f" stroke="#64748b" stroke-width="3"/>' + T(60, 610, L('Μηχανοστάσιο / χώρος inverter', 'Plant room / inverter room'), { w: 1, f: 18, c: '#f1f5f9' });
+  g += BX(62, 640, 120, 74, C.inf, 'inverter', L('Φ/Β', 'PV')) + BX(206, 630, 156, 94, C.base, L('μόνιτορ', 'monitor'), L('τοίχου 5″, αφής', '5″ wall, touch')) + N(284, 740, 14);
+  g += BX(392, 630, 140, 40, C.inf, 'router') + BX(392, 684, 140, 40, C.inf, L('πύλη LoRa', 'LoRa gateway')) + N(392, 628, 15);
+  g += Ln('M362 650 H376 V600 H592 V626', '#94a3b8', 2) + T(470, 594, L('ρελέ', 'relay'), { a: 'middle', f: 13, c: '#9fb6cc' });
+  g += '<g transform="translate(592,650)"><path class="sirn" d="M-20 18 V2 A20 20 0 0 1 20 2 V18Z" fill="#ef4444"/><rect x="-24" y="18" width="48" height="8" fill="#94a3b8"/></g>' + T(592, 700, L('σειρήνα / φάρος', 'siren / beacon'), { a: 'middle', f: 13, c: '#fca5a5' });
+  /* ασύρματα από τη βάση: ESP-NOW → μόνιτορ, WiFi ή LoRaWAN → router / πύλη */
+  g += W('M890 394 C 800 520, 500 540, 300 630', C.ww) + T(250, 572, L('ESP-NOW → μόνιτορ', 'ESP-NOW → monitor'), { f: 15, w: 1, c: '#ff7420' });
+  g += W('M940 394 C 900 590, 700 610, 532 650', C.wifi, 3) + T(800, 600, L('WiFi ή LoRaWAN → router / πύλη', 'WiFi or LoRaWAN → router / gateway'), { f: 15, w: 1, c: '#c4b5fd' });
+  /* δίκτυο (16) */
+  g += '<rect x="660" y="640" width="482" height="140" rx="12" fill="#0a1729" stroke="#9fb6cc" stroke-width="2" stroke-dasharray="6 6"/>' + T(676, 668, L('Δίκτυο / internet', 'Network / internet'), { w: 1, f: 16, c: '#f1f5f9' }) + N(1142, 640, 16);
+  g += BX(676, 684, 146, 78, C.add, 'Home Assistant', L('τοπικά, MQTT', 'local, MQTT')) + BX(832, 684, 146, 78, '#fbbf24', 'Cloud', L('VPS ΕΕ · ιστορικό', 'EU VPS · history')) + BX(988, 684, 140, 78, C.ww, L('Εφαρμογή', 'App'), L('κινητού', 'mobile'));
+  g += '<path d="M532 704 H600 V760 H660" fill="none" stroke="#9fb6cc" stroke-width="2" stroke-dasharray="4 5"/>';
+  $('plan').innerHTML = g;
+
+  /* Β · πλάγια όψη (από ανατολικά) */
+  var s = '';
+  s += '<defs><pattern id="hatch" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line y2="14" stroke="#1e3a5f" stroke-width="4"/></pattern></defs>';
+  s += '<rect x="0" y="690" width="1160" height="80" fill="url(#hatch)"/><line x1="0" y1="690" x2="1160" y2="690" stroke="#64748b" stroke-width="4"/>';
+  s += T(20, 722, L('Ν (νότος)', 'S (south)'), { w: 1, f: 17, c: '#fdba74' }) + T(1140, 722, L('Β (βορράς)', 'N (north)'), { a: 'end', w: 1, f: 17, c: '#f1f5f9' });
+  s += T(300, 752, L('Σειρά 1', 'Row 1'), { a: 'middle', w: 1, f: 19, c: '#f1f5f9' }) + T(860, 752, L('Σειρά 2', 'Row 2'), { a: 'middle', w: 1, f: 19, c: '#f1f5f9' });
+  /* ήλιος */
+  s += '<circle cx="90" cy="90" r="34" fill="#fbbf24"/><line class="ray" x1="128" y1="118" x2="250" y2="210"/><line class="ray" x1="118" y1="134" x2="220" y2="236"/>';
+  /* δύο σειρές: πάνελ με κλίση, δοκός, κολώνες */
+  [0, 560].forEach(function (dx) {
+    s += Ln('M' + (170 + dx) + ' 690 V618 M' + (430 + dx) + ' 690 V462', '#64748b', 8) + Ln('M' + (150 + dx) + ' 628 L' + (460 + dx) + ' 444', '#94a3b8', 5);
+    s += '<line x1="' + (110 + dx) + '" y1="634" x2="' + (490 + dx) + '" y2="408" stroke="#1e3a8a" stroke-width="16" stroke-linecap="round"/><line x1="' + (110 + dx) + '" y1="634" x2="' + (490 + dx) + '" y2="408" stroke="#3b82f6" stroke-width="3" opacity=".6"/>';
+  });
+  s += '<path d="M330 776 H790 M340 770 L330 776 L340 782 M780 770 L790 776 L780 782" stroke="#9fb6cc" stroke-width="2" fill="none"/>' + T(560, 770, L('απόσταση σειρών', 'row spacing'), { a: 'middle', f: 14, c: '#9fb6cc' });
+  /* ιστός ~1,5 m */
+  s += Ln('M540 690 V150', '#94a3b8', 10) + T(560, 600, L('ιστός ~1,5 m', 'mast ~1.5 m'), { f: 15, c: '#9fb6cc' });
+  /* (4) κύπελλα + ανεμοδείκτης */
+  s += Ln('M460 150 H640', '#94a3b8', 5) + '<g transform="translate(466,128)">' + cups(24) + '</g>' + Ln('M466 150 V134', '#cbd5e1', 3);
+  s += '<g transform="translate(628,130)"><g><animateTransform attributeName="transform" type="rotate" values="-14;18;-6;14;-14" dur="7s" repeatCount="indefinite"/><path d="M-34 0 H30" stroke="#ff7420" stroke-width="5"/><path d="M-34 0 l-14 -14 v28z M30 0 l-12 -8 v16z" fill="#ff7420"/></g></g>' + Ln('M628 150 V134', '#cbd5e1', 3);
+  s += T(466, 186, L('κύπελλα', 'cups'), { a: 'middle', f: 14, c: '#9fb6cc' }) + T(628, 186, L('ανεμοδείκτης', 'wind vane'), { a: 'middle', f: 14, c: '#9fb6cc' }) + N(540, 104, 4);
+  /* (7) κουτί φωτός */
+  s += Ln('M540 236 H600', '#94a3b8', 5) + BX(600, 214, 58, 44, C.add) + '<circle cx="629" cy="210" r="10" fill="#0f223b" stroke="' + C.add + '" stroke-width="3"/>' + N(682, 236, 7);
+  /* (6) θωράκιση ακτινοβολίας */
+  s += Ln('M540 300 H500', '#94a3b8', 5) + '<g fill="none" stroke="#38bdf8" stroke-width="3">' + [0, 12, 24, 36, 48].map(function (k) { return '<path d="M432 ' + (276 + k) + ' L466 ' + (268 + k) + ' L500 ' + (276 + k) + '"/>'; }).join('') + '</g>' + N(410, 300, 6);
+  /* (3) μικρό πάνελ φόρτισης, ίδια κλίση */
+  s += Ln('M540 372 H592', '#94a3b8', 5) + '<line x1="570" y1="402" x2="660" y2="348" stroke="#1e3a8a" stroke-width="12" stroke-linecap="round"/>' + N(686, 318, 3);
+  /* (5) βροχόμετρο */
+  s += Ln('M540 448 H596', '#94a3b8', 5) + '<path d="M592 420 h44 l-8 34 h-28z" fill="#0f223b" stroke="#38bdf8" stroke-width="3"/>' + N(658, 440, 5);
+  s += '<circle cx="606" cy="380" r="4" fill="#38bdf8"><animate attributeName="cy" values="380;418" dur="1s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0" dur="1s" repeatCount="indefinite"/></circle>';
+  /* (1) βάση, (2) ισχύς, καλώδιο ισχύος από το πάνελ 3 */
+  s += BX(444, 482, 88, 60, C.base, L('ΒΑΣΗ', 'BASE')) + BX(444, 570, 88, 54, C.batt, L('ισχύς', 'power')) + N(430, 476, 1) + N(430, 600, 2);
+  s += Ln('M660 352 L700 362 V520 L532 598', C.pw, 3) + Ln('M540 300 V482', C.cab, 3);
+  /* (10) ενσύρματο Δ κάτω από τη σειρά 1 + (13) θερμόμετρο στην πλάτη του πάνελ */
+  s += BX(262, 552, 52, 30, C.wd, 'Δ') + Ln('M314 566 H360 Q400 540 444 512', C.cab, 3) + '<circle cx="356" cy="518" r="6" fill="' + C.cab + '"/>' + N(250, 604, 10) + N(356, 494, 13) + T(220, 640, L('κλίση', 'tilt'), { f: 14, c: '#9fb6cc' });
+  /* (8) πάνελ αναφοράς στο επίπεδο της συστοιχίας */
+  s += '<line x1="128" y1="600" x2="220" y2="546" stroke="#10b981" stroke-width="9" stroke-linecap="round"/>' + N(110, 560, 8);
+  /* (9) ομίχλη */
+  s += BX(96, 650, 34, 24, C.add) + '<line class="lz" x1="130" y1="662" x2="160" y2="662" stroke="#f87171" stroke-width="3"/>' + N(80, 640, 9);
+  /* (11)/(12) ασύρματο Δ-W κάτω από τη σειρά 2 + ESP-NOW */
+  s += BX(856, 536, 60, 30, C.ww, 'Δ-W') + Ln('M886 566 L900 610', C.pw, 2) + '<line x1="870" y1="622" x2="940" y2="592" stroke="#1e3a8a" stroke-width="9" stroke-linecap="round"/>' + N(946, 540, 11);
+  s += T(946, 576, L('και 12', 'and 12'), { f: 14, c: '#fdba74' }) + T(905, 644, L('πάνελ Δ-W', 'Δ-W panel'), { a: 'middle', f: 13, c: '#fdba74' });
+  s += W('M532 494 C 640 480, 800 430, 870 536', C.ww) + T(800, 420, 'ESP-NOW', { a: 'middle', f: 16, w: 1, c: '#ff7420' });
+  s += T(20, 28, L('η βάση και οι αισθητήρες της στην άκρη της σειράς 1, πιο κοντά σε σένα', 'the base and its sensors at the end of row 1, nearest to you'), { f: 15, c: '#9fb6cc' });
+  $('side').innerHTML = s;
+
+  /* υπόμνημα */
+  var it = function (n, c, t, d) { return '<div class="it" style="--c:' + c + '"><b class="n">' + n + '</b><div>' + t + '<span>' + d + '</span></div></div>'; };
+  $('leg-plan').innerHTML =
+    it(1, C.base, L('Βάση (κύρια μονάδα καιρού)', 'Base (main weather unit)'), L('ESP32-S3, ρολόι, κάρτα SD, βομβητής, διακόπτης καπακιού, θύρες πρόσθετων', 'ESP32-S3, clock, SD card, buzzer, lid switch, add-on ports')) +
+    it(2, C.batt, L('Κουτί ισχύος', 'Power box'), L('LiFePO4, φορτιστής, προστασίες, μέτρηση και θερμόμετρο μπαταρίας', 'LiFePO4, charger, protections, battery meter and thermometer')) +
+    it(8, C.add, L('Πάνελ αναφοράς (πρόσθετο)', 'Reference panels (add-on)'), L('2 μικρά πάνελ στο επίπεδο της συστοιχίας: ακτινοβολία, ρύπανση, χαμένες kWh', '2 small panels in the array plane: irradiance, soiling, lost kWh')) +
+    it(9, C.add, L('Ομίχλη (πρόσθετο, προαιρετικό)', 'Fog (add-on, optional)'), L('πομπός laser και δέκτης σε 2 κουτάκια απέναντι', 'laser emitter and receiver in 2 facing boxes')) +
+    it(10, C.wd, L('Υγεία βάσης, ενσύρματο (Δ)', 'Frame health, wired (Δ)'), L('κλισίμετρο ακριβείας + αισθητήρας 9 αξόνων, βιδωμένο άκαμπτα στη δοκό', 'precision inclinometer + 9-axis sensor, bolted rigidly to the beam')) +
+    it('11·12', C.ww, L('Υγεία βάσης, ασύρματα (Δ-W)', 'Frame health, wireless (Δ-W)'), L('ίδιοι αισθητήρες + δικός τους επεξεργαστής, LiFePO4 και μικρό πάνελ', 'same sensors + their own processor, LiFePO4 and small panel')) +
+    it(14, C.base, L('Μόνιτορ τοίχου', 'Wall monitor'), L('οθόνη αφής 5″ στο μηχανοστάσιο, βομβητής, ρελέ για σειρήνα / φάρο', '5″ touch screen in the plant room, buzzer, relay for siren / beacon')) +
+    it(15, C.inf, L('Router WiFi ή πύλη LoRaWAN', 'WiFi router or LoRaWAN gateway'), L('του πελάτη· η μονάδα βγαίνει σε έκδοση WiFi ή LoRaWAN', 'the customer’s; the unit comes in a WiFi or a LoRaWAN version')) +
+    it(16, C.add, 'Home Assistant · cloud · ' + L('κινητό', 'mobile'), L('MQTT τοπικά, ιστορικό και αναφορές στο cloud, εφαρμογή', 'local MQTT, history and reports in the cloud, app')) +
+    '<div class="ln"><span><i style="--c:' + C.cab + '"></i>' + L('καλώδιο αισθητήρα', 'sensor cable') + '</span><span><i style="--c:' + C.pw + '"></i>' + L('καλώδιο ισχύος', 'power cable') + '</span><span><i class="d" style="--c:' + C.ww + '"></i>ESP-NOW</span><span><i class="d" style="--c:' + C.wifi + '"></i>WiFi / LoRaWAN</span><span><i class="d" style="--c:#f87171"></i>' + L('δέσμη laser', 'laser beam') + '</span><span><i class="d" style="--c:' + C.inf + '"></i>' + L('δίκτυο', 'network') + '</span></div>';
+  $('leg-side').innerHTML =
+    it(3, C.base, L('Μικρό πάνελ φόρτισης', 'Small charging panel'), L('6 W, ίδια κλίση με τη συστοιχία, χωρίς σκιά', '6 W, same tilt as the array, unshaded')) +
+    it(4, C.base, L('Ιστός ανεμομέτρου', 'Anemometer mast'), L('κύπελλα (ταχύτητα, ριπές) + ανεμοδείκτης (διεύθυνση)', 'cups (speed, gusts) + wind vane (direction)')) +
+    it(5, C.base, L('Βροχόμετρο', 'Rain gauge'), L('ανατρεπόμενο δοχείο, στον ίδιο ιστό', 'tipping bucket, on the same mast')) +
+    it(6, C.base, L('Θωράκιση ακτινοβολίας', 'Radiation shield'), L('θερμοκρασία, υγρασία, πίεση αέρα (μέρος της βάσης)', 'air temperature, humidity, pressure (part of the base)')) +
+    it(7, C.add, L('Κουτί φωτός (πρόσθετο)', 'Light box (add-on)'), L('lux, δείκτης UV, ανιχνευτής κεραυνών', 'lux, UV index, lightning detector')) +
+    it(13, C.cab, L('Θερμόμετρα καλωδίου', 'Cable thermometers'), L('πλάτη πάνελ (από κάθε Δ και τα πάνελ αναφοράς)· αέρα και μπαταρίας μέσα στα 6 και 2', 'panel back (from each Δ and the reference panels); air and battery inside 6 and 2')) +
+    '<div class="card" style="--c:var(--orange);padding:14px 18px;margin-top:6px"><div style="font-size:18px;font-weight:700;color:#fdba74;margin-bottom:4px">' + L('Αποστάσεις', 'Distances') + '</div><div style="font-size:16px;color:#cfdceb;line-height:1.35">' + L('Ενσύρματο Δ: έως 3 m (10 m με επέκταση).<br>ESP-NOW: ~50–200 m μέσα σε μεταλλική συστοιχία (εκτίμηση, θέλει δοκιμή).', 'Wired Δ: up to 3 m (10 m with extension).<br>ESP-NOW: ~50–200 m inside a metal array (estimate, needs testing).') + '</div></div>' +
+    '<div class="note">' + L('Σχηματικό, χωρίς κλίμακα · έκδοση 1, 13/12/2026', 'Schematic, not to scale · version 1, 13/12/2026') + '</div>' +
+    '<a class="pdf" href="/files/weather-station-egkatastasi-v1.pdf" target="_blank" rel="noopener">⬇ ' + L('Το σχέδιο σε PDF', 'The drawing as PDF') + '</a>';
+})();
+
+/* 12 · ζωντανοί δείκτες */
 var G = [[L('Ακτινοβολία', 'Irradiance'), 'W/m²', 1200, '#fbbf24'], [L('Άνεμος', 'Wind'), 'm/s', 30, '#38bdf8'], [L('Δονήσεις', 'Vibration'), 'g', 2, '#a78bfa'], [L('Υγεία βάσης', 'Frame health'), '0–100', 100, '#10b981']];
 $('gauges').innerHTML = G.map(function (g, i) {
   return '<div class="card a z" style="--c:' + g[3] + ';text-align:center"><svg viewBox="0 0 300 200" style="width:100%"><path d="M30 170 A120 120 0 0 1 270 170" fill="none" stroke="#1e3a5f" stroke-width="22" stroke-linecap="round"/><path id="ga' + i + '" d="M30 170 A120 120 0 0 1 270 170" fill="none" stroke="' + g[3] + '" stroke-width="22" stroke-linecap="round" stroke-dasharray="0 400" style="transition:stroke-dasharray 1.2s"/><text id="gv' + i + '" x="150" y="160" text-anchor="middle" style="font-size:46px;font-weight:800;fill:#f1f5f9">–</text></svg><h3 style="margin:0">' + g[0] + '</h3><div class="mute">' + g[1] + '</div></div>';
@@ -375,7 +530,7 @@ function render(D) {
 function start() {
   APD.init({ ms: 10000, onStep: function (i, el) {
     if (i === 3) anim(el);
-    health(i === 5); events(i === 6); packets(i === 7); gauges(i === 9);
+    health(i === 5); events(i === 6); packets(i === 7); gauges(i === 11);
   } });
 }
 fetch('/data/weather-station.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(render).catch(function () {}).then(start);

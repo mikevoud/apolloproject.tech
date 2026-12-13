@@ -1,5 +1,5 @@
 {
-  "_doc": "Δεδομένα της παρουσίασης public/weather_station.html (κατηγορία «Μετεωρολογικός σταθμός»). Πεδία: controller (ετικέτα κύριας μονάδας), monitors (τι παρακολουθεί: ομάδες με icon/color/el/en {t, items}), series (σειρές προϊόντος), status (today/progress/next), changelog (νεότερη πρώτα). Τα ενημερώνει ο watchdog από το έγγραφο weather-station/spec.md του claude.ai Project. Κάθε αλλαγή = νέα γραμμή στο changelog.",
+  "_doc": "Δεδομένα της παρουσίασης public/weather_station.html (κατηγορία «Μετεωρολογικός σταθμός»). Πεδία: controller (ετικέτα κύριας μονάδας), monitors (τι παρακολουθεί: ομάδες με icon/color/el/en {t, items}), series (σειρές προϊόντος), status (today/progress/next), changelog (νεότερη πρώτα). Τα ενημερώνει ο watchdog από το έγγραφο weather-station/spec.md του claude.ai Project. Σχέδιο εγκατάστασης (διαφάνειες 10-11): σταθερό στο HTML, PDF στο /files/weather-station-egkatastasi-v1.pdf. Κάθε αλλαγή = νέα γραμμή στο changelog.",
   "updated": "2026-12-13",
   "project": {
     "el": "Μετεωρολογικός σταθμός και μέτρηση ηλιακής ακτινοβολίας",
@@ -34,23 +34,25 @@
       "el": {
         "t": "Καιρός",
         "items": [
-          "Ανεμόμετρο κυπέλλων: ταχύτητα, ριπές, συναγερμός ριπών",
+          "Ανεμόμετρο κυπέλλων στον ιστό: ταχύτητα, ριπές, συναγερμός ριπών",
           "Ανεμοδείκτης: από πού φυσάει",
-          "Βροχόμετρο: βροχή και «καθάρισμα» των πάνελ",
-          "Θερμοκρασία, υγρασία, πίεση στο σκίαστρο",
+          "Βροχόμετρο ανατρεπόμενου δοχείου: βροχή και «καθάρισμα» των πάνελ",
+          "Θερμοκρασία, υγρασία, πίεση στη θωράκιση ακτινοβολίας",
           "Υγρασία και θερμοκρασία ακριβείας",
-          "Κεραυνοί έως ~40 km και απόσταση"
+          "Κεραυνοί έως ~40 km και απόσταση (κουτί φωτός)",
+          "Ομίχλη με δέσμη laser (πρόσθετο, προαιρετικό)"
         ]
       },
       "en": {
         "t": "Weather",
         "items": [
-          "Cup anemometer: speed, gusts, gust alarm",
+          "Cup anemometer on the mast: speed, gusts, gust alarm",
           "Wind vane: where the wind comes from",
-          "Rain gauge: rain and panels washed by rain",
+          "Tipping-bucket rain gauge: rain and panels washed by rain",
           "Temperature, humidity, pressure in the radiation shield",
           "Precision humidity and temperature",
-          "Lightning up to ~40 km and its distance"
+          "Lightning up to ~40 km and its distance (light box)",
+          "Fog via a laser beam (add-on, optional)"
         ]
       }
     },
@@ -60,19 +62,17 @@
       "el": {
         "t": "Ήλιος και φως",
         "items": [
-          "Πάνελ αναφοράς: πραγματική ακτινοβολία στο επίπεδο των πάνελ",
+          "Πάνελ αναφοράς (πρόσθετο): 2 μικρά πάνελ στο επίπεδο της συστοιχίας, ακτινοβολία, ρύπανση, χαμένες kWh",
           "Φωτοδίοδος: γρήγορη μέτρηση, πιάνει τα σύννεφα",
-          "Φως σε lux",
-          "Δείκτης UV"
+          "Φως σε lux και δείκτης UV (κουτί φωτός)"
         ]
       },
       "en": {
         "t": "Sun and light",
         "items": [
-          "Reference cell: actual irradiance in the plane of the panels",
+          "Reference panels (add-on): 2 small panels in the array plane, irradiance, soiling, lost kWh",
           "Photodiode: fast reading that catches passing clouds",
-          "Light in lux",
-          "UV index"
+          "Light in lux and UV index (light box)"
         ]
       }
     },
@@ -82,14 +82,16 @@
       "el": {
         "t": "Θερμοκρασίες σε σημεία",
         "items": [
-          "Με καλώδιο: πίσω από το πάνελ, στη μπαταρία, στον αέρα",
+          "Θερμόμετρα καλωδίου στην πλάτη των πάνελ (από κάθε κουτάκι βάσης και τα πάνελ αναφοράς)",
+          "Αέρα στη θωράκιση, μπαταρίας στο κουτί ισχύος",
           "Υγρασία κουτιού: συμπύκνωση μέσα στη μονάδα"
         ]
       },
       "en": {
         "t": "Spot temperatures",
         "items": [
-          "Wired probes: behind the panel, on the battery, in the air",
+          "Cable thermometers on the back of the panels (from each frame box and the reference panels)",
+          "Air in the radiation shield, battery in the power box",
           "Enclosure humidity: condensation inside the unit"
         ]
       }
@@ -100,6 +102,7 @@
       "el": {
         "t": "Ενέργεια της συσκευής",
         "items": [
+          "Μικρό πάνελ φόρτισης 6 W και κουτί ισχύος με LiFePO4",
           "Ρεύμα και τάση: μπαταρία, φόρτιση, αυτονομία",
           "Θερμικός διακόπτης 60°C: κόβει τη φόρτιση"
         ]
@@ -107,6 +110,7 @@
       "en": {
         "t": "Device power",
         "items": [
+          "Small 6 W charging panel and a LiFePO4 power box",
           "Current and voltage: battery, charging, runtime",
           "60°C thermal switch: cuts charging"
         ]
@@ -180,6 +184,11 @@
   "changelog": [
     {
       "date": "2026-12-13",
+      "el": "Σχεδιασμός: σχέδιο εγκατάστασης σε Φ/Β με 2 σειρές πάνελ (κάτοψη, πλάγια όψη, PDF). Πού μπαίνει κάθε κουτί, πρόσθετα (κουτί φωτός, πάνελ αναφοράς, ομίχλη με laser), μόνιτορ τοίχου 5″, αποστάσεις καλωδίου και ESP-NOW.",
+      "en": "Design: installation drawing for a PV array with 2 rows (plan, side view, PDF). Where each box goes, add-ons (light box, reference panels, laser fog sensor), 5″ wall monitor, cable and ESP-NOW distances."
+    },
+    {
+      "date": "2026-12-13",
       "el": "Πλήρης λίστα αισθητήρων: κλισίμετρο ακριβείας, αισθητήρας 9 αξόνων, ανεμόμετρο, ανεμοδείκτης, βροχόμετρο, κεραυνοί, πάνελ αναφοράς, φωτοδίοδος, UV, θερμοκρασίες σε σημεία, μετρητής ενέργειας, διακόπτης καπακιού.",
       "en": "Full sensor list: precision inclinometer, 9-axis sensor, anemometer, wind vane, rain gauge, lightning, reference cell, photodiode, UV, spot temperatures, power meter, lid switch."
     },
@@ -201,12 +210,14 @@
   ],
   "addons": {
     "el": [
-      "Ασύρματα κουτάκια βάσης: δικό τους κλισίμετρο ακριβείας και μέτρηση μπαταρίας, σε άλλα σημεία της βάσης",
-      "Οθόνη τοίχου: χωρίς αισθητήρες· δείχνει τις μετρήσεις και ενεργοποιεί σειρήνα ή ρελέ σε συναγερμό"
+      "Υγεία βάσης: 1ο κουτάκι ενσύρματο (έως 3 m, 10 m με επέκταση), 2ο και 3ο ασύρματα με ESP-NOW, δικό τους πάνελ και μπαταρία",
+      "Κουτί φωτός (lux, UV, κεραυνοί) · πάνελ αναφοράς · ομίχλη με laser",
+      "Μόνιτορ τοίχου 5″ στο μηχανοστάσιο: χωρίς αισθητήρες, σειρήνα ή ρελέ σε συναγερμό"
     ],
     "en": [
-      "Wireless frame boxes: their own precision inclinometer and battery reading, at other points of the frame",
-      "Wall display: no sensors; shows the readings and drives a siren or relay on alarm"
+      "Frame health: 1st box wired (up to 3 m, 10 m with extension), 2nd and 3rd wireless over ESP-NOW, with their own panel and battery",
+      "Light box (lux, UV, lightning) · reference panels · laser fog sensor",
+      "5″ wall monitor in the plant room: no sensors, siren or relay on alarm"
     ]
   }
 }
