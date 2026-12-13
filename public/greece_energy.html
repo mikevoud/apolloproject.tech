@@ -45,6 +45,17 @@ h1{font-size:44px;font-weight:700;flex:1;line-height:1}
 .rs text{font-family:"Commissioner Variable",sans-serif;paint-order:stroke;stroke:#0a1729;stroke-width:4px;stroke-linejoin:round}
 .rs .rl{font-size:14px;font-weight:700}.rs .rv{font-size:12.5px;fill:#cfdceb}
 .pvg{transform-box:fill-box;transform-origin:center;animation:pvs 3.4s ease-in-out infinite}
+/* υποβρύχιες διασυνδέσεις νησιών */
+.cab{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.cab.op{stroke:#38bdf8;stroke-width:2.2;stroke-dasharray:7 7;animation:cabf 2.4s linear infinite;opacity:.9}
+.cab.op.dc{stroke-width:3.6;stroke:#7dd3fc}
+.cab.fut{stroke:#ffd34d;stroke-width:2;stroke-dasharray:1.5 6;opacity:.85}
+.cab.fut.dc{stroke-width:3;stroke-dasharray:2 8}
+.cabbg{fill:none;stroke:#38bdf8;stroke-opacity:.12;stroke-width:9;stroke-linecap:round;vector-effect:non-scaling-stroke}
+@keyframes cabf{to{stroke-dashoffset:-28}}
+#map .cbl{font-size:13px;font-family:"Commissioner Variable",sans-serif;paint-order:stroke;stroke:#0a1729;stroke-width:4px;stroke-linejoin:round;font-weight:700}
+#map .cbl.op{fill:#bae6fd}#map .cbl.fut{fill:#fde68a}
+.tv #map .cbl{font-size:17px}
 @keyframes pvs{50%{filter:brightness(1.35)}}.plv{font-size:13px;fill:var(--mute)!important}
 .legend{transition:opacity .6s;position:absolute;left:34px;top:4px;display:grid;grid-template-columns:auto auto;gap:4px 20px;font-size:15px;color:var(--mute)}
 .legend span{display:flex;align-items:center;gap:7px}.legend i{width:12px;height:12px;border-radius:2px;display:inline-block}
@@ -134,6 +145,8 @@ footer .src{font-size:16px;opacity:.85}
   <div class="legend">
     <span><i style="background:var(--gas)"></i>Μονάδα αερίου</span><span><i style="background:var(--lignite)"></i>Λιγνιτική μονάδα</span>
     <span><i style="background:var(--hydro)"></i>Υδροηλεκτρικό</span><span><i style="background:var(--wind)"></i>Αιολικά πάρκα</span>
+    <span><i style="background:var(--solar)"></i>Φ/Β πάρκα (στο ζουμ)</span><span><i style="background:none;border-top:3px dashed #38bdf8;height:0;border-radius:0"></i>Νησιωτική διασύνδεση</span>
+    <span></span><span><i style="background:none;border-top:3px dotted #ffd34d;height:0;border-radius:0"></i>Μελλοντική διασύνδεση</span>
   </div>
   <svg id="map"></svg>
   <div id="card"></div><svg id="inset"></svg>
@@ -233,7 +246,17 @@ const PLANTS=[
  {n:'Καστράκι',cap:320,f:'hydro',p:[38.74,21.37],m:/KASTRAK/i},
  {n:'Πολύφυτος',cap:375,f:'hydro',p:[40.23,21.98],m:/POLYF|POLIF/i},
  {n:'Σφηκιά',cap:315,f:'hydro',p:[40.39,22.18],m:/SFIK/i},
- {n:'Θησαυρός',cap:385,f:'hydro',p:[41.36,24.37],m:/THISAVR|THESAVR/i}];
+ {n:'Θησαυρός',cap:385,f:'hydro',p:[41.36,24.37],m:/THISAVR|THESAVR/i},
+ // λοιπά μεγάλα υδροηλεκτρικά της ΔΕΗ (ισχύς: ΕΜΠ, «Υδροηλεκτρικά έργα στην Ελλάδα»)
+ {n:'Πουρνάρι',cap:300,f:'hydro',p:[39.17,20.99],m:/POURNAR/i},
+ {n:'Πηγές Αώου',cap:210,f:'hydro',p:[39.92,21.08],m:/AOO|PIGES/i},
+ {n:'Ιλαρίωνας',cap:157,f:'hydro',p:[40.10,21.70],m:/ILARION/i},
+ {n:'Στράτος',cap:156,f:'hydro',p:[38.68,21.32],m:/STRATOS/i},
+ {n:'Πλαστήρας',cap:130,f:'hydro',p:[39.25,21.74],m:/PLASTIR/i},
+ {n:'Πλατανόβρυση',cap:116,f:'hydro',p:[41.29,24.10],m:/PLATANOV/i},
+ {n:'Ασώματα',cap:110,f:'hydro',p:[40.49,22.27],m:/ASOMAT/i},
+ {n:'Λάδωνας',cap:70,f:'hydro',p:[37.75,22.05],m:/LADON/i},
+ {n:'Άγρας',cap:50,f:'hydro',p:[40.79,21.98],m:/AGRAS/i}];
 // Μεγάλα πάρκα ΑΠΕ: εγκατεστημένη ισχύς (MW) και περίπου θέση. Πηγές: ΔΕΗ (Φ/Β 2,13 GW Δ. Μακεδονίας, 2026),
 // ΕΛΠΕ/HELLENiQ (Κοζάνη 204 MW), Enel (Καφηρέας), The Wind Power, ΤΕΡΝΑ. Οι συντεταγμένες είναι κατά προσέγγιση.
 const RES=[
@@ -252,9 +275,42 @@ const RES=[
  {n:'Πεταλάς – Θύαμο Όρος',o:'Spider Energy',f:'wind',cap:48,p:[39.53,20.42],d:'αιολικό πάρκο, Θεσπρωτία'},
  {n:'Αρκαδικά Μελτέμια',o:'',f:'wind',cap:44,p:[37.55,22.25],d:'αιολικό πάρκο, Αρκαδία'},
  {n:'Μακρυνόρος',o:'',f:'wind',cap:43,p:[39.02,21.12],d:'αιολικό πάρκο, Αιτωλοακαρνανία'},
- {n:'Κάρκαρος',o:'ΔΕΗ',f:'wind',cap:36,p:[38.38,22.65],d:'7 ανεμογεννήτριες SG145, Αντίκυρα–Δεσφίνα'}];
+ {n:'Κάρκαρος',o:'ΔΕΗ',f:'wind',cap:36,p:[38.38,22.65],d:'7 ανεμογεννήτριες SG145, Αντίκυρα–Δεσφίνα'},
+ {n:'Ενιπέας',o:'Lightsource bp',f:'solar',cap:560,p:[39.25,22.42],d:'Φ/Β σε Σκοπιά και Καλλιθέα Φαρσάλων, ολοκλήρωση 2026',st:'2026'},
+ {n:'Αιολικά Θράκης',o:'36 σταθμοί',f:'wind',cap:695,p:[41.10,25.75],d:'265 ανεμογεννήτριες σε λειτουργία (ΕΛΕΤΑΕΝ)'}];
 // εγκατεστημένη ισχύς στη χώρα (MW): για την εκτίμηση της παραγωγής κάθε πάρκου τώρα
 const INST={solar:11500,wind:5700};
+// Υποβρύχιες διασυνδέσεις νησιών (ΑΔΜΗΕ). st: op = σε λειτουργία, fut = μελλοντική. dc = συνεχές ρεύμα (HVDC).
+const CAB=[
+ {n:'Λαύριο–Σύρος',a:[37.71,24.06],b:[37.44,24.94],st:'op',g:'cy'},
+ {n:'Σύρος–Τήνος–Άνδρος–Εύβοια',a:[37.44,24.94],v:[[37.54,25.16],[37.84,24.88]],b:[38.02,24.42],st:'op',g:'cy'},
+ {n:'Σύρος–Μύκονος',a:[37.44,24.94],b:[37.45,25.33],st:'op',g:'cy'},
+ {n:'Σύρος–Πάρος',a:[37.44,24.94],b:[37.08,25.15],st:'op',g:'cy'},
+ {n:'Πάρος–Νάξος–Μύκονος',a:[37.08,25.15],v:[[37.10,25.38]],b:[37.45,25.33],st:'op',g:'cy'},
+ {n:'Νάξος–Σαντορίνη',a:[37.10,25.38],b:[36.42,25.43],st:'op',g:'cy'},
+ {n:'Σαντορίνη–Φολέγανδρος–Μήλος',a:[36.42,25.43],v:[[36.62,24.92]],b:[36.72,24.43],st:'op',g:'cy'},
+ {n:'Λαύριο–Σέριφος–Μήλος',a:[37.71,24.06],v:[[37.15,24.49]],b:[36.72,24.43],st:'op',g:'cy'},
+ {n:'Πελοπόννησος–Κρήτη',a:[36.48,22.99],b:[35.49,23.66],st:'op',mw:200,y:2021,g:'cr',t:'εναλλασσόμενο ρεύμα'},
+ {n:'Αττική–Κρήτη',lab:[36.75,23.55],a:[37.97,23.38],v:[[36.6,24.2]],b:[35.35,25.05],st:'op',dc:1,mw:1000,y:2025,g:'cr',t:'HVDC 500 kV, 2 × 336 km'},
+ {n:'Ηγουμενίτσα–Κέρκυρα',a:[39.50,20.27],b:[39.58,19.92],st:'op',g:'io'},
+ {n:'Λευκάδα–Κεφαλονιά',a:[38.70,20.65],b:[38.33,20.55],st:'op',g:'io'},
+ {n:'Κυλλήνη–Ζάκυνθος',a:[37.93,21.13],b:[37.80,20.88],st:'op',g:'io'},
+ // μελλοντικές
+ {n:'Κόρινθος–Κως',lab:[36.95,25.9],a:[37.93,22.93],v:[[37.55,24.2],[37.05,26.0]],b:[36.85,27.10],st:'fut',dc:1,mw:1000,g:'do',t:'HVDC, ~1.290 km καλωδίων'},
+ {n:'Κως–Ρόδος',a:[36.85,27.10],b:[36.40,27.95],st:'fut',g:'do'},
+ {n:'Ρόδος–Κάρπαθος',a:[36.30,27.85],b:[35.60,27.15],st:'fut',g:'do'},
+ {n:'Σάμος–Κως',a:[37.72,26.90],b:[36.90,27.05],st:'fut',g:'na'},
+ {n:'Χίος–Σάμος',a:[38.30,26.05],b:[37.75,26.80],st:'fut',g:'na'},
+ {n:'Λέσβος–Χίος',a:[39.05,26.30],b:[38.45,26.05],st:'fut',g:'na'},
+ {n:'Λήμνος–Λέσβος',a:[39.85,25.30],b:[39.25,26.15],st:'fut',g:'na'},
+ {n:'Θράκη–Λήμνος',a:[40.85,25.87],b:[39.95,25.25],st:'fut',g:'na'},
+ {n:'Αλιβέρι–Σκύρος',a:[38.40,24.04],b:[38.85,24.50],st:'fut',g:'na'},
+ {n:'Σκύρος–Λέσβος',a:[38.90,24.60],b:[39.10,26.10],st:'fut',g:'na'},
+ {n:'Μέγαρα–Αίγινα',a:[37.98,23.35],b:[37.74,23.47],st:'fut',g:'at'},
+ {n:'Κυλλήνη–Κεφαλονιά',a:[37.93,21.13],b:[38.12,20.70],st:'fut',g:'io'},
+ {n:'Great Sea Interconnector: Κρήτη–Κύπρος',short:'GSI → Κύπρος',lab:[34.62,27.3],a:[35.35,25.05],v:[[35.0,26.6],[34.85,28.2]],b:[34.75,29.45],st:'fut',dc:1,mw:1000,y:'2031',g:'gsi',t:'HVDC προς Κύπρο και αργότερα Ισραήλ'}];
+const CABG={cy:'Κυκλάδες',cr:'Κρήτη',io:'Ιόνιο',do:'Δωδεκάνησα',na:'Β.Α. Αιγαίο',at:'Σαρωνικός',gsi:'Ανατολική Μεσόγειος'};
+const cabTxt=c=>`${c.st==='op'?'σε λειτουργία':'μελλοντική'}${c.mw?' · '+nf(c.mw)+' MW':''}${c.y?' · '+c.y:''}${c.t?' · '+c.t:''}`;
 const resNow=(p,D)=>{const L=D&&D.series&&D.series.at(-1);if(!L)return null;return Math.round(p.cap*Math.min(1,(L.gen[p.f]||0)/INST[p.f]))};
 const WINDS=[[38.08,24.45],[38.2,24.25],[41.0,25.95],[40.95,26.15],[37.5,22.3],[37.6,22.15],[38.4,23.0],[36.85,22.85],[35.15,26.1],[37.88,24.78],[39.2,22.6],[40.1,23.8]];
 const SEAS=[['Ιόνιο',37.6,19.9],['Αιγαίο',38.9,25.0],['Κρητικό',35.9,24.2]];
@@ -321,6 +377,14 @@ function drawMap(D){
   if(p.f==='wind'){s+=`<line y1="0" y2="16" stroke="#6fd3c0" stroke-width="2.2"/><circle class="halo" r="6" fill="none" stroke="var(--wind)" stroke-width="1.5" style="animation-delay:${(i*.41%2.4).toFixed(2)}s"/><g class="tb" style="animation-duration:${dur}"><circle r="13" fill="none"/>${[0,120,240].map(a=>`<path d="M0 0 L-2 -5 L0 -13 L2 -5 Z" fill="var(--wind)" stroke="#d1fae5" stroke-width=".6" transform="rotate(${a})"/>`).join('')}</g><circle r="2.2" fill="#d1fae5"/>`}
   else{const w=10+Math.sqrt(p.cap)/2.2,h=w*.62;s+=`<rect class="halo" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="2" fill="none" stroke="var(--solar)" stroke-width="1.5" style="animation-delay:${(i*.53%2.4).toFixed(2)}s"/><g class="pvg" style="animation-delay:${(i*.7%3.4).toFixed(2)}s" transform="skewX(-12)"><rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="1.5" fill="#1e3a8a" stroke="var(--solar)" stroke-width="1.6"/><path d="M${-w/6} ${-h/2}V${h/2}M${w/6} ${-h/2}V${h/2}M${-w/2} 0H${w/2}" stroke="#fbbf24" stroke-opacity=".7" stroke-width=".8"/></g>`}
   const ox=p.f==='wind'?16:12;s+=`<text class="rl" x="${ox}" y="-2" style="fill:var(--${p.f==='wind'?'wind':'solar'})">${esc(p.n)}</text><text class="rv" x="${ox}" y="13">${lab}</text></g>`}
+ // νησιωτικές διασυνδέσεις
+ for(const c of CAB){const pts=[c.a,...(c.v||[]),c.b].map(q=>PR(...q)),d='M'+pts.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' L');
+  const m=pts[Math.floor((pts.length-1)/2)],m2=pts[Math.ceil((pts.length-1)/2)],mx=(m[0]+m2[0])/2,my=(m[1]+m2[1])/2;
+  if(c.st==='op')s+=`<path class="cabbg" d="${d}"/>`;
+  s+=`<path class="cab ${c.st}${c.dc?' dc':''}" d="${d}"/>`;
+  // ετικέτα στον χάρτη μόνο για τις μεγάλες (HVDC)· οι υπόλοιπες φαίνονται στα πλαίσια των περιοχών
+  if(c.dc){const L=c.lab?PR(...c.lab):[mx,my];
+   s+=`<g class="sc" data-x="${L[0].toFixed(1)}" data-y="${L[1].toFixed(1)}" transform="translate(${L[0].toFixed(1)},${L[1].toFixed(1)})"><text class="cbl ${c.st}" y="-6" text-anchor="middle">${esc(c.short||c.n)} · ${nf(c.mw)} MW${c.st==='fut'?' (μελλ.)':''}</text></g>`}}
  // plants sized by live output
  const HASP=Object.keys(D.plants||{}).length>0;
  // Without per-unit data (ENTSO-E often has none for Greece), size by installed capacity and mark as such
@@ -353,7 +417,12 @@ const REG=[
  {n:'Φωκίδα και Κορινθιακός',c:[38.4,22.6],z:3,t:'Αιολικά πάρκα στα βουνά της Φωκίδας (Δεσφίνα, Κάρκαρος) και οι μονάδες αερίου του Κορινθιακού.',r:.45},
  {n:'Θράκη',c:[41.05,25.6],z:2.8,t:'Μονάδες αερίου της Κομοτηνής, αιολικά πάρκα και η γραμμή προς την Τουρκία.',r:.9},
  {n:'Τα βόρεια σύνορα',c:[41.25,22.9],z:2.4,t:'Από εδώ περνούν οι γραμμές προς Βουλγαρία και Βόρεια Μακεδονία.',r:.9,b:['MK','BG']},
- {n:'Αχελώος και Ήπειρος',c:[39.2,20.9],z:2.4,t:'Τα μεγάλα υδροηλεκτρικά Κρεμαστά και Καστράκι, αιολικά στα βουνά της Ηπείρου και το υποθαλάσσιο καλώδιο προς την Ιταλία.',r:.75,b:['IT','AL']},
+ {n:'Αχελώος και Ήπειρος',g:['io'],c:[39.2,20.9],z:2.4,t:'Τα μεγάλα υδροηλεκτρικά Κρεμαστά και Καστράκι, αιολικά στα βουνά της Ηπείρου και το υποθαλάσσιο καλώδιο προς την Ιταλία.',r:.75,b:['IT','AL']},
+ {n:'Κυκλάδες',c:[37.05,25.0],z:2.5,t:'Όλα τα μεγάλα νησιά των Κυκλάδων συνδέονται πια με υποβρύχια καλώδια στο ηπειρωτικό σύστημα· οι τοπικοί σταθμοί πετρελαίου αποσύρονται.',r:.01,g:['cy','at']},
+ {n:'Κρήτη',c:[35.75,24.4],z:2.3,t:'Δύο διασυνδέσεις: μέσω Πελοποννήσου (2021) και η μεγάλη HVDC Αττικής–Κρήτης 1.000 MW (2025). Από εδώ θα ξεκινά και ο GSI προς την Κύπρο.',r:.01,g:['cr','gsi']},
+ {n:'Δωδεκάνησα και Ανατολική Μεσόγειος',c:[35.9,27.4],z:2.2,t:'Μελλοντικά: HVDC Κορίνθου–Κω 1.000 MW, μετά Ρόδος και Κάρπαθος· νοτιοανατολικά ο Great Sea Interconnector προς την Κύπρο.',r:.01,g:['do','gsi']},
+ {n:'Βορειοανατολικό Αιγαίο',c:[39.2,25.7],z:2.2,t:'Μελλοντικές διασυνδέσεις Λήμνου, Λέσβου, Χίου, Σάμου και Σκύρου, σε φάσεις.',r:.6,g:['na']},
+ {n:'Θεσσαλία',c:[39.4,22.3],z:3,t:'Ο Ενιπέας, ένα από τα μεγαλύτερα φωτοβολταϊκά της Ευρώπης, και τα φράγματα Πλαστήρα και Ιλαρίωνα στα βόρεια.',r:.5},
  {n:'Πελοπόννησος',c:[37.45,22.3],z:2.6,t:'Η Μεγαλόπολη και πολλά αιολικά πάρκα στα βουνά της Αρκαδίας.',r:.8}];
 let VB=null,ZI=0;
 function setVB(v){VB=v||[0,0,MAP.W,MAP.H];$('map').setAttribute('viewBox',VB.map(x=>x.toFixed(1)).join(' '));
@@ -386,12 +455,16 @@ const full=[0,0,MAP.W,MAP.H],from=(VB||full).slice();let to=full,R0=null;
  $('card').classList.remove('on');
  ZI++;tween(2600,e=>setVB(from.map((v,i)=>v+(to[i]-v)*e)),()=>{if(R0&&DATA)showCard(R0)});
 }
+// για δοκιμές/προβολή: window.apolloCam(i) πηγαίνει στην περιοχή REG[i]
+window.apolloCam=i=>{ZI=2*i;camera()};window.apolloReg=()=>REG.map(r=>r.n);
 function showCard(R0){
  const near=PLANTS.filter(p=>Math.hypot(p.p[0]-R0.c[0],p.p[1]-R0.c[1])<R0.r).map(p=>({...p,v:sum(Object.entries(DATA.plants||{}).filter(([n])=>p.m.test(n)||n.startsWith(p.n)).map(e=>e[1]))})).sort((a,b)=>(b.v||b.cap)-(a.v||a.cap));
  const hasP=Object.keys(DATA.plants||{}).length>0;
  const chips=near.slice(0,4).map(p=>`<span>${esc(p.n)} ${hasP?(p.v>0?nf(p.v)+' MW':'εκτός'):'ισχύς '+nf(p.cap)+' MW'}</span>`);
  const nr=RES.filter(p=>Math.hypot(p.p[0]-R0.c[0],p.p[1]-R0.c[1])<R0.r).sort((a,b)=>b.cap-a.cap).slice(0,4);
  for(const p of nr){const now=resNow(p,DATA);chips.push(`<span style="border-left:3px solid var(--${p.f==='wind'?'wind':'solar'})">${p.f==='wind'?'🌀':'☀'} ${esc(p.n)}${p.o?' ('+esc(p.o)+')':''} ${nf(p.cap)} MW${now!=null?' · ≈ '+nf(now)+' τώρα':''}</span>`)}
+ const nc=CAB.filter(c=>(R0.g||[]).includes(c.g)).sort((a,b)=>(a.st===b.st?0:a.st==='op'?-1:1)).slice(0,6);
+ for(const c of nc)chips.push(`<span style="border-left:3px ${c.st==='op'?'solid #38bdf8':'dotted #ffd34d'}">${esc(c.n)} · ${cabTxt(c)}</span>`);
  for(const k of R0.b||[]){const v=DATA.flows[k]??0;chips.push(`<span>${BORDERS[k].n}: ${Math.abs(v)<10?'χωρίς ροή':nf(Math.abs(v))+' MW '+(v>=0?'εισαγωγή':'εξαγωγή')}</span>`)}
  $('card').innerHTML=`<h3>${esc(R0.n)}</h3><p>${esc(R0.t)}</p><div class="chips">${chips.join('')}</div>`;$('card').classList.add('on');
 }

@@ -48,7 +48,7 @@
 | Γραμμή affiliate στο footer | `src/components/Footer.astro` |
 | Αναδυόμενο παράθυρο για τις live οθόνες (κλικ σε σύνδεσμο με `data-live`· οι αυτόνομες σελίδες μένουν για live stream) | `src/components/LiveModal.astro` |
 | Οδηγοί των εργαλείων (σχεδιασμός, MPPT, πάνελ, μπαταρία, καλώδια, απόσβεση) | `src/content/guides/{el,en}/{system-design,choosing-mppt,choosing-panels,battery-sizing,cable-sizing,solar-payback}.md` · σύνδεσμος στο κάτω μέρος της στήλης τιμών: `GUIDE` στο `ToolShell.astro` |
-| Ενέργεια Ελλάδας live (αυτόνομη σελίδα 16:9) | `public/greece_energy.html`, API: `api/greece.js` · μεγάλα Φ/Β και αιολικά πάρκα (ισχύς, θέση, κάτοχος): `RES` · περιοχές του ζουμ: `REG` · ποια φαίνονται χωρίς να μπλέκονται: `resVis()` |
+| Ενέργεια Ελλάδας live (αυτόνομη σελίδα 16:9) | `public/greece_energy.html`, API: `api/greece.js` · μεγάλα Φ/Β και αιολικά πάρκα (ισχύς, θέση, κάτοχος): `RES` · θερμικές/υδροηλεκτρικές μονάδες: `PLANTS` · νησιωτικές διασυνδέσεις και GSI (`st`: op/fut, `dc` = HVDC): `CAB` · περιοχές του ζουμ: `REG` · ποια φαίνονται χωρίς να μπλέκονται: `resVis()` |
 | Ο ήλιος της Ελλάδας σήμερα (16:9, kWh/m² ημέρας σε 30 πόλεις: μέχρι τώρα + πρόβλεψη) | `public/greece_sun.html` (Open-Meteo απευθείας από τον browser), χάρτης: `public/js/greece-map.js` · περιήγηση κάμερας ανά πόλη: `TOUR`, `camera()` |
 | Λογότυπα / favicon | `public/logo-dark.svg` (σκούρο φόντο), `public/logo-light.svg` (ανοιχτό), `public/logo-mark.svg`, `public/favicon.svg` |
 | Αρχική στα αγγλικά για επισκέπτες εκτός Ελλάδας (χώρα από το Vercel, cookie `apollo_lang` από το κουμπί γλώσσας, όχι για bots) | `middleware.js` (Vercel Routing Middleware) |
