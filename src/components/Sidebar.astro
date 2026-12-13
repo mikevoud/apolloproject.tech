@@ -18,6 +18,8 @@ const inProject = here('/project/') || here('/components/') || cur.startsWith(no
 const inGuides = !inTools && cur.startsWith(norm(url(lang, '/guides/')));
 
 const I = {
+  sun: { attrs: { fill: 'none', stroke: 'currentColor', 'stroke-width': '1.8', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, inner: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>' },
+  cart: { attrs: { fill: 'none', stroke: 'currentColor', 'stroke-width': '1.8', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, inner: '<path d="M3 4h3l2 11h11"/><rect x="9" y="6" width="10" height="6" rx="1"/><circle cx="10" cy="19" r="1.6"/><circle cx="17" cy="19" r="1.6"/><path d="M13 8.2l-1 1.8h2l-1 1.8"/>' },
   mount: { attrs: { fill: 'none', stroke: 'currentColor', 'stroke-width': '1.8', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, inner: '<path d="M3 20h18"/><path d="M5 20L19 6v14"/><path d="M4 13l10-9"/><path d="M12 20v-6"/>' },
   plug: { attrs: { fill: 'none', stroke: 'currentColor', 'stroke-width': '1.8', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, inner: '<path d="M9 3v5M15 3v5"/><path d="M6 8h12v3a6 6 0 0 1-12 0z"/><path d="M12 17v4"/>' },
   home: { attrs: { fill: 'currentColor', stroke: 'none' }, inner: '<path d="M12 3 2 11h3v9h6v-6h2v6h6v-9h3z"/>' },
@@ -47,10 +49,12 @@ const sideAds = partners.filter((p) => p.placement.includes('sidebar'));
   <a href={url(lang, '/')} class:list={['nav-link', { active: here('/') }]}><Icon icon={I.home} class="nav-ico" />{t(lang, 'home')}</a>
   <a href={url(lang, '/tools/')} class:list={['nav-link', { active: inTools }]}><Icon icon={I.calc} class="nav-ico" />{t(lang, 'tools')}</a>
   <a href={url(lang, '/greece/')} class:list={['nav-link', { active: here('/greece/') }]}><Icon icon={I.live} class="nav-ico" />{t(lang, 'greeceCat')}</a>
+  <a href={url(lang, '/sun/')} class:list={['nav-link', { active: here('/sun/') }]}><Icon icon={I.sun} class="nav-ico" />{t(lang, 'sunCat')}</a>
   <a href={url(lang, '/live/')} class:list={['nav-link', { active: here('/live/') }]}><Icon icon={I.live} class="nav-ico" />{t(lang, 'systemLive')}</a>
   <a href={url(lang, '/drawings/')} class:list={['nav-link', { active: here('/drawings/') }]}><Icon icon={I.design} class="nav-ico" />{t(lang, 'drawings')}</a>
   <a href={url(lang, '/pv-mount/')} class:list={['nav-link', { active: here('/pv-mount/') }]}><Icon icon={I.mount} class="nav-ico" />{t(lang, 'pvMount')}</a>
   <a href={url(lang, '/shelly/')} class:list={['nav-link', { active: here('/shelly/') }]}><Icon icon={I.plug} class="nav-ico" />{t(lang, 'shelly')}</a>
+  <a href={url(lang, '/powers/')} class:list={['nav-link', { active: here('/powers/') }]}><Icon icon={I.cart} class="nav-ico" />{t(lang, 'powerS')}</a>
   <a href={url(lang, '/settings/')} class:list={['nav-link', { active: here('/settings/') }]}><Icon icon={I.gear} class="nav-ico" />{t(lang, 'sysSettings')}</a>
   <a href={url(lang, '/project/')} class:list={['nav-link', { active: inProject }]}><Icon icon={I.chip} class="nav-ico" />{t(lang, 'myProject')}</a>
   <a href={url(lang, '/guides/')} class:list={['nav-link', { active: inGuides }]}><Icon icon={I.guides} class="nav-ico" />{t(lang, 'guides')}</a>

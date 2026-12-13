@@ -54,7 +54,7 @@ h1{font-size:44px;font-weight:700;flex:1;line-height:1}
 .cabbg{fill:none;stroke:#38bdf8;stroke-opacity:.12;stroke-width:9;stroke-linecap:round;vector-effect:non-scaling-stroke}
 @keyframes cabf{to{stroke-dashoffset:-28}}
 #map .cbl{font-size:13px;font-family:"Commissioner Variable",sans-serif;paint-order:stroke;stroke:#0a1729;stroke-width:4px;stroke-linejoin:round;font-weight:700}
-#map .cbl.op{fill:#bae6fd}#map .cbl.fut{fill:#fde68a}
+#map .cbl.cbv{font-weight:600;font-size:12px}#map .cbl.op{fill:#bae6fd}#map .cbl.fut{fill:#fde68a}
 .tv #map .cbl{font-size:17px}
 @keyframes pvs{50%{filter:brightness(1.35)}}.plv{font-size:13px;fill:var(--mute)!important}
 .legend{transition:opacity .6s;position:absolute;left:34px;top:4px;display:grid;grid-template-columns:auto auto;gap:4px 20px;font-size:15px;color:var(--mute)}
@@ -108,11 +108,13 @@ footer .src{font-size:16px;opacity:.85}
 @keyframes pulse{50%{transform:scale(1.12)}}
 .halo{transform-box:fill-box;transform-origin:center;animation:halo 2.4s ease-out infinite}
 @keyframes halo{from{transform:scale(1);opacity:.7}to{transform:scale(2.6);opacity:0}}
-#card{position:absolute;left:34px;top:74px;width:420px;background:#07121fe8;border-left:4px solid var(--exp);border-radius:4px;padding:14px 18px;opacity:0;transform:translateY(-8px);transition:opacity .7s,transform .7s}
+#card{position:absolute;left:34px;top:74px;width:440px;background:#07121fe8;border-left:4px solid var(--exp);border-radius:4px;padding:14px 18px;opacity:0;transform:translateY(-8px);transition:opacity .7s,transform .7s}
 #card.on{opacity:1;transform:none}
 #card h3{margin:0 0 4px;font:700 24px "Commissioner Variable",sans-serif}
 #card p{margin:0 0 8px;font-size:17px;color:#cfdceb}
-#card .chips{display:flex;flex-wrap:wrap;gap:6px}#card .chips span{background:#1e3a5f;border-radius:4px;padding:2px 9px;font-size:15px}
+#card .chips{display:grid;grid-template-columns:1fr 1fr;gap:6px}#card .chips span{display:block;background:#1e3a5f;border-radius:4px;border-left:3px solid #3b8ebb;padding:4px 9px;font-size:14px;line-height:1.25;min-width:0}
+#card .chips span b{display:block;font-size:15px;font-weight:700;color:#f1f5f9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#card .chips span em{font-style:normal;color:#cfdceb}
+#card .chips span.w2{grid-column:1/-1}
 #inset{position:absolute;right:16px;top:8px;width:120px;height:120px;background:#07121fcc;border:1px solid var(--line);border-radius:4px}
 .gl{font:600 15px "Commissioner Variable";fill:var(--mute)}
 #tick{transform:translateY(0);transition:opacity .5s,transform .5s}#tick.out{opacity:0;transform:translateY(14px)}
@@ -127,7 +129,7 @@ footer .src{font-size:16px;opacity:.85}
 .tv .mixlab{font-size:19px}.tv .sent{font-size:23px}.tv .mcap{font-size:23px}.tv .note{font-size:21px}
 .tv svg.ch text{font-size:19px}.tv .keys{font-size:20px}.tv .hb{font-size:22px}
 .tv footer .src{font-size:20px}.tv .date{font-size:24px}.tv .sample{font-size:21px}
-.tv #card p{font-size:21px}.tv #card .chips span{font-size:19px}
+.tv #card p{font-size:21px}.tv #card .chips span{font-size:18px}.tv #card .chips span b{font-size:19px}
 .tv #map .nb{font-size:calc(22px / var(--z))}.tv #map .nbv{font-size:calc(19px / var(--z))}.tv #map .sea{font-size:calc(20px / var(--z))}
 .tv .plbl{font-size:18px}.tv .plv{font-size:17px}
 </style>
@@ -145,7 +147,7 @@ footer .src{font-size:16px;opacity:.85}
   <div class="legend">
     <span><i style="background:var(--gas)"></i>Μονάδα αερίου</span><span><i style="background:var(--lignite)"></i>Λιγνιτική μονάδα</span>
     <span><i style="background:var(--hydro)"></i>Υδροηλεκτρικό</span><span><i style="background:var(--wind)"></i>Αιολικά πάρκα</span>
-    <span><i style="background:var(--solar)"></i>Φ/Β πάρκα (στο ζουμ)</span><span><i style="background:none;border-top:3px dashed #38bdf8;height:0;border-radius:0"></i>Νησιωτική διασύνδεση</span>
+    <span><i style="background:var(--solar)"></i>Φ/Β πάρκα</span><span><i style="background:none;border-top:3px dashed #38bdf8;height:0;border-radius:0"></i>Νησιωτική διασύνδεση</span>
     <span></span><span><i style="background:none;border-top:3px dotted #ffd34d;height:0;border-radius:0"></i>Μελλοντική διασύνδεση</span>
   </div>
   <svg id="map"></svg>
@@ -310,8 +312,18 @@ const CAB=[
  {n:'Κυλλήνη–Κεφαλονιά',a:[37.93,21.13],b:[38.12,20.70],st:'fut',g:'io'},
  {n:'Great Sea Interconnector: Κρήτη–Κύπρος',short:'GSI → Κύπρος',lab:[34.62,27.3],a:[35.35,25.05],v:[[35.0,26.6],[34.85,28.2]],b:[34.75,29.45],st:'fut',dc:1,mw:1000,y:'2031',g:'gsi',t:'HVDC προς Κύπρο και αργότερα Ισραήλ'}];
 const CABG={cy:'Κυκλάδες',cr:'Κρήτη',io:'Ιόνιο',do:'Δωδεκάνησα',na:'Β.Α. Αιγαίο',at:'Σαρωνικός',gsi:'Ανατολική Μεσόγειος'};
-const cabTxt=c=>`${c.st==='op'?'σε λειτουργία':'μελλοντική'}${c.mw?' · '+nf(c.mw)+' MW':''}${c.y?' · '+c.y:''}${c.t?' · '+c.t:''}`;
+const cabTxt=c=>`${c.mw?nf(c.mw)+' MW · ':''}${c.st==='op'?'σε λειτουργία':'μελλοντική'}${c.y?' · '+c.y:''}${c.t?' · '+c.t:''}`;
 const resNow=(p,D)=>{const L=D&&D.series&&D.series.at(-1);if(!L)return null;return Math.round(p.cap*Math.min(1,(L.gen[p.f]||0)/INST[p.f]))};
+// Περιοχές με πολλά μικρά έργα: ένα σημάδι η καθεμία, μόνο στον γενικό χάρτη, χωρίς ετικέτα.
+// Σειρά = προτεραιότητα· όσα πέφτουν κοντά σε μονάδα ή σε άλλο σημάδι παραλείπονται (smallVis).
+const SMALL=[
+ {f:'wind',p:[38.15,24.28]},{f:'wind',p:[37.62,22.18]},{f:'wind',p:[41.02,26.02]},{f:'wind',p:[35.12,26.05]},
+ {f:'wind',p:[36.82,22.82]},{f:'wind',p:[38.62,23.70]},{f:'wind',p:[37.86,24.82]},{f:'wind',p:[38.95,21.32]},
+ {f:'solar',p:[39.62,22.55]},{f:'solar',p:[37.72,21.45]},{f:'solar',p:[40.98,23.05]},{f:'solar',p:[35.18,25.00]},{f:'solar',p:[37.08,21.85]},{f:'solar',p:[38.48,22.95]},
+ {f:'hydro',p:[39.45,21.12]},{f:'hydro',p:[40.95,22.02]},{f:'hydro',p:[39.62,21.42]},{f:'hydro',p:[39.0,21.85]}];
+function smallPick(){const pl=PLANTS.map(p=>PR(...p.p)),bd=Object.values(BORDERS).map(b=>PR(...b.lab)),out=[];
+ for(const q of SMALL){const [x,y]=PR(...q.p);if(pl.every(o=>Math.hypot(o[0]-x,o[1]-y)>20)&&bd.every(o=>Math.hypot(o[0]-x,o[1]-y)>40)&&out.every(o=>Math.hypot(o.x-x,o.y-y)>32))out.push({...q,x,y})}
+ return out.slice(0,12)}
 const WINDS=[[38.08,24.45],[38.2,24.25],[41.0,25.95],[40.95,26.15],[37.5,22.3],[37.6,22.15],[38.4,23.0],[36.85,22.85],[35.15,26.1],[37.88,24.78],[39.2,22.6],[40.1,23.8]];
 const SEAS=[['Ιόνιο',37.6,19.9],['Αιγαίο',38.9,25.0],['Κρητικό',35.9,24.2]];
 const $=id=>document.getElementById(id);
@@ -370,9 +382,13 @@ function drawMap(D){
  for(const [n,la,lo] of SEAS){const [x,y]=PR(la,lo);s+=`<text class="sea" x="${x}" y="${y}" text-anchor="middle">${n}</text>`}
  // wind farms spin with national wind output
  const L=D.series.at(-1),wf=Math.min(1,(L.gen.wind||0)/4500),dur=wf>.03?(3.2-2.6*wf).toFixed(2)+'s':'0s';
- for(const [la,lo] of WINDS){const [x,y]=PR(la,lo);s+=`<g class="sc wgen" data-x="${x}" data-y="${y}" transform="translate(${x},${y})"><line y1="0" y2="11" stroke="#6fd3c0" stroke-width="1.5"/><g class="tb" style="animation-duration:${dur}"><circle r="9" fill="none"/>${[0,120,240].map(a=>`<line x1="0" y1="0" x2="0" y2="-9" stroke="var(--wind)" stroke-width="2.2" stroke-linecap="round" transform="rotate(${a})"/>`).join('')}</g></g>`}
+ for(const q of smallPick()){const {x,y}=q;s+=`<g class="sc wgen" data-x="${x}" data-y="${y}" transform="translate(${x},${y})">`;
+  if(q.f==='wind')s+=`<line y1="0" y2="11" stroke="#6fd3c0" stroke-width="1.5"/><g class="tb" style="animation-duration:${dur}"><circle r="9" fill="none"/>${[0,120,240].map(a=>`<line x1="0" y1="0" x2="0" y2="-9" stroke="var(--wind)" stroke-width="2.2" stroke-linecap="round" transform="rotate(${a})"/>`).join('')}</g>`;
+  else if(q.f==='solar')s+=`<g class="pvg" transform="skewX(-12)"><rect x="-7" y="-4.5" width="14" height="9" rx="1" fill="#1e3a8a" stroke="var(--solar)" stroke-width="1.4"/><path d="M-2.3 -4.5V4.5M2.3 -4.5V4.5M-7 0H7" stroke="#fbbf24" stroke-opacity=".7" stroke-width=".7"/></g>`;
+  else s+=`<path class="pl" d="M0 -8 C4 -2 6 1 6 3.5 A6 6 0 0 1 -6 3.5 C-6 1 -4 -2 0 -8Z" fill="var(--hydro)" fill-opacity=".75" stroke="#bfdbfe" stroke-width="1"/>`;
+  s+=`</g>`}
  // μεγάλα Φ/Β και αιολικά πάρκα (ορατά στο ζουμ)
- for(const [i,p] of RES.entries()){const [x,y]=PR(...p.p),now=resNow(p,D),lab=`${nf(p.cap)} MW${now!=null?' · ≈ '+nf(now)+' MW τώρα':''}`;
+ for(const [i,p] of RES.entries()){const [x,y]=PR(...p.p),now=resNow(p,D),lab=`${nf(p.cap)} MW${now!=null?' – τώρα '+nf(now)+' MW':''}`;
   s+=`<g class="sc rs" data-i="${i}" data-x="${x}" data-y="${y}" transform="translate(${x},${y})">`;
   if(p.f==='wind'){s+=`<line y1="0" y2="16" stroke="#6fd3c0" stroke-width="2.2"/><circle class="halo" r="6" fill="none" stroke="var(--wind)" stroke-width="1.5" style="animation-delay:${(i*.41%2.4).toFixed(2)}s"/><g class="tb" style="animation-duration:${dur}"><circle r="13" fill="none"/>${[0,120,240].map(a=>`<path d="M0 0 L-2 -5 L0 -13 L2 -5 Z" fill="var(--wind)" stroke="#d1fae5" stroke-width=".6" transform="rotate(${a})"/>`).join('')}</g><circle r="2.2" fill="#d1fae5"/>`}
   else{const w=10+Math.sqrt(p.cap)/2.2,h=w*.62;s+=`<rect class="halo" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="2" fill="none" stroke="var(--solar)" stroke-width="1.5" style="animation-delay:${(i*.53%2.4).toFixed(2)}s"/><g class="pvg" style="animation-delay:${(i*.7%3.4).toFixed(2)}s" transform="skewX(-12)"><rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="1.5" fill="#1e3a8a" stroke="var(--solar)" stroke-width="1.6"/><path d="M${-w/6} ${-h/2}V${h/2}M${w/6} ${-h/2}V${h/2}M${-w/2} 0H${w/2}" stroke="#fbbf24" stroke-opacity=".7" stroke-width=".8"/></g>`}
@@ -384,7 +400,7 @@ function drawMap(D){
   s+=`<path class="cab ${c.st}${c.dc?' dc':''}" d="${d}"/>`;
   // ετικέτα στον χάρτη μόνο για τις μεγάλες (HVDC)· οι υπόλοιπες φαίνονται στα πλαίσια των περιοχών
   if(c.dc){const L=c.lab?PR(...c.lab):[mx,my];
-   s+=`<g class="sc" data-x="${L[0].toFixed(1)}" data-y="${L[1].toFixed(1)}" transform="translate(${L[0].toFixed(1)},${L[1].toFixed(1)})"><text class="cbl ${c.st}" y="-6" text-anchor="middle">${esc(c.short||c.n)} · ${nf(c.mw)} MW${c.st==='fut'?' (μελλ.)':''}</text></g>`}}
+   s+=`<g class="sc" data-x="${L[0].toFixed(1)}" data-y="${L[1].toFixed(1)}" transform="translate(${L[0].toFixed(1)},${L[1].toFixed(1)})"><text class="cbl ${c.st}" y="-20" text-anchor="middle">${esc(c.short||c.n)}</text><text class="cbl ${c.st} cbv" y="-4" text-anchor="middle">${nf(c.mw)} MW</text></g>`}}
  // plants sized by live output
  const HASP=Object.keys(D.plants||{}).length>0;
  // Without per-unit data (ENTSO-E often has none for Greece), size by installed capacity and mark as such
@@ -396,7 +412,7 @@ function drawMap(D){
   s+=`<g class="sc" data-pl="${dl}" data-x="${x}" data-y="${y}" transform="translate(${x},${y})">`;
   if(big)s+=`<rect class="halo" x="${-r}" y="${-r}" width="${2*r}" height="${2*r}" rx="3" fill="none" stroke="var(--${p.f})" stroke-width="1.5" style="animation-delay:${(dl*.37%2.4).toFixed(2)}s"/>`;
   s+=`<rect class="${p.v>0?'pl':''}" x="${-r}" y="${-r}" width="${2*r}" height="${2*r}" rx="3" fill="var(--${p.f})" fill-opacity="${p.est?.55:p.v>0?.9:.2}" stroke="var(--${p.f})" stroke-width="1.5" style="animation-delay:${(dl*.53%3).toFixed(2)}s"/>`;
-  s+=`<g class="${big?'':'minor'}"><text class="plbl" x="${r+4}" y="-1">${esc(p.n)}</text><text class="plv" x="${r+4}" y="14">${p.est?'ισχύς '+nf(p.v)+' MW':p.v>0?nf(p.v)+' MW':'εκτός'}</text></g></g>`}
+  s+=`<g class="${big?'':'minor'}"><text class="plbl" x="${r+4}" y="-1">${esc(p.n)}</text><text class="plv" x="${r+4}" y="14">${nf(p.cap)} MW${p.est?'':' – τώρα '+(p.v>0?nf(p.v)+' MW':'εκτός')}</text></g></g>`}
  // border flows
  for(const k in BORDERS){const b=BORDERS[k],v=D.flows[k]??0,imp=v>=0;
   const [a,c]=imp?[b.from,b.to]:[b.to,b.from],[x1,y1]=PR(...a),[x2,y2]=PR(...c),w=3+Math.min(9,Math.abs(v)/90);
@@ -460,12 +476,13 @@ window.apolloCam=i=>{ZI=2*i;camera()};window.apolloReg=()=>REG.map(r=>r.n);
 function showCard(R0){
  const near=PLANTS.filter(p=>Math.hypot(p.p[0]-R0.c[0],p.p[1]-R0.c[1])<R0.r).map(p=>({...p,v:sum(Object.entries(DATA.plants||{}).filter(([n])=>p.m.test(n)||n.startsWith(p.n)).map(e=>e[1]))})).sort((a,b)=>(b.v||b.cap)-(a.v||a.cap));
  const hasP=Object.keys(DATA.plants||{}).length>0;
- const chips=near.slice(0,4).map(p=>`<span>${esc(p.n)} ${hasP?(p.v>0?nf(p.v)+' MW':'εκτός'):'ισχύς '+nf(p.cap)+' MW'}</span>`);
+ const chip=(col,t,d,wide)=>`<span${wide?' class="w2"':''} style="border-left-color:${col}"><b>${t}</b><em>${d}</em></span>`;
+ const chips=near.slice(0,4).map(p=>chip(`var(--${p.f})`,esc(p.n),`${nf(p.cap)} MW${hasP?' – τώρα '+(p.v>0?nf(p.v)+' MW':'εκτός'):''}`));
  const nr=RES.filter(p=>Math.hypot(p.p[0]-R0.c[0],p.p[1]-R0.c[1])<R0.r).sort((a,b)=>b.cap-a.cap).slice(0,4);
- for(const p of nr){const now=resNow(p,DATA);chips.push(`<span style="border-left:3px solid var(--${p.f==='wind'?'wind':'solar'})">${p.f==='wind'?'🌀':'☀'} ${esc(p.n)}${p.o?' ('+esc(p.o)+')':''} ${nf(p.cap)} MW${now!=null?' · ≈ '+nf(now)+' τώρα':''}</span>`)}
+ for(const p of nr){const now=resNow(p,DATA);chips.push(chip(`var(--${p.f==='wind'?'wind':'solar'})`,`${p.f==='wind'?'🌀':'☀'} ${esc(p.n)}`,`${nf(p.cap)} MW${now!=null?' – τώρα '+nf(now)+' MW':''}${p.o?' · '+esc(p.o):''}`))}
  const nc=CAB.filter(c=>(R0.g||[]).includes(c.g)).sort((a,b)=>(a.st===b.st?0:a.st==='op'?-1:1)).slice(0,6);
- for(const c of nc)chips.push(`<span style="border-left:3px ${c.st==='op'?'solid #38bdf8':'dotted #ffd34d'}">${esc(c.n)} · ${cabTxt(c)}</span>`);
- for(const k of R0.b||[]){const v=DATA.flows[k]??0;chips.push(`<span>${BORDERS[k].n}: ${Math.abs(v)<10?'χωρίς ροή':nf(Math.abs(v))+' MW '+(v>=0?'εισαγωγή':'εξαγωγή')}</span>`)}
+ for(const c of nc)chips.push(chip(c.st==='op'?'#38bdf8':'#ffd34d',esc(c.n.replace('Great Sea Interconnector: ','GSI ')),cabTxt(c),c.g==='gsi'||(c.t&&c.t.length>20)));
+ for(const k of R0.b||[]){const v=DATA.flows[k]??0;chips.push(chip(v>=0?'var(--imp)':'var(--exp)',BORDERS[k].n,Math.abs(v)<10?'χωρίς ροή':nf(Math.abs(v))+' MW '+(v>=0?'εισαγωγή':'εξαγωγή')))}
  $('card').innerHTML=`<h3>${esc(R0.n)}</h3><p>${esc(R0.t)}</p><div class="chips">${chips.join('')}</div>`;$('card').classList.add('on');
 }
 

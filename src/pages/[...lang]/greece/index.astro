@@ -10,12 +10,10 @@ const L = (a: string, b: string) => (lang === 'el' ? a : b);
 const screens = [
   { href: '/greece_energy.html', title: L('Η ενέργεια της Ελλάδας', 'Greece’s power system'),
     text: L('Παραγωγή και κατανάλωση ρεύματος σε πραγματικό χρόνο (ENTSO-E): μίγμα παραγωγής, εισαγωγές/εξαγωγές και κόστος της ημέρας.', 'Real-time electricity production and consumption (ENTSO-E): generation mix, imports/exports and the day’s cost (in Greek).') },
-  { href: '/greece_sun.html', title: L('Ο ήλιος της Ελλάδας σήμερα', 'Sunshine across Greece today'),
-    text: L('Χάρτης ακτινοβολίας: ηλιακή ενέργεια της ημέρας σε 30 πόλεις και νησιά, μέχρι τώρα και πρόβλεψη, ανά kWp, και αύριο.', 'Solar irradiation map: today’s solar energy in 30 towns and islands, so far plus forecast, per kWp, and tomorrow (in Greek).') },
 ];
 ---
 <Base lang={lang} title={t(lang, 'greeceCat')}
-  subtitle={L('Ζωντανές οθόνες για το ηλεκτρικό σύστημα και τον ήλιο της χώρας', 'Live screens for the country’s power system and sunshine')}>
+  subtitle={L('Παραγωγή, κατανάλωση και διασυνδέσεις του ηλεκτρικού συστήματος σε πραγματικό χρόνο', 'Production, consumption and interconnections of the power system in real time')}>
   <div class="grid live-grid live-grid-full" style="margin-top:28px">
     {screens.map((x) => (
       <a class="card live-card" href={x.href} target="_blank" rel="noopener" data-live={x.title}>

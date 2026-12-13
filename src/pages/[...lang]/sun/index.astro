@@ -1,0 +1,29 @@
+---
+/* Κατηγορία «Ο ήλιος της Ελλάδας»: το dashboard ακτινοβολίας στο κύριο μέρος (ανοίγουν σε αναδυόμενο παράθυρο· οι αυτόνομες σελίδες μένουν για live stream) */
+import Base from '../../../layouts/Base.astro';
+import PartnerBanner from '../../../components/PartnerBanner.astro';
+import { langPaths, toLang, t } from '../../../i18n';
+
+export const getStaticPaths = langPaths;
+const lang = toLang(Astro.params.lang);
+const L = (a: string, b: string) => (lang === 'el' ? a : b);
+const screens = [
+  { href: '/greece_sun.html', title: L('Ο ήλιος της Ελλάδας σήμερα', 'Sunshine across Greece today'),
+    text: L('Χάρτης ακτινοβολίας: ηλιακή ενέργεια της ημέρας σε 30 πόλεις και νησιά, μέχρι τώρα και πρόβλεψη, ανά kWp, και αύριο. Πατήστε για μεγάλη οθόνη.', 'Solar irradiation map: today’s solar energy in 30 towns and islands, so far plus forecast, per kWp, and tomorrow (in Greek). Click for full screen.') },
+];
+---
+<Base lang={lang} title={t(lang, 'sunCat')}
+  subtitle={L('Πόσο ήλιο παίρνει σήμερα κάθε περιοχή της χώρας', 'How much sun each part of the country gets today')}>
+  <div class="grid live-grid live-grid-full" style="margin-top:28px">
+    {screens.map((x) => (
+      <a class="card live-card" href={x.href} target="_blank" rel="noopener" data-live={x.title}>
+        <div class="live-frame"><iframe src={x.href} title={x.title} loading="lazy" tabindex="-1" aria-hidden="true"></iframe></div>
+        <div class="live-meta">
+          <div><h3>{x.title}</h3><p>{x.text}</p></div>
+          <span class="link-arrow">{L('Άνοιγμα', 'Open')} ⤢</span>
+        </div>
+      </a>
+    ))}
+  </div>
+  <PartnerBanner lang={lang} />
+</Base>

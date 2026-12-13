@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Apollo_PowerS · apolloproject.tech</title>
+<meta name="description" content="Apollo_PowerS: φορητός σταθμός ενέργειας DIY με μπαταρία 5 kWh και inverter 6,5 kW. Φορτίζει από ήλιο, αυτοκίνητο και δίκτυο.">
+<link rel="stylesheet" href="/fonts/commissioner.css">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+/* Ίδιο στυλ με τις live οθόνες: σκούρο μπλε Victron, πορτοκαλί έμφαση, 1920×1080 που κλιμακώνεται */
+:root{color-scheme:dark;--bg:#0a1729;--bg2:#0f223b;--line:#1e3a5f;--ink:#f1f5f9;--mute:#9fb6cc;--blue:#235a99;--sky:#38bdf8;--orange:#ff7420;
+--solar:#fbbf24;--batt:#10b981;--load:#ff7420;--grid:#a78bfa;--bad:#ef4444;--prot:#34d399}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#07121f;overflow:hidden}
+body{color:var(--ink);font:24px/1.35 "Commissioner Variable",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#wrap{position:fixed;inset:0;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;background:radial-gradient(1200px 900px at 20% 40%,#16375e,var(--bg));overflow:hidden;display:grid;grid-template-rows:96px minmax(0,1fr) 72px}
+header{display:flex;align-items:center;gap:22px;padding:0 44px;border-bottom:1px solid var(--line)}
+header img{height:58px;width:auto;display:block}
+.tag{font-weight:700;font-size:20px;background:var(--orange);padding:5px 14px;border-radius:6px;white-space:nowrap}
+#ttl{font-size:44px;font-weight:700;flex:1;line-height:1;margin:0;transition:opacity .35s,transform .35s}#ttl.out{opacity:0;transform:translateY(-10px)}
+#cnt{font-size:24px;color:var(--mute);font-weight:600}#cnt b{color:var(--ink);font-size:34px}
+main{position:relative;overflow:hidden}
+.sl{position:absolute;inset:0;padding:40px 120px 30px;opacity:0;transform:translateX(70px);transition:opacity .6s ease,transform .7s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.sl.left{transform:translateX(-70px)}
+.sl.on{opacity:1;transform:none;pointer-events:auto}
+/* κινήσεις στοιχείων: ξεκινούν κάθε φορά που εμφανίζεται η διαφάνεια */
+.sl.on .a{animation:up .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 110ms + 150ms)}
+.sl.on .a.l{animation-name:fl}.sl.on .a.r{animation-name:fr}.sl.on .a.z{animation-name:zm}
+@keyframes up{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+@keyframes fl{from{opacity:0;transform:translateX(-50px)}to{opacity:1;transform:none}}
+@keyframes fr{from{opacity:0;transform:translateX(50px)}to{opacity:1;transform:none}}
+@keyframes zm{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+.sl:not(.on) .a{opacity:0}
+/* κοινά */
+.card{background:#0f223bcc;border:1px solid var(--line);border-top:4px solid var(--c,var(--blue));border-radius:10px;padding:22px 26px}
+h2{margin:0 0 14px;font-size:34px;line-height:1.15}
+h3{margin:0 0 8px;font-size:27px;color:var(--c,var(--ink))}
+.mute{color:var(--mute)}
+ul.li{margin:0;padding:0;list-style:none}ul.li li{position:relative;padding:5px 0 5px 30px}ul.li li:before{content:"";position:absolute;left:4px;top:17px;width:10px;height:10px;border-radius:50%;background:var(--c,var(--orange))}
+.ic{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;background:var(--c,var(--blue));flex:none;box-shadow:0 0 0 6px color-mix(in srgb,var(--c,var(--blue)) 25%,transparent)}
+.ic img{width:46px;height:46px}
+.cart{width:100%;height:auto;display:block;filter:drop-shadow(0 20px 40px #0008)}
+.float{animation:fl8 6s ease-in-out infinite}@keyframes fl8{50%{transform:translateY(-10px)}}
+.big{font-size:96px;font-weight:700;line-height:1;letter-spacing:-2px}
+.grid{display:grid;gap:22px}
+/* πίνακες κόστους */
+table.bom{width:100%;border-collapse:collapse;font-size:23px}
+table.bom th{font-size:17px;color:var(--mute);font-weight:500;text-align:right;padding:6px 10px;border-bottom:2px solid var(--line)}
+table.bom th:first-child,table.bom th:nth-child(2){text-align:left}
+table.bom td{padding:11px 10px;border-bottom:1px solid #1e3a5f99;text-align:right;white-space:nowrap}
+table.bom td:first-child{text-align:left;font-weight:600;white-space:normal}
+table.bom td:nth-child(2){text-align:left;color:var(--mute);font-size:17px;white-space:normal}
+table.bom tr.tot td{border-top:2px solid var(--orange);border-bottom:0;font-weight:700;font-size:26px;color:var(--solar)}
+.sl.on table.bom tbody tr{animation:up .5s both;animation-delay:calc(var(--r,0) * 70ms + 250ms)}
+/* ροή ενέργειας */
+.node{position:absolute;width:300px;text-align:center;padding:20px 18px}
+.node .ic{margin:0 auto 12px}
+.node b{display:block;font-size:27px}.node span{display:block;font-size:19px;color:var(--mute);margin-top:4px}
+svg.fl{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.flw{fill:none;stroke-width:5;stroke-linecap:round;stroke-dasharray:4 14;animation:dash 1s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-36}}
+.wire{fill:none;stroke:#1e3a5f;stroke-width:12;stroke-linecap:round}
+/* συνδεσμολογία */
+.wb{position:absolute;width:330px;height:92px;border-radius:10px;border:2px solid #3b8ebb;background:#0f223b;text-align:center;display:flex;flex-direction:column;justify-content:center}
+.wb b{font-size:24px}.wb span{font-size:18px;color:var(--mute)}
+.wb.p{border-color:var(--prot);background:#0d2f2b}.wb.p b{color:#6ee7b7}
+.wb.n{border-color:var(--orange);background:#3a2410}.wb.n b{color:#fdba74}
+.wa{fill:none;stroke:#9fb6cc;stroke-width:3;marker-end:url(#ah)}
+/* γραφήματα */
+.hb{display:grid;grid-template-columns:300px minmax(0,1fr) 150px;align-items:center;gap:16px;font-size:21px;margin:9px 0}
+.hb .t{height:30px;background:#1e3a5f;border-radius:6px;overflow:hidden}
+.hb .t b{display:block;height:100%;width:0;border-radius:6px;background:var(--c,#3b8ebb);transition:width 1.3s cubic-bezier(.2,.8,.2,1)}
+.sl.on .hb .t b{width:var(--w)}
+.hb .v{text-align:right;font-weight:700}
+.hb.me{color:var(--solar)}.hb.me .t b{background:linear-gradient(90deg,var(--batt),#34d399)}
+.kpi{text-align:center;padding:34px 20px}.kpi .big{color:var(--solar)}.kpi .l{font-size:24px;color:#cfdceb;margin-top:12px}
+/* χειριστήρια */
+.nav{position:absolute;top:50%;margin-top:-40px;width:80px;height:80px;border-radius:50%;border:2px solid #3b8ebb;background:#07121fcc;color:var(--ink);font-size:40px;line-height:1;display:grid;place-items:center;cursor:pointer;z-index:5;transition:background .2s,transform .2s,opacity .3s}
+.nav:hover{background:var(--blue);transform:scale(1.08)}.nav:disabled{opacity:.25;cursor:default;transform:none}
+#prev{left:22px}#next{right:22px}
+footer{background:linear-gradient(90deg,#16375e,#235a99);border-top:4px solid var(--orange);display:flex;align-items:center;gap:22px;padding:0 44px;font-size:20px}
+.dots{display:flex;gap:9px;flex:1;justify-content:center}
+.dots button{width:14px;height:14px;border-radius:50%;border:0;background:#0a1729aa;cursor:pointer;padding:0;transition:transform .2s,background .2s}
+.dots button.on{background:var(--orange);transform:scale(1.35)}
+.fb{background:#07121f66;border:1px solid #ffffff44;color:var(--ink);font:inherit;font-size:19px;border-radius:8px;padding:6px 14px;cursor:pointer}
+.fb:hover{background:#07121faa}
+footer a{color:var(--ink);opacity:.85;text-decoration:none}
+@media (prefers-reduced-motion:reduce){.sl.on .a,.float,.flw,.sl.on table.bom tbody tr{animation:none}.sl{transition:none}}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+<header>
+  <a href="/" target="_top" rel="noopener"><img src="/logo-dark.svg" alt="apolloproject.tech" width="1135" height="301"></a>
+  <span class="tag">Apollo_PowerS</span>
+  <h1 id="ttl">&nbsp;</h1>
+  <span id="cnt"></span>
+</header>
+
+<main id="deck">
+<button class="nav" id="prev" aria-label="Προηγούμενη">‹</button>
+<button class="nav" id="next" aria-label="Επόμενη">›</button>
+
+<!-- 1. Ποιος είμαι -->
+<section class="sl" data-t="Λίγα λόγια για μένα">
+  <div style="display:grid;grid-template-columns:1fr 520px 1fr;gap:40px;height:100%;align-items:center">
+    <div class="grid">
+      <div class="card a l" style="--c:var(--orange)"><h3>Ερασιτέχνης τεχνικός</h3><ul class="li"><li>Κατασκευές</li><li>Επισκευές</li></ul></div>
+      <div class="card a l" style="--c:var(--solar)"><h3>Το έργο μου</h3><ul class="li" style="--c:var(--solar)"><li>Ηλεκτροδότηση αστικής οικίας με φωτοβολταϊκά</li><li>Αυτόνομη λειτουργία (off-grid)</li></ul></div>
+    </div>
+    <div class="a z" style="text-align:center"><img src="/files/powers/apollo-statue.png" alt="" style="height:640px;filter:drop-shadow(0 0 60px #38bdf855)" class="float">
+      <div style="font-size:30px;font-weight:700;margin-top:10px">Δεν αμείβομαι, δεν προτρέπω, δεν πουλάω</div>
+      <div style="font-size:26px;color:var(--orange);font-weight:600">Μεταδίδω γνώση και εμπειρία</div></div>
+    <div class="card a r" style="--c:var(--sky)"><h3>Οι προκλήσεις</h3><ul class="li" style="--c:var(--sky)">
+      <li>Μονοκατοικία περικυκλωμένη από πολυκατοικίες</li>
+      <li>Γνώση: λειτουργία Φ/Β, inverter, διαστασιολόγηση, συνδεσμολογίες, ηλεκτρολογικοί πίνακες, εξαρτήματα</li>
+      <li>Εργασίες για την εγκατάσταση</li><li>Επιλογή μηχανημάτων</li></ul></div>
+  </div>
+</section>
+
+<!-- 2. Τίτλος -->
+<section class="sl" data-t="Φορητός σταθμός ενέργειας">
+  <div style="display:grid;grid-template-columns:780px 1fr;gap:40px;height:100%;align-items:center">
+    <div>
+      <div class="a l" style="font-size:100px;font-weight:800;letter-spacing:-2px;line-height:1.05;background:linear-gradient(90deg,#fff,var(--solar) 60%,var(--orange));-webkit-background-clip:text;background-clip:text;color:transparent">Apollo_PowerS</div>
+      <div class="a l" style="font-size:40px;font-weight:600;margin:18px 0 26px">Φορητός σταθμός ενέργειας</div>
+      <div style="display:flex;flex-wrap:wrap;gap:12px">
+        <span class="card a" style="--c:var(--orange);padding:10px 20px">Κινητός</span><span class="card a" style="--c:var(--solar);padding:10px 20px">Ηλιακός</span>
+        <span class="card a" style="--c:var(--sky);padding:10px 20px">Ευέλικτος</span><span class="card a" style="--c:var(--batt);padding:10px 20px">Επεκτάσιμος</span>
+      </div>
+      <div class="a" style="margin-top:28px;font-size:30px">Φορτίζει παντού: <b style="color:var(--solar)">ήλιος</b> · <b style="color:var(--grid)">αυτοκίνητο</b> · <b style="color:var(--sky)">δίκτυο</b></div>
+      <div class="a mute" style="margin-top:18px;font-size:22px">Portable Power Station · Mobile · Solar – Car – Grid · Flexible – Modular – Powerful</div>
+    </div>
+    <img class="cart a r float" src="/files/powers/cart.png" alt="Το καρότσι του Apollo_PowerS">
+  </div>
+</section>
+
+<!-- 3. Πού χρησιμοποιείται -->
+<section class="sl" data-t="Πού χρησιμοποιείται">
+  <div id="uses" style="display:grid;grid-template-columns:repeat(4,1fr);gap:28px;height:100%;align-content:center;padding:0 40px"></div>
+</section>
+
+<!-- 4. Πώς το χρησιμοποιείς -->
+<section class="sl" data-t="Πώς το χρησιμοποιείς">
+  <div id="how" style="display:grid;grid-template-columns:repeat(3,1fr);gap:28px;height:100%;align-content:center"></div>
+</section>
+
+<!-- 5. Γιατί DIY -->
+<section class="sl" data-t="Γιατί DIY;">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:40px;height:100%;align-items:center;padding:0 60px">
+    <div class="card a l" style="--c:var(--batt);padding:34px 40px;min-height:560px"><h2 style="display:flex;align-items:center;gap:16px"><img src="/files/powers/i-check.png" width="56" alt="">Πλεονεκτήματα</h2>
+      <ul class="li" style="--c:var(--batt);font-size:28px"><li>Ερασιτεχνική απασχόληση</li><li>Μικρότερο κόστος</li><li>Καλύτερα χαρακτηριστικά</li><li>Πλήρης κάλυψη των αναγκών</li><li>Νέα εμπειρία</li></ul></div>
+    <div class="card a r" style="--c:var(--bad);padding:34px 40px;min-height:560px"><h2 style="display:flex;align-items:center;gap:16px"><img src="/files/powers/i-cross.png" width="56" alt="">Μειονεκτήματα</h2>
+      <ul class="li" style="--c:var(--bad);font-size:28px"><li>Απαραίτητη γνώση</li><li>Έλλειψη πιστοποίησης συστήματος</li><li>Εγγυήσεις σε επιμέρους υλικά, πολλοί προμηθευτές</li><li>Λιγότερες smart λειτουργίες</li><li>Design και ίσως μεγαλύτερος όγκος</li><li>Λειτουργία μόνο εκτός δικτύου</li></ul></div>
+  </div>
+</section>
+
+<!-- 6. Ροή ενέργειας -->
+<section class="sl" data-t="Πώς ρέει η ενέργεια">
+  <div style="position:relative;height:100%">
+    <svg class="fl" viewBox="0 0 1680 850" preserveAspectRatio="none">
+      <path class="wire" d="M330 200 L520 400"/><path class="wire" d="M330 620 L520 450"/><path class="wire" d="M820 425 L900 425"/><path class="wire" d="M1200 400 L1360 200"/><path class="wire" d="M1200 450 L1360 620"/>
+      <path class="flw" stroke="var(--solar)" d="M330 200 L520 400"/><path class="flw" stroke="var(--grid)" d="M330 620 L520 450"/><path class="flw" stroke="var(--batt)" d="M820 425 L900 425"/><path class="flw" stroke="var(--orange)" d="M1200 400 L1360 200"/><path class="flw" stroke="var(--orange)" d="M1200 450 L1360 620"/>
+    </svg>
+    <div class="node card a l" style="left:30px;top:60px;--c:var(--solar)"><div class="ic" style="--c:#d97706"><img src="/files/powers/i-sun.png" alt=""></div><b>Φωτοβολταϊκά</b><span>Σταθερά ή φορητά πάνελ, βύσματα MC4</span></div>
+    <div class="node card a l" style="left:30px;top:480px;--c:var(--grid)"><div class="ic" style="--c:#7c3aed"><img src="/files/powers/i-car.png" alt=""></div><b>Αυτοκίνητο</b><span>Μετατροπέας 12→48V, μόνο με αναμμένη μηχανή</span></div>
+    <div class="node card a z" style="left:520px;top:270px;--c:var(--batt)"><div class="ic" style="--c:#059669"><img src="/files/powers/i-battery.png" alt=""></div><b>Μπαταρία</b><span>5 kWh, 16 κελιά, BMS με οθόνη</span></div>
+    <div class="node card a z" style="left:900px;top:270px;--c:var(--sky)"><div class="ic" style="--c:#0284c7"><img src="/files/powers/i-bolt.png" alt=""></div><b>Inverter 6,5 kW</b><span>51,2 V DC → 230 V AC</span></div>
+    <div class="node card a r" style="left:1360px;top:60px;--c:var(--orange)"><div class="ic" style="--c:#ea580c"><img src="/files/powers/i-plug.png" alt=""></div><b>Πρίζες</b><span>2 × 16A Schuko + CEE 32A, RCCB 30mA</span></div>
+    <div class="node card a r" style="left:1360px;top:480px;--c:var(--orange)"><div class="ic" style="--c:#e11d48"><img src="/files/powers/i-house.png" alt=""></div><b>Πίνακας σπιτιού</b><span>Μέσω καλωδίου CEE και μεταγωγικού</span></div>
+    <div class="a mute" style="position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:24px">Είσοδοι φόρτισης &nbsp;→&nbsp; αποθήκευση &nbsp;→&nbsp; μετατροπή &nbsp;→&nbsp; έξοδοι</div>
+  </div>
+</section>
+
+<!-- 7. Inverter & μπαταρία -->
+<section class="sl" data-t="Χαρακτηριστικά: inverter και μπαταρία">
+  <div style="display:grid;grid-template-columns:1fr 820px;gap:50px;height:100%;align-items:center">
+    <div class="grid">
+      <div class="card a l" style="--c:var(--sky)"><h3>Inverter 6,5 kW</h3><ul class="li" style="--c:var(--sky)"><li>Λειτουργεί χωρίς πολλά προβλήματα με μοτέρ (π.χ. αεροσυμπιεστής, μεγάλο κλιματιστικό)</li><li>Οθόνη και Wi-Fi για έλεγχο και επιτήρηση</li></ul></div>
+      <div class="card a l" style="--c:var(--batt)"><h3>Μπαταρία 5 kWh</h3><ul class="li" style="--c:var(--batt)"><li>Κελιά EVE LF104 εξαιρετικής ποιότητας</li><li>Μεγάλη χωρητικότητα για διάρκεια</li><li>BMS 150A με οθόνη</li><li>Συνεχής εκφόρτιση 50–100A (έως 5000 W), peak έως 150A</li><li>Επεκτάσιμη</li></ul></div>
+    </div>
+    <div class="a r"><img class="cart float" src="/files/powers/cart-battery-inverter.png" alt=""><div class="mute" style="text-align:center">① Μπαταρία με BMS (κάτω ράφι) · ④ Inverter (πάνω ράφι)</div></div>
+  </div>
+</section>
+
+<!-- 8. Έξοδοι AC -->
+<section class="sl" data-t="Χαρακτηριστικά: έξοδοι AC">
+  <div style="display:grid;grid-template-columns:1fr 760px;gap:50px;align-items:center">
+    <div class="grid">
+      <div class="card a l" style="--c:var(--orange)"><h3>Απευθείας σύνδεση συσκευών</h3><ul class="li"><li>2 πρίζες Schuko 16A και 1 πρίζα CEE 32A</li><li>Προστασία με μικροαυτόματους και ρελέ διαρροής 30mA (RCCB)</li></ul></div>
+      <div class="card a l" style="--c:var(--solar)"><h3>Σύνδεση με πίνακα σπιτιού</h3><ul class="li" style="--c:var(--solar)"><li>Ασφαλής, με ενσωματωμένο ρελέ και μικροαυτόματο</li><li>Γρήγορη: το βάζεις απλά στην «πρίζα»</li></ul></div>
+    </div>
+    <div class="a r"><img class="cart" src="/files/powers/cart-ac.png" alt=""><div class="mute" style="text-align:center">④ Inverter · ⑤ Πίνακας AC με πρίζες</div></div>
+  </div>
+  <div id="chain" style="display:flex;align-items:center;gap:14px;margin-top:34px;justify-content:center"></div>
+</section>
+
+<!-- 9. Φόρτιση -->
+<section class="sl" data-t="Χαρακτηριστικά: φόρτιση">
+  <div style="display:grid;grid-template-columns:1fr 820px;gap:50px;height:100%;align-items:center">
+    <div class="grid">
+      <div class="card a l" style="--c:var(--solar)"><h3>Από φωτοβολταϊκά</h3><ul class="li" style="--c:var(--solar)"><li>Ασφαλής φόρτιση με μεγάλο εύρος τάσης</li><li>Διαφορετικές σειρές πάνελ σε διαφορετικές τοποθεσίες</li><li>Φορητά πάνελ, μόνιμη εγκατάσταση, πάνελ μπαλκονιού</li><li>Σύνδεση με βύσματα MC4</li></ul></div>
+      <div class="card a l" style="--c:var(--grid)"><h3>Από αυτοκίνητο (δυναμό)</h3><ul class="li" style="--c:var(--grid)"><li>Μόνιμη, ασφαλής καλωδίωση</li><li>Γρήγορη σύνδεση – αποσύνδεση (Anderson)</li><li>Φορτίζει μόνο όταν δουλεύει η μηχανή</li><li>Απομονωμένο ρεύμα: δεν δημιουργεί προβλήματα με τη γείωση</li></ul></div>
+    </div>
+    <div class="a r"><img class="cart float" src="/files/powers/cart-charging.png" alt=""><div class="mute" style="text-align:center">⑥ Πάνελ · ② Κουτί DC · ③ DC-DC · ① Μπαταρία</div></div>
+  </div>
+</section>
+
+<!-- 10. Δήλωση -->
+<section class="sl" data-t="Η ιδέα">
+  <div style="display:grid;grid-template-columns:900px 1fr;gap:60px;height:100%;align-items:center">
+    <img class="cart a l float" src="/files/powers/cart.png" alt="">
+    <div class="a r" style="font-size:72px;font-weight:800;line-height:1.1">Ένα <span style="color:var(--solar)">plug-in</span> σύστημα,<br>όχι για πρίζα<br>αλλά για <span style="color:var(--orange)">πίνακα!!!</span></div>
+  </div>
+</section>
+
+<!-- 11. Στήσιμο -->
+<section class="sl" data-t="Στήσιμο πάνω στο καρότσι">
+  <div style="display:grid;grid-template-columns:1fr 640px;gap:40px;align-items:center">
+    <img class="cart a l" src="/files/powers/cart.png" alt="">
+    <div class="card" id="parts" style="--c:var(--sky)"></div>
+  </div>
+  <div class="card a" style="--c:var(--orange);margin-top:24px;padding:16px 26px"><b style="color:var(--orange)">Σχεδιαστικοί κανόνες:</b> Τα βαριά στοιχεία χαμηλά · Ιμάντες ή μπάρες σύσφιξης στα κουτιά · Φρένα στους τροχούς · Χώρος γύρω από τον inverter για ψύξη · Strain relief στα καλώδια</div>
+</section>
+
+<!-- 12–15. Υλικά και κόστος (από τα δεδομένα BOM) -->
+<section class="sl" data-t="Υλικά: μπαταρία (πλευρά DC)" data-bom="dcb"></section>
+<section class="sl" data-t="Υλικά: σύνδεση πάνελ και φόρτιση αυτοκινήτου" data-bom="pv,car"></section>
+<section class="sl" data-t="Υλικά: πλευρά AC (πρίζες)" data-bom="ac"></section>
+<section class="sl" data-t="Υλικά: πίνακας σπιτιού, inverter και εργασία" data-bom="inlet,lab"></section>
+
+<!-- 16. Σύνολα -->
+<section class="sl" data-t="Το κόστος συνολικά">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:34px;height:100%;align-content:center;padding:0 140px">
+    <div class="card kpi a z" style="--c:var(--solar)"><div class="big"><span class="cnt" data-to="1963">0</span> €</div><div class="l">Προϋπολογισμός υλικών</div></div>
+    <div class="card kpi a z" style="--c:var(--sky)"><div class="big"><span class="cnt" data-to="180">0</span> €</div><div class="l">Προϋπολογισμός εργασιών</div></div>
+    <div class="card kpi a z" style="--c:var(--orange)"><div class="big"><span class="cnt" data-to="2143">0</span> €</div><div class="l">Τελικό κόστος</div></div>
+    <div class="card kpi a z" style="--c:var(--batt)"><div class="big"><span class="cnt" data-to="1732">0</span> €</div><div class="l">Χωρίς φόρτιση αυτοκινήτου και σύνδεση με πίνακα</div></div>
+  </div>
+</section>
+
+<!-- 17. Πού πηγαίνουν τα χρήματα -->
+<section class="sl" data-t="Πού πηγαίνουν τα χρήματα">
+  <div style="display:grid;grid-template-columns:560px 1fr 420px;gap:50px;height:100%;align-items:center">
+    <svg id="donut" class="a z" viewBox="0 0 400 400" width="560" height="560"></svg>
+    <div id="dleg" style="font-size:24px"></div>
+    <div class="grid">
+      <div class="card kpi a r" style="--c:var(--orange);padding:22px"><div class="big" style="font-size:72px"><span class="cnt" data-to="2143">0</span> €</div><div class="l">συνολικό κόστος</div></div>
+      <div class="card kpi a r" style="--c:var(--batt);padding:22px"><div class="big" style="font-size:72px;color:#6ee7b7"><span class="cnt" data-to="1732">0</span> €</div><div class="l">Υ: βασικό σύστημα</div></div>
+      <div class="card kpi a r" style="--c:var(--grid);padding:22px"><div class="big" style="font-size:72px;color:#c4b5fd"><span class="cnt" data-to="411">0</span> €</div><div class="l">Π: φόρτιση αυτοκινήτου και σύνδεση με πίνακα</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 18. Σύγκριση -->
+<section class="sl" data-t="Σύγκριση με έτοιμα power stations">
+  <div class="a" style="display:flex;gap:14px;align-items:center;margin-bottom:14px">
+    <span class="mute">Βάρη κριτηρίων:</span>
+    <button class="fb wt on" data-w="0">Έμφαση σε ισχύ &amp; αποθήκευση</button><button class="fb wt" data-w="1">Έμφαση στο κόστος</button>
+  </div>
+  <div id="cmp"></div>
+  <div class="a mute" id="cmpN" style="font-size:19px;margin-top:10px"></div>
+</section>
+
+<!-- 19. €/kWh -->
+<section class="sl" data-t="Κόστος ανά kWh αποθήκευσης">
+  <div id="ekwh" style="padding:30px 40px 0"></div>
+  <div class="a mute" style="font-size:20px;margin:16px 40px 0">Πράσινο: Apollo_PowerS (5,324 kWh, 6,5 kW). Τιμές έτοιμων συστημάτων από τον πίνακα σύγκρισης.</div>
+</section>
+
+<!-- 20. Συνδεσμολογία -->
+<section class="sl" data-t="Σχέδιο συνδεσμολογίας">
+  <div id="wiring" style="position:relative;height:100%"></div>
+</section>
+
+<!-- 21. Εργασίες -->
+<section class="sl" data-t="Εργασίες">
+  <div id="steps" style="display:grid;grid-template-columns:1fr 1fr;gap:20px 40px;height:100%;align-content:center;padding:0 100px"></div>
+</section>
+
+<!-- 22. Τέλος -->
+<section class="sl" data-t="Let’s get started!">
+  <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;text-align:center;gap:26px">
+    <div class="a z" style="font-size:120px;font-weight:800;letter-spacing:-3px;background:linear-gradient(90deg,#fff,var(--solar) 60%,var(--orange));-webkit-background-clip:text;background-clip:text;color:transparent">Apollo_PowerS</div>
+    <div class="a" style="font-size:64px;font-weight:700">Let’s get started!</div>
+    <a class="a" href="https://www.youtube.com/channel/UC3AhPJ7dzODR_lFB4-QSk0w?sub_confirmation=1" target="_blank" rel="noopener" style="background:#e11d48;color:#fff;text-decoration:none;font-size:34px;font-weight:700;padding:16px 44px;border-radius:999px;box-shadow:0 0 0 8px #e11d4833">Subscribe · Like · Σχόλια</a>
+    <div class="a mute" style="font-size:28px">@ApolloProject_tech · <a href="/" target="_top" style="color:var(--sky)">www.apolloproject.tech</a></div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <button class="fb" id="play" aria-label="Αυτόματη εναλλαγή">▶ Αυτόματα</button>
+  <div class="dots" id="dots"></div>
+  <button class="fb" id="fs" aria-label="Πλήρης οθόνη">⛶ Πλήρης οθόνη</button>
+  <a href="https://apolloproject.tech/" target="_top">apolloproject.tech · @ApolloProject_tech</a>
+</footer>
+</div></div>
+
+<script>
+/* Κλιμάκωση 1920x1080 (ίδια με τις άλλες οθόνες) */
+(function () {
+  var st = document.getElementById('stage');
+  function fit() {
+    var w = window.innerWidth || 1920, h = window.innerHeight || 1080, s = Math.min(w / 1920, h / 1080) || 1;
+    st.style.left = Math.round((w - 1920 * s) / 2) + 'px'; st.style.top = Math.round((h - 1080 * s) / 2) + 'px';
+    st.style.transform = 'scale(' + s + ')';
+  }
+  fit(); addEventListener('resize', fit); addEventListener('load', fit);
+})();
+</script>
+<script>
+(function () {
+'use strict';
+var $ = function (id) { return document.getElementById(id); };
+var nf = function (n, d) { return Number(n).toLocaleString('el-GR', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); };
+var I = function (n) { return '/files/powers/i-' + n + '.png'; };
+
+/* ---------- περιεχόμενο που χτίζεται από δεδομένα ---------- */
+var USES = [['hardhat', 'Οικοδομικές εργασίες', '#f59e0b'], ['tractor', 'Αγροτικές εργασίες', '#16a34a'], ['caravan', 'Αυτοκινούμενα', '#0ea5e9'], ['house', 'Οικίες backup (και όχι μόνο)', '#8b5cf6'],
+  ['cabin', 'Εξοχικά – κύρια πηγή', '#22c55e'], ['tools', 'Εξωτερικές εργασίες', '#f97316'], ['party', 'Εκδηλώσεις', '#ec4899']];
+$('uses').innerHTML = USES.map(function (u, i) {
+  return '<div class="card a z" style="--c:' + u[2] + ';text-align:center;padding:34px 20px;' + (i === 4 ? 'grid-column:1/2;margin-left:50%' : '') + (i > 3 ? ';transform:translateX(50%)' : '') + '"><div class="ic" style="--c:' + u[2] + ';margin:0 auto 18px;width:110px;height:110px"><img src="' + I(u[0]) + '" alt="" style="width:60px;height:60px"></div><b style="font-size:28px">' + u[1] + '</b></div>';
+}).join('');
+/* η δεύτερη σειρά (3 κάρτες) κεντραρισμένη */
+(function () { var c = $('uses').children; for (var k = 4; k < 7; k++) { c[k].style.transform = ''; c[k].style.marginLeft = ''; c[k].style.gridColumn = ''; }
+  $('uses').style.gridTemplateColumns = 'repeat(8,1fr)'; for (var j = 0; j < 7; j++) c[j].style.gridColumn = j < 4 ? 'span 2' : (j === 4 ? '2 / span 2' : 'span 2'); })();
+
+var HOW = [['plug', 'Backup για το σπίτι', 'Αδιάλειπτη παροχή (UPS) για ψυγείο, router, υπολογιστή ή ιατρικές συσκευές όταν πέφτει το ρεύμα.', '#0ea5e9'],
+  ['camp', 'Camping και φύση', 'Τροφοδοτεί φώτα, ψυγεία, καφετιέρες, κινητά και drones. Φορτίζει από φορητά πάνελ και από το αυτοκίνητο.', '#16a34a'],
+  ['laptop', 'Τηλεργασία από παντού', 'Laptop, οθόνη και φορητό Wi-Fi σε εξωτερικούς χώρους, εξοχικά ή μέρη χωρίς ηλεκτροδότηση.', '#8b5cf6'],
+  ['ship', 'Ταξίδια και σκάφη', 'Αυτονομία ενέργειας σε αυτοκίνητο, τροχόσπιτο και σκάφος: road trips, van life, εκδρομές στη θάλασσα.', '#0284c7'],
+  ['tools', 'Εξωτερικές εργασίες και DIY', 'Δράπανα, τροχοί και φωτιστικά στον κήπο, στο κτήμα ή σε εργοτάξια χωρίς παροχή δικτύου.', '#f97316'],
+  ['camera', 'Εκδηλώσεις και φωτογραφίσεις', 'Επαγγελματικός φωτισμός, ηχεία, κάμερες και projectors σε εξωτερικά γυρίσματα ή πάρτι.', '#ec4899']];
+$('how').innerHTML = HOW.map(function (h) {
+  return '<div class="card a" style="--c:' + h[3] + ';min-height:300px"><div style="display:flex;gap:20px;align-items:center;margin-bottom:14px"><div class="ic" style="--c:' + h[3] + '"><img src="' + I(h[0]) + '" alt=""></div><h3 style="margin:0;font-size:29px">' + h[1] + '</h3></div><div style="color:#cfdceb">' + h[2] + '</div></div>';
+}).join('');
+
+$('chain').innerHTML = [['Γεννήτρια', 'Πρίζα CEE 32A'], ['Καλώδιο', 'H07RN-F 3×6'], ['Inlet CEE', 'στον πίνακα'], ['Μεταγωγικός', '2P, κόβει και το N'], ['Πίνακας σπιτιού', 'φορτία σπιτιού']].map(function (c, i, a) {
+  return '<div class="card a" style="--c:var(--solar);text-align:center;padding:14px 22px;min-width:230px"><b>' + c[0] + '</b><div class="mute" style="font-size:19px">' + c[1] + '</div></div>' + (i < a.length - 1 ? '<span class="a" style="font-size:36px;color:var(--solar)">→</span>' : '');
+}).join('');
+
+$('parts').innerHTML = [['Μπαταρία + BMS', 'κάτω ράφι, κοντά στους τροχούς'], ['Κουτί DC πάνελ', 'κάτω ράφι'], ['Μετατροπέας αυτοκινήτου', 'κάτω ράφι, Anderson προς τα έξω'],
+  ['Inverter 6,5 kW', 'πάνω ράφι, με αερισμό'], ['Πίνακας AC και πρίζες', 'πάνω ράφι, εύκολη πρόσβαση'], ['Φορητά πάνελ', 'από πάνω ή ανοιχτά στο έδαφος']].map(function (p, i) {
+  return '<div class="a r" style="display:flex;gap:18px;align-items:center;padding:10px 0;border-bottom:1px solid #1e3a5f99"><span style="width:48px;height:48px;border-radius:50%;background:var(--orange);display:grid;place-items:center;font-weight:800;flex:none">' + (i + 1) + '</span><div><b>' + p[0] + '</b><div class="mute" style="font-size:19px">' + p[1] + '</div></div></div>';
+}).join('');
+
+/* υλικά και κόστος (€) */
+var BOM = {
+  dcb: ['Πλευρά DC (μπαταρία)', [['Ασφάλεια Class T 125A + βάση με κάλυμμα', 'Εναλλακτικά MRBF 125A', 1, 25], ['Διακόπτης / αυτόματος DC 2P 125A', 'Να γράφει ρητά DC και τάση ≥ 60 V DC. Οι κοινοί AC δεν κόβουν σωστά DC', 1, 55],
+    ['Καλώδιο 50 mm² κόκκινο / μαύρο', '(m)', 3, 20], ['Ακροδέκτες (λυγούρες) 50 mm²', 'Οπή M8 ή M10 ανάλογα με τους πόλους του BMS και του inverter', 8, 2], ['Υλικά κουτιού μπαταρίας', 'Ξυλεία, βίδες, μπάρες σύσφιξης', 1, 30],
+    ['BMS', 'JK PB2A16S15P με οθόνη', 1, 120], ['Κελιά EVE LF104', 'Φόρτιση – εκφόρτιση 50–100A, βάθος 90%', 16, 40]]],
+  pv: ['Πλευρά DC (σύνδεση πάνελ)', [['Κουτί πίνακα DC', 'Στεγανό', 1, 20], ['Αντικεραυνικό', '', 1, 20], ['Ασφάλειες πάνελ DC 20A', '', 2, 5], ['Διακόπτης DC 30A', '', 1, 15], ['Βύσμα MC4 αρσενικό', 'για τον πίνακα', 1, 5], ['Βύσμα MC4 θηλυκό', 'για τον πίνακα', 1, 5], ['Καλώδια', '', 1, 5]]],
+  car: ['Πλευρά DC (φόρτιση από αυτοκίνητο)', [['Μετατροπέας DC-DC 12V→48V', 'Ρυθμιζόμενη τάση και ρεύμα, remote on/off, isolated', 1, 150], ['Ασφάλεια με θήκη 80A', 'Για το Anderson', 1, 20], ['Καλώδιο 25 mm²', '', 3, 10], ['Anderson SB120 αρσενικός', '', 1, 20], ['Anderson SB120 θηλυκός', '', 1, 20], ['Ασφάλεια με θήκη 100A', 'Για το δυναμό', 1, 20]]],
+  ac: ['Πλευρά AC (έξοδος απευθείας προς φορτία)', [['Διακόπτης 2P 40A 230V AC', 'Γενικός', 1, 10], ['RCCB 2P 40A 30mA τύπου A', '', 1, 35], ['Μικροαυτόματοι 2P 16A C', 'Ή 1P+N 16A', 2, 10], ['Μικροαυτόματος 2P 20A C', 'Για την πρίζα CEE', 1, 10], ['Κουτί πίνακα AC', '', 1, 30],
+    ['Πρίζα Schuko 16A IP44', 'επίτοιχη / πάνελ', 2, 10], ['Πρίζα CEE 32A 2P+E 230V (μπλε)', 'θηλυκή πάνελ, IP44 ή IP67', 1, 15], ['Μπάρα N και μπάρα PE', '6–8 οπές', 1, 2], ['Καλώδιο πράσινο/κίτρινο 6 mm²', 'Γέφυρα N-PE, σημαδεμένη (m)', 2, 3],
+    ['Καλώδιο 6 mm²', 'Έξοδος inverter προς γενικό (m)', 2, 4], ['Καλώδιο 4 mm²', 'Διακλαδώσεις προς τις πρίζες (m)', 4, 3], ['Ακροχιτώνια 4, 6, 10 mm²', 'σετ', 1, 10], ['Κλέμες', '6 mm²', 4, 2]]],
+  inlet: ['Καλώδιο και inlet (πίνακας σπιτιού) · inverter', [['Καλώδιο H07RN-F 3×6', '(m)', 3, 7], ['Φις CEE 32A αρσενικό', 'Άκρο γεννήτριας', 1, 10], ['Θηλυκός συνδετήρας CEE 32A', 'Άκρο πίνακα', 1, 10], ['Inlet CEE 32A αρσενικό, επίτοιχο', 'Στην είσοδο «γεννήτρια» του μεταγωγικού', 1, 10], ['Μεταγωγικός 2P', '', 1, 40], ['Inverter 6,5 kW', '', 1, 350], ['Λοιπά', '', 1, 50]]],
+  lab: ['Εργατοώρες (15 €/ώρα)', [['Αναζήτηση και αγορά υλικών', '', 2, 15], ['Συναρμολόγηση πίνακα DC & AC', '', 2, 15], ['Κατασκευή & συναρμολόγηση μπαταρίας', '', 4, 15], ['Σύνδεση αυτοκινήτου', '', 2, 15], ['Σύνδεση πίνακα σπιτιού', '', 2, 15]]]
+};
+function bomTable(k, compact) {
+  var b = BOM[k], tot = 0;
+  var rows = b[1].map(function (r, i) { var s = r[2] * r[3]; tot += s; return '<tr style="--r:' + i + '"><td>' + r[0] + '</td>' + (compact ? '' : '<td>' + r[1] + '</td>') + '<td>' + r[2] + '</td><td>' + nf(r[3], 2) + '</td><td>' + nf(s, 2) + ' €</td></tr>'; }).join('');
+  return '<div class="card a" style="--c:var(--orange)"><h3>' + b[0] + '</h3><table class="bom"><thead><tr><th>Υλικό</th>' + (compact ? '' : '<th>Σημείωση</th>') + '<th>Τεμ.</th><th>Τιμή μον.</th><th>Σύνολο</th></tr></thead><tbody>' + rows +
+    '<tr class="tot" style="--r:' + b[1].length + '"><td' + (compact ? ' colspan="3"' : ' colspan="4"') + '>Σύνολο</td><td>' + nf(tot, 2) + ' €</td></tr></tbody></table></div>';
+}
+document.querySelectorAll('[data-bom]').forEach(function (s) {
+  var ks = s.getAttribute('data-bom').split(',');
+  s.innerHTML = ks.length > 1 ? '<div style="display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:start">' + ks.map(function (k) { return bomTable(k, true); }).join('') + '</div>' : bomTable(ks[0], false);
+  if (ks[0] === 'ac') s.querySelector('table').style.fontSize = '19px';
+});
+
+/* ντόνατ κόστους */
+var DON = [['Μπαταρία (κελιά, BMS, κουτί)', 946, '#fbbf24'], ['Inverter 6,5 kW', 350, '#38bdf8'], ['Φόρτιση από αυτοκίνητο', 260, '#a78bfa'], ['Έξοδος AC και πίνακας', 186, '#10b981'],
+  ['Εργασία', 180, '#ff7420'], ['Καλώδιο και inlet πίνακα', 91, '#f472b6'], ['Κουτί DC πάνελ', 80, '#60a5fa'], ['Λοιπά', 50, '#94a3b8']];
+var DT = DON.reduce(function (a, d) { return a + d[1]; }, 0);
+function donut(anim) {
+  var R = 150, C = 2 * Math.PI * R, off = 0, g = '<circle cx="200" cy="200" r="' + R + '" fill="none" stroke="#1e3a5f" stroke-width="64"/>';
+  DON.forEach(function (d, i) {
+    var len = d[1] / DT * C;
+    g += '<circle class="seg" cx="200" cy="200" r="' + R + '" fill="none" stroke="' + d[2] + '" stroke-width="64" stroke-dasharray="' + (anim ? 0 : len) + ' ' + C + '" stroke-dashoffset="' + (-off) + '" transform="rotate(-90 200 200)" data-len="' + len + '" style="transition:stroke-dasharray .9s ease ' + (i * 0.12 + 0.2) + 's"/>';
+    off += len;
+  });
+  g += '<text x="200" y="195" text-anchor="middle" fill="#f1f5f9" style="font:700 44px Commissioner Variable,sans-serif">2.143 €</text><text x="200" y="230" text-anchor="middle" fill="#9fb6cc" style="font:20px Commissioner Variable,sans-serif">συνολικό κόστος</text>';
+  $('donut').innerHTML = g;
+}
+donut(true);
+$('dleg').innerHTML = DON.map(function (d) { return '<div class="a l" style="display:flex;align-items:center;gap:14px;padding:7px 0"><i style="width:20px;height:20px;border-radius:4px;background:' + d[2] + ';flex:none"></i><span style="flex:1">' + d[0] + '</span><b>' + nf(d[1]) + ' €</b><span class="mute" style="width:70px;text-align:right">' + nf(d[1] / DT * 100, 0) + '%</span></div>'; }).join('');
+
+/* σύγκριση με έτοιμα */
+var CMP = [[0.5, 500, 1000, 400, 0.33, 0.48], [0.768, 800, 1600, 550, 0.35, 0.49], [1.024, 1800, 3600, 750, 0.41, 0.53], [2.048, 2400, 4800, 1049, 0.48, 0.56], [2.048, 3000, 6000, 1500, 0.44, 0.51],
+  [3.072, 3600, 7200, 2149, 0.49, 0.51], [4.096, 4000, 8000, 2800, 0.52, 0.50], [5, 3600, 7200, 6000, 0.50, 0.38], [5.324, 6500, 8000, 2143, 0.81, 0.76, 1]];
+var WTS = ['Βάρη: μπαταρία 25%, ισχύς 20%, αιχμή 5%, τιμή 18%, φόρτιση αυτοκινήτου 5%, σύνδεση σε πίνακα 5%, ασφάλεια AC 7%, design 5%, φορητότητα 10%.',
+  'Βάρη: μπαταρία 15%, ισχύς 15%, αιχμή 5%, τιμή 33%, φόρτιση αυτοκινήτου 5%, σύνδεση σε πίνακα 5%, ασφάλεια AC 7%, design 5%, φορητότητα 10%.'];
+var CW = 0;
+function cmp() {
+  $('cmp').innerHTML = '<div class="hb mute" style="font-size:18px;grid-template-columns:520px minmax(0,1fr) 110px"><span>Μπαταρία · ισχύς · τιμή</span><span>Αποτέλεσμα αξιολόγησης (0–1)</span><span></span></div>' + CMP.map(function (r) {
+    var sc = r[4 + CW];
+    return '<div class="hb a l' + (r[6] ? ' me' : '') + '" style="grid-template-columns:520px minmax(0,1fr) 110px;margin:13px 0"><span>' + (r[6] ? '<b>Apollo_PowerS</b> · ' : 'Έτοιμο · ') + nf(r[0], r[0] % 1 ? 3 : 0).replace(/0+$/, '').replace(/,$/, '') + ' kWh · ' + nf(r[1]) + ' W · ' + nf(r[3]) + ' €</span><div class="t" style="height:36px"><b style="--w:' + (sc * 100) + '%"></b></div><span class="v">' + nf(sc, 2) + '</span></div>';
+  }).join('');
+  $('cmpN').textContent = WTS[CW];
+}
+cmp();
+document.querySelectorAll('.wt').forEach(function (b) {
+  b.addEventListener('click', function () {
+    CW = +b.getAttribute('data-w'); document.querySelectorAll('.wt').forEach(function (x) { x.classList.toggle('on', x === b); x.style.background = x === b ? '#235a99' : ''; });
+    cmp(); var s = b.closest('.sl'); s.classList.remove('on'); void s.offsetWidth; s.classList.add('on');
+  });
+});
+document.querySelector('.wt.on').style.background = '#235a99';
+
+/* €/kWh */
+var EK = CMP.map(function (r) { return [r[0], r[3], Math.round(r[3] / r[0]), r[6]]; });
+$('ekwh').innerHTML = EK.map(function (e) {
+  return '<div class="hb a l' + (e[3] ? ' me' : '') + '" style="grid-template-columns:380px minmax(0,1fr) 180px;margin:22px 0;font-size:24px"><span>' + (e[3] ? '<b>Apollo_PowerS</b> ' : '') + nf(e[0], 3).replace(/0+$/, '').replace(/,$/, '') + ' kWh – ' + nf(e[1]) + ' €</span><div class="t" style="height:44px"><b style="--w:' + (e[2] / 1250 * 100) + '%;--c:' + (e[2] >= 1000 ? '#ef4444' : '#3b8ebb') + '"></b></div><span class="v">' + nf(e[2]) + ' €/kWh</span></div>';
+}).join('');
+
+/* σχέδιο συνδεσμολογίας: 4 σειρές, βέλη με τη σειρά της ροής */
+(function () {
+  var X = [40, 440, 840, 1240], Y = [20, 200, 380, 600], W = 330, H = 92, out = '', k = 0;
+  var B = [
+    [3, 0, 'Μπαταρία 12V', 'αυτοκίνητο', ''], [2, 0, 'Ασφάλεια 12V', '80–100A', 'p'], [1, 0, 'Anderson SB', '+ ρελέ ACC', 'p'], [0, 0, 'DC-DC 12→48V', 'απομονωμένος', ''],
+    [0, 1, 'Μπαταρία 16S', 'JK BMS', ''], [1, 1, 'Ασφάλεια DC', 'Class T 125A', 'p'], [2, 1, 'Διακόπτης DC', '2P 125A DC', 'p'], [3, 1, 'Inverter 6,5 kW', 'μόνο έξοδος', ''],
+    [3, 2, 'Έξοδος AC', 'L – N – PE', ''], [2, 2, 'Γέφυρα N-PE', 'αφαιρούμενη', 'n'], [1, 2, 'Q1: 2P 20A C', 'Γενικός', 'p'], [0, 2, 'RCCB 30mA', 'Τύπου A, 40A', 'p']];
+  B.forEach(function (b) { out += '<div class="wb a z ' + b[4] + '" style="left:' + X[b[0]] + 'px;top:' + Y[b[1]] + 'px;--i:' + (k++) + '"><b>' + b[2] + '</b><span>' + b[3] + '</span></div>'; });
+  [['Q3: 2P 16A C', 'Πρίζα Schuko 1', 140], ['Q4: 2P 16A C', 'Πρίζα Schuko 2', 640], ['Q5: 2P 20A C', 'Πρίζα CEE 32A', 1140]].forEach(function (q) {
+    out += '<div class="wb a z p" style="left:' + q[2] + 'px;top:' + Y[3] + 'px;width:360px;--i:' + (k++) + '"><b>' + q[0] + '</b><span>' + q[1] + '</span></div>';
+  });
+  out += '<div class="wb a z" style="left:1140px;top:' + (Y[3] + 150) + 'px;width:360px;--i:' + (k++) + '"><b>Inlet CEE → μεταγωγικός</b><span>καλώδιο 3×6 mm²</span></div>';
+  var L = function (x1, y1, x2, y2) { return '<path class="wa" d="M' + x1 + ' ' + y1 + ' L' + x2 + ' ' + y2 + '"/>'; }, cy = function (r) { return Y[r] + H / 2; };
+  var sv = '<svg class="fl" viewBox="0 0 1680 850"><defs><marker id="ah" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#9fb6cc"/></marker></defs>';
+  [[3, 2], [2, 1], [1, 0]].forEach(function (p) { sv += L(X[p[0]] - 4, cy(0), X[p[1]] + W + 6, cy(0)); });
+  sv += L(X[0] + 150, Y[0] + H + 2, X[0] + 150, Y[1] - 6) + '<text x="' + (X[0] + 170) + '" y="' + (Y[0] + H + 50) + '" fill="#9fb6cc" style="font:20px Commissioner Variable,sans-serif">ασφάλεια 40A</text>';
+  [[0, 1], [1, 2], [2, 3]].forEach(function (p) { sv += L(X[p[0]] + W + 4, cy(1), X[p[1]] - 6, cy(1)); });
+  sv += L(X[3] + 165, Y[1] + H + 2, X[3] + 165, Y[2] - 6);
+  [[3, 2], [2, 1], [1, 0]].forEach(function (p) { sv += L(X[p[0]] - 4, cy(2), X[p[1]] + W + 6, cy(2)); });
+  sv += '<path class="wa" style="marker-end:none" d="M' + (X[0] + 165) + ' ' + (Y[2] + H + 2) + ' L' + (X[0] + 165) + ' ' + (Y[3] - 60) + ' L1320 ' + (Y[3] - 60) + '"/>';
+  [320, 820, 1320].forEach(function (x) { sv += L(x, Y[3] - 60, x, Y[3] - 6); });
+  sv += L(1320, Y[3] + H + 2, 1320, Y[3] + 144) + '</svg>';
+  out += '<div class="a" style="position:absolute;left:40px;top:' + (Y[3] + 160) + 'px;display:flex;gap:30px;font-size:20px;color:#9fb6cc"><span><i style="display:inline-block;width:18px;height:18px;border:2px solid var(--prot);background:#0d2f2b;border-radius:4px;vertical-align:-3px"></i> προστασίες</span><span><i style="display:inline-block;width:18px;height:18px;border:2px solid var(--orange);background:#3a2410;border-radius:4px;vertical-align:-3px"></i> σύνδεσμος N-PE, μόνο σε ένα σημείο</span></div>';
+  $('wiring').innerHTML = sv + out;
+})();
+
+$('steps').innerHTML = ['Αναζήτηση και προμήθεια υλικών', 'Κατασκευή κουτιού μπαταρίας', 'Επιλογή τρόπου μεταφοράς (καρότσι ή απευθείας ρόδες)', 'Συναρμολόγηση', 'Σύνδεση υλικών', 'Δοκιμαστική λειτουργία', 'Αντιμετώπιση τυχόν προβλημάτων', 'Διάθεση για συνεχή λειτουργία'].map(function (t, i) {
+  return '<div class="card a l" style="--c:' + (i % 2 ? 'var(--sky)' : 'var(--orange)') + ';display:flex;gap:22px;align-items:center;padding:18px 24px"><span style="font-size:46px;font-weight:800;color:var(--solar);width:56px;text-align:center">' + (i + 1) + '</span><span style="font-size:28px">' + t + '</span></div>';
+}).join('');
+
+/* ---------- πλοήγηση ---------- */
+var S = Array.prototype.slice.call(document.querySelectorAll('.sl')), cur = -1, timer = null;
+S.forEach(function (s) { Array.prototype.forEach.call(s.querySelectorAll('.a'), function (e, i) { if (!e.style.getPropertyValue('--i')) e.style.setProperty('--i', i); }); });
+$('dots').innerHTML = S.map(function (s, i) { return '<button aria-label="Διαφάνεια ' + (i + 1) + '"></button>'; }).join('');
+Array.prototype.forEach.call($('dots').children, function (b, i) { b.addEventListener('click', function () { go(i); }); });
+
+function countUp(s) {
+  Array.prototype.forEach.call(s.querySelectorAll('.cnt'), function (e) {
+    var to = +e.getAttribute('data-to'), t0 = performance.now();
+    (function st(n) { var k = Math.min(1, (n - t0 - 300) / 1400); if (k < 0) k = 0; var v = to * (1 - Math.pow(1 - k, 3)); e.textContent = nf(Math.round(v)); if (k < 1) requestAnimationFrame(st); })(t0);
+  });
+}
+function go(n) {
+  n = Math.max(0, Math.min(S.length - 1, n)); if (n === cur) return;
+  var back = n < cur;
+  if (cur >= 0) { S[cur].classList.remove('on'); S[cur].classList.toggle('left', !back); }
+  var s = S[n]; s.classList.toggle('left', back); void s.offsetWidth; s.classList.add('on');
+  cur = n;
+  var t = $('ttl'); t.classList.add('out'); setTimeout(function () { t.textContent = s.getAttribute('data-t'); t.classList.remove('out'); }, 250);
+  $('cnt').innerHTML = '<b>' + (n + 1) + '</b> / ' + S.length;
+  Array.prototype.forEach.call($('dots').children, function (b, i) { b.classList.toggle('on', i === n); });
+  $('prev').disabled = n === 0; $('next').disabled = n === S.length - 1;
+  countUp(s);
+  if (s.querySelector('#donut')) { donut(true); setTimeout(function () { Array.prototype.forEach.call(document.querySelectorAll('#donut .seg'), function (c) { c.setAttribute('stroke-dasharray', c.getAttribute('data-len') + ' 2000'); }); }, 60); }
+  try { history.replaceState(null, '', '#' + (n + 1)); } catch (e) {}
+}
+$('prev').addEventListener('click', function () { stop(); go(cur - 1); });
+$('next').addEventListener('click', function () { stop(); go(cur + 1); });
+addEventListener('keydown', function (e) {
+  if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); stop(); go(cur + 1); }
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); stop(); go(cur - 1); }
+  else if (e.key === 'Home') go(0); else if (e.key === 'End') go(S.length - 1);
+});
+var tx = null;
+$('deck').addEventListener('touchstart', function (e) { tx = e.touches[0].clientX; }, { passive: true });
+$('deck').addEventListener('touchend', function (e) { if (tx == null) return; var d = e.changedTouches[0].clientX - tx; if (Math.abs(d) > 50) { stop(); go(cur + (d < 0 ? 1 : -1)); } tx = null; });
+function stop() { if (timer) { clearInterval(timer); timer = null; $('play').textContent = '▶ Αυτόματα'; } }
+$('play').addEventListener('click', function () {
+  if (timer) return stop();
+  $('play').textContent = '❚❚ Παύση';
+  timer = setInterval(function () { go(cur === S.length - 1 ? 0 : cur + 1); }, 9000);
+});
+$('fs').addEventListener('click', function () {
+  var d = document.documentElement;
+  if (document.fullscreenElement) document.exitFullscreen(); else if (d.requestFullscreen) d.requestFullscreen();
+});
+/* ?play=1 ξεκινά αυτόματα (π.χ. για live stream) · #5 ανοίγει στη διαφάνεια 5 */
+var h = parseInt((location.hash || '').slice(1), 10);
+go(h > 0 ? h - 1 : 0);
+if (/(?:^|[?&])play=1\b/.test(location.search)) $('play').click();
+})();
+</script>
+</body>
+</html>

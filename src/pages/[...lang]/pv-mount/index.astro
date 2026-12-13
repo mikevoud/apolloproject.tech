@@ -4,7 +4,7 @@ import Base from '../../../layouts/Base.astro';
 import DocGallery from '../../../components/DocGallery.astro';
 import PartnerBanner from '../../../components/PartnerBanner.astro';
 import data from '../../../data/pv-mount.json';
-import { langPaths, toLang } from '../../../i18n';
+import { langPaths, toLang, url } from '../../../i18n';
 
 export const getStaticPaths = langPaths;
 const lang = toLang(Astro.params.lang);
@@ -12,7 +12,21 @@ const L = (a: string, b: string) => (lang === 'el' ? a : b);
 ---
 <Base lang={lang} title={L('Σε αναμονή...', 'Pending...')}
   subtitle={L('Βάση φωτοβολταϊκού – τριγωνικές βάσεις από προφίλ αλουμινίου 40×40×2', 'PV mounting base – triangular frames from 40×40×2 aluminium profile')}>
+  <a class="card guide-link" href={url(lang, '/guides/pv-mount-build/')}>
+    <span>📐</span>
+    <div><b>{L('Οδηγός κατασκευής βάσης βήμα-βήμα', 'Step-by-step build guide')}</b>
+    <small>{L('Κοπή, τρύπημα, τρίγωνα, αγκύρωση με ντίζες και βίδωμα των πάνελ', 'Cutting, drilling, triangles, anchoring with rods and fixing the panels')}</small></div>
+    <em class="link-arrow">{L('Διαβάστε', 'Read')} ➔</em>
+  </a>
   <DocGallery lang={lang} pages={data.pages} pdf={data.pdf}
     title={L('Τριγωνικές βάσεις PV – έκδοση 4 (λιτή)', 'Triangular PV bases – version 4 (lean)')} />
   <PartnerBanner lang={lang} />
 </Base>
+<style>
+  .guide-link { display:flex; align-items:center; gap:16px; margin-top:28px; text-decoration:none; color:inherit; border-left:4px solid var(--victron-orange); }
+  .guide-link > span { font-size:32px; }
+  .guide-link div { flex:1; display:flex; flex-direction:column; gap:2px; }
+  .guide-link b { font-size:1.1rem; color:var(--victron-blue); }
+  .guide-link small { color:var(--card-text); }
+  .guide-link em { font-style:normal; white-space:nowrap; }
+</style>
