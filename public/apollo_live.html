@@ -29,8 +29,28 @@ h1{font-size:44px;font-weight:700;flex:1;line-height:1}
 .clock{font-size:50px;font-weight:700;line-height:1}
 .date{color:var(--mute);font-size:21px}
 /* αριστερά: ροή ενέργειας */
-#left{position:relative;padding:14px 10px 18px 40px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
-#flow{width:100%;flex:1 1 0;min-height:0;display:block}
+#left{position:relative;min-height:0;overflow:hidden}
+#flow{position:absolute;left:30px;top:14px;width:730px;height:890px;display:block;overflow:visible}
+.halo{transform-box:fill-box;transform-origin:center;animation:halo 2.6s ease-out infinite}
+@keyframes halo{0%{transform:scale(1);opacity:.55}100%{transform:scale(1.55);opacity:0}}
+.lead{fill:none;stroke:#3b8ebb;stroke-width:2;stroke-dasharray:3 6;opacity:.8}
+/* κάρτες πληροφοριών γύρω από το γραφικό */
+.ic{position:absolute;width:300px;height:190px;background:#0f223be6;border:1px solid var(--line);border-top:4px solid var(--c);border-radius:8px;padding:10px 16px;display:flex;flex-direction:column;gap:3px;overflow:hidden}
+.ic h3{margin:0 0 2px;font-size:20px;font-weight:700;color:var(--c);display:flex;align-items:baseline;justify-content:space-between;gap:8px;white-space:nowrap}
+.ic h3 span{font-size:15px;color:var(--mute);font-weight:500}
+.ic .r{font-size:15px;color:#cfdceb;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ic .r b{color:var(--ink)}.ic .r.m{color:var(--mute)}
+.ic .r.hl{font-size:19px;color:var(--ink)}
+/* Shelly: κυλιόμενη λίστα */
+.sh-box{position:relative;flex:1;min-height:0;overflow:hidden;margin-top:6px;-webkit-mask-image:linear-gradient(#000 88%,transparent);mask-image:linear-gradient(#000 88%,transparent)}
+.sh-in.roll{animation:shroll var(--dur,30s) linear infinite}
+@keyframes shroll{to{transform:translateY(-50%)}}
+.shr{display:grid;grid-template-columns:minmax(0,1fr) 86px 120px;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.shr .n{font-size:22px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.shr .n small{display:block;font-size:15px;color:var(--mute);font-weight:400}
+.shr .st{justify-self:center;font-size:16px;font-weight:700;padding:3px 12px;border-radius:999px;background:#1e3a5f;color:var(--mute)}
+.shr .st.on{background:#10b98133;color:#34d399}.shr .st.na{background:transparent;color:var(--mute)}
+.shr .w{text-align:right;font-size:30px;font-weight:700;color:var(--load)}.shr .w small{display:block;font-size:14px;color:var(--mute);font-weight:500}
+#hdrLogo{display:block;height:58px;width:auto}
 #flow text{font-family:"Commissioner Variable",sans-serif;fill:var(--ink)}
 .node{fill:#0f223b;stroke:var(--line);stroke-width:2}
 .nlab{font-size:22px;font-weight:600;fill:var(--mute)!important}
@@ -100,7 +120,7 @@ footer .tt{font-weight:700;font-size:22px;opacity:.85}
 footer .src{font-size:16px;opacity:.85}
 @media (prefers-reduced-motion:reduce){.flowl,.live i{animation:none}}
 /* ---- ?tv=720: τα μικρά κείμενα ~35% μεγαλύτερα, ώστε να διαβάζονται σε 720p ---- */
-.tv .nsub{font-size:24px}.tv .nlab{font-size:28px}
+.tv .nsub{font-size:24px}.tv .nlab{font-size:28px}.tv .ic .r{font-size:19px}.tv .ic h3 span{font-size:19px}.tv .shr .n small,.tv .shr .w small{font-size:19px}
 .tv .kpi .d{font-size:25px}.tv .tile .l,.tv .tile .s{font-size:21px}
 .tv .ps{font-size:21px}.tv .note{font-size:20px}.tv .keys{font-size:20px}
 .tv svg.ch text{font-size:19px}.tv .wxd .m{font-size:20px}.tv .wxd .t{font-size:25px}
@@ -113,6 +133,7 @@ footer .src{font-size:16px;opacity:.85}
 <body>
 <div id="wrap"><div id="stage">
 <header>
+  <a href="/" target="_top" rel="noopener"><img id="hdrLogo" src="/logo-dark.svg" alt="apolloproject.tech" width="1135" height="301"></a>
   <span class="live"><i></i>LIVE</span>
   <h1 id="title">apolloproject live</h1>
   <span class="chip" id="status">…</span>
@@ -121,8 +142,11 @@ footer .src{font-size:16px;opacity:.85}
 </header>
 
 <div id="left">
-  <a id="brand" href="/" target="_top" rel="noopener"><img src="/logo-dark.svg" alt="apolloproject.tech" width="1135" height="301"></a>
-  <svg id="flow" viewBox="0 40 740 700" preserveAspectRatio="xMidYMid meet" aria-label="Ροή ενέργειας"></svg>
+  <svg id="flow" viewBox="0 0 730 890" aria-label="Ροή ενέργειας"></svg>
+  <div class="ic" id="icGrid" style="--c:var(--grid);left:30px;top:14px"></div>
+  <div class="ic" id="icSun" style="--c:var(--solar);left:460px;top:14px"></div>
+  <div class="ic" id="icBatt" style="--c:var(--batt);left:30px;top:714px"></div>
+  <div class="ic" id="icHouse" style="--c:var(--load);left:460px;top:714px"></div>
 </div>
 
 <div id="right">
@@ -203,6 +227,10 @@ footer .src{font-size:16px;opacity:.85}
           </table>
           <div class="note" id="ecN" style="margin-top:auto"></div>
         </section>
+        <section data-title="shT" data-sub="shS">
+          <div class="sh-box"><div class="sh-in" id="shIn"></div></div>
+          <div class="note" id="shN" style="margin-top:8px"></div>
+        </section>
         <section data-title="tmT" data-sub="tmS">
           <div class="temps">
             <div class="tcell"><div class="l">MPPT 150/45 <span data-t="tLeft">αριστερά</span></div><div class="v" id="tL">--</div><div class="tb"><b id="tLb"></b></div></div>
@@ -282,6 +310,7 @@ var TX = {
   ecT: ['Οικονομία & περιβάλλον', 'Savings & environment'], ecS: ['από την ηλιακή παραγωγή', 'from solar production'],
   ecD: ['Σήμερα', 'Today'], ecM: ['Μήνας', 'Month'], ecY: ['Έτος', 'Year'], ecA: ['Από την αρχή', 'All time'],
   tLeft: ['αριστερά', 'left'], tRight: ['δεξιά', 'right'],
+  shT: ['Καταναλώσεις Shelly', 'Shelly loads'], shS: ['on/off και ισχύς ανά συσκευή', 'on/off and power per device'],
   tmN: ['Πράσινο έως 60 °C · πορτοκαλί από 60 °C · κόκκινο από 75 °C', 'Green below 60 °C · orange from 60 °C · red from 75 °C'], normal: ['κανονικές', 'normal']
 };
 var T = function (k) { return TX[k] ? TX[k][EN ? 1 : 0] : k; };
@@ -308,7 +337,8 @@ var big = function (id, w) { var x = kw(w); $(id).innerHTML = x.v + '<small>' + 
 var LIVE = null, STATS = null, WX = null, MODE = 'demo';
 var SAMPLE_LIVE = { soc: 78, battery_voltage: 52.9, battery_current: 21.4, solar_power: 2380, total_solar_yield: 9.4, consumption: 960, grid_power: 0, temp_left: 41.2, temp_right: 39.8, temp_multi: 47.5,
   cell_min: 3.312, cell_max: 3.327, cell_delta_mv: 15, cell_min_id: 'C2', cell_max_id: 'C9', battery_power: 1132, time_to_go: 34.7, cell_temp_min: 16.9, cell_temp_max: 17.2, balancing: 'Inactive', charge_cycles: 4,
-  battery_capacity: 252.2, hist_charged_kwh: 72.93, hist_discharged_kwh: 70.02, hist_deepest_ah: -255.9, hist_full_discharges: 0, hist_cell_min: 3.16, hist_cell_max: 3.48, hist_vmin: 50.8, hist_vmax: 55.59 };
+  battery_capacity: 252.2, hist_charged_kwh: 72.93, hist_discharged_kwh: 70.02, hist_deepest_ah: -255.9, hist_full_discharges: 0, hist_cell_min: 3.16, hist_cell_max: 3.48, hist_vmin: 50.8, hist_vmax: 55.59,
+  grid_voltage: [231.4, 229.8, 232.1], grid_current: [0, 0, 0], grid_freq: 50.01, grid_import_kwh: 1834, grid_export_kwh: 0 };
 function sampleStats() {
   var d = [], now = new Date(); now.setHours(0, 0, 0, 0);
   for (var i = 6; i >= 0; i--) { var s = 4 + Math.sin(i) * 1.5 + 2; d.push({ ts: now.getTime() / 1000 - i * 86400, solar: +s.toFixed(2), battery: +(3 + Math.cos(i) * 1.2).toFixed(2), grid: i % 3 ? 0 : 0.6 }); }
@@ -330,7 +360,7 @@ async function loadLive() {
 async function loadStats() {
   if (LOCAL) { STATS = sampleStats(); return renderWeek(); }
   try { var j = await getJSON('/api/vrm?type=stats', 25000); if (j && j.records) STATS = j.records; } catch (e) {}
-  renderWeek();
+  renderWeek(); renderFlow(LIVE);
 }
 var LAT = 37.93, LON = 23.63;
 var PV = [
@@ -349,41 +379,131 @@ async function loadWx() {
   renderWx();
 }
 
-/* ---------- ροή ενέργειας ---------- */
-var N = { sun: [370, 150], inv: [370, 380], house: [620, 380], batt: [370, 600], grid: [120, 380] };
+/* ---------- ροή ενέργειας: γραφικό σαν τον χάρτη + κάρτες πληροφοριών ---------- */
+var N = { sun: [365, 268], inv: [365, 445], house: [590, 445], batt: [365, 625], grid: [140, 445] };
 function renderFlow(d) {
   var pv = d ? num(d.solar_power) || 0 : 0, load = d ? num(d.consumption) || 0 : 0, grid = d ? num(d.grid_power) || 0 : 0;
   var v = d ? num(d.battery_voltage) : null, a = d ? num(d.battery_current) : null, soc = d ? num(d.soc) : null;
   var bp = d && num(d.battery_power) != null ? num(d.battery_power) : (v != null && a != null ? v * a : 0);
-  var g = '';
-  function wire(p, q) { return '<path class="wire" d="M' + N[p][0] + ' ' + N[p][1] + ' L' + N[q][0] + ' ' + N[q][1] + '"/>'; }
+  var g = '<defs><pattern id="gp" width="26" height="26" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1.5" fill="#24476f"/></pattern>' +
+    '<radialGradient id="hubg"><stop offset="0" stop-color="#38bdf8" stop-opacity=".35"/><stop offset="1" stop-color="#38bdf8" stop-opacity="0"/></radialGradient></defs>' +
+    '<rect x="40" y="215" width="650" height="460" rx="24" fill="url(#gp)" opacity=".7"/>' +
+    '<circle cx="' + N.inv[0] + '" cy="' + N.inv[1] + '" r="150" fill="url(#hubg)"/>';
+  function line(p, q) { return 'M' + N[p][0] + ' ' + N[p][1] + ' L' + N[q][0] + ' ' + N[q][1]; }
   function flow(p, q, w, color) {
     if (!d || Math.abs(w) < 15) return '';
     var from = w > 0 ? N[p] : N[q], to = w > 0 ? N[q] : N[p];
     var sp = Math.max(0.35, 2.2 - Math.min(Math.abs(w), 4000) / 2200);
     return '<path class="flowl" stroke="' + color + '" style="animation-duration:' + sp.toFixed(2) + 's" d="M' + from[0] + ' ' + from[1] + ' L' + to[0] + ' ' + to[1] + '"/>';
   }
-  g += wire('sun', 'inv') + wire('inv', 'house') + wire('inv', 'batt') + wire('grid', 'inv');
+  ['sun', 'house', 'batt', 'grid'].forEach(function (k) { g += '<path class="wire" d="' + line(k, 'inv') + '"/>'; });
   g += flow('sun', 'inv', pv, 'var(--solar)') + flow('inv', 'house', load, 'var(--load)') + flow('inv', 'batt', bp, 'var(--batt)') + flow('grid', 'inv', grid, 'var(--grid)');
-  function node(k, r, color, label, val, sub, icon, side) {
+  // γραμμές προς τις κάρτες
+  [[140, 383, 140, 190], [418, 222, 560, 190], [311, 679, 170, 700], [590, 511, 590, 700]].forEach(function (l) {
+    g += '<path class="lead" d="M' + l[0] + ' ' + l[1] + ' L' + l[2] + ' ' + l[3] + '"/><circle cx="' + l[2] + '" cy="' + l[3] + '" r="4" fill="#3b8ebb"/>';
+  });
+  function node(k, r, color, val, icon, active) {
     var x = N[k][0], y = N[k][1];
-    var lx = side ? x + r + 22 : x, ly = side ? y - 6 : y + r + 32, an = side ? 'start' : 'middle';
-    return '<g><circle class="node" cx="' + x + '" cy="' + y + '" r="' + r + '" style="stroke:' + color + '"/>' +
-      '<text x="' + x + '" y="' + (y - 28) + '" text-anchor="middle" style="font-size:30px">' + icon + '</text>' +
-      '<text class="nval" x="' + x + '" y="' + (y + 18) + '" text-anchor="middle">' + val + '</text>' +
-      '<text class="nlab" x="' + lx + '" y="' + ly + '" text-anchor="' + an + '">' + label + '</text>' +
-      (sub ? '<text class="nsub" x="' + lx + '" y="' + (ly + 24) + '" text-anchor="' + an + '">' + sub + '</text>' : '') + '</g>';
+    return '<g>' + (active ? '<circle class="halo" cx="' + x + '" cy="' + y + '" r="' + r + '" fill="none" stroke="' + color + '" stroke-width="3"/>' : '') +
+      '<circle class="node" cx="' + x + '" cy="' + y + '" r="' + r + '" style="stroke:' + color + '"/>' +
+      '<text x="' + x + '" y="' + (y - 24) + '" text-anchor="middle" style="font-size:30px">' + icon + '</text>' +
+      '<text class="nval" x="' + x + '" y="' + (y + 22) + '" text-anchor="middle" style="font-size:34px">' + val + '</text></g>';
   }
   var W = function (w) { var x = kw(w); return d ? x.v + ' ' + x.u : '–'; };
-  var bs = bp > 15 ? T('charging') : bp < -15 ? T('discharging') : T('idle');
-  g += node('sun', 74, 'var(--solar)', T('sun'), W(pv), d && num(d.total_solar_yield) != null ? fmt(num(d.total_solar_yield), 1) + ' kWh ' + T('today') : '', '☀️', true);
-  g += node('house', 74, 'var(--load)', T('house'), W(load), '', '🏠');
-  g += node('grid', 64, 'var(--grid)', T('grid'), W(grid), '', '🔌');
-  g += node('batt', 80, 'var(--batt)', T('batt'), soc != null ? fmt(soc, 0) + '%' : '–', d ? W(Math.abs(bp)) + ' · ' + bs : '', '🔋');
-  g += '<g><rect x="' + (N.inv[0] - 82) + '" y="' + (N.inv[1] - 46) + '" width="164" height="92" rx="14" fill="#16375e" stroke="#38bdf8" stroke-width="2"/>' +
-       '<text x="' + N.inv[0] + '" y="' + (N.inv[1] - 6) + '" text-anchor="middle" style="font-size:20px;font-weight:700">Victron</text>' +
-       '<text x="' + N.inv[0] + '" y="' + (N.inv[1] + 22) + '" text-anchor="middle" class="nsub">' + T('inv') + '</text></g>';
+  g += node('sun', 70, 'var(--solar)', W(pv), '☀️', pv > 15);
+  g += node('house', 66, 'var(--load)', W(load), '🏠', load > 15);
+  g += node('grid', 62, 'var(--grid)', W(grid), '🔌', Math.abs(grid) > 15);
+  g += node('batt', 76, 'var(--batt)', soc != null ? fmt(soc, 0) + '%' : '–', '🔋', Math.abs(bp) > 15);
+  if (soc != null) { // δαχτυλίδι SOC γύρω από τη μπαταρία
+    var R = 86, C = 2 * Math.PI * R;
+    g += '<circle cx="' + N.batt[0] + '" cy="' + N.batt[1] + '" r="' + R + '" fill="none" stroke="#1e3a5f" stroke-width="6"/>' +
+         '<circle cx="' + N.batt[0] + '" cy="' + N.batt[1] + '" r="' + R + '" fill="none" stroke="var(--batt)" stroke-width="6" stroke-linecap="round" stroke-dasharray="' + (C * Math.max(0, Math.min(100, soc)) / 100).toFixed(1) + ' ' + C.toFixed(1) + '" transform="rotate(-90 ' + N.batt[0] + ' ' + N.batt[1] + ')"/>';
+  }
+  g += '<g><rect x="' + (N.inv[0] - 84) + '" y="' + (N.inv[1] - 46) + '" width="168" height="92" rx="14" fill="#16375e" stroke="#38bdf8" stroke-width="2"/>' +
+       '<text x="' + N.inv[0] + '" y="' + (N.inv[1] - 8) + '" text-anchor="middle" style="font-size:20px;font-weight:700">Victron</text>' +
+       '<text x="' + N.inv[0] + '" y="' + (N.inv[1] + 16) + '" text-anchor="middle" class="nsub">MultiPlus-II 6k5</text>' +
+       '<text x="' + N.inv[0] + '" y="' + (N.inv[1] + 36) + '" text-anchor="middle" class="nsub" style="font-size:15px">Cerbo GX</text></g>';
   $('flow').innerHTML = g;
+  renderCards(d, pv, load, grid, bp, v, a, soc);
+}
+function renderCards(d, pv, load, grid, bp, v, a, soc) {
+  var r = function (t, cls) { return '<div class="r' + (cls ? ' ' + cls : '') + '">' + t + '</div>'; };
+  var h = function (t, sub) { return '<h3>' + t + (sub ? '<span>' + sub + '</span>' : '') + '</h3>'; };
+  var W = function (w) { var x = kw(w); return x.v + ' ' + x.u; };
+  var on = !!d;
+  // Ήλιος
+  var yt = d ? num(d.total_solar_yield) : null;
+  $('icSun').innerHTML = h(EN ? 'Sun – PV panels' : 'Ήλιος – Φ/Β πάνελ', '5,1 kWp') +
+    r(on ? '<b>' + W(pv) + '</b>' + (yt != null ? ' · ' + fmt(yt, 1) + ' kWh ' + T('today') : '') : '–', 'hl') +
+    r(EN ? '21 × Suntech STP245 (245 Wp)' : '21 × Suntech STP245 (245 Wp)') +
+    r(EN ? 'East 2.2 kWp · West 2.9 kWp' : 'Ανατολικά 2,2 kWp · Δυτικά 2,9 kWp') +
+    r(EN ? 'Chargers: 2 × MPPT 150/45' : 'Φορτιστές: 2 × MPPT 150/45') +
+    r((EN ? 'Forecast today: ' : 'Πρόβλεψη σήμερα: ') + (FC.length ? fmt(FC[0], 1) + ' kWh' : '–'), 'm');
+  // Μπαταρία
+  var dv = d ? num(d.cell_delta_mv) : null, bs = bp > 15 ? T('charging') : bp < -15 ? T('discharging') : T('idle');
+  $('icBatt').innerHTML = h(EN ? 'Battery EEL V6-Pro' : 'Μπαταρία EEL V6-Pro', '16 kWh') +
+    r(on && soc != null ? '<b>' + fmt(soc, 0) + '%</b> · ' + W(Math.abs(bp)) + ' ' + bs : '–', 'hl') +
+    r(EN ? '16 × EVE MB31 314 Ah · LiFePO4' : '16 × EVE MB31 314 Ah · LiFePO4') +
+    r(v != null ? fmt(v, 1) + ' V · ' + (a != null ? fmt(a, 1) + ' A' : '–') + (dv != null ? ' · ΔV ' + fmt(dv, 0) + ' mV' : '') : 'JK BMS PB2A16S20P') +
+    r((EN ? 'BMS: JK PB2A16S20P · 51,2 V' : 'BMS: JK PB2A16S20P · 51,2 V').replace('51,2', EN ? '51.2' : '51,2'), 'm');
+  // Σπίτι
+  var S = STATS, avg = S && S.total_consumption_7d ? S.total_consumption_7d / 7 : null;
+  var sh = SHELLY && SHELLY.devices ? SHELLY.devices.filter(function (x) { return x.on; }) : null;
+  var shw = sh ? sh.reduce(function (t, x) { return t + (num(x.power) || 0); }, 0) : null;
+  $('icHouse').innerHTML = h(EN ? 'Home' : 'Σπίτι', EN ? 'consumption' : 'κατανάλωση') +
+    r(on ? '<b>' + W(load) + '</b>' + (load > 0 ? (EN ? ' · solar ' : ' · ήλιος ') + fmt(Math.min(100, pv / load * 100), 0) + '%' : '') : '–', 'hl') +
+    r((EN ? 'Average: ' : 'Μέση κατανάλωση: ') + (avg != null ? '<b>' + fmt(avg, 1) + ' kWh</b>' + (EN ? '/day' : '/ημέρα') : '–')) +
+    r((EN ? 'Average power: ' : 'Μέση ισχύς: ') + (avg != null ? '≈ ' + fmt(avg * 1000 / 24, 0) + ' W' : '–') + (EN ? ' (7 days)' : ' (7 ημέρες)')) +
+    r('Shelly: ' + (sh ? sh.length + ' ON · ' + fmt(shw, 0) + ' W' : (EN ? 'waiting' : 'σε αναμονή'))) +
+    r(EN ? 'Critical loads on AC-Out-1' : 'Κρίσιμα φορτία στο AC-Out-1', 'm');
+  // Δίκτυο
+  var gv = d && d.grid_voltage, gc = d && d.grid_current, gf = d ? num(d.grid_freq) : null;
+  var ph = Array.isArray(gv) && gv.length ? gv.map(function (x, i) { return 'L' + (i + 1) + ' ' + fmt(x, 0); }).join(' · ') + ' V' : null;
+  var ia = Array.isArray(gc) && gc.length ? gc.map(function (x) { return fmt(x, 1); }).join(' / ') + ' A' : null;
+  $('icGrid').innerHTML = h(EN ? 'Grid – HEDNO' : 'Δίκτυο – ΔΕΔΔΗΕ', EN ? '3-phase' : 'τριφασική') +
+    r(on ? '<b>' + W(grid) + '</b> · ' + (Math.abs(grid) > 15 ? (grid > 0 ? (EN ? 'importing' : 'εισαγωγή') : (EN ? 'exporting' : 'εξαγωγή')) : (EN ? 'standby' : 'σε αναμονή')) : '–', 'hl') +
+    r(EN ? 'Supply 3 × 40 A · MTS changeover' : 'Παροχή 3 × 40 A · μεταγωγή MTS') +
+    r('EM540: ' + (ph || '–')) +
+    r((EN ? 'Current: ' : 'Ρεύμα: ') + (ia || '–') + (gf != null ? ' · ' + fmt(gf, 1) + ' Hz' : '')) +
+    r((EN ? 'Import ' : 'Εισαγωγή ') + (d && num(d.grid_import_kwh) != null ? fmt(num(d.grid_import_kwh), 0) + ' kWh' : '–') + (EN ? ' · Export ' : ' · Εξαγωγή ') + (d && num(d.grid_export_kwh) != null ? fmt(num(d.grid_export_kwh), 0) + ' kWh' : '–'), 'm');
+}
+
+/* ---------- Shelly ---------- */
+var SHELLY = null, SHDEV = [];
+async function loadShelly() {
+  try { if (!SHDEV.length) { var j0 = await getJSON('/data/shelly-live.json'); SHDEV = j0.devices || []; } } catch (e) {}
+  if (LOCAL) {
+    SHELLY = { devices: SHDEV.map(function (x, i) { return { name: x.name, on: i % 3 !== 1, power: i % 3 !== 1 ? [1850, 0, 1420, 0, 960, 82][i] : 0, energy_kwh: [12.4, 31.2, 8.6, 5.1, 7.9, 96.3][i] }; }) };
+    return renderShelly();
+  }
+  var ids = SHDEV.map(function (x) { return x.id; }).filter(Boolean);
+  if (ids.length) {
+    try {
+      var j = await getJSON('/api/shelly?ids=' + encodeURIComponent(ids.join(',')), 12000);
+      if (j && j.success) SHELLY = { devices: SHDEV.map(function (x) { var f = j.devices.filter(function (y) { return x.id && y.id === x.id.toLowerCase(); })[0]; return f ? Object.assign({ name: x.name }, f) : { name: x.name }; }) };
+    } catch (e) {}
+  }
+  renderShelly();
+}
+function renderShelly() {
+  var box = $('shIn'); if (!box) return;
+  var map = {}; (SHELLY && SHELLY.devices || []).forEach(function (x) { map[x.name] = x; });
+  var rows = SHDEV.map(function (x) {
+    var s = map[x.name] || {}, known = typeof s.on === 'boolean';
+    var p = num(s.power);
+    return '<div class="shr"><div class="n">' + (EN ? x.en : x.el) + '<small>' + x.name + ' · ' + x.model + ' · ' + x.ip + '</small></div>' +
+      '<span class="st' + (!known ? ' na' : s.on ? ' on' : '') + '">' + (!known ? '–' : s.on ? 'ON' : 'OFF') + '</span>' +
+      '<div class="w">' + (p != null ? fmt(p, 0) + ' W' : '–') + '<small>' + (num(s.energy_kwh) != null ? fmt(num(s.energy_kwh), 1) + ' kWh' : '&nbsp;') + '</small></div></div>';
+  }).join('');
+  var boxH = box.parentNode.clientHeight || 400;
+  box.innerHTML = rows;
+  if (box.scrollHeight > boxH + 4) { box.innerHTML = rows + rows; box.classList.add('roll'); box.style.setProperty('--dur', (SHDEV.length * 4) + 's'); }
+  else box.classList.remove('roll');
+  var live = SHELLY && SHELLY.devices && SHELLY.devices.some(function (x) { return typeof x.on === 'boolean'; });
+  var tot = live ? SHELLY.devices.reduce(function (t, x) { return t + (x.on ? num(x.power) || 0 : 0); }, 0) : null;
+  $('shN').textContent = live ? (EN ? 'Total of the Shelly loads now: ' : 'Σύνολο φορτίων Shelly τώρα: ') + fmt(tot, 0) + ' W · Shelly Cloud' + (LOCAL ? (EN ? ' (sample)' : ' (δείγμα)') : '')
+    : (EN ? 'Waiting for connection to Shelly Cloud' : 'Σε αναμονή σύνδεσης με το Shelly Cloud');
+  if (LIVE !== undefined) renderFlow(LIVE);
 }
 
 /* ---------- απόδοση ---------- */
@@ -648,6 +768,7 @@ function rotator(id, ms, delay) {
     $(id + 'S').textContent = T(secs[i].getAttribute('data-sub'));
     if (secs[i].querySelector('#week')) renderWeek();
     if (secs[i].querySelector('#day')) renderDay();
+    if (secs[i].querySelector('#shIn')) renderShelly();
   }
   show();
   setTimeout(function () { setInterval(show, ms); }, delay || 0);
@@ -655,7 +776,8 @@ function rotator(id, ms, delay) {
 rotator('rotA', 15e3, 0);
 rotator('rotB', 15e3, 7500);
 
-loadLive(); loadStats(); loadWx(); loadDay(); loadEnergy(); loadGreece();
+loadLive(); loadStats(); loadWx(); loadDay(); loadEnergy(); loadGreece(); loadShelly();
+setInterval(loadShelly, 20e3);
 setInterval(loadLive, 10e3); setInterval(loadStats, 5 * 60e3); setInterval(loadWx, 30 * 60e3);
 setInterval(loadDay, 5 * 60e3); setInterval(loadEnergy, 30 * 60e3); setInterval(loadGreece, 15 * 60e3);
 setTimeout(ticker, 1500); setInterval(ticker, 9e3);

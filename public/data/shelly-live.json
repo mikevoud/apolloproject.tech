@@ -1,0 +1,11 @@
+{
+  "_note": "Συσκευές Shelly για την οθόνη apollo_live. Το id είναι το Device ID του Shelly Cloud (εφαρμογή Shelly → συσκευή → Settings → Device information, π.χ. a8032abe41fc). Χωρίς id η συσκευή φαίνεται με «–».",
+  "devices": [
+    { "id": "", "name": "ShellyIron",    "el": "Σίδερο",      "en": "Iron",            "model": "Plug S Gen3", "ip": "192.168.1.101" },
+    { "id": "", "name": "ShellyWasher",  "el": "Πλυντήριο",   "en": "Washing machine", "model": "1PM Gen3",    "ip": "192.168.1.102" },
+    { "id": "", "name": "ShellyFriteza", "el": "Φριτέζα",     "en": "Air fryer",       "model": "Plug S Gen3", "ip": "192.168.1.103" },
+    { "id": "", "name": "ShellyMicro",   "el": "Φούρνος μικροκυμάτων", "en": "Microwave", "model": "Plug S Gen3", "ip": "192.168.1.104" },
+    { "id": "", "name": "ShellyCoffee",  "el": "Καφετιέρα",   "en": "Coffee maker",    "model": "Plug S Gen3", "ip": "192.168.1.105" },
+    { "id": "", "name": "ShellyFridge",  "el": "Ψυγείο",      "en": "Fridge",          "model": "Plug S Gen3", "ip": "192.168.1.110" }
+  ]
+}

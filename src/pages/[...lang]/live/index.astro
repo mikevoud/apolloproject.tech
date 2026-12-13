@@ -1,0 +1,29 @@
+---
+/* Κατηγορία «Το σύστημά μου live»: το dashboard του συστήματος στο κύριο μέρος (ανοίγουν σε αναδυόμενο παράθυρο· οι αυτόνομες σελίδες μένουν για live stream) */
+import Base from '../../../layouts/Base.astro';
+import PartnerBanner from '../../../components/PartnerBanner.astro';
+import { langPaths, toLang, t } from '../../../i18n';
+
+export const getStaticPaths = langPaths;
+const lang = toLang(Astro.params.lang);
+const L = (a: string, b: string) => (lang === 'el' ? a : b);
+const screens = [
+  { href: lang === 'en' ? '/apollo_live.html?lang=en' : '/apollo_live.html', title: 'apolloproject live',
+    text: L('Το σύστημά μου σε πραγματικό χρόνο (Victron VRM): ήλιος, μπαταρία, σπίτι, δίκτυο, καταναλώσεις Shelly και καιρός. Πατήστε για μεγάλη οθόνη.', 'My system in real time (Victron VRM): sun, battery, home, grid, Shelly loads and weather. Click for full screen.') },
+];
+---
+<Base lang={lang} title={t(lang, 'systemLive')}
+  subtitle={L('Το αυτόνομο φωτοβολταϊκό μου σε πραγματικό χρόνο', 'My off-grid solar system in real time')}>
+  <div class="grid live-grid live-grid-full" style="margin-top:28px">
+    {screens.map((x) => (
+      <a class="card live-card" href={x.href} target="_blank" rel="noopener" data-live={x.title}>
+        <div class="live-frame"><iframe src={x.href} title={x.title} loading="lazy" tabindex="-1" aria-hidden="true"></iframe></div>
+        <div class="live-meta">
+          <div><h3>{x.title}</h3><p>{x.text}</p></div>
+          <span class="link-arrow">{L('Άνοιγμα', 'Open')} ⤢</span>
+        </div>
+      </a>
+    ))}
+  </div>
+  <PartnerBanner lang={lang} />
+</Base>

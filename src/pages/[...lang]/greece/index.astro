@@ -16,7 +16,7 @@ const screens = [
 ---
 <Base lang={lang} title={t(lang, 'greeceCat')}
   subtitle={L('Ζωντανές οθόνες για το ηλεκτρικό σύστημα και τον ήλιο της χώρας', 'Live screens for the country’s power system and sunshine')}>
-  <div class="grid grid-2 live-grid live-grid-even" style="margin-top:28px">
+  <div class="grid live-grid live-grid-full" style="margin-top:28px">
     {screens.map((x) => (
       <a class="card live-card" href={x.href} target="_blank" rel="noopener" data-live={x.title}>
         <div class="live-frame"><iframe src={x.href} title={x.title} loading="lazy" tabindex="-1" aria-hidden="true"></iframe></div>

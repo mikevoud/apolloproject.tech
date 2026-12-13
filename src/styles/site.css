@@ -419,3 +419,6 @@ a.feature:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); 
 .nav-partners { margin-top: auto; padding-top: 14px; display: flex; flex-direction: column; gap: 10px; }
 .nav-partners .nav-partner { margin: 0 20px; padding: 8px; background: #fff; }
 .nav-partners .nav-partner img { aspect-ratio: auto; height: 64px; width: 100%; object-fit: contain; border-radius: 4px; }
+
+/* live οθόνες σε όλο το πλάτος, η μία κάτω από την άλλη (Ενέργεια στην Ελλάδα, Το σύστημά μου live) */
+.live-grid-full { grid-template-columns: 1fr; }

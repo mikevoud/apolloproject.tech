@@ -97,6 +97,18 @@ function normalizeLive(records) {
                   hist_cell_min: 'liH1', hist_cell_max: 'liH2', hist_vmin: 'H7', hist_vmax: 'H8' };
   Object.keys(extra).forEach((k) => { const v = code(extra[k]); if (v !== null) out[k] = v; });
   const bal = codeStr('B'); if (bal) out.balancing = bal;
+
+  // Μετρητής δικτύου Carlo Gavazzi EM540 (υπηρεσία "grid"): τάση/ρεύμα ανά φάση, συχνότητα, ενέργεια
+  const gp = (re) => list.filter((r) => svc(r) === 'grid' && re.test(path(r))).sort((a, b) => path(a) < path(b) ? -1 : 1).map(val).filter((v) => v !== null);
+  const gv = gp(/^\/Ac\/L\d\/Voltage$/), gc = gp(/^\/Ac\/L\d\/Current$/), gpw = gp(/^\/Ac\/L\d\/Power$/);
+  if (gv.length) out.grid_voltage = gv.map((v) => Math.round(v * 10) / 10);
+  if (gc.length) out.grid_current = gc.map((v) => Math.round(v * 100) / 100);
+  if (gpw.length) out.grid_phase_power = gpw.map((v) => Math.round(v));
+  const gf = first(gp(/^\/Ac\/(L\d\/)?Frequency$/)); if (gf !== null) out.grid_freq = Math.round(gf * 100) / 100;
+  const gin = first(gp(/^\/Ac\/Energy\/Forward$/)), gout = first(gp(/^\/Ac\/Energy\/Reverse$/));
+  if (gin !== null) out.grid_import_kwh = Math.round(gin * 10) / 10;
+  if (gout !== null) out.grid_export_kwh = Math.round(gout * 10) / 10;
+  const acin = first(by((r) => svc(r) === 'vebus' && path(r) === '/Ac/ActiveIn/L1/V')); if (acin !== null) out.acin_voltage = acin;
   return out;
 }
 

@@ -32,7 +32,9 @@
 | Σελίδες κατηγοριών του μενού: Οδηγοί / Εργαλεία / Ενέργεια στην Ελλάδα / Το έργο μου (εξαρτήματα + στάδια) | `src/pages/[...lang]/guides/index.astro`, `tools/index.astro`, `greece/index.astro`, `project/index.astro` |
 | Ρυθμίσεις συστήματος (κουτί JK BMS PB2A16S20P: τιμή, εξήγηση, πηγή Off-Grid Garage / Akkudoktor wiki) · κουτί Victron (Cerbo GX, MultiPlus-II, MPPT) με κόκκινη σημείωση | δεδομένα `src/data/settings-jkbms.json`, `src/data/settings-victron.json` · σελίδα `src/pages/[...lang]/settings/index.astro` |
 | Αποτέλεσμα σχεδιασμού που προ-συμπληρώνει MPPT και καλώδια | `localStorage apollo_design_out` (γράφεται στο `design.astro`) |
-| Live οθόνη του συστήματος (16:9, VRM + καιρός) | `public/apollo_live.html` (`?lang=en` για αγγλικά), API: `api/vrm.js` |
+| Live οθόνη του συστήματος (16:9, VRM + καιρός· αριστερά γραφικό ήλιος/δίκτυο/σπίτι/μπαταρία με κάρτες πληροφοριών: `renderFlow`/`renderCards`· στοιχεία EM540 από την υπηρεσία `grid` του VRM) | `public/apollo_live.html` (`?lang=en` για αγγλικά), API: `api/vrm.js` |
+| Σελίδα «Το σύστημά μου live» (dashboard στο κύριο μέρος, ανοίγει μεγάλο με κλικ) | `src/pages/[...lang]/live/index.astro` |
+| Shelly στη live οθόνη (κυλιόμενη καρτέλα on/off + W) | λίστα συσκευών και Device ID: `public/data/shelly-live.json` · API: `api/shelly.js` (Shelly Cloud v2) |
 | Μικρογραφίες live στην αρχική | `screens` στο `src/pages/[...lang]/index.astro` |
 | YouTube live στην αρχική (κανάλι) | `youtubeChannelId` στο `src/config/site.ts` |
 | Υπολογιστής σκιάσεων | `src/legacy/calculator.html`, `src/legacy/calculator.js`, `public/pv_model.js` |
@@ -70,4 +72,4 @@ npm run build    # παράγει dist/
 ```
 
 ## Μεταβλητές περιβάλλοντος (Vercel)
-`VRM_TOKEN`, `VRM_INSTALLATION_ID` (api/vrm.js), `ENTSOE_TOKEN` ή `ENTSIO_API_TOKEN` (api/greece.js).
+`VRM_TOKEN`, `VRM_INSTALLATION_ID` (api/vrm.js), `SHELLY_AUTH_KEY`, `SHELLY_SERVER` (π.χ. `shelly-123-eu.shelly.cloud`), προαιρετικά `SHELLY_IDS` (api/shelly.js), `ENTSOE_TOKEN` ή `ENTSIO_API_TOKEN` (api/greece.js).
