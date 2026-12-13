@@ -10,7 +10,7 @@ const lang = toLang(Astro.params.lang);
 const L = (a: string, b: string) => (lang === 'el' ? a : b);
 ---
 <Base lang={lang} title={L('Σε αναμονή...', 'Pending...')}
-  subtitle={L('Μετεωρολογικός σταθμός για φωτοβολταϊκά – ήλιος, θερμοκρασία πάνελ, άνεμος και δονήσεις της βάσης', 'PV weather station – sunlight, panel temperature, wind and vibration of the mounting frame')}>
+  subtitle={L('Μετεωρολογικός σταθμός και μέτρηση ηλιακής ακτινοβολίας – υγεία της βάσης, καιρός και ήλιος σε μία συσκευή', 'Weather station and solar irradiance measurement – frame health, weather and sun in one device')}>
   <EmbedDeck lang={lang} src="/weather_station.html" title={L('Ο μετεωρολογικός σταθμός και οι λειτουργίες του', 'The weather station and what it does')} />
   <PartnerBanner lang={lang} />
 </Base>

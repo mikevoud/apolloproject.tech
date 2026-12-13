@@ -1,138 +1,212 @@
 {
-  "_doc": "Δεδομένα της παρουσίασης public/weather_station.html (κατηγορία «Μετεωρολογικός σταθμός»). Τα ενημερώνει ο watchdog από το spec του έργου «Μετεωρολογικός σταθμός και μέτρηση ηλιακής ακτινοβολίας». Κάθε αλλαγή = νέα γραμμή στο changelog.",
+  "_doc": "Δεδομένα της παρουσίασης public/weather_station.html (κατηγορία «Μετεωρολογικός σταθμός»). Πεδία: controller (ετικέτα κύριας μονάδας), monitors (τι παρακολουθεί: ομάδες με icon/color/el/en {t, items}), series (σειρές προϊόντος), status (today/progress/next), changelog (νεότερη πρώτα). Τα ενημερώνει ο watchdog από το έγγραφο weather-station/spec.md του claude.ai Project. Κάθε αλλαγή = νέα γραμμή στο changelog.",
   "updated": "2026-12-13",
   "project": {
     "el": "Μετεωρολογικός σταθμός και μέτρηση ηλιακής ακτινοβολίας",
     "en": "Weather station and solar irradiance measurement"
   },
   "controller": {
-    "el": "ESP32-S3 · ESP-IDF",
-    "en": "ESP32-S3 · ESP-IDF"
+    "el": "firmware σε ESP-IDF",
+    "en": "ESP-IDF firmware"
   },
-  "sensors": [
+  "monitors": [
+    {
+      "icon": "🏗️",
+      "color": "var(--grid)",
+      "el": {
+        "t": "Βάση (υγεία κατασκευής)",
+        "items": [
+          "Κλισίμετρο ακριβείας: κλίση και δονήσεις → φυσική συχνότητα, χαλάρωση",
+          "Αισθητήρας κίνησης 9 αξόνων: κρούσεις (χαλάζι, σεισμός, κλοπή) και προσανατολισμός"
+        ]
+      },
+      "en": {
+        "t": "Frame (structural health)",
+        "items": [
+          "Precision inclinometer: tilt and vibration → natural frequency, loosening",
+          "9-axis motion sensor: impacts (hail, earthquake, theft) and orientation"
+        ]
+      }
+    },
+    {
+      "icon": "🌦️",
+      "color": "var(--sky)",
+      "el": {
+        "t": "Καιρός",
+        "items": [
+          "Ανεμόμετρο κυπέλλων: ταχύτητα, ριπές, συναγερμός ριπών",
+          "Ανεμοδείκτης: από πού φυσάει",
+          "Βροχόμετρο: βροχή και «καθάρισμα» των πάνελ",
+          "Θερμοκρασία, υγρασία, πίεση στο σκίαστρο",
+          "Υγρασία και θερμοκρασία ακριβείας",
+          "Κεραυνοί έως ~40 km και απόσταση"
+        ]
+      },
+      "en": {
+        "t": "Weather",
+        "items": [
+          "Cup anemometer: speed, gusts, gust alarm",
+          "Wind vane: where the wind comes from",
+          "Rain gauge: rain and panels washed by rain",
+          "Temperature, humidity, pressure in the radiation shield",
+          "Precision humidity and temperature",
+          "Lightning up to ~40 km and its distance"
+        ]
+      }
+    },
     {
       "icon": "☀️",
       "color": "var(--solar)",
-      "unit": "W/m²",
-      "el": [
-        "Ηλιακή ακτινοβολία",
-        "Πόσο φως φτάνει αυτή τη στιγμή στα πάνελ."
-      ],
-      "en": [
-        "Solar irradiance",
-        "How much sunlight reaches the panels right now."
-      ]
+      "el": {
+        "t": "Ήλιος και φως",
+        "items": [
+          "Πάνελ αναφοράς: πραγματική ακτινοβολία στο επίπεδο των πάνελ",
+          "Φωτοδίοδος: γρήγορη μέτρηση, πιάνει τα σύννεφα",
+          "Φως σε lux",
+          "Δείκτης UV"
+        ]
+      },
+      "en": {
+        "t": "Sun and light",
+        "items": [
+          "Reference cell: actual irradiance in the plane of the panels",
+          "Photodiode: fast reading that catches passing clouds",
+          "Light in lux",
+          "UV index"
+        ]
+      }
     },
     {
       "icon": "🌡️",
       "color": "var(--bad)",
-      "unit": "°C",
-      "el": [
-        "Θερμοκρασία πάνελ",
-        "Ζεστά πάνελ παράγουν λιγότερο: περίπου −0,4% ανά °C."
-      ],
-      "en": [
-        "Panel temperature",
-        "Hot panels produce less: about −0.4% per °C."
-      ]
+      "el": {
+        "t": "Θερμοκρασίες σε σημεία",
+        "items": [
+          "Με καλώδιο: πίσω από το πάνελ, στη μπαταρία, στον αέρα",
+          "Υγρασία κουτιού: συμπύκνωση μέσα στη μονάδα"
+        ]
+      },
+      "en": {
+        "t": "Spot temperatures",
+        "items": [
+          "Wired probes: behind the panel, on the battery, in the air",
+          "Enclosure humidity: condensation inside the unit"
+        ]
+      }
     },
     {
-      "icon": "💧",
-      "color": "var(--sky)",
-      "unit": "°C · %",
-      "el": [
-        "Θερμοκρασία & υγρασία αέρα",
-        "Οι συνθήκες γύρω από την εγκατάσταση."
-      ],
-      "en": [
-        "Air temperature & humidity",
-        "The conditions around the installation."
-      ]
-    },
-    {
-      "icon": "🌬️",
+      "icon": "🔋",
       "color": "var(--batt)",
-      "unit": "m/s",
-      "el": [
-        "Ταχύτητα & ριπές ανέμου",
-        "Δροσίζει τα πάνελ, αλλά φορτίζει τη βάση."
-      ],
-      "en": [
-        "Wind speed & gusts",
-        "Cools the panels, but loads the frame."
-      ]
+      "el": {
+        "t": "Ενέργεια της συσκευής",
+        "items": [
+          "Ρεύμα και τάση: μπαταρία, φόρτιση, αυτονομία",
+          "Θερμικός διακόπτης 60°C: κόβει τη φόρτιση"
+        ]
+      },
+      "en": {
+        "t": "Device power",
+        "items": [
+          "Current and voltage: battery, charging, runtime",
+          "60°C thermal switch: cuts charging"
+        ]
+      }
     },
     {
-      "icon": "🧭",
+      "icon": "🔒",
       "color": "var(--orange)",
-      "unit": "°",
-      "el": [
-        "Κατεύθυνση ανέμου",
-        "Από ποια πλευρά «σπρώχνεται» η βάση."
-      ],
-      "en": [
-        "Wind direction",
-        "From which side the frame is pushed."
-      ]
+      "el": {
+        "t": "Ασφάλεια",
+        "items": [
+          "Μαγνητικός διακόπτης στο καπάκι: ειδοποίηση αν ανοίξει το κουτί"
+        ]
+      },
+      "en": {
+        "t": "Security",
+        "items": [
+          "Magnetic lid switch: alert if the box is opened"
+        ]
+      }
+    }
+  ],
+  "series": [
+    {
+      "name": "Mount",
+      "color": "var(--grid)",
+      "el": "",
+      "en": ""
     },
     {
-      "icon": "📳",
-      "color": "var(--grid)",
-      "unit": "g",
-      "el": [
-        "Δονήσεις βάσης",
-        "Πόσο κινείται η βάση στήριξης με τον αέρα."
-      ],
-      "en": [
-        "Frame vibration",
-        "How much the mounting structure moves in the wind."
-      ]
+      "name": "Home",
+      "color": "var(--sky)",
+      "el": "Η βάση της σειράς μετρά μόνο καιρό. Η υγεία της βάσης μπαίνει με πρόσθετα κουτάκια.",
+      "en": "The base unit measures weather only. Frame health is added with extra boxes."
+    },
+    {
+      "name": "Pro",
+      "color": "var(--orange)",
+      "el": "",
+      "en": ""
     }
   ],
   "status": {
     "today": {
       "el": [
-        "Κύρια μονάδα: ESP32-S3 (DevKitC-1 N32R16V)",
-        "Ασύρματα κουτάκια υγείας βάσης με ESP32-C3",
-        "Firmware σε ESP-IDF"
+        "Firmware, εφαρμογή και εγχειρίδιο γραμμένα",
+        "Κύρια μονάδα ESP32-S3, πρόσθετα κουτάκια ESP32-C3, firmware σε ESP-IDF"
       ],
       "en": [
-        "Main unit: ESP32-S3 (DevKitC-1 N32R16V)",
-        "Wireless frame-health boxes with ESP32-C3",
-        "Firmware in ESP-IDF"
+        "Firmware, app and manual written",
+        "ESP32-S3 main unit, ESP32-C3 add-on boxes, ESP-IDF firmware"
       ]
     },
     "progress": {
       "el": [
-        "Hardware και λίστα υλικών",
-        "Αισθητήρας ανέμου + δονήσεων για τη βάση",
-        "Εκδόσεις Wi-Fi και LoRaWAN"
+        "Δεν έχουν δοκιμαστεί ακόμη σε πραγματικό υλικό"
       ],
       "en": [
-        "Hardware and parts list",
-        "Wind + vibration sensor for the frame",
-        "Wi-Fi and LoRaWAN versions"
+        "Not yet tested on real hardware"
       ]
     },
     "next": {
       "el": [
-        "Λογισμικό: ζωντανή εικόνα, ιστορικό, ειδοποιήσεις"
+        "Το πρωτότυπο"
       ],
       "en": [
-        "Software: live view, history, alerts"
+        "The prototype"
       ]
     }
   },
   "changelog": [
     {
       "date": "2026-12-13",
-      "el": "Νέος σχεδιασμός: κύρια μονάδα ESP32-S3 (DevKitC-1 N32R16V), ασύρματα κουτάκια υγείας βάσης με ESP32-C3, firmware σε ESP-IDF.",
-      "en": "New design: ESP32-S3 main unit (DevKitC-1 N32R16V), wireless frame-health boxes with ESP32-C3, firmware in ESP-IDF."
+      "el": "Πλήρης λίστα αισθητήρων: κλισίμετρο ακριβείας, αισθητήρας 9 αξόνων, ανεμόμετρο, ανεμοδείκτης, βροχόμετρο, κεραυνοί, πάνελ αναφοράς, φωτοδίοδος, UV, θερμοκρασίες σε σημεία, μετρητής ενέργειας, διακόπτης καπακιού.",
+      "en": "Full sensor list: precision inclinometer, 9-axis sensor, anemometer, wind vane, rain gauge, lightning, reference cell, photodiode, UV, spot temperatures, power meter, lid switch."
+    },
+    {
+      "date": "2026-12-13",
+      "el": "Νέα παρουσίαση από τον πραγματικό σχεδιασμό: υγεία βάσης, καιρός και ήλιος σε μία συσκευή, εκμάθηση 15 ημερών, εκτίμηση υγείας 0–100, WiFi/MQTT ή LoRaWAN, σειρές Mount, Home, Pro.",
+      "en": "New presentation from the actual design: frame health, weather and sun in one device, 15-day learning, 0–100 health estimate, Wi-Fi/MQTT or LoRaWAN, Mount, Home and Pro series."
+    },
+    {
+      "date": "2026-12-13",
+      "el": "Κύρια μονάδα ESP32-S3 (DevKitC-1 N32R16V), ασύρματα κουτάκια υγείας βάσης με ESP32-C3, firmware σε ESP-IDF.",
+      "en": "ESP32-S3 main unit (DevKitC-1 N32R16V), wireless frame-health boxes with ESP32-C3, firmware in ESP-IDF."
     },
     {
       "date": "2026-12-09",
       "el": "Το Arduino Mega 2560 αποσύρεται από τον σχεδιασμό.",
       "en": "The Arduino Mega 2560 is dropped from the design."
     }
-  ]
+  ],
+  "addons": {
+    "el": [
+      "Ασύρματα κουτάκια βάσης: δικό τους κλισίμετρο ακριβείας και μέτρηση μπαταρίας, σε άλλα σημεία της βάσης",
+      "Οθόνη τοίχου: χωρίς αισθητήρες· δείχνει τις μετρήσεις και ενεργοποιεί σειρήνα ή ρελέ σε συναγερμό"
+    ],
+    "en": [
+      "Wireless frame boxes: their own precision inclinometer and battery reading, at other points of the frame",
+      "Wall display: no sensors; shows the readings and drives a siren or relay on alarm"
+    ]
+  }
 }
