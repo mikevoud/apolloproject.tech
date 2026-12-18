@@ -135,7 +135,7 @@ export default async function handler(req, res) {
       inflight ||= build().then(d => (memo = { at: Date.now(), d })).finally(() => (inflight = null));
       await inflight;
     }
-    res.setHeader('Cache-Control', `public, s-maxage=${CACHE_S}, stale-while-revalidate=1800`);
+    res.setHeader('Cache-Control', `public, s-maxage=${CACHE_S}, stale-while-revalidate=1800, stale-if-error=86400`);
     res.status(200).json(memo.d);
   } catch (e) {
     console.error(e);

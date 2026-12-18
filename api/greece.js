@@ -36,12 +36,20 @@ function readSeries(xml) {
 const fmt = t => new Date(t).toISOString().slice(0, 16).replace(/[-T:]/g, '');
 const RES = { PT15M: 15, PT30M: 30, PT60M: 60 };
 
-async function entsoe(params) {
+async function entsoe(params, tries = 2) {
   const url = API + '?' + new URLSearchParams({ securityToken: TOKEN(), ...params });
-  const r = await fetch(url, { signal: AbortSignal.timeout(90e3) });
-  const txt = await r.text();
-  if (!r.ok) throw new Error(`${params.documentType} ${r.status}`);
-  return readSeries(txt); // an Acknowledgement_MarketDocument (no data) has no TimeSeries
+  for (let i = 1; ; i++) {
+    try {
+      const r = await fetch(url, { signal: AbortSignal.timeout(50e3) });
+      const txt = await r.text();
+      if (!r.ok) throw new Error(`${params.documentType} ${r.status}`);
+      return readSeries(txt); // an Acknowledgement_MarketDocument (no data) has no TimeSeries
+    } catch (e) {
+      // το ENTSO-E κάποιες ώρες αργεί ή απαντά 429/5xx: μία ακόμη προσπάθεια (σύνολο < maxDuration)
+      if (i >= tries || /\b(400|401|403)\b/.test(e.message)) throw e;
+      await new Promise(r => setTimeout(r, 3000));
+    }
+  }
 }
 
 // TimeSeries -> Map(ms -> value), expanding to 15-min steps and filling A03 gaps
@@ -124,7 +132,7 @@ export default async function handler(req, res) {
       inflight ||= build().then(d => (memo = { at: Date.now(), d })).finally(() => (inflight = null));
       await inflight;
     }
-    res.setHeader('Cache-Control', `public, s-maxage=${CACHE_S}, stale-while-revalidate=600`);
+    res.setHeader('Cache-Control', `public, s-maxage=${CACHE_S}, stale-while-revalidate=600, stale-if-error=86400`);
     res.status(200).json(memo.d);
   } catch (e) {
     console.error(e);
