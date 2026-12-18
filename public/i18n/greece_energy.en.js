@@ -1,5 +1,14 @@
 /* Αγγλικά της public/greece_energy.html (ονόματα μονάδων/πάρκων/καλωδίων, κάρτες περιοχών, κείμενα των δεδομένων) */
 window.I18N_EN = {
+"Πράσινο: καλή ώρα για κατανάλωση": "Green: a good time to use power", "Κίτρινο: μέτρια ώρα": "Yellow: an average time", "Κόκκινο: αποφύγετε μεγάλες καταναλώσεις": "Red: avoid big loads",
+"Πράσινο": "Green", "Κίτρινο": "Yellow", "Κόκκινο": "Red",
+"% της κατανάλωσης": "% of consumption", "% του φορτίου": "% of load", "Φανάρι ρεύματος": "Power traffic light",
+"ΑΠΕ στην κατανάλωση και τιμή χονδρικής": "Renewables in consumption and wholesale price",
+"Συχνότητα σταθερή": "Frequency stable", "Συχνότητα με διακυμάνσεις": "Frequency fluctuating", "Hz σε 30 λεπτά": "Hz in 30 minutes",
+"Προειδοποιήσεις ΕΜΥ:": "HNMS warnings:", "Χωρίς προειδοποιήσεις καιρού": "No weather warnings", "ΕΜΥ: καμία": "HNMS: none", "ΕΜΥ:": "HNMS:",
+"(έως κίτρινο)": "(up to yellow)", "(έως πορτοκαλί)": "(up to orange)", "(έως κόκκινο)": "(up to red)",
+"κίτρινη": "yellow", "πορτοκαλί": "orange", "κόκκινη": "red",
+"ΑΠΕ": "RES",
 "Η ενέργεια της Ελλάδας ζωντανά": "Greece’s energy live",
 "Ζωντανό dashboard του ηλεκτρικού συστήματος της Ελλάδας σε οθόνη 16:9: χάρτης με μονάδες παραγωγής και ροές στα σύνορα, μεγάλοι αριθμοί για κατανάλωση, εισαγωγές και ΑΠΕ, μπάρα μίγματος καυσίμων, κόστος ενέργειας της ημέρας, εναλλασσόμενα πάνελ και ticker ειδήσεων. Σκοτεινό στυλ τηλεοπτικής μετάδοσης για ιστοσελίδα και 24/7 YouTube live.": "Live 16:9 dashboard of Greece’s power system: a map with power plants and border flows, big numbers for demand, imports and renewables, fuel-mix bar, today’s energy cost, rotating panels and a news ticker.",
 "Η ενέργεια της Ελλάδας": "Greece’s energy",

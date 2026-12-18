@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <script src="/i18n/greece_energy.en.js"></script>
 <script src="/js/page-i18n.js"></script>
+<script src="/js/gr-status.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Η ενέργεια της Ελλάδας ζωντανά</title>
 <meta name="claude:search" content="Ζωντανό dashboard του ηλεκτρικού συστήματος της Ελλάδας σε οθόνη 16:9: χάρτης με μονάδες παραγωγής και ροές στα σύνορα, μεγάλοι αριθμοί για κατανάλωση, εισαγωγές και ΑΠΕ, μπάρα μίγματος καυσίμων, κόστος ενέργειας της ημέρας, εναλλασσόμενα πάνελ και ticker ειδήσεων. Σκοτεινό στυλ τηλεοπτικής μετάδοσης για ιστοσελίδα και 24/7 YouTube live.">
@@ -141,6 +142,7 @@ footer .src{font-size:16px;opacity:.85}
 .tv #card p{font-size:21px}.tv #card .chips span{font-size:18px}.tv #card .chips span b{font-size:19px}
 .tv #map .nb{font-size:calc(22px / var(--z))}.tv #map .nbv{font-size:calc(19px / var(--z))}.tv #map .sea{font-size:calc(20px / var(--z))}
 .tv .plbl{font-size:18px}.tv .plv{font-size:17px}
+#grs{flex:1;justify-content:flex-end;overflow:hidden;min-width:0}header{gap:14px!important}#grs .g{font-size:15px!important;padding:4px 10px!important}header h1{flex:0 0 auto!important;white-space:nowrap;font-size:40px}header .date{font-size:15px;max-width:200px;line-height:1.2}
 </style>
 </head>
 <body>
@@ -149,6 +151,7 @@ footer .src{font-size:16px;opacity:.85}
   <span class="live"><i></i>LIVE</span>
   <h1>Η ενέργεια της Ελλάδας</h1>
   <span class="sample" id="sample" hidden>Δείγμα δεδομένων, όχι πραγματικές τιμές</span>
+  <span id="grs"></span>
   <span class="clock" id="clock">--:--:--</span>
   <span class="date" id="date"></span>
 </header>
@@ -431,6 +434,7 @@ function drawMap(D){
   s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${imp?'var(--imp)':'var(--exp)'}" stroke-opacity=".18" stroke-width="${w+8}" stroke-linecap="round" class="flowbg"/>`;
   if(Math.abs(v)>=10)s+=`<circle class="halo" cx="${x2}" cy="${y2}" r="7" fill="none" stroke="${imp?'var(--imp)':'var(--exp)'}" stroke-width="2"/>`;
   if(Math.abs(v)>=10)s+=`<line class="flow" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${imp?'var(--imp)':'var(--exp)'}" stroke-width="${w}" stroke-dasharray="14 26" style="animation-duration:${(2.2-Math.min(1.6,Math.abs(v)/600)).toFixed(2)}s"/>`;
+  if(Math.abs(v)>=10){const ang=Math.atan2(y2-y1,x2-x1)*180/Math.PI,hs=8+w*1.4;s+=`<path d="M0 0 L${-hs*1.6} ${-hs} L${-hs*1.6} ${hs}Z" transform="translate(${x2},${y2}) rotate(${ang.toFixed(1)})" fill="${imp?'var(--imp)':'var(--exp)'}" class="arrowhd"/>`}
   const [lx,ly]=PR(...b.lab);
   const an=b.a||'middle';s+=`<text class="nb" x="${lx}" y="${ly}" text-anchor="${an}">${b.n}</text><text class="nbv" x="${lx}" y="${ly}" dy="1.25em" text-anchor="${an}">${Math.abs(v)<10?'χωρίς ροή':pw(Math.abs(v))+' '+(imp?'εισαγωγή':'εξαγωγή')}</text>`}
  svg.innerHTML=s;
@@ -562,7 +566,7 @@ function gauge(v){const g=$('gauge'),cx=200,cy=210,R=150,MX=600,ang=x=>Math.PI*(
 setInterval(()=>{if(GV==null||RM)return;const n=$('needle');if(!n)return;const w=(Math.random()-.5)*2.4;n.setAttribute('transform',`rotate(${(GV/600*180-90+w).toFixed(2)} 200 210)`)},900);
 function priceAt(D,t){const P=D.prices||[];let v=null;for(const p of P){if(p.t<=t)v=p.p;else break}return v}
 function render(D){
- DATA=D;$('sample').hidden=!(D.sample||D.snapshot);$('sample').textContent=D.snapshot?'Στιγμιότυπο πραγματικών δεδομένων, '+hm(D.updated)+', όχι ζωντανό':'Δείγμα δεδομένων, όχι πραγματικές τιμές';
+ DATA=D;if(window.GRS)GRS.update(D);$('sample').hidden=!(D.sample||D.snapshot);$('sample').textContent=D.snapshot?'Στιγμιότυπο πραγματικών δεδομένων, '+hm(D.updated)+', όχι ζωντανό':'Δείγμα δεδομένων, όχι πραγματικές τιμές';
  const S=D.series,L=S.at(-1),G=genT(L),net=Object.values(D.flows).reduce((a,b)=>a+b,0)||L.load-G;
  const F=D.forecast||[],ahead=F.filter(p=>athDay(p.t)===athDay(L.t)),pk=(ahead.length?ahead:F.length?F:[L]).reduce((a,b)=>b.load>a.load?b:a);
  const pct=k=>(L.gen[k]||0)/G*100,ws=pct('wind')+pct('solar');
@@ -631,6 +635,7 @@ async function load(){let D=null;
  for(const u of ['api/greece','data/greece.json']){try{const r=await fetch(u);if(r.ok){D=await r.json();if(D?.series?.length)break}}catch(e){}}
  if(!D||!D.series?.length)D=SNAP?{...SNAP,snapshot:true}:sample();render(D)}
 load().then(()=>{rotate();lrotate();ticker()});
+if(window.GRS)GRS.mount('grs',{compact:true});
 setInterval(load,60e3);setInterval(rotate,20e3);setTimeout(()=>setInterval(lrotate,20e3),10e3);setInterval(ticker,12e3);setInterval(camera,15e3);setInterval(()=>{SR=sunrise()},36e5);
 }
 </script>

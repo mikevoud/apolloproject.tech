@@ -82,11 +82,12 @@ async function build() {
   if (!R.gen?.length || !R.load?.length) throw new Error('generation or load missing');
 
   // generation by fuel; series with outBiddingZone are pumping consumption -> skip
-  const byFuel = Object.fromEntries(FUELS.map(f => [f, []]));
+  const byFuel = Object.fromEntries(FUELS.map(f => [f, []])), pumpMaps = [];
   for (const ts of R.gen) {
-    if (ts.consumption) continue;
+    if (ts.consumption) { pumpMaps.push(points(ts)); continue; } // άντληση στα υδροηλεκτρικά
     byFuel[PSR[ts.psrType] || 'other'].push(points(ts));
   }
+  const pump = sumMaps(pumpMaps);
   const gen = Object.fromEntries(FUELS.map(f => [f, sumMaps(byFuel[f])]));
   const load = sumMaps(R.load.map(ts => points(ts)));
   const times = [...load.keys()].filter(t => gen.gas.has(t) || gen.wind.has(t)).sort((a, b) => a - b).slice(-97);
@@ -95,7 +96,7 @@ async function build() {
   const series = [];
   for (const t of times) {
     if (tot(t) < 0.5 * med && series.length) { series.push({ ...series.at(-1), t }); continue; } // half-reported interval
-    series.push({ t, gen: Object.fromEntries(FUELS.map(f => [f, Math.round(gen[f].get(t) || 0)])), load: Math.round(load.get(t)) });
+    series.push({ t, gen: Object.fromEntries(FUELS.map(f => [f, Math.round(gen[f].get(t) || 0)])), load: Math.round(load.get(t)), pump: Math.round(pump.get(t) || 0) });
   }
 
   const flows = {};
