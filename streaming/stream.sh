@@ -9,6 +9,7 @@
 #   BITRATE    π.χ. 6000k (αλλιώς ανάλογα με την ανάλυση)
 #   ENCODER    auto | libx264 | h264_v4l2m2m (hardware του Pi 4) | h264_vaapi
 #   RTMP_URL   προεπιλογή rtmps://a.rtmps.youtube.com/live2 (αν αποτύχει, πέφτει μόνο του σε rtmp://)
+#   OUT_FPS    fps προς το YouTube (προεπιλογή: ίδιο με FPS, ή 30 αν FPS < 24 – τα καρέ επαναλαμβάνονται)
 #   PRESET     για libx264 (προεπιλογή: veryfast αν περισσεύει CPU, αλλιώς ultrafast)
 #   MODE=bench μόνο μέτρηση, χωρίς μετάδοση (δεν χρειάζεται STREAM_KEY)
 set -uo pipefail
@@ -58,7 +59,8 @@ start_screen() { # $1=WxH
 start_browser() { # $1=W $2=H
   [ -n "$CHROME" ] && kill "$CHROME" 2>/dev/null && sleep 1
   rm -rf /tmp/chrome
-  chromium --no-sandbox --kiosk --no-first-run --disable-infobars --noerrdialogs --disable-session-crashed-bubble \
+  # χαμηλή προτεραιότητα στον browser: σε αδύναμο μηχάνημα το ffmpeg παίρνει πρώτο CPU, άρα σταθερή ροή καρέ προς το YouTube
+  nice -n 15 chromium --no-sandbox --kiosk --no-first-run --disable-infobars --noerrdialogs --disable-session-crashed-bubble \
     --disable-translate --disable-features=Translate,MediaRouter --lang=el --accept-lang=el,en --disable-dev-shm-usage \
     --autoplay-policy=no-user-gesture-required --hide-scrollbars "${LOWMEM[@]}" \
     --window-position=0,0 --window-size="$1,$2" --force-device-scale-factor=1 \
@@ -71,16 +73,19 @@ trap cleanup INT TERM
 # ffmpeg: εικόνα της οθόνης + σιωπηλός ήχος (το YouTube θέλει κανάλι ήχου)
 ffmpeg_cmd() { # $1=W $2=H $3=FPS $4=BITRATE $5=PRESET $6=output…
   local W=$1 H=$2 F=$3 B=$4 P=$5; shift 5
+  # Το YouTube θέλει ≥ 24 fps: σε αδύναμο μηχάνημα η οθόνη «φωτογραφίζεται» με F fps
+  # και τα καρέ διπλασιάζονται φθηνά σε 30 (OUT_FPS) μετά τη μετατροπή χρώματος.
+  local O=${OUT_FPS:-$F}; [ -z "${OUT_FPS:-}" ] && [ "$F" -lt 24 ] && O=30
   local V=()
   case "$ENCODER" in
-    h264_v4l2m2m) V=(-c:v h264_v4l2m2m -b:v "$B" -pix_fmt yuv420p) ;;
-    h264_vaapi)   V=(-vaapi_device /dev/dri/renderD128 -vf 'format=nv12,hwupload' -c:v h264_vaapi -b:v "$B" -maxrate "$B") ;;
-    *)            V=(-c:v libx264 -preset "$P" -tune zerolatency -pix_fmt yuv420p -b:v "$B" -maxrate "$B" -bufsize "$((${B%k}*2))k") ;;
+    h264_v4l2m2m) V=(-vf "format=yuv420p,fps=$O" -c:v h264_v4l2m2m -b:v "$B") ;;
+    h264_vaapi)   V=(-vaapi_device /dev/dri/renderD128 -vf "fps=$O,format=nv12,hwupload" -c:v h264_vaapi -b:v "$B" -maxrate "$B") ;;
+    *)            V=(-vf "format=yuv420p,fps=$O" -c:v libx264 -preset "$P" -tune zerolatency -b:v "$B" -maxrate "$B" -bufsize "$((${B%k}*2))k") ;;
   esac
-  ffmpeg -hide_banner -loglevel error -nostats \
+  ffmpeg -hide_banner -loglevel error -nostats -progress /tmp/ff.prog \
     -thread_queue_size 512 -f x11grab -video_size "${W}x${H}" -framerate "$F" -draw_mouse 0 -i "$DISPLAY" \
     -f lavfi -i anullsrc=channel_layout=stereo:sample_rate=44100 \
-    "${V[@]}" -r "$F" -g $((F*2)) -keyint_min $((F*2)) -sc_threshold 0 \
+    "${V[@]}" -g $((O*2)) -keyint_min $((O*2)) -sc_threshold 0 \
     -c:a aac -b:a 128k -ar 44100 "$@"
 }
 
