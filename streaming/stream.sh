@@ -24,11 +24,13 @@ encname() { [ "$ENCODER" = libx264 ] && echo "libx264 ${1:-}" || echo "$ENCODER"
 # ---------- μηχάνημα ----------
 MODEL="$(tr -d '\0' 2>/dev/null </proc/device-tree/model || true)"
 CORES="$(nproc)"
-log "Μηχάνημα: ${MODEL:-$(uname -m)} · ${CORES} πυρήνες"
+RAM_MB=$(( $(awk '/MemTotal/{print $2}' /proc/meminfo) / 1024 ))
+LOWMEM=(); [ "$RAM_MB" -lt 2000 ] && LOWMEM=(--renderer-process-limit=1 --disable-gpu --js-flags=--max-old-space-size=256)
+log "Μηχάνημα: ${MODEL:-$(uname -m)} · ${CORES} πυρήνες · ${RAM_MB} MB RAM"
 
 if [ "$ENCODER" = auto ]; then
   ENCODER=libx264
-  if [[ "$MODEL" == *"Raspberry Pi 4"* || "$MODEL" == *"Raspberry Pi 3"* ]] && [ -e /dev/video11 ] \
+  if [[ "$MODEL" == *"Raspberry Pi 4"* || "$MODEL" == *"Raspberry Pi 3"* || "$MODEL" == *"Raspberry Pi 2"* ]] && [ -e /dev/video11 ] \
      && ffmpeg -hide_banner -encoders 2>/dev/null | grep -q h264_v4l2m2m; then
     ENCODER=h264_v4l2m2m          # το Pi 4 έχει hardware H.264 έως 1080p30 (το Pi 5 δεν έχει)
   elif [ -e /dev/dri/renderD128 ] && ffmpeg -hide_banner -encoders 2>/dev/null | grep -q h264_vaapi \
@@ -57,7 +59,7 @@ start_browser() { # $1=W $2=H
   rm -rf /tmp/chrome
   chromium --no-sandbox --kiosk --no-first-run --disable-infobars --noerrdialogs --disable-session-crashed-bubble \
     --disable-translate --disable-features=Translate,MediaRouter --lang=el --accept-lang=el,en --disable-dev-shm-usage \
-    --autoplay-policy=no-user-gesture-required --hide-scrollbars \
+    --autoplay-policy=no-user-gesture-required --hide-scrollbars "${LOWMEM[@]}" \
     --window-position=0,0 --window-size="$1,$2" --force-device-scale-factor=1 \
     --user-data-dir=/tmp/chrome "$PAGE_URL" >/dev/null 2>&1 &
   CHROME=$!
@@ -117,13 +119,13 @@ choose_profile() {
   # από το καλύτερο προς τα κάτω· το πρώτο που περνά κρατιέται
   for c in "1920 1080 30 veryfast" "1920 1080 30 superfast" "1920 1080 30 ultrafast" \
            "1920 1080 25 ultrafast" "1600 900 30 ultrafast" "1280 720 30 ultrafast" \
-           "1280 720 25 ultrafast" "1280 720 20 ultrafast"; do
+           "1280 720 25 ultrafast" "1280 720 20 ultrafast" "960 540 15 ultrafast" "854 480 10 ultrafast"; do
     set -- $c
     [ "$ENCODER" != libx264 ] && [ "$4" != veryfast ] && continue   # hardware: η ταχύτητα δεν εξαρτάται από preset
     if bench_one "$1" "$2" "$3" "$4"; then W=$1; H=$2; FPS=$3; PRESET=${PRESET:-$4}; return; fi
   done
-  W=1280; H=720; FPS=15; PRESET=ultrafast
-  log "Κανένα προφίλ δεν πέρασε· μένω στο ασφαλές 1280x720@15."
+  W=854; H=480; FPS=10; PRESET=ultrafast
+  log "Κανένα προφίλ δεν πέρασε· μένω στο χαμηλότερο 854x480@10 (το μηχάνημα είναι πολύ αργό για ομαλή εικόνα)."
 }
 
 choose_profile

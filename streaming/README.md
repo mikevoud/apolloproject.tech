@@ -5,8 +5,13 @@
 Το ffmpeg στέλνει την εικόνα στο YouTube.
 
 **Ανάλυση και fps:** με το `PROFILE=auto` (προεπιλογή) το script μετράει πρώτα το μηχάνημα. Μετά κρατά το καλύτερο προφίλ που αντέχει, από **1920×1080 @ 30 fps** και κάτω.
-- **Raspberry Pi 4:** χρησιμοποιεί τον hardware encoder (`h264_v4l2m2m`, έως 1080p30).
-- **Raspberry Pi 5:** δεν έχει hardware encoder, άρα το ffmpeg κωδικοποιεί με τον επεξεργαστή (libx264). Θέλει ψύξη (ανεμιστήρα / Active Cooler).
+
+| Μηχάνημα | Τι να περιμένεις |
+|---|---|
+| Oracle Cloud Always Free (Ampere, 4 OCPU / 24 GB, δωρεάν) | 1080p30 άνετα, ακόμα και 2–3 streams |
+| Raspberry Pi 5 (4–8 GB) | περίπου 1080p25–30, θέλει ανεμιστήρα (δεν έχει hardware encoder) |
+| Raspberry Pi 4 (4 GB) | 720p25–30, hardware encoder `h264_v4l2m2m` |
+| Raspberry Pi 2B / 3 (1 GB) | **δεν συνιστάται**: ο Chromium δεν προλαβαίνει τα κινούμενα γραφικά, περίπου 480p στα 5–10 fps με κομμένες κινήσεις |
 
 **Το stream key δεν μπαίνει ποτέ σε αρχείο του repo.** Δίνεται μόνο στην εντολή `docker run`.
 
@@ -14,8 +19,13 @@
 YouTube Studio → Create → Go live → Stream → **Stream key** → Create new stream key (π.χ. «Ενέργεια Ελλάδας»).
 Ρυθμίσεις του live: **Auto-start** ενεργό (για να ξεκινά μόνο του), **Allow embedding** ενεργό, latency **Normal**.
 
+## Εναλλακτικά: server στο Oracle Cloud (δωρεάν, προτείνεται αντί για Pi 2B)
+1. Λογαριασμός στο <https://cloud.oracle.com/free> (θέλει κάρτα για επιβεβαίωση· τα Always Free δεν χρεώνονται). Home region: Frankfurt, Amsterdam ή Milan.
+2. Compute → Instances → Create instance: Image **Ubuntu 24.04 (aarch64)**, Shape **Ampere VM.Standard.A1.Flex, 4 OCPU / 24 GB**, «Generate a key pair» → κατέβασε το private key.
+3. Σύνδεση: `ssh -i oracle.key ubuntu@<PUBLIC_IP>` και μετά τα βήματα 2–4 όπως για το Pi (χωρίς `--device /dev/video11`).
+
 ## 2. Docker στο Pi (μία φορά)
-Χρειάζεται Raspberry Pi OS **64-bit** (Bookworm). Ο έλεγχος γίνεται με `uname -m`, που πρέπει να δείχνει `aarch64`.
+Pi 4/5: Raspberry Pi OS **64-bit** (`uname -m` = `aarch64`). Pi 2B: μόνο 32-bit (`armv7l`), δουλεύει αλλά αργά. Εκεί βάλε `--shm-size=256m` αντί για `1g`.
 ```bash
 curl -fsSL https://get.docker.com | sh
 sudo usermod -aG docker $USER && newgrp docker
