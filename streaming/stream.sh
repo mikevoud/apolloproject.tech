@@ -155,9 +155,13 @@ FAILS=0
 mask() { sed -u "s/${STREAM_KEY}/****/g"; }   # το key δεν γράφεται ποτέ στο log
 
 start_screen "${W}x${H}"
+start_browser "$W" "$H"
+sleep 20   # να φορτώσουν τα δεδομένα πριν ξεκινήσει η μετάδοση
 while true; do
-  start_browser "$W" "$H"
-  sleep 20   # να φορτώσουν τα δεδομένα πριν ξεκινήσει η μετάδοση
+  # ο browser μένει ανοιχτός· ξαναξεκινά μόνο αν έχει κλείσει (π.χ. έλλειψη μνήμης)
+  if ! kill -0 "$CHROME" 2>/dev/null; then
+    log "Ο browser έκλεισε· ξεκινά ξανά"; start_browser "$W" "$H"; sleep 20
+  fi
   log "Μετάδοση: $PAGE_URL"
   T0=$(date +%s)
   ffmpeg_cmd "$W" "$H" "$FPS" "$BITRATE" "$PRESET" -f flv "${RTMP_URL}/${STREAM_KEY}" 2>&1 | mask
@@ -166,6 +170,8 @@ while true; do
     RTMP_URL="rtmp://a.rtmp.youtube.com/live2"; FAILS=0
     log "Το RTMPS δεν συνδέεται· περνάω σε απλό RTMP"
   fi
-  log "Η σύνδεση κόπηκε· νέα προσπάθεια σε 10΄΄"
-  sleep 10
+  # γρήγορη επανασύνδεση (2΄΄), ώστε το YouTube να συνεχίσει την ίδια μετάδοση· πιο αργά αν αποτυγχάνει συνέχεια
+  W8=$(( FAILS > 0 ? 10 : 2 ))
+  log "Η σύνδεση κόπηκε· νέα προσπάθεια σε ${W8}΄΄"
+  sleep "$W8"
 done
