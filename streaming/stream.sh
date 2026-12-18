@@ -10,6 +10,7 @@
 #   ENCODER    auto | libx264 | h264_v4l2m2m (hardware του Pi 4) | h264_vaapi
 #   RTMP_URL   προεπιλογή rtmps://a.rtmps.youtube.com/live2 (αν αποτύχει, πέφτει μόνο του σε rtmp://)
 #   OUT_FPS    fps προς το YouTube (προεπιλογή: ίδιο με FPS, ή 30 αν FPS < 24 – τα καρέ επαναλαμβάνονται)
+#   REFRESH_H  κάθε πόσες ώρες ξαναξεκινούν browser και ffmpeg (0 = ποτέ· στο Pi 2B π.χ. 3)
 #   PRESET     για libx264 (προεπιλογή: veryfast αν περισσεύει CPU, αλλιώς ultrafast)
 #   MODE=bench μόνο μέτρηση, χωρίς μετάδοση (δεν χρειάζεται STREAM_KEY)
 set -uo pipefail
@@ -164,7 +165,13 @@ while true; do
   fi
   log "Μετάδοση: $PAGE_URL"
   T0=$(date +%s)
-  ffmpeg_cmd "$W" "$H" "$FPS" "$BITRATE" "$PRESET" -f flv "${RTMP_URL}/${STREAM_KEY}" 2>&1 | mask
+  # REFRESH_H: κάθε τόσες ώρες νέο ξεκίνημα browser + ffmpeg (σε αδύναμο Pi ο ρυθμός πέφτει σιγά-σιγά)
+  DUR=(); [ "${REFRESH_H:-0}" -gt 0 ] && DUR=(-t $(( REFRESH_H * 3600 )))
+  ffmpeg_cmd "$W" "$H" "$FPS" "$BITRATE" "$PRESET" "${DUR[@]}" -f flv "${RTMP_URL}/${STREAM_KEY}" 2>&1 | mask
+  if [ "${REFRESH_H:-0}" -gt 0 ] && [ $(( $(date +%s) - T0 )) -ge $(( REFRESH_H * 3600 - 60 )) ]; then
+    log "Προγραμματισμένη ανανέωση browser"; kill "$CHROME" 2>/dev/null; sleep 1
+    continue
+  fi
   if [ $(( $(date +%s) - T0 )) -lt 30 ]; then FAILS=$((FAILS + 1)); else FAILS=0; fi
   if [ "$FAILS" -ge 2 ] && [[ "$RTMP_URL" == rtmps://* ]]; then
     RTMP_URL="rtmp://a.rtmp.youtube.com/live2"; FAILS=0
