@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>apolloproject.tech · live stream</title>
+<!-- Σελίδα για το 24/7 stream (streaming/stream.sh): δείχνει τα dashboards εναλλάξ, με ομαλή μετάβαση.
+     ?p=greece_energy,greece_numbers,europe_energy  ποιες σελίδες (από το public/, χωρίς .html)
+     &min=4      λεπτά ανά σελίδα
+     &tv=720     μεγαλύτερα μικρά κείμενα (για 720p)
+     &lang=en    αγγλικά
+     Η επόμενη σελίδα φορτώνει 25 δευτ. νωρίτερα (να έχει δεδομένα όταν εμφανιστεί) και η προηγούμενη κλείνει
+     μετά τη μετάβαση, ώστε να τρέχουν το πολύ δύο μαζί (λιγότερη CPU στο Raspberry Pi). -->
+<style>
+html,body{margin:0;height:100%;background:#07121f;overflow:hidden;cursor:none}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity 1.2s ease}
+iframe.on{opacity:1}
+</style>
+</head>
+<body>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var pages = (q.get('p') || 'greece_energy,greece_numbers,europe_energy').split(',')
+    .map(function (s) { return s.trim(); }).filter(function (s) { return /^[a-z0-9_]+$/.test(s); });
+  var dwell = Math.max(0.5, parseFloat(q.get('min')) || 4) * 60000;
+  var pre = Math.min(25000, dwell / 3);
+  var pass = new URLSearchParams();
+  ['tv', 'lang', 'sound'].forEach(function (k) { if (q.has(k)) pass.set(k, q.get(k)); });
+  var qs = pass.toString() ? '?' + pass.toString() : '';
+  var i = 0, cur = null, next = null;
+
+  function load(n) {
+    var f = document.createElement('iframe');
+    f.src = '/' + pages[n % pages.length] + '.html' + qs;
+    f.setAttribute('allow', 'autoplay');
+    document.body.appendChild(f);
+    return f;
+  }
+  function show(f) {
+    f.classList.add('on');
+    var old = cur; cur = f;
+    if (old && old !== f) setTimeout(function () { old.src = 'about:blank'; old.remove(); }, 1500);
+  }
+  show(load(0));
+  if (pages.length < 2) {           // μία σελίδα: ξαναφόρτωσέ τη κάθε 6 ώρες για καθαρή μνήμη
+    setInterval(function () { cur.src = cur.src; }, 6 * 3600000);
+    return;
+  }
+  function cycle() {
+    setTimeout(function () { next = load(++i); }, dwell - pre);
+    setTimeout(function () { show(next); cycle(); }, dwell);
+  }
+  cycle();
+})();
+</script>
+</body>
+</html>
