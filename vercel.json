@@ -3,6 +3,7 @@
   "framework": "astro",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
+  "github": { "silent": true },
   "redirects": [
     {
       "source": "/index.html",
