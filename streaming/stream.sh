@@ -8,6 +8,7 @@
 #   WIDTH/HEIGHT/FPS  αντί για PROFILE, σταθερές τιμές
 #   BITRATE    π.χ. 6000k (αλλιώς ανάλογα με την ανάλυση)
 #   ENCODER    auto | libx264 | h264_v4l2m2m (hardware του Pi 4) | h264_vaapi
+#   RTMP_URL   προεπιλογή rtmps://a.rtmps.youtube.com/live2 (αν αποτύχει, πέφτει μόνο του σε rtmp://)
 #   PRESET     για libx264 (προεπιλογή: veryfast αν περισσεύει CPU, αλλιώς ultrafast)
 #   MODE=bench μόνο μέτρηση, χωρίς μετάδοση (δεν χρειάζεται STREAM_KEY)
 set -uo pipefail
@@ -143,14 +144,23 @@ if [ "$MODE" = bench ]; then
 fi
 
 : "${STREAM_KEY:?Βάλε το STREAM_KEY (YouTube Studio → Go live → Stream key)}"
-RTMP="rtmps://a.rtmps.youtube.com/live2/${STREAM_KEY}"
+# RTMPS (κρυπτογραφημένο)· αν αποτύχει 2 φορές στη σειρά, περνά σε απλό RTMP (π.χ. Raspberry Pi 2/3)
+RTMP_URL="${RTMP_URL:-rtmps://a.rtmps.youtube.com/live2}"
+FAILS=0
+mask() { sed -u "s/${STREAM_KEY}/****/g"; }   # το key δεν γράφεται ποτέ στο log
 
 start_screen "${W}x${H}"
 while true; do
   start_browser "$W" "$H"
   sleep 20   # να φορτώσουν τα δεδομένα πριν ξεκινήσει η μετάδοση
   log "Μετάδοση: $PAGE_URL"
-  ffmpeg_cmd "$W" "$H" "$FPS" "$BITRATE" "$PRESET" -f flv "$RTMP" || true
+  T0=$(date +%s)
+  ffmpeg_cmd "$W" "$H" "$FPS" "$BITRATE" "$PRESET" -f flv "${RTMP_URL}/${STREAM_KEY}" 2>&1 | mask
+  if [ $(( $(date +%s) - T0 )) -lt 30 ]; then FAILS=$((FAILS + 1)); else FAILS=0; fi
+  if [ "$FAILS" -ge 2 ] && [[ "$RTMP_URL" == rtmps://* ]]; then
+    RTMP_URL="rtmp://a.rtmp.youtube.com/live2"; FAILS=0
+    log "Το RTMPS δεν συνδέεται· περνάω σε απλό RTMP"
+  fi
   log "Η σύνδεση κόπηκε· νέα προσπάθεια σε 10΄΄"
   sleep 10
 done
