@@ -58,7 +58,8 @@ start_screen() { # $1=WxH
 start_browser() { # $1=W $2=H
   [ -n "$CHROME" ] && kill "$CHROME" 2>/dev/null && sleep 1
   rm -rf /tmp/chrome
-  chromium --no-sandbox --kiosk --no-first-run --disable-infobars --noerrdialogs --disable-session-crashed-bubble \
+  # χαμηλή προτεραιότητα στον browser: σε αδύναμο μηχάνημα το ffmpeg παίρνει πρώτο CPU, άρα σταθερή ροή καρέ προς το YouTube
+  nice -n 15 chromium --no-sandbox --kiosk --no-first-run --disable-infobars --noerrdialogs --disable-session-crashed-bubble \
     --disable-translate --disable-features=Translate,MediaRouter --lang=el --accept-lang=el,en --disable-dev-shm-usage \
     --autoplay-policy=no-user-gesture-required --hide-scrollbars "${LOWMEM[@]}" \
     --window-position=0,0 --window-size="$1,$2" --force-device-scale-factor=1 \
