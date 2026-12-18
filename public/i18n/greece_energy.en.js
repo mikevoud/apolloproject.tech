@@ -107,5 +107,15 @@ window.I18N_EN = {
 "Η τιμή του ρεύματος σήμερα": "Today’s power price",
 "Το κόστος της ημέρας": "The day’s cost",
 "Πόσο καθαρό είναι τώρα": "How clean it is now",
+"ΑΠΕ στην παραγωγή": "Renewables in generation", "της κατανάλωσης ·": "of demand ·", "από": "from",
+"Ορυκτά & λοιπά": "Fossil & other", "Εμπόριο": "Trade", "εξαγ.": "export", "ΑΠΕ": "Renewables",
+"Σήμερα από 00:00": "Today since 00:00", "GWh παραγωγή": "GWh generated", "εκατ. € αξία αγοράς": "million € market value", "t CO₂": "t CO₂",
+"Τώρα": "Now", "το 24ωρο.": "over 24 hours.", "Φθηνότερα αύριο:": "Cheapest tomorrow:", "Μόνο χονδρική.": "Wholesale only.",
+"Αύριο το φθηνότερο τρίωρο είναι": "Tomorrow’s cheapest three hours are", ", με μέση τιμή": ", averaging", "λεπτά ανά kWh στη χονδρική.": "cents per kWh wholesale.",
+"Οι ΑΠΕ δίνουν το": "Renewables provide", "% της παραγωγής, δηλαδή το": "% of generation, that is", "% της κατανάλωσης.": "% of demand.",
+"Από πού έρχεται, πού πάει": "Where it comes from, where it goes",
+"Δίκτυο": "Grid", "Κατανάλωση": "Demand", "Εισαγωγή": "Import", "Εξαγωγή": "Export", "Εισαγωγές λοιπά": "Imports other", "Εξαγωγές λοιπά": "Exports other", "Εισαγωγές": "Imports", "Εξαγωγές": "Exports", "Άντληση (αποθήκευση)": "Pumping (storage)",
+"GW · Παραγωγή": "GW · Generation", "+ εισαγωγές": "+ imports", "= κατανάλωση": "= demand", "+ εξαγωγές": "+ exports", "+ άντληση": "+ pumping",
+". Η διαφορά: απώλειες και αυτοπαραγωγή που δεν μετριέται.": ". The gap: losses and unmetered self-generation.",
 "Αθήνα": "Athens", "Πάτρα": "Patras", "Ηράκλειο": "Heraklion", "Ρόδος": "Rhodes", "Κέρκυρα": "Corfu", "Εύβοια": "Evia", "Αττική": "Attica", "Ήπειρος": "Epirus", "Αρκαδία": "Arcadia"
 };

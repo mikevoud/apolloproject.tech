@@ -79,7 +79,14 @@ h1{font-size:44px;font-weight:700;flex:1;line-height:1}
 .spark{display:block;width:100%;height:46px;margin-top:6px}
 h2{font-size:24px;font-weight:600;display:flex;align-items:baseline;gap:14px}
 h2 span{font:400 16px "Commissioner Variable",sans-serif;color:var(--mute)}
-.mixbar{display:flex;gap:3px;height:52px;margin:12px 0 6px}
+.mixbar{display:flex;gap:3px;height:52px;margin:4px 0 6px}
+.mixgrp{display:flex;gap:3px;margin-top:10px;font-size:15px;font-weight:600}
+.mixgrp div{border-top:3px solid;padding-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mixbar .tr{background:transparent!important;border:2px dashed var(--exp);color:var(--exp)}
+.today{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:10px;font-size:19px;color:#c9d2d9;align-items:baseline}
+.today b{font-family:"Commissioner Variable",sans-serif;font-size:24px;color:var(--ink);font-weight:700}
+.today .k{background:#1f2830;border-radius:5px;padding:2px 10px;font-size:16px;color:var(--mute)}
+#sk text{font:14px Inter,sans-serif;fill:var(--ink)}#sk .m{fill:var(--mute)}
 .mixbar div{border-radius:4px;display:flex;align-items:center;padding:0 10px;font-weight:600;font-size:19px;color:#07121f;overflow:hidden;white-space:nowrap}
 .mixlab{display:flex;gap:3px;font-size:14px;color:var(--mute)}
 .mixlab div{text-align:center;overflow:hidden;white-space:nowrap}
@@ -167,8 +174,8 @@ footer .src{font-size:16px;opacity:.85}
   <div class="kpis" id="kpis"></div>
   <div>
     <h2>Από πού έρχεται το ρεύμα <span id="mixT"></span></h2>
-    <div class="mixbar" id="mixbar"></div><div class="mixlab" id="mixlab"></div>
-    <div class="sent" id="sent"></div>
+    <div class="mixgrp" id="mixgrp"></div><div class="mixbar" id="mixbar"></div><div class="mixlab" id="mixlab"></div>
+    <div class="today" id="today"></div>
   </div>
   <div class="bottom">
     <div class="panel">
@@ -191,6 +198,7 @@ footer .src{font-size:16px;opacity:.85}
       <h2 id="rotT">&nbsp;</h2>
       <div class="rot" id="rot">
         <section><svg class="ch" id="ch24"></svg><div class="keys" id="k24"></div><div class="note">Λευκή γραμμή: κατανάλωση. Διακεκομμένη: πρόβλεψη ENTSO-E για τις επόμενες ώρες.</div></section>
+        <section><svg class="ch" id="sk"></svg><div class="note" id="skN"></div></section>
         <section><div id="links" style="margin-top:10px"></div><div class="note" id="linksN" style="margin-top:auto"></div></section>
         <section><div id="units" style="margin-top:8px"></div><div class="note" id="unitsN" style="margin-top:auto"></div></section>
         <section><svg class="ch" id="chp"></svg><div class="note" id="pN"></div></section>
@@ -547,8 +555,36 @@ function chartPrice(D){
  $('pN').textContent=`€/MWh ανά ώρα, αγορά επόμενης ημέρας. Φθηνότερη ώρα ${String(lo.h).padStart(2,'0')}:00 (${nf(mn)} €), ακριβότερη ${String(hi.h).padStart(2,'0')}:00 (${nf(mx)} €). Λευκό: τώρα.`;
 }
 
+// ---------- Sankey: sources -> grid -> uses ----------
+function sankey(D){
+ const svg=$('sk'),W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ const L=D.series.at(-1),pump=L.pump||0;
+ const REF=sum(FUELS.map(f=>L.gen[f.k]||0));
+ // borders: one node per border when it is big enough to label, otherwise one node for all of them
+ const small=(arr,n,c)=>{const t=sum(arr.map(x=>x.v));if(!arr.length)return[];if(t<REF*.1)return[{n:n+(arr.length>1?' ('+arr.length+')':''),v:t,c}];const big=arr.filter(x=>x.v>=REF*.035),rest=arr.filter(x=>!big.includes(x));return rest.length?[...big,{n:n+' λοιπά',v:sum(rest.map(x=>x.v)),c}]:big};
+ const fl=Object.entries(D.flows);
+ const left=[...FUELS.map(f=>({n:f.n,v:L.gen[f.k]||0,c:`var(--${f.k})`})).filter(x=>x.v>20),
+  ...small(fl.filter(([,v])=>v>20).map(([k,v])=>({n:'Εισαγωγή '+BORDERS[k].n,v,c:'var(--imports)'})),'Εισαγωγές','var(--imports)')];
+ const right=[{n:'Κατανάλωση',v:L.load,c:'#d9e0e5'},
+  ...small(fl.filter(([,v])=>v<-20).map(([k,v])=>({n:'Εξαγωγή '+BORDERS[k].n,v:-v,c:'var(--exp)'})),'Εξαγωγές','var(--exp)'),
+  ...(pump>20?[{n:'Άντληση (αποθήκευση)',v:pump,c:'var(--hydro)'}]:[])];
+ const TL=sum(left.map(x=>x.v)),TR=sum(right.map(x=>x.v)),T=Math.max(TL,TR),gap=5,pad=22;
+ const k=(H-pad-6-gap*Math.max(left.length,right.length))/T,x0=200,xm=W/2-8,x1=W-200,nw=14;
+ const place=a=>{let y=pad;return a.map(n=>{const h=Math.max(2,n.v*k),o={...n,y,h};y+=h+gap;return o})};
+ const Lp=place(left),Rp=place(right),mh=T*k,my=pad+(H-pad-6-mh)/2;
+ let g='',yl=my,yr=my;
+ const rib=(xa,ya,ha,xb,yb,c)=>{const cx=(xa+xb)/2;return `<path d="M${xa},${ya}C${cx},${ya} ${cx},${yb} ${xb},${yb}L${xb},${yb+ha}C${cx},${yb+ha} ${cx},${ya+ha} ${xa},${ya+ha}Z" fill="${c}" opacity=".45"/>`};
+ for(const n of Lp){g+=rib(x0+nw,n.y,n.h,xm,yl,n.c);yl+=n.h}
+ for(const n of Rp){g+=rib(xm+16,yr,n.h,x1,n.y,n.c);yr+=n.h}
+ for(const n of Lp)g+=`<rect x="${x0}" y="${n.y}" width="${nw}" height="${n.h}" rx="2" fill="${n.c}"/>`+(n.h>=3?`<text x="${x0-8}" y="${n.y+n.h/2+5}" text-anchor="end">${esc(n.n)} <tspan class="m">${gw(n.v)}</tspan></text>`:'');
+ for(const n of Rp)g+=`<rect x="${x1}" y="${n.y}" width="${nw}" height="${n.h}" rx="2" fill="${n.c}"/>`+(n.h>=3?`<text x="${x1+nw+8}" y="${n.y+n.h/2+5}">${esc(n.n)} <tspan class="m">${gw(n.v)}</tspan></text>`:'');
+ g+=`<rect x="${xm}" y="${my}" width="16" height="${mh}" rx="3" fill="#8a96a3"/><text x="${xm+8}" y="14" text-anchor="middle" style="font-weight:600">Δίκτυο ${gw(T)} GW</text>`;
+ svg.innerHTML=g;
+ $('skN').textContent=`GW · Παραγωγή ${gw(sum(FUELS.map(f=>L.gen[f.k]||0)))} + εισαγωγές ${gw(sum(fl.filter(([,v])=>v>0).map(([,v])=>v)))} = κατανάλωση ${gw(L.load)} + εξαγωγές ${gw(sum(fl.filter(([,v])=>v<0).map(([,v])=>-v)))}${pump>20?' + άντληση '+gw(pump):''}. Η διαφορά: απώλειες και αυτοπαραγωγή που δεν μετριέται.`;
+}
+
 // ---------- Render ----------
-let DATA=null,TICKS=[],SPENT=null,GV=null;
+let DATA=null,TICKS=[],SPENT=null,GV=null,CHEAP=null;
 // spend counter ticks every second
 setInterval(()=>{if(!SPENT)return;SPENT.v+=SPENT.rate;$('spent').textContent=nf(SPENT.v)+' €'},1000);
 function gauge(v){const g=$('gauge'),cx=200,cy=210,R=150,MX=600,ang=x=>Math.PI*(1-Math.min(MX,Math.max(0,x))/MX);
@@ -566,20 +602,26 @@ function render(D){
  const S=D.series,L=S.at(-1),G=genT(L),net=Object.values(D.flows).reduce((a,b)=>a+b,0)||L.load-G;
  const F=D.forecast||[],ahead=F.filter(p=>athDay(p.t)===athDay(L.t)),pk=(ahead.length?ahead:F.length?F:[L]).reduce((a,b)=>b.load>a.load?b:a);
  const pct=k=>(L.gen[k]||0)/G*100,ws=pct('wind')+pct('solar');
+ const RG=(L.gen.wind||0)+(L.gen.solar||0)+(L.gen.hydro||0),rs=RG/G*100,rsL=RG/L.load*100;
  const mainB=Object.entries(D.flows).sort((a,b)=>net>=0?b[1]-a[1]:a[1]-b[1])[0];
  const art=k=>({'Βουλγαρία':'τη Βουλγαρία','Αλβανία':'την Αλβανία','Β. Μακεδονία':'τη Β. Μακεδονία','Τουρκία':'την Τουρκία','Ιταλία':'την Ιταλία'})[BORDERS[k].n];
  const KO=$('kpis').innerHTML;$('kpis').innerHTML=`
   <div class="kpi"><div class="l">Η Ελλάδα καταναλώνει</div><div class="big">${gw(L.load)}<small>GW</small></div><div class="d">${pk===L?'':'Αναμενόμενη αιχμή '+gw(pk.load)+' GW στις '+hm(pk.t)}</div></div>
   <div class="kpi"><div class="l">${net>=0?'Εισάγουμε':'Εξάγουμε'}</div><div class="big" style="color:${net>=0?'var(--imp)':'var(--exp)'}">${gw(Math.abs(net))}<small>GW</small></div><div class="d">${mainB?(net>=0?'Κυρίως από ':'Κυρίως προς ')+art(mainB[0]):''}</div><svg class="spark" id="nspark"></svg></div>
-  <div class="kpi"><div class="l">Αιολικά και ηλιακά</div><div class="big">${nf(ws)}<small>%</small></div><div class="d">Αέριο ${nf(pct('gas'))}% · λιγνίτης ${nf(pct('lignite'))}% · νερό ${nf(pct('hydro'))}%</div></div>`;
- const bg=$('kpis').querySelectorAll('.big');countUp(bg[0],'load',L.load/1000,v=>nf(v,1));countUp(bg[1],'net',Math.abs(net)/1000,v=>nf(v,1));countUp(bg[2],'ws',ws,v=>nf(v));
+  <div class="kpi"><div class="l">ΑΠΕ στην παραγωγή</div><div class="big" style="color:var(--imp)">${nf(rs)}<small>%</small></div><div class="d">= ${nf(rsL)}% της κατανάλωσης · ${gw(RG)} GW από ${gw(G)} GW</div></div>`;
+ const bg=$('kpis').querySelectorAll('.big');countUp(bg[0],'load',L.load/1000,v=>nf(v,1));countUp(bg[1],'net',Math.abs(net)/1000,v=>nf(v,1));countUp(bg[2],'rs',rs,v=>nf(v));
  line($('nspark'),S.map(p=>[p.t,p.load-genT(p)]),net>=0?'#2fc28a':'#f0a030',{area:true});
  // mix bar incl. imports
- const parts=[...FUELS.map(f=>({k:f.k,n:f.n,v:L.gen[f.k]||0})),{k:'imports',n:'Εισαγωγές',v:Math.max(0,net)}],tot=sum(parts.map(p=>p.v));
- $('mixbar').innerHTML=parts.map(p=>{const pc=p.v/tot*100;return pc<.5?'':`<div style="flex:${p.v};background:var(--${p.k})">${pc>=22||(pc>=15&&p.n.length<9)?p.n+' '+nf(pc)+'%':pc>=3?nf(pc):''}</div>`}).join('');
- $('mixlab').innerHTML=parts.map(p=>{const pc=p.v/tot*100;return pc<.5?'':`<div style="flex:${p.v}">${pc>=22||(pc>=15&&p.n.length<9)?'':SHORT[p.k]}</div>`}).join('');
+ // mix bar grouped: renewables | fossil & other | trade
+ const GRP=[{n:'ΑΠΕ',c:'var(--imp)',k:['wind','solar','hydro']},{n:'Ορυκτά & λοιπά',c:'#8a96a3',k:['gas','lignite','other']}];
+ const parts=GRP.flatMap(g=>g.k.map(k=>({k,n:FN[k],v:L.gen[k]||0}))).concat(net>50?[{k:'imports',n:'Εισαγωγές',v:net}]:[]),tot=sum(parts.map(p=>p.v));
+ const lab=(p,pc)=>pc>=22||(pc>=15&&p.n.length<9)?p.n+' '+nf(pc)+'%':pc>=3?nf(pc):'';
+ const ex=net<-50?Math.max(-net,tot*.09):0;
+ $('mixbar').innerHTML=parts.map(p=>{const pc=p.v/tot*100;return pc<.5?'':`<div style="flex:${p.v};background:var(--${p.k})">${lab(p,pc)}</div>`}).join('')+(ex?`<div class="tr" style="flex:${ex}">${gw(-net)} εξαγ.</div>`:'');
+ $('mixlab').innerHTML=parts.map(p=>{const pc=p.v/tot*100;return pc<.5?'':`<div style="flex:${p.v}">${lab(p,pc).includes('%')?'':SHORT[p.k]}</div>`}).join('')+(ex?`<div style="flex:${ex}"></div>`:'');
+ const gs=GRP.map(g=>({...g,v:sum(g.k.map(k=>L.gen[k]||0))}));if(net>50)gs.push({n:'Εμπόριο',c:'var(--imports)',v:net});
+ $('mixgrp').innerHTML=gs.map(g=>`<div style="flex:${g.v};border-color:${g.c}">${esc(g.n)} ${nf(g.v/tot*100)}% · ${gw(g.v)} GW</div>`).join('')+(ex?`<div style="flex:${ex};border-color:var(--exp)">Εμπόριο</div>`:'');
  $('mixT').textContent=(D.sample?'Δείγμα':'Στοιχεία ENTSO-E')+' για τις '+hm(L.t)+', ανανέωση κάθε 90 δευτ.';
- $('sent').textContent=`${gw(G)} GW παράγονται στην Ελλάδα, ${gw(Math.max(0,net))} GW εισάγονται, ${gw(Math.max(0,-net))} GW εξάγονται. Τα φωτοβολταϊκά στις στέγες μετρούν μόνο όσο τα βλέπει ο ΑΔΜΗΕ.`;
  // cost panel
  const mid=S.filter(p=>athDay(p.t)===athDay(L.t)),spent=sum(mid.map(p=>p.load*.25*(priceAt(D,p.t)??0))),pn=priceAt(D,L.t);
  SPENT={v:spent,rate:pn!=null?L.load*pn/3600:0};$('permin').textContent=pn!=null?nf(L.load*pn/60/1000,1)+' χιλ. €':'–';
@@ -587,19 +629,26 @@ function render(D){
  const EF={lignite:1150,gas:400,hydro:0,wind:0,solar:0,other:450},co2=sum(FUELS.map(f=>(L.gen[f.k]||0)*EF[f.k]))/G;
  gauge(co2);$('co2l').textContent='γραμμάρια CO₂ ανά kWh · '+(co2<150?'χαμηλή':co2<300?'μέτρια':co2<450?'υψηλή':'πολύ υψηλή');
  $('co2n').innerHTML=`Εκτίμηση από το μίγμα της εγχώριας παραγωγής. Το <b>${nf(pct('wind')+pct('solar')+pct('hydro'))}%</b> είναι αιολικά, ηλιακά ή νερό.`;
+ // today since 00:00
+ const tG=sum(mid.map(genT))*.25,tV=sum(mid.map(p=>genT(p)*.25*(priceAt(D,p.t)??0))),tC=sum(mid.map(p=>sum(FUELS.map(f=>(p.gen[f.k]||0)*.25*EF[f.k]))))/1000,tR=sum(mid.map(p=>(p.gen.wind||0)+(p.gen.solar||0)+(p.gen.hydro||0)))*.25;
+ $('today').innerHTML=tG?`<span class="k">Σήμερα από 00:00</span><span><b>${nf(tG/1000)}</b> GWh παραγωγή</span><span><b>${nf(tV/1e6,1)}</b> εκατ. € αξία αγοράς</span><span><b>${nf(tC)}</b> t CO₂</span><span>Ø <b>${nf(tV/tG/10,1)}</b> ct/kWh</span><span>ΑΠΕ <b>${nf(tR/tG*100)}%</b></span>`:'';
+ // cheapest 3-hour window tomorrow (day-ahead prices appear around 14:00 Greek time)
+ const tom=athDay(L.t+864e5),PT=(D.prices||[]).filter(p=>athDay(p.t)===tom);let best=null;
+ for(let i=0;i+12<=PT.length;i++){const a=sum(PT.slice(i,i+12).map(p=>p.p))/12;if(!best||a<best.a)best={a,t:PT[i].t}}
+ CHEAP=best;
  const P24=(D.prices||[]).filter(p=>p.t>L.t-864e5&&p.t<=L.t);
  if(P24.length>1){line($('pspark'),P24.map(p=>[p.t,p.p]),'#f0a030');const ps=P24.map(p=>p.p);
-  $('pnote').textContent=`Τιμή χονδρικής τώρα ${nf(pn)} €/MWh, ${nf(Math.min(...ps))}–${nf(Math.max(...ps))} € το τελευταίο 24ωρο. Μόνο χονδρική: ο λογαριασμός προσθέτει δίκτυα, χρεώσεις και ΦΠΑ.`}
- drawMap(D);chart24(D);chartPrice(D);
+  $('pnote').innerHTML=`Τώρα <b>${nf(pn/10,1)} ct/kWh</b> (${nf(pn)} €/MWh), ${nf(Math.min(...ps))}–${nf(Math.max(...ps))} € το 24ωρο.${best?` Φθηνότερα αύριο: <b>${hm(best.t)}–${hm(best.t+3*3600e3)}</b> (${nf(best.a/10,1)} ct).`:''} Μόνο χονδρική.`}
+ drawMap(D);chart24(D);chartPrice(D);sankey(D);
  // interconnectors
  const fl=Object.keys(BORDERS).map(k=>({n:BORDERS[k].n,v:D.flows[k]??0})).sort((a,b)=>b.v-a.v),fm=Math.max(300,...fl.map(r=>Math.abs(r.v)));
  bars($('links'),fl.map(r=>({n:r.n,v:r.v,c:r.v>=0?'var(--imp)':'var(--exp)',s:Math.abs(r.v)<10?'χωρίς ροή':(r.v>=0?'+':'−')+nf(Math.abs(r.v))+' MW'})),fm,true);
  $('linksN').textContent=`◀ εξαγωγή · εισαγωγή ▶  Συνολικά η Ελλάδα ${net>=0?'εισάγει':'εξάγει'} ${nf(Math.abs(net))} MW από τις διασυνδέσεις.`;
  // top units
  const U=Object.entries(D.plants||{}).sort((a,b)=>b[1]-a[1]).slice(0,9);
- if(U.length){const um=Math.max(1,...U.map(u=>u[1]));ROT[2]='Οι μεγαλύτερες μονάδες τώρα';$('unitsN').textContent='Μονάδες άνω των 100 MW, όπως τις δηλώνει ο ΑΔΜΗΕ στο ENTSO-E.';
+ if(U.length){const um=Math.max(1,...U.map(u=>u[1]));ROT[3]='Οι μεγαλύτερες μονάδες τώρα';$('unitsN').textContent='Μονάδες άνω των 100 MW, όπως τις δηλώνει ο ΑΔΜΗΕ στο ENTSO-E.';
   bars($('units'),U.map(([n,v])=>{const p=PLANTS.find(q=>q.m.test(n)||n.startsWith(q.n));return{n,v,c:`var(--${p?p.f:'other'})`,s:nf(v)+' MW'}}),um,false)}
- else{const fr=FUELS.map(f=>({n:f.n,v:L.gen[f.k]||0,c:`var(--${f.k})`})).sort((a,b)=>b.v-a.v),um=Math.max(1,...fr.map(r=>r.v));ROT[2]='Παραγωγή ανά πηγή τώρα';
+ else{const fr=FUELS.map(f=>({n:f.n,v:L.gen[f.k]||0,c:`var(--${f.k})`})).sort((a,b)=>b.v-a.v),um=Math.max(1,...fr.map(r=>r.v));ROT[3]='Παραγωγή ανά πηγή τώρα';
   $('unitsN').textContent='Ανά μονάδα στοιχεία δεν έχουν δημοσιευτεί ακόμα στο ENTSO-E. Στον χάρτη τα τετράγωνα δείχνουν εγκατεστημένη ισχύ.';
   bars($('units'),fr.map(r=>({...r,s:nf(r.v)+' MW'})),um,false)}
  $('src').textContent=(D.sample?'Δείγμα δεδομένων · ':'ENTSO-E · ')+'ενημέρωση '+hm(D.updated);
@@ -611,16 +660,18 @@ function render(D){
   pn!=null?`Η χονδρική τιμή είναι ${nf(pn)} €/MWh.${cheap?' Η φθηνότερη στιγμή σήμερα είναι στις '+hm(cheap.t)+' με '+nf(cheap.p)+' €/MWh.':''}`:'',
   `Η κατανάλωση αναμένεται να φτάσει τα ${gw(pk.load)} GW γύρω στις ${hm(pk.t)}.`,
   `Από τα μεσάνυχτα έχουν πληρωθεί περίπου ${nf(spent/1e6,1)} εκατ. € για ηλεκτρική ενέργεια στη χονδρική αγορά.`,
+  CHEAP?`Αύριο το φθηνότερο τρίωρο είναι ${hm(CHEAP.t)}–${hm(CHEAP.t+3*3600e3)}, με μέση τιμή ${nf(CHEAP.a/10,1)} λεπτά ανά kWh στη χονδρική.`:'',
+  `Οι ΑΠΕ δίνουν το ${nf(rs)}% της παραγωγής, δηλαδή το ${nf(rsL)}% της κατανάλωσης.`,
   `Δεδομένα: ENTSO-E Transparency Platform (ΑΔΜΗΕ), ανανέωση κάθε 90 δευτερόλεπτα. Ώρα Ελλάδας.`,
   `Το φυσικό αέριο καλύπτει το ${nf(pct('gas'))}% και ο λιγνίτης το ${nf(pct('lignite'))}% της παραγωγής αυτή τη στιγμή.`].filter(Boolean);
 }
 
 // rotating panels + ticker
-const ROT=['Οι τελευταίες 24 ώρες και απόψε','Οι διασυνδέσεις τώρα','Οι μεγαλύτερες μονάδες τώρα','Η τιμή του ρεύματος σήμερα'];
+const ROT=['Οι τελευταίες 24 ώρες και απόψε','Από πού έρχεται, πού πάει','Οι διασυνδέσεις τώρα','Οι μεγαλύτερες μονάδες τώρα','Η τιμή του ρεύματος σήμερα'];
 let ri=0,ti=0;
 function rotate(){const secs=[...$('rot').children];secs.forEach((s,i)=>s.classList.toggle('on',i===ri));
  $('rotT').innerHTML=esc(ROT[ri])+'<span class="dots">'+ROT.map((_,i)=>`<i class="${i===ri?'on':''}"></i>`).join('')+'</span>';
- if(DATA){if(ri===0){chart24(DATA);const r=$('cr24');if(r){const W=+r.getAttribute('width');tween(1800,e=>r.setAttribute('width',W*e))}}if(ri===3)chartPrice(DATA)}ri=(ri+1)%ROT.length}
+ if(DATA){if(ri===0){chart24(DATA);const r=$('cr24');if(r){const W=+r.getAttribute('width');tween(1800,e=>r.setAttribute('width',W*e))}}if(ri===1)sankey(DATA);if(ri===4)chartPrice(DATA)}ri=(ri+1)%ROT.length}
 const LROT=['Το κόστος της ημέρας','Πόσο καθαρό είναι τώρα'];let li=0;
 function lrotate(){[...$('lr').children].forEach((s,i)=>s.classList.toggle('on',i===li));
  $('lrT').innerHTML=esc(LROT[li])+'<span class="dots">'+LROT.map((_,i)=>`<i class="${i===li?'on':''}"></i>`).join('')+'</span>';
