@@ -11,7 +11,7 @@
 | Oracle Cloud Always Free (Ampere, 4 OCPU / 24 GB, δωρεάν) | 1080p30 άνετα, ακόμα και 2–3 streams |
 | Raspberry Pi 5 (4–8 GB) | περίπου 1080p25–30, θέλει ανεμιστήρα (δεν έχει hardware encoder) |
 | Raspberry Pi 4 (4 GB) | 720p25–30, hardware encoder `h264_v4l2m2m` |
-| Raspberry Pi 2B / 3 (1 GB) | δοκιμασμένο σε 2B: **854×480**, λήψη 6 fps, έξοδος 24 fps (`PROFILE=854x480@6`, `OUT_FPS=24`, hardware encoder). Οι κινήσεις είναι αραιές αλλά το YouTube παίζει ομαλά |
+| Raspberry Pi 2B / 3 (1 GB) | δοκιμασμένο σε 2B: **768×432**, λήψη 6 fps, έξοδος 24 fps (`PROFILE=768x432@6`, `OUT_FPS=24`, `REFRESH_H=3`, `RTMP_URL=rtmp://a.rtmp.youtube.com/live2`, hardware encoder). Οι κινήσεις είναι αραιές αλλά το YouTube παίζει ομαλά |
 
 **Το stream key δεν μπαίνει ποτέ σε αρχείο του repo.** Δίνεται μόνο στην εντολή `docker run`.
 
