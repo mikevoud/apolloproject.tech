@@ -85,7 +85,7 @@ h2 span{font:400 16px "Commissioner Variable",sans-serif;color:var(--mute)}
 .mixlab{display:flex;gap:3px;font-size:14px;color:var(--mute)}
 .mixlab div{text-align:center;overflow:hidden;white-space:nowrap}
 .sent{font-size:18px;color:var(--mute);margin-top:8px}
-/* ?v=2: προεπισκόπηση στοιχείων από την «Ενέργεια στην Ευρώπη» (από την προηγούμενη ώρα, αύριο) */
+/* γραμμές «Από την προηγούμενη ώρα» και «Αύριο» κάτω από το μίγμα */
 .v2{margin-top:8px;display:flex;flex-direction:column;gap:6px;font-size:17px;white-space:nowrap;overflow:hidden}.v2 .row{display:flex;gap:12px;align-items:baseline}.v2 .t{font-size:14px;font-weight:700;padding:2px 9px;border-radius:5px;background:#1e3a5f;color:#fff}.v2 b{font-size:20px}.v2 .dn{color:#ef4444}.v2 .up{color:#10b981}.v2 .m{color:#475569}
 .bottom{display:grid;grid-template-columns:400px minmax(0,1fr);gap:36px;min-height:0}
 .panel{display:flex;flex-direction:column;min-height:0}
@@ -569,8 +569,8 @@ function gauge(v){const g=$('gauge'),cx=200,cy=210,R=150,MX=600,ang=x=>Math.PI*(
 setInterval(()=>{if(GV==null||RM)return;const n=$('needle');if(!n)return;const w=(Math.random()-.5)*2.4;n.setAttribute('transform',`rotate(${(GV/600*180-90+w).toFixed(2)} 200 210)`)},900);
 function priceAt(D,t){const P=D.prices||[];let v=null;for(const p of P){if(p.t<=t)v=p.p;else break}return v}
 
-/* ---------- ?v=2: από την προηγούμενη ώρα + αύριο (προεπισκόπηση) ---------- */
-const V2=/[?&]v=2\b/.test(location.search);
+/* ---------- από την προηγούμενη ώρα + αύριο (κάτω από το μίγμα) ---------- */
+const V2=!/[?&]v=1\b/.test(location.search); // ?v=1 = χωρίς τις δύο γραμμές
 function v2(D){
  const el=$('v2');if(!V2||!el)return;el.hidden=false;
  const S=D.series,L=S.at(-1),P=S.filter(x=>x.t<=L.t-36e5).at(-1)||S[0],ks=Object.keys(SHORT).filter(k=>k!=='imports');
