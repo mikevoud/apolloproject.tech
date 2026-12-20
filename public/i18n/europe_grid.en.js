@@ -65,6 +65,7 @@ window.I18N_EN = {
 "Ενέργεια στην Ευρώπη": "Energy in Europe",
 "Φόρτωση δεδομένων από το ENTSO-E…": "Loading data from ENTSO-E…",
 "δεν απάντησε": "no response",
+"Φορτώνουν ακόμη": "Still loading",
 "χωρίς δεδομένα αυτή τη στιγμή": "no data right now",
 "Από ανανεώσιμες": "From renewables",
 "εκατ. € αξία αγοράς": "M€ market value",

@@ -14,4 +14,4 @@ jobs:
     steps:
       - run: |
           curl -s -o out.json -w 'HTTP %{http_code} σε %{time_total}s, %{size_download} bytes\n' --max-time 150 "https://www.apolloproject.tech${{ inputs.path }}" || true
-          jq -c 'if .zones then {sample, updated, zones: (.zones|length), withGen: ([.zones[]|select(.gen)]|length), withPrice: ([.zones[]|select(.price)]|length), withLoad: ([.zones[]|select(.load)]|length), missing: [.zones[]|select(.gen|not)|.id], series: (.series|length)} else . end' out.json 2>/dev/null | head -c 4000 || head -c 2000 out.json
+          jq -c 'if .zones then {sample, updated, zones: (.zones|length), withGen: ([.zones[]|select(.gen)]|length), withPrice: ([.zones[]|select(.price)]|length), withLoad: ([.zones[]|select(.load)]|length), missing: [.zones[]|select(.gen|not)|.id], series: (.series|length), pending, errs: [.zones[]|select(.err)|"\(.id): \(.err|join(" / "))"]} else . end' out.json 2>/dev/null | head -c 4000 || head -c 2000 out.json

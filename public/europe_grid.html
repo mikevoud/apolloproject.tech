@@ -220,7 +220,7 @@ var CAP = null, WHY = '';
 function safe(f) { try { f(); } catch (e) { console.error(e); } }
 function paint() {
   BY = {}; D.zones.forEach(function (z) { BY[z.id] = z; if (CAP && CAP[z.id]) z.cap = CAP[z.id]; });
-  $('sample').hidden = !SAMPLE; $('sample').textContent = SAMPLE ? (WHY || 'Δείγμα δεδομένων') : '';
+  $('sample').hidden = !SAMPLE && !D.pending; $('sample').textContent = SAMPLE ? (WHY || 'Δείγμα δεδομένων') : D.pending ? 'Φορτώνουν ακόμη ' + D.pending + ' χώρες' : '';
   safe(drawMap); safe(function () { showMetric(MI, true); }); safe(top); safe(strip); safe(mix); safe(chips);
   if (CUR >= 0) safe(function () { render(SLIDES[CUR], $(SL[SI])); });
 }
@@ -237,7 +237,7 @@ async function load() {
     D = j; SAMPLE = false; WHY = '';
   } catch (e) { if (!D || SAMPLE) { D = sample(); SAMPLE = true; WHY = LOCAL ? 'Δείγμα δεδομένων' : 'Δείγμα δεδομένων · ENTSO-E: ' + (e.name === 'AbortError' ? 'δεν απάντησε' : e.message); } }
   paint();
-  if (!SAMPLE && !CAP) fetch('/api/europe-grid?part=cap').then(function (r) { return r.ok ? r.json() : null; }).then(function (c) { if (c && !c.error) { CAP = c; paint(); } }).catch(function () {});
+  if (!SAMPLE && (!CAP || Object.keys(CAP).length < 20)) fetch('/api/europe-grid?part=cap').then(function (r) { return r.ok ? r.json() : null; }).then(function (c) { if (c && !c.error) { CAP = c; paint(); } }).catch(function () {});
 }
 async function loadF() {
   try { if (LOCAL) throw 0; var r = await fetch('/api/frequency?h=12'); if (!r.ok) throw 0; F12 = await r.json(); if (!F12.minutes) throw 0; }
@@ -542,7 +542,7 @@ function ticker() {
 
 load().then(function () { safe(nextSlide); setInterval(function () { safe(nextSlide); }, SLIDE_MS); });
 loadF(); setInterval(loadF, 5 * 60e3);
-setInterval(load, 10 * 60e3);
+(function again() { setTimeout(function () { load().then(again, again); }, D && D.pending ? 70e3 : 10 * 60e3); })(); // όσο φορτώνουν χώρες: κάθε 70΄΄
 setTimeout(function () { safe(ticker); }, 1500); setInterval(function () { safe(ticker); }, 9e3);
 })();
 </script>
