@@ -18,10 +18,10 @@ The multi-line diagram shows every line, protection device and cable of the inst
    - Three-phase 3×40A supply and a 4P 63A main switch.
    - 3 × C40 breakers and a Type 1+2 surge arrester.
    - EM540 meter and a KWS-306WF over/under-voltage relay.
-3. **Changeover.** Two manual changeover switches (MTS1 grid, MTS2 Victron) with a mechanical interlock, so grid and inverter never run in parallel.
+3. **Changeover.** Automatic transfer switch ATS 4P 63A with Solar preset: the house is supplied by the Victron and switches to the grid only if the inverter is lost. Grid and inverter never run in parallel.
 4. **MultiPlus-II 48/6k5/100-50.**
    - AC-IN with C32 and a 30mA RCCB, limited to ≤ 30 A.
-   - AC-OUT-1 with C32 and RCCB, bridged to the three phases of MTS2.
+   - AC-OUT-1 with C32 and RCCB, to the Solar input (I) of the ATS.
    - AC-OUT-2 off.
 5. **DC side.**
    - EEL V6-PRO battery: 16 × EVE MB31 314Ah, 16.08 kWh, with a JK-PB2A16S20P BMS.

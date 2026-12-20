@@ -487,7 +487,7 @@ function renderCards(d, pv, load, grid, bp, v, a, soc) {
   var ia = Array.isArray(gc) && gc.length ? gc.map(function (x) { return fmt(x, 1); }).join(' / ') + ' A' : null;
   $('icGrid').innerHTML = h(EN ? 'Grid – HEDNO' : 'Δίκτυο – ΔΕΔΔΗΕ', EN ? '3-phase' : 'τριφασική') +
     r(on ? '<b>' + W(grid) + '</b> · ' + (Math.abs(grid) > 15 ? (grid > 0 ? (EN ? 'importing' : 'εισαγωγή') : (EN ? 'exporting' : 'εξαγωγή')) : (EN ? 'standby' : 'σε αναμονή')) : '–', 'hl') +
-    r(EN ? 'Supply 3 × 40 A · MTS changeover' : 'Παροχή 3 × 40 A · μεταγωγή MTS') +
+    r(EN ? 'Supply 3 × 40 A · ATS, Solar preset' : 'Παροχή 3 × 40 A · ATS με preset Solar') +
     r('EM540: ' + (ph || '–')) +
     r((EN ? 'Current: ' : 'Ρεύμα: ') + (ia || '–') + (gf != null ? ' · ' + fmt(gf, 1) + ' Hz' : '')) +
     r((EN ? 'Import ' : 'Εισαγωγή ') + (d && num(d.grid_import_kwh) != null ? fmt(num(d.grid_import_kwh), 0) + ' kWh' : '–') + (EN ? ' · Export ' : ' · Εξαγωγή ') + (d && num(d.grid_export_kwh) != null ? fmt(num(d.grid_export_kwh), 0) + ' kWh' : '–'), 'm');

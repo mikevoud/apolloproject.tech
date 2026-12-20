@@ -27,6 +27,12 @@
 #scene.focus .grp{opacity:.18}#scene.focus .grp.hl{opacity:1}
 .sw{transition:transform .8s cubic-bezier(.4,1.6,.5,1);transform-box:fill-box;transform-origin:left center}
 .leg{font-size:15px;fill:#9fb6cc}
+/* διαφάνεια «Λειτουργία off-grid»: απλό διάγραμμα όλου του συστήματος */
+.offg{opacity:0;transition:opacity .8s;pointer-events:none}
+#scene.off .grp{opacity:0}#scene.off .offg{opacity:1}
+.ob{fill:#0f223b;stroke-width:3}.ot{font-size:24px;font-weight:800;fill:#f1f5f9}.os{font-size:16px;fill:#9fb6cc}.ol{font-size:15px;font-weight:700}
+.ofl{fill:none;stroke-width:7;stroke-linecap:round;stroke-dasharray:6 16;animation:dash 1s linear infinite}
+.oidle{fill:none;stroke:#a78bfa;stroke-width:3;stroke-dasharray:4 10;opacity:.45}
 </style>
 </head>
 <body>
@@ -41,24 +47,27 @@
 
   <section class="sl cap" data-t="Το σύστημα με μια ματιά"><div class="capbox a r" style="--c:var(--sky)"><div class="step">Βήμα 1</div><h2>Από τον ήλιο στο σπίτι</h2>
     <p>Δύο φωτοβολταϊκά πεδία φορτίζουν τη μπαταρία μέσω δύο MPPT. Το <b>MultiPlus-II 6k5</b> τροφοδοτεί το σπίτι.</p><p>Σχεδόν πάντα δουλεύει <b>αυτόνομα, αποκομμένο από το δίκτυο</b>. Το δίκτυο ΔΕΔΔΗΕ μπαίνει μόνο σε έκτακτη ανάγκη, για φόρτιση της μπαταρίας.</p></div></section>
-  <section class="sl cap" data-t="Παροχή ΔΕΔΔΗΕ και υποπίνακας" data-g="grid"><div class="capbox a r" style="--c:var(--grid)"><div class="step">Βήμα 2</div><h2>Τριφασική παροχή 3×40A</h2>
+  <section class="sl cap" data-t="Λειτουργία off-grid" data-g="off"><div class="capbox a r" style="--c:var(--batt)"><div class="step">Βήμα 2</div><h2>Όλο το σύστημα, χωρίς δίκτυο</h2>
+    <p>Τα <b>πάνελ</b> δίνουν ρεύμα στα <b>MPPT</b>, που φορτίζουν τη <b>μπαταρία</b> μέσα από το Lynx. Ο <b>inverter</b> το κάνει 230V και μέσα από το <b>ATS</b> (preset Solar) τροφοδοτεί τα <b>φορτία του σπιτιού</b>.</p>
+    <p>Το <b>Cerbo GX</b> βλέπει και ρυθμίζει όλα τα μέρη. Το δίκτυο μένει αποσυνδεδεμένο.</p></div></section>
+  <section class="sl cap" data-t="Παροχή ΔΕΔΔΗΕ και υποπίνακας" data-g="grid"><div class="capbox a r" style="--c:var(--grid)"><div class="step">Βήμα 3</div><h2>Τριφασική παροχή 3×40A</h2>
     <p>Ρολόι → κουτί ΟΒΟ IP66 → υποπίνακας: γενικός 4P 63A, 3 × C40, απαγωγέας υπερτάσεων Τύπου 1+2, ενδεικτικά L1-L2-L3.</p>
     <p>Ο <b>EM540</b> μετράει. Το ρελέ <b>KWS-306WF</b> κόβει σε υπέρταση 250V, υπόταση 190V, 40A, 8000W ή 60°C.</p></div></section>
-  <section class="sl cap" data-t="Μεταγωγή Δίκτυο / Victron" data-g="mts"><div class="capbox a r" style="--c:var(--orange)"><div class="step">Βήμα 3</div><h2>MTS1 και MTS2 με μανδάλωση</h2>
-    <p>Δύο χειροκίνητοι μεταγωγείς 4P 63A. Η <b>μηχανική μανδάλωση</b> αποκλείει την παράλληλη λειτουργία δικτύου και inverter.</p>
+  <section class="sl cap" data-t="Μεταγωγή Victron / Δίκτυο" data-g="mts"><div class="capbox a r" style="--c:var(--orange)"><div class="step">Βήμα 4</div><h2>ATS με preset Solar</h2>
+    <p>Αυτόματος μεταγωγέας 4P 63A με <b>προτεραιότητα Solar</b>: το σπίτι τροφοδοτείται από το Victron (είσοδος I).</p><p>Στο δίκτυο (είσοδος II) γυρίζει μόνο αν χαθεί η έξοδος του inverter. Δίκτυο και inverter δεν δουλεύουν ποτέ παράλληλα.</p>
     <p>Η κοινή έξοδος πηγαίνει στον κεντρικό πίνακα του σπιτιού (μονοφασικά φορτία).</p></div></section>
-  <section class="sl cap" data-t="MultiPlus-II: AC-IN και AC-OUT" data-g="mp"><div class="capbox a r" style="--c:var(--sky)"><div class="step">Βήμα 4</div><h2>Inverter 48/6k5/100-50</h2>
+  <section class="sl cap" data-t="MultiPlus-II: AC-IN και AC-OUT" data-g="mp"><div class="capbox a r" style="--c:var(--sky)"><div class="step">Βήμα 5</div><h2>Inverter 48/6k5/100-50</h2>
     <p><b>AC-IN</b>: μετά το KWS, με C32 και RCCB 40A 30mA, όριο ≤ 30 A. Κανονικά <b>ανοιχτό</b>· κλείνει μόνο για έκτακτη φόρτιση της μπαταρίας.</p>
-    <p><b>AC-OUT-1</b>: C32 + RCCB, γεφυρωμένο στις L1-L2-L3 του MTS2. <b>AC-OUT-2</b>: σε OFF, χωρίς έξοδο.</p></div></section>
-  <section class="sl cap" data-t="Πλευρά DC: μπαταρία και Lynx" data-g="dc"><div class="capbox a r" style="--c:var(--batt)"><div class="step">Βήμα 5</div><h2>16,08 kWh με προστασίες</h2>
+    <p><b>AC-OUT-1</b>: C32 + RCCB, στην είσοδο Solar (I) του ATS. <b>AC-OUT-2</b>: σε OFF, χωρίς έξοδο.</p></div></section>
+  <section class="sl cap" data-t="Πλευρά DC: μπαταρία και Lynx" data-g="dc"><div class="capbox a r" style="--c:var(--batt)"><div class="step">Βήμα 6</div><h2>16,08 kWh με προστασίες</h2>
     <p><b>EEL V6-PRO</b>, 16 × EVE MB31 314Ah, BMS JK-PB2A16S20P στον αρνητικό.</p>
     <p>Θετικός: ασφάλεια <b>T-Class 200A 100kA</b> → διακόπτης DC 200A → <b>Lynx</b> → MEGA 200A → MultiPlus. Καλώδια 2×50 mm².</p></div></section>
-  <section class="sl cap" data-t="Φωτοβολταϊκά πεδία" data-g="pv"><div class="capbox a r" style="--c:var(--solar)"><div class="step">Βήμα 6</div><h2>Ανατολή και Δύση</h2>
+  <section class="sl cap" data-t="Φωτοβολταϊκά πεδία" data-g="pv"><div class="capbox a r" style="--c:var(--solar)"><div class="step">Βήμα 7</div><h2>Ανατολή και Δύση</h2>
     <p><b>Ανατολικό</b>: 9 × Suntech 245W, 3 σειρές × 3 = 2.205 W. <b>Δυτικό</b>: 12 πάνελ, 4 σειρές × 3 = 2.940 W.</p>
     <p>Combiner boxes με ασφάλειες gPV 20A και διακόπτες DC, δύο <b>SmartSolar MPPT 150/45</b>, ασφάλειες 60A στο Lynx.</p></div></section>
-  <section class="sl cap" data-t="Παρακολούθηση" data-g="mon"><div class="capbox a r" style="--c:var(--sky)"><div class="step">Βήμα 7</div><h2>Cerbo GX στο κέντρο</h2>
+  <section class="sl cap" data-t="Παρακολούθηση" data-g="mon"><div class="capbox a r" style="--c:var(--sky)"><div class="step">Βήμα 8</div><h2>Cerbo GX στο κέντρο</h2>
     <p>Τροφοδοσία από το Lynx (γυάλινη 3,15A). Επικοινωνεί με MultiPlus (VE.Bus), BMS (CAN), MPPT και EM540 (RS485).</p><p>Στέλνει τα δεδομένα στο <b>VRM</b> και τρέχει τον Load Manager για τα Shelly.</p></div></section>
-  <section class="sl cap" data-t="Γείωση και έλεγχος" data-g="pe"><div class="capbox a r" style="--c:var(--prot)"><div class="step">Βήμα 8</div><h2>Σύστημα TT</h2>
+  <section class="sl cap" data-t="Γείωση και έλεγχος" data-g="pe"><div class="capbox a r" style="--c:var(--prot)"><div class="step">Βήμα 9</div><h2>Σύστημα TT</h2>
     <p>Συνεχής αγωγός PE 10 mm²: MultiPlus, μπαταρία, κεντρική μπάρα, 2 ηλεκτρόδια (παροχή και κεντρικός πίνακας). RCD 30mA στον κεντρικό πίνακα.</p>
     <p class="note" style="font-size:18px;color:#9fb6cc">Πρότυπο ΕΛΟΤ 60364. Το σχέδιο ελέγχεται και υπογράφεται από αδειούχο ηλεκτρολόγο.</p></div></section>
 </main>
@@ -95,9 +104,9 @@ grid += B(760, 60, 100, 70, 'EM540', '3Φ 65A', 'm', '[11]');
 grid += B(890, 60, 125, 70, 'KWS-306WF', 'υπέρ/υπό-τάση', 'p', '[12]');
 var mts = '';
 mts += W('fMts', 'M952 130 V190', '#a78bfa', 1);
-mts += B(890, 190, 125, 64, 'MTS1', 'Δίκτυο 4P', 'g', '[28]');
-mts += B(890, 262, 125, 64, 'MTS2', 'Victron 4P', '', '[29]');
-mts += '<g class="sw" id="lever"><rect x="1018" y="196" width="10" height="56" rx="4" fill="#ff7420"/></g><text class="s" x="1034" y="268">μανδάλωση [30]</text>';
+mts += B(890, 190, 125, 136, 'ATS 4P 63A', '', '', '[28]');
+mts += '<g id="lever"><rect x="900" y="228" width="105" height="24" rx="12" fill="#ff7420"/><text x="952" y="245" text-anchor="middle" style="font-size:13px;font-weight:800;fill:#0a1729">preset: Solar</text></g>';
+mts += '<text class="s" x="902" y="276">I · Victron</text><text class="s" x="902" y="298" style="opacity:.6">II · Δίκτυο</text>';
 mts += W('fOut', 'M1015 222 H1080 V110 H1110', '#ff7420');
 mts += B(1110, 60, 180, 90, 'Κεντρικός πίνακας', 'σπιτιού · RCD 30mA', '', '[32]');
 mts += '<text class="s" x="1110" y="172">κρίσιμα φορτία, μονοφασικά</text>';
@@ -142,19 +151,46 @@ var pe = '';
 pe += '<path d="M60 860 H1290" stroke="#34d399" stroke-width="3" stroke-dasharray="10 6" fill="none"/><text class="leg" x="60" y="876" style="fill:#34d399">PE NYY 10 mm² · σύστημα TT · 2 ηλεκτρόδια</text>';
 pe += '<path d="M95 130 V860 M650 480 V500 H60 M1200 150 V860" stroke="#34d399" stroke-width="2" stroke-dasharray="6 6" fill="none" opacity=".7"/>';
 
+/* ---- Λειτουργία off-grid (διαφάνεια 2): πάνελ → MPPT → Lynx/μπαταρία → inverter → ATS → σπίτι ---- */
+function O(x, y, w, h, col, t, s1, s2) {
+  return '<rect class="ob" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="16" stroke="' + col + '"/>' +
+    '<text class="ot" x="' + (x + 18) + '" y="' + (y + 38) + '">' + t + '</text><text class="os" x="' + (x + 18) + '" y="' + (y + 64) + '">' + s1 + '</text>' +
+    (s2 ? '<text class="os" x="' + (x + 18) + '" y="' + (y + 86) + '">' + s2 + '</text>' : '');
+}
+function F(d, col) { return '<path class="w" d="' + d + '" style="stroke-width:11"/><path class="ofl" d="' + d + '" stroke="' + col + '"/>'; }
+var off = '';
+off += F('M250 165 H330', '#fbbf24') + F('M540 165 H620', '#fbbf24') + F('M830 165 H860', '#10b981') + F('M725 220 V360', '#10b981');
+off += F('M620 415 H540', '#ff7420') + F('M330 415 H250', '#ff7420');
+off += '<path class="w" d="M955 220 V360 M860 415 H830" style="stroke-dasharray:4 7;stroke:#38bdf888;stroke-width:3"/><path d="M955 360 V300 H435 V220" fill="none" style="stroke-dasharray:4 7;stroke:#38bdf888;stroke-width:3"/>';
+off += '<text class="ol" x="255" y="150" style="fill:#fbbf24">DC</text><text class="ol" x="545" y="150" style="fill:#fbbf24">DC</text><text class="ol" x="738" y="300" style="fill:#10b981">48V</text><text class="ol" x="548" y="400" style="fill:#ff7420">230V</text><text class="ol" x="258" y="400" style="fill:#ff7420">230V</text>';
+off += O(40, 110, 210, 110, '#fbbf24', 'Πάνελ', 'Ανατολή + Δύση', '5,1 kWp');
+off += O(330, 110, 210, 110, '#fbbf24', 'MPPT', '2 × SmartSolar', '150/45');
+off += O(620, 110, 210, 110, '#10b981', 'Lynx', 'κατανομή DC', 'ασφάλειες');
+off += O(860, 110, 190, 110, '#10b981', 'Μπαταρία', 'LiFePO4 16,08 kWh', 'BMS JK');
+off += O(620, 360, 210, 110, '#38bdf8', 'Inverter', 'MultiPlus-II', '48/6k5');
+off += O(330, 360, 210, 110, '#ff7420', 'ATS', 'preset: Solar', 'I Victron · II Δίκτυο');
+off += O(40, 360, 210, 110, '#ff7420', 'Σπίτι', 'κεντρικός πίνακας', 'όλα τα φορτία');
+off += O(860, 360, 190, 110, '#38bdf8', 'Cerbo GX', 'παρακολούθηση', '→ VRM');
+off += '<g><circle class="halo" cx="145" cy="70" r="24" fill="none" stroke="#fbbf24" stroke-width="3"/><circle cx="145" cy="70" r="17" fill="#fbbf24"/></g>';
+off += '<text x="145" y="520" text-anchor="middle" style="font-size:15px;fill:#9fb6cc">φώτα · πρίζες · ψυγείο · συσκευές</text>';
+/* το δίκτυο: αποσυνδεδεμένο, μόνο για έκτακτη ανάγκη */
+off += '<rect class="ob" x="330" y="610" width="210" height="90" rx="16" stroke="#a78bfa" style="opacity:.55;stroke-dasharray:8 6"/><text class="ot" x="348" y="648" style="fill:#c4b5fd;opacity:.8">Δίκτυο</text><text class="os" x="348" y="674">αποσυνδεδεμένο</text>';
+off += '<path class="oidle" d="M435 610 V470"/><path class="oidle" d="M540 655 H725 V470"/>';
+off += '<text class="em" x="445" y="550">II: μόνο αν χαθεί ο inverter</text><text class="em" x="735" y="600">AC-IN: μόνο για έκτακτη φόρτιση</text>';
+off += '<text class="auto" x="40" y="780" style="font-size:22px">● Αυτόνομη λειτουργία: ήλιος → μπαταρία → σπίτι</text><text class="s" x="40" y="806" style="font-size:16px">Τη μέρα τα πάνελ τροφοδοτούν το σπίτι και γεμίζουν τη μπαταρία· τη νύχτα το σπίτι παίρνει από τη μπαταρία.</text>';
+g += '<g class="offg">' + off + '</g>';
 g += G('pe', pe) + G('grid', grid) + G('mts', mts) + G('mp', mp) + G('dc', dc) + G('pv', pv) + G('mon', mon);
 sv.innerHTML = g;
 
 var scene = document.getElementById('scene');
 APD.init({ ms: 10000, auto: true, onStep: function (i, el) {
   var k = el.getAttribute('data-g');
-  scene.classList.toggle('focus', !!k);
+  scene.classList.toggle('focus', !!k && k !== 'off');
   Array.prototype.forEach.call(sv.querySelectorAll('.grp'), function (x) {
     var gg = x.getAttribute('data-g');
     x.classList.toggle('hl', gg === k || (k === 'mp' && gg === 'mts') || (k === 'dc' && gg === 'mp') || (k === 'pv' && gg === 'dc') || (k === 'mts' && gg === 'grid'));
   });
-  var lv = document.getElementById('lever'); lv.style.transform = k === 'mts' ? 'translateY(72px)' : '';
-  if (k === 'mts') setTimeout(function () { lv.style.transform = ''; }, 2600);
+  scene.classList.toggle('off', k === 'off');
 } });
 })();
 </script>
