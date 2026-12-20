@@ -1,0 +1,77 @@
+---
+/* Φόρμα επικοινωνίας: στέλνει στο /api/contact, που προωθεί το μήνυμα στο email του SITE.email (Resend).
+   Προστασία από spam: κρυφό πεδίο, ελάχιστος χρόνος συμπλήρωσης, όριο μηνυμάτων ανά IP. */
+import Base from '../../../layouts/Base.astro';
+import { SITE } from '../../../config/site';
+import { langPaths, toLang, t } from '../../../i18n';
+
+export const getStaticPaths = langPaths;
+const lang = toLang(Astro.params.lang);
+const L = (a: string, b: string) => (lang === 'el' ? a : b);
+---
+<Base lang={lang} title={t(lang, 'contact')} subtitle={L('Ερωτήσεις, ιδέες ή συνεργασίες: γράψτε μου και θα σας απαντήσω στο email σας', 'Questions, ideas or partnerships: write to me and I will reply to your email')}>
+  <section class="card contact-card" style="margin-top:28px">
+    <form id="cf" novalidate data-lang={lang}>
+      <div class="cf-row">
+        <label>{L('Όνομα', 'Name')}<input name="name" required maxlength="100" autocomplete="name" /></label>
+        <label>Email<input name="email" type="email" required maxlength="200" autocomplete="email" /></label>
+      </div>
+      <label><span>{L('Θέμα', 'Subject')} <span class="opt">{L('(προαιρετικό)', '(optional)')}</span></span><input name="subject" maxlength="150" /></label>
+      <label>{L('Μήνυμα', 'Message')}<textarea name="message" required minlength="10" maxlength="5000" rows="7"></textarea></label>
+      <label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off" /></label>
+      <label class="cf-ok"><input type="checkbox" name="ok" required /> {L('Συμφωνώ να χρησιμοποιηθούν το όνομα και το email μου μόνο για να μου απαντήσετε.', 'I agree that my name and email are used only to reply to me.')}</label>
+      <button type="submit" class="cf-send">{L('Αποστολή', 'Send')}</button>
+      <p class="cf-msg" id="cfm" role="status"></p>
+    </form>
+    <p class="cf-alt">{L('Ή στείλτε απευθείας στο', 'Or write directly to')} <a href={`mailto:${SITE.email}`}>{SITE.email}</a></p>
+  </section>
+</Base>
+
+<style>
+  .contact-card { max-width: 760px; }
+  #cf { display: grid; gap: 16px; }
+  .cf-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 640px) { .cf-row { grid-template-columns: 1fr; } }
+  #cf label { display: grid; gap: 6px; font-weight: 650; color: var(--text-color); }
+  #cf .opt { font-weight: 400; color: var(--muted); }
+  #cf input, #cf textarea { font: inherit; padding: 10px 12px; border: 1px solid var(--border-color); border-radius: 10px; background: var(--card-bg); color: var(--text-color); }
+  #cf input:focus, #cf textarea:focus { outline: 2px solid var(--victron-blue); outline-offset: 1px; }
+  #cf .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  #cf .cf-ok { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; color: var(--card-text); }
+  #cf .cf-ok input { margin-top: 4px; }
+  .cf-send { justify-self: start; font: inherit; font-weight: 700; color: #fff; background: var(--victron-orange); border: 0; border-radius: 10px; padding: 11px 26px; cursor: pointer; }
+  .cf-send:disabled { opacity: .6; cursor: wait; }
+  .cf-msg { margin: 0; font-weight: 600; min-height: 1.4em; }
+  .cf-msg.ok { color: #059669; } .cf-msg.err { color: #dc2626; }
+  .cf-alt { margin: 18px 0 0; color: var(--muted); }
+</style>
+
+<script>
+  const f = document.getElementById('cf') as HTMLFormElement;
+  const m = document.getElementById('cfm') as HTMLElement;
+  const EL = f.dataset.lang === 'el';
+  const T = (a: string, b: string) => (EL ? a : b);
+  const started = Date.now();
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(f).entries()) as Record<string, string>;
+    m.className = 'cf-msg';
+    if (!d.name?.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email || '') || (d.message || '').trim().length < 10) {
+      m.className = 'cf-msg err'; m.textContent = T('Συμπληρώστε όνομα, σωστό email και μήνυμα (τουλάχιστον 10 χαρακτήρες).', 'Please fill in name, a valid email and a message (at least 10 characters).'); return;
+    }
+    if (!d.ok) { m.className = 'cf-msg err'; m.textContent = T('Τσεκάρετε τη συμφωνία για να στείλετε.', 'Please tick the agreement to send.'); return; }
+    const b = f.querySelector('button') as HTMLButtonElement; b.disabled = true; m.textContent = T('Αποστολή…', 'Sending…');
+    try {
+      const r = await fetch('/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...d, lang: EL ? 'el' : 'en', ms: Date.now() - started }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || 'HTTP ' + r.status);
+      m.className = 'cf-msg ok'; m.textContent = T('Ευχαριστώ! Το μήνυμά σας στάλθηκε, θα σας απαντήσω σύντομα.', 'Thank you! Your message was sent; I will reply soon.');
+      f.reset();
+    } catch (err) {
+      const code = (err as Error).message;
+      m.className = 'cf-msg err';
+      m.textContent = code === 'rate' ? T('Στείλατε πολλά μηνύματα. Δοκιμάστε ξανά σε λίγο.', 'Too many messages. Please try again later.')
+        : T('Η αποστολή δεν έγινε. Στείλτε μου απευθείας στο email που φαίνεται παρακάτω.', 'The message could not be sent. Please email me directly at the address below.');
+    } finally { b.disabled = false; }
+  });
+</script>

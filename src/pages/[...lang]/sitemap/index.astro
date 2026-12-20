@@ -11,7 +11,7 @@ const guides = (await getCollection('guides', (g) => g.id.startsWith(lang + '/')
 const stages = (await getCollection('stages')).sort((a, b) => a.data.order - b.data.order);
 const sections = [
   { h: L('Κύριες σελίδες', 'Main pages'), items: [
-    [t(lang, 'home'), '/'], [t(lang, 'tools'), '/tools/'], [t(lang, 'greeceCat'), '/greece/'], [t(lang, 'europeCat'), '/europe/'], [t(lang, 'sunCat'), '/sun/'], [t(lang, 'systemLive'), '/live/'],
+    [t(lang, 'home'), '/'], [t(lang, 'tools'), '/tools/'], [t(lang, 'greeceCat'), '/greece/'], [t(lang, 'europeCat'), '/europe/'], [t(lang, 'contact'), '/contact/'], [t(lang, 'sunCat'), '/sun/'], [t(lang, 'systemLive'), '/live/'],
     [t(lang, 'drawings'), '/drawings/'], [t(lang, 'pvMount'), '/pv-mount/'], [t(lang, 'shelly'), '/shelly/'], [t(lang, 'powerS'), '/powers/'], [t(lang, 'weather'), '/weather/'],
     [t(lang, 'sysSettings'), '/settings/'], [t(lang, 'myProject'), '/project/'], [t(lang, 'components'), '/components/'], [t(lang, 'guides'), '/guides/'],
   ] },

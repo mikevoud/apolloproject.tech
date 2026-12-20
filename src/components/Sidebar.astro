@@ -38,6 +38,7 @@ const I = {
   wx: { attrs: { fill: 'none', stroke: 'currentColor', 'stroke-width': '1.8', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, inner: '<path d="M12 21V9"/><path d="M12 9l-5-3M12 9l5-3M12 9v-6"/><circle cx="7" cy="6" r="1.6"/><circle cx="17" cy="6" r="1.6"/><circle cx="12" cy="3" r="1.6"/><path d="M8 21h8"/>' },
   map: { attrs: { fill: 'none', stroke: 'currentColor', 'stroke-width': '1.8', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, inner: '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>' },
   yt: { attrs: { fill: 'none', stroke: 'currentColor', 'stroke-width': '1.8', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, inner: '<rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="M10 9.2v5.6l5-2.8z"/>' },
+  mail: { attrs: { fill: 'none', stroke: 'currentColor', 'stroke-width': '1.8', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, inner: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>' },
   shop: { attrs: { fill: 'none', stroke: 'currentColor', 'stroke-width': '1.8', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, inner: '<path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/>' },
 };
 const sideAds = partners.filter((p) => p.placement.includes('sidebar'));
@@ -63,6 +64,7 @@ const sideAds = partners.filter((p) => p.placement.includes('sidebar'));
   <a href={url(lang, '/project/')} class:list={['nav-link', { active: inProject }]}><Icon icon={I.chip} class="nav-ico" />{t(lang, 'myProject')}</a>
   <a href={url(lang, '/guides/')} class:list={['nav-link', { active: inGuides }]}><Icon icon={I.guides} class="nav-ico" />{t(lang, 'guides')}</a>
   {SITE.youtubeChannelId && <a href={`https://www.youtube.com/channel/${SITE.youtubeChannelId}`} class="nav-link" target="_blank" rel="noopener"><Icon icon={I.yt} class="nav-ico" />{t(lang, 'youtube')} ↗</a>}
+  <a href={url(lang, '/contact/')} class:list={['nav-link', { active: here('/contact/') }]}><Icon icon={I.mail} class="nav-ico" />{t(lang, 'contact')}</a>
   <a href={url(lang, '/sitemap/')} class:list={['nav-link', { active: here('/sitemap/') }]}><Icon icon={I.map} class="nav-ico" />{t(lang, 'sitemap')}</a>
 
   {SITE.shopEnabled && (

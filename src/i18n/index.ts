@@ -46,6 +46,7 @@ export const UI = {
   powerS: { el: 'Apollo Power_S', en: 'Apollo Power_S' },
   weather: { el: 'Μετεωρολογικός σταθμός', en: 'Weather station' },
   sitemap: { el: 'Χάρτης ιστότοπου', en: 'Site map' },
+  contact: { el: 'Επικοινωνία', en: 'Contact' },
   pvMount: { el: 'Βάση φωτοβολταϊκού', en: 'PV mounting base' },
   shelly: { el: 'Ενσωμάτωση Shelly', en: 'Shelly integration' },
   youtube: { el: 'Κανάλι YouTube', en: 'YouTube channel' },
