@@ -61,19 +61,22 @@ function points(ts, field = 'quantity') {
 }
 const fmt = t => new Date(t).toISOString().slice(0, 16).replace(/[-T:]/g, '');
 // ENTSO-E: έως 10 αιτήματα ταυτόχρονα και μία ακόμη προσπάθεια όταν αργεί ή απαντά 429/5xx
-let active = 0; const waiting = [];
+let active = 0; const waiting = []; let TIMES = []; // διάρκεια αιτημάτων για τα διαγνωστικά
 const slot = () => active < 10 ? (active++, Promise.resolve()) : new Promise(r => waiting.push(r));
 const free = () => { const n = waiting.shift(); n ? n() : active--; };
 async function entsoe(params, tries = 2) {
   const url = API + '?' + new URLSearchParams({ securityToken: TOKEN(), ...params });
   for (let i = 1; ; i++) {
     await slot();
+    const q0 = Date.now();
     try {
       const r = await fetch(url, { signal: AbortSignal.timeout(25e3) });
       const txt = await r.text();
+      TIMES.push([params.documentType, Date.now() - q0, r.status, txt.length]);
       if (!r.ok) throw new Error(`${params.documentType} ${r.status}`);
       return readSeries(txt);
     } catch (e) {
+      if (!/ \d{3}$/.test(e.message)) TIMES.push([params.documentType, Date.now() - q0, e.name]);
       if (i >= tries || /\b(400|401|403)\b/.test(e.message)) throw e;
       await new Promise(r => setTimeout(r, 3000));
     } finally { free(); }
@@ -175,7 +178,7 @@ async function build() {
 }
 async function build0() {
   const end = Math.floor(Date.now() / Q) * Q, ids = Object.keys(ZONES), t0 = Date.now();
-  await note({ step: 'start' });
+  TIMES = []; await note({ step: 'start' });
   const parts = (await getJSON('europe-grid-parts').catch(() => null)) || {};
   const todo = ids.filter(id => !parts[id] || Date.now() - parts[id].at > FRESH_MS).sort((a, b) => (parts[a]?.at || 0) - (parts[b]?.at || 0)).slice(0, PER_CALL);
   const late = () => new Promise((_, no) => setTimeout(() => no(new Error('timeout 45s')), Math.max(1000, 45e3 - (Date.now() - t0))));
@@ -188,7 +191,7 @@ async function build0() {
     if (parts[id].err) console.error('europe-grid', id, parts[id].err.join(' | '));
   });
   const w = await setJSON('europe-grid-parts', parts).catch(e => 'error: ' + e.message);
-  await note({ step: 'fetched', todo, ms: Date.now() - t0, write: w, ok: todo.filter(id => parts[id].out.gen && !parts[id].err) });
+  await note({ step: 'fetched', todo, ms: Date.now() - t0, write: w, ok: todo.filter(id => parts[id].out.gen && !parts[id].err), times: TIMES.slice(0, 40) });
   const zones = [], H2 = {}, oldest = Date.now() - 6 * H;
   for (const id of ids) {
     const p = parts[id];
