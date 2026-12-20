@@ -1,0 +1,17 @@
+# Χειροκίνητος έλεγχος ενός API του site από έξω (π.χ. όταν ένα dashboard δείχνει «Δείγμα δεδομένων»).
+# Actions → API check → Run workflow → path (π.χ. /api/europe-grid). Τυπώνει κατάσταση, χρόνο και σύνοψη του JSON.
+name: API check
+on:
+  workflow_dispatch:
+    inputs:
+      path:
+        description: 'διαδρομή, π.χ. /api/europe-grid'
+        required: true
+        default: /api/europe-grid
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -s -o out.json -w 'HTTP %{http_code} σε %{time_total}s, %{size_download} bytes\n' --max-time 150 "https://www.apolloproject.tech${{ inputs.path }}" || true
+          jq -c 'if .zones then {sample, updated, zones: (.zones|length), withGen: ([.zones[]|select(.gen)]|length), withPrice: ([.zones[]|select(.price)]|length), withLoad: ([.zones[]|select(.load)]|length), missing: [.zones[]|select(.gen|not)|.id], series: (.series|length)} else . end' out.json 2>/dev/null | head -c 4000 || head -c 2000 out.json
