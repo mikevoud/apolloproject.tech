@@ -201,6 +201,11 @@ let memo = null, inflight = null;
 export default async function handler(req, res) {
   try {
     if (!TOKEN()) throw new Error('ENTSOE_TOKEN / ENTSIO_API_TOKEN is not set');
+    if (req.query && req.query.diag) { // κατάσταση των δόσεων από την κοινή μνήμη, χωρίς αιτήματα στο ENTSO-E
+      const parts = (await getJSON('europe-grid-parts').catch(e => ({ _error: e.message }))) || {};
+      res.setHeader('Cache-Control', 'no-store');
+      return res.status(200).json({ now: Date.now(), parts: Object.fromEntries(Object.entries(parts).map(([id, p]) => [id, p && p.at ? { ageMin: Math.round((Date.now() - p.at) / 6e4), gen: !!(p.out && p.out.gen), err: p.err } : p])) });
+    }
     if (req.query && req.query.part === 'cap') {
       const c = await capacities();
       res.setHeader('Cache-Control', `public, s-maxage=${c.pending ? 120 : 86400}, stale-while-revalidate=86400, stale-if-error=604800`);
