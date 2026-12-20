@@ -19,7 +19,7 @@ function level(entry) {
 }
 
 async function build() {
-  const r = await fetch(FEED, { headers: { accept: 'application/atom+xml, application/xml' }, signal: AbortSignal.timeout(20e3) });
+  const r = await fetch(FEED, { headers: { accept: '*/*', 'user-agent': 'apolloproject.tech (+https://www.apolloproject.tech)' }, signal: AbortSignal.timeout(20e3) });
   if (!r.ok) throw new Error('meteoalarm ' + r.status);
   const xml = await r.text(), now = Date.now();
   const items = [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)].map(m => {

@@ -68,6 +68,7 @@
 | Γραμμή χρόνου στις καρτέλες που εναλλάσσονται (greece_energy, greece_sun, apollo_savings, europe_energy, apollo_live) | `public/js/rot-bar.js` (`RTB(id, ms)` στο τέλος κάθε σελίδας· ο χρόνος πρέπει να ταιριάζει με το `setInterval` της σελίδας) |
 | Προεπισκόπηση `?v=2` στην «Ενέργεια της Ελλάδας» (από την προηγούμενη ώρα + τιμές αύριο κάτω από το μίγμα) | `v2()` στο `public/greece_energy.html` |
 | Ο ήλιος της Ελλάδας σήμερα (16:9, kWh/m² ημέρας σε 30 πόλεις: μέχρι τώρα + πρόβλεψη) | `public/greece_sun.html` (Open-Meteo απευθείας από τον browser· σκόνη: Open-Meteo Air Quality `loadDust()`, καρτέλα «Σκόνη και απόδοση πάνελ» με το Apollo σήμερα από το VRM: `dustPanel()`/`loadApollo()`), χάρτης: `public/js/greece-map.js` · περιήγηση κάμερας ανά πόλη: `TOUR`, `camera()` |
+| 24/7 YouTube live (Raspberry Pi / VPS με Docker: εναλλαγή των 3 dashboards ενέργειας, αυτόματη μέτρηση ανάλυσης/fps, hardware encoder στο Pi 4) | σελίδα εναλλαγής `public/stream.html` (`?p=`, `&min=`) · `streaming/stream.sh` (`PROFILE`, `MODE=bench`, `ENCODER`), `streaming/Dockerfile`, οδηγίες `streaming/README.md` |
 | Λογότυπα / favicon | `public/logo-dark.svg` (σκούρο φόντο), `public/logo-light.svg` (ανοιχτό), `public/logo-mark.svg`, `public/favicon.svg` |
 | Αρχική στα αγγλικά για επισκέπτες εκτός Ελλάδας (χώρα από το Vercel, cookie `apollo_lang` από το κουμπί γλώσσας, όχι για bots) | `middleware.js` (Vercel Routing Middleware) |
 | Redirects παλιών URL (`zeus_switch.html` κ.λπ.) | `vercel.json` |
