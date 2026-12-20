@@ -27,8 +27,8 @@ function parse(j) {
   return out.filter(p => p[1] > 49 && p[1] < 51).sort((a, b) => a[0] - b[0]);
 }
 
-async function build() {
-  const end = Math.floor(Date.now() / 1000), start = end - 40 * 60;
+async function build(hours) {
+  const end = Math.floor(Date.now() / 1000), start = end - (hours ? hours * 3600 : 40 * 60);
   const q = `?region=DE-Freiburg&start=${start}&end=${end}`;
   let pts = [];
   for (const u of [URL_V2 + q, URL_V1 + q]) {
@@ -40,7 +40,16 @@ async function build() {
     } catch (e) { console.error(u, e.message); }
   }
   if (!pts.length) throw new Error('no frequency data');
-  const lastT = pts.at(-1)[0], win = pts.filter(p => p[0] > lastT - 30 * 60e3), vals = win.map(p => p[1]);
+  const lastT = pts.at(-1)[0];
+  if (hours) {
+    // πολλές ώρες: ανά λεπτό ελάχιστο/μέγιστο, και η μεγαλύτερη απόκλιση από τα 50 Hz
+    const m = new Map();
+    for (const [t, v] of pts) { const k = Math.floor(t / 60e3) * 60e3, o = m.get(k) || m.set(k, [v, v]).get(k); o[0] = Math.min(o[0], v); o[1] = Math.max(o[1], v); }
+    const minutes = [...m].sort((a, b) => a[0] - b[0]).map(([t, [lo, hi]]) => [t, Math.round(lo * 1000) / 1000, Math.round(hi * 1000) / 1000]);
+    const sw = pts.reduce((a, p) => Math.abs(p[1] - 50) > Math.abs(a[1] - 50) ? p : a, pts[0]);
+    return { updated: Date.now(), t: lastT, hours, minutes, swing: { t: sw[0], f: sw[1] }, now: pts.at(-1)[1], source: 'Energy-Charts (Fraunhofer ISE), CC BY 4.0' };
+  }
+  const win = pts.filter(p => p[0] > lastT - 30 * 60e3), vals = win.map(p => p[1]);
   const series = [];
   for (let i = 0; i < win.length; i += 5) series.push([win[i][0], Math.round(win[i][1] * 1000) / 1000]);
   return {
@@ -52,18 +61,20 @@ async function build() {
   };
 }
 
-let memo = null, inflight = null;
+// ?h=12 → τελευταίες 12 ώρες ανά λεπτό (cache 5 λεπτά)· χωρίς h → 30 λεπτά ανά 5 δευτ. (cache 60 δευτ.)
+const memos = {}, inflights = {};
 export default async function handler(req, res) {
+  const h = Math.max(0, Math.min(48, parseInt((req.query && req.query.h) || '0', 10) || 0)), ttl = h ? 300 : CACHE_S, key = String(h);
   try {
-    if (!memo || Date.now() - memo.at > CACHE_S * 1000) {
-      inflight ||= build().then(d => (memo = { at: Date.now(), d })).finally(() => (inflight = null));
-      await inflight;
+    if (!memos[key] || Date.now() - memos[key].at > ttl * 1000) {
+      inflights[key] ||= build(h).then(d => (memos[key] = { at: Date.now(), d })).finally(() => (inflights[key] = null));
+      await inflights[key];
     }
-    res.setHeader('Cache-Control', `public, s-maxage=${CACHE_S}, stale-while-revalidate=300`);
-    res.status(200).json(memo.d);
+    res.setHeader('Cache-Control', `public, s-maxage=${ttl}, stale-while-revalidate=600`);
+    res.status(200).json(memos[key].d);
   } catch (e) {
     console.error(e);
-    if (memo) { res.setHeader('Cache-Control', 'public, s-maxage=30'); return res.status(200).json(memo.d); }
+    if (memos[key]) { res.setHeader('Cache-Control', 'public, s-maxage=30'); return res.status(200).json(memos[key].d); }
     res.status(502).json({ error: String(e.message || e) });
   }
 }

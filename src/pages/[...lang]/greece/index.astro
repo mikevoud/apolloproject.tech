@@ -1,5 +1,5 @@
 ---
-/* Κατηγορία «Ενέργεια στην Ελλάδα»: οι live οθόνες: ενέργεια της Ελλάδας και η Ελλάδα στην Ευρώπη (ανοίγουν σε αναδυόμενο παράθυρο· οι αυτόνομες σελίδες μένουν για live stream) */
+/* Κατηγορία «Ενέργεια στην Ελλάδα»: οι live οθόνες της Ελλάδας (η Ευρώπη είναι στην κατηγορία «Η ενέργεια στην Ευρώπη») (ανοίγουν σε αναδυόμενο παράθυρο· οι αυτόνομες σελίδες μένουν για live stream) */
 import Base from '../../../layouts/Base.astro';
 import PartnerBanner from '../../../components/PartnerBanner.astro';
 import { langPaths, toLang, t } from '../../../i18n';
@@ -12,8 +12,6 @@ const screens = [
     text: L('Παραγωγή και κατανάλωση ρεύματος σε πραγματικό χρόνο (ENTSO-E): μίγμα παραγωγής, εισαγωγές/εξαγωγές και κόστος της ημέρας.', 'Real-time electricity production and consumption (ENTSO-E): generation mix, imports/exports and the day’s cost.') },
   { href: '/greece_numbers.html' + (lang === 'en' ? '?lang=en' : ''), title: L('Το ρεύμα της Ελλάδας σε αριθμούς', 'Greece’s power in numbers'),
     text: L('Από πού έρχεται και πού πηγαίνει το ρεύμα: παραγωγή, εισαγωγές/εξαγωγές, τιμή και φθηνότερες ώρες, ΑΠΕ, CO₂, συχνότητα δικτύου και ο ήχος του δικτύου (πατήστε 🔊 στη μεγάλη οθόνη).', 'Where the power comes from and goes: generation, imports/exports, price and cheapest hours, renewables, CO₂, grid frequency and the sound of the grid (press 🔊 in full screen).') },
-  { href: '/europe_energy.html' + (lang === 'en' ? '?lang=en' : ''), title: L('Η Ελλάδα στην Ευρώπη', 'Greece in Europe'),
-    text: L('Η Ελλάδα δίπλα σε 14 ευρωπαϊκές χώρες: τιμή ρεύματος χονδρικής, μερίδιο ΑΠΕ, CO₂ ανά kWh και μίγμα παραγωγής (ENTSO-E).', 'Greece next to 14 European countries: wholesale power price, renewable share, CO₂ per kWh and generation mix (ENTSO-E).') },
 ];
 ---
 <Base lang={lang} title={t(lang, 'greeceCat')}

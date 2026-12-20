@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<script src="/i18n/europe_grid.en.js"></script>
+<script src="/js/page-i18n.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Η ενέργεια στην Ευρώπη ζωντανά · apolloproject.tech</title>
+<meta name="description" content="Το ηλεκτρικό δίκτυο της Ευρώπης ζωντανά: κατανάλωση, τιμή επόμενης ημέρας, ανανεώσιμες, CO₂, μίγμα παραγωγής, αξιοποίηση μονάδων και συχνότητα, για 28 χώρες. Δεδομένα ENTSO-E και Energy-Charts.">
+<link rel="stylesheet" href="/fonts/commissioner.css">
+<script>if(/(?:^|[?&])tv=720\b/.test(location.search))document.documentElement.className+=" tv";</script>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<!-- Δεδομένα: /api/europe-grid (ENTSO-E: τιμές, παραγωγή, φορτίο, εγκατεστημένη ισχύς), /api/frequency (Energy-Charts).
+     Χάρτης: /data/europe-map.json (Natural Earth, scripts/build-europe-map.mjs). Χώρες: CN · μετρικές χάρτη: METRICS ·
+     καρτέλες δεξιά: SLIDES · χώρες της περιήγησης: tour() · χρώματα πηγών: GC -->
+<style>
+:root{color-scheme:dark;--bg:#0a1729;--panel:#0f223bd9;--line:#1e3a5f;--ink:#f1f5f9;--mute:#9fb6cc;--blue:#235a99;--orange:#ff7420;--sun:#fbbf24;--batt:#10b981;--grid:#a78bfa;--sky:#38bdf8}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#07121f;overflow:hidden}
+body{color:var(--ink);font:20px/1.35 "Commissioner Variable",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#wrap{position:fixed;inset:0;overflow:hidden}
+#stage{position:absolute;left:0;top:0;transform-origin:0 0;width:1920px;height:1080px;background:radial-gradient(1200px 900px at 20% 40%,#16375e,var(--bg));overflow:hidden;display:grid;grid-template-columns:820px minmax(0,1fr);grid-template-rows:88px minmax(0,1fr) 66px}
+h1,h2,h3{margin:0}
+header{grid-column:1/3;display:flex;align-items:center;gap:16px;padding:0 30px;border-bottom:1px solid var(--line)}
+.logo{width:46px;height:46px;border-radius:50%;border:3px solid var(--orange);display:grid;place-items:center;flex:none}
+.tt1{display:flex;flex-direction:column;line-height:1.05;flex:none}
+.tt1 h1{font-size:32px;font-weight:800}.tt1 span{font-size:17px;color:var(--mute)}
+.chips{display:flex;gap:8px;flex:1;overflow:hidden;min-width:0;margin-left:10px}
+.cp{flex:none;display:inline-flex;align-items:center;gap:7px;font-size:15px;font-weight:700;padding:5px 12px;border-radius:6px;background:#0f223b;border:1px solid #1e3a5f;white-space:nowrap}
+.cp i{width:10px;height:10px;border-radius:2px}.cp.f{border-color:#10b98199}.cp.r{border-color:#fbbf2499}.cp.p{border-color:#38bdf899}
+.cp svg{width:70px;height:18px}
+.chip{font-size:15px;padding:4px 10px;border-radius:6px;font-weight:600;background:#ffd34d;color:#111;white-space:nowrap}
+.dt{text-align:right;font-size:14px;flex:none;color:var(--mute);line-height:1.2}
+.clock{font-size:46px;font-weight:700;line-height:1}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 16px;position:relative}
+.box h3{font-size:24px;font-weight:700;display:flex;align-items:baseline;gap:10px;white-space:nowrap}.box h3 .ps{font-weight:400;font-size:15px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;flex:1}
+/* αριστερά: χάρτης */
+#left{padding:12px 10px 12px 30px;display:flex;flex-direction:column;min-height:0}
+#mapbox{flex:1;display:flex;flex-direction:column;padding:10px 12px;border-top:3px solid var(--sky);min-height:0}
+.tabs{display:flex;gap:2px;background:#0a1729;border:1px solid var(--line);border-radius:6px;padding:3px;align-self:flex-start}
+.tabs span{font-size:16px;padding:4px 11px;border-radius:4px;color:#cfdceb;transition:background .4s,color .4s}
+.tabs span.on{background:#235a99;color:#fff;font-weight:700;box-shadow:inset 0 -2px 0 var(--orange)}
+.scl{white-space:nowrap;display:flex;align-items:center;gap:10px;font-size:15px;margin-top:8px;color:#cfdceb}
+.scl b{font-weight:700}.scl .bar{width:200px;height:10px;border-radius:5px;transition:background 1s}
+.scl .st{margin-left:auto;color:var(--mute);font-size:14px}
+#map{flex:1;width:100%;min-height:0;margin-top:6px;display:block}
+#map path.c{stroke:#0a1729;stroke-width:.8;transition:fill 1.2s,opacity .8s;vector-effect:non-scaling-stroke}
+#map path.c.nd{fill:#132b48}#map path.c.bg{fill:#0e2038}
+#map path.c.foc{stroke:#ff7420;stroke-width:2.5}
+#map text{font-family:"Commissioner Variable",sans-serif;paint-order:stroke;stroke:#0a1729;stroke-width:3.5px;stroke-linejoin:round;pointer-events:none;transition:opacity .6s}
+#map .v{font-weight:800;fill:#fff}#map .n{font-weight:600;fill:#e2e8f0}
+#map.z .sea{opacity:0}#map .sea{fill:#3b5f87;font-style:italic;stroke:none}
+#map .ring{fill:none;stroke:#ff7420;stroke-width:3;vector-effect:non-scaling-stroke;animation:ring 2.4s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes ring{0%{opacity:.9;transform:scale(.6)}100%{opacity:0;transform:scale(1.6)}}
+#map .glow{animation:gl 3s ease-in-out infinite}@keyframes gl{50%{opacity:.55}}
+.mfoot{display:flex;justify-content:space-between;gap:10px;margin-top:6px}
+.badge{font-size:16px;font-weight:600;padding:5px 12px;border-radius:6px;border:2px solid #fbbf24;background:#0a1729;white-space:nowrap}
+.badge b{color:#fbbf24}
+.badge.b2{border-color:#38bdf8}
+/* δεξιά */
+#right{padding:12px 30px 12px 10px;display:grid;grid-template-rows:auto auto auto minmax(0,1fr);gap:10px;min-height:0}
+.kpis{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.kpi .l{font-size:22px;font-weight:700}.kpi .l small{font-size:14px;font-weight:400;color:var(--mute);margin-left:6px}
+.kpi .big{font-size:72px;font-weight:800;line-height:1;letter-spacing:-2px;margin:6px 0 4px}
+.kpi .big small{font-size:26px;font-weight:600;letter-spacing:0;margin-left:6px;color:#dde7f2}
+.kpi .d{font-size:16px;color:#cfdceb}.kpi .d b{color:#fff}
+.kpi .sp{position:absolute;right:14px;top:44px;width:120px;height:52px}
+.kpi.res{border:2px solid #fbbf24}.kpi.res .big{color:#fbbf24}
+.dn{color:#ef4444}.up{color:#10b981}
+.tag{display:inline-block;font-size:14px;font-weight:700;padding:3px 9px;border-radius:5px;border:1px solid #38bdf8;color:#7dd3fc;background:#38bdf818;margin-top:6px}
+.kpi.res .tag{position:absolute;right:-2px;bottom:-2px;border-radius:6px 0 6px 0;background:#fbbf24;color:#0a1729;border:0}
+.strip>span{flex:none}.strip{display:flex;gap:12px;align-items:baseline;padding:8px 16px;font-size:18px;white-space:nowrap;overflow:hidden;transition:opacity .5s}
+.strip .t{font-size:15px;font-weight:700;padding:3px 10px;border-radius:5px;background:#1e3a5f;color:#fff}
+.strip b{font-size:22px}.strip .m{color:#475569}.strip .r{margin-left:auto;font-size:14px;color:var(--mute)}
+.grp{display:flex;gap:6px;margin:8px 0 4px}
+.grp span{font-size:15px;font-weight:700;text-align:center;padding:3px 0;border:1px solid;border-radius:4px;transition:flex-grow 1s;white-space:nowrap;overflow:hidden}
+.mix{display:flex;height:62px;gap:2px}
+.mix div{display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;color:#0a1729;transition:flex-grow 1s;overflow:hidden;white-space:nowrap;border-radius:3px}
+.lg{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:15px;color:#cfdceb;margin-top:6px}.lg i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px}.lg b{color:#fff}
+.since{font-size:14px;color:var(--mute);margin-top:4px}
+#rot{display:flex;flex-direction:column;min-height:0;border-top:3px solid var(--sky);overflow:hidden}
+.dots{display:flex;gap:5px;margin-left:auto;align-self:center}.dots i{width:7px;height:7px;border-radius:50%;background:#24476f}.dots i.on{background:var(--orange)}
+.rtb{position:absolute;left:0;right:0;bottom:0;height:4px;background:#0a172980}.rtb i{display:block;height:100%;width:0;background:linear-gradient(90deg,#38bdf8,#ff7420)}
+.sl{position:absolute;inset:44px 16px 14px;opacity:0;transition:opacity .7s;display:flex;flex-direction:column;gap:8px}
+.sl.on{opacity:1}
+.why{font-size:16px;color:#7dd3fc;font-weight:600}
+.cu{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px 20px}
+.cu .l{font-size:15px;color:var(--mute)}.cu .v{font-size:30px;font-weight:800;line-height:1.05}.cu .v small{font-size:17px;font-weight:600;color:#cfdceb;margin-left:4px}
+.ru{display:grid;grid-template-columns:1fr 1fr;gap:4px 40px;font-size:16px}
+.ru div{display:grid;grid-template-columns:120px minmax(0,1fr) 110px;align-items:center;gap:10px}
+.ru .b{height:10px;background:#1e3a5f;border-radius:5px;overflow:hidden}.ru .b b{display:block;height:100%;width:0;transition:width 1.2s}
+.ru .x{text-align:right;font-weight:700}
+.rk2{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;gap:0 40px;font-size:15px;line-height:1.25;flex:1;min-height:0}
+.rk2 div{display:grid;grid-template-columns:130px minmax(0,1fr) 70px;align-items:center;gap:10px}
+.rk2 .b{height:12px;border-radius:3px;width:0;transition:width 1.2s}
+.rk2 .x{text-align:right;font-weight:700}
+.rk2 .me{color:var(--orange);font-weight:800}
+.util{display:grid;grid-template-rows:repeat(9,1fr);flex:1;gap:4px}
+.util div{display:grid;grid-template-columns:140px minmax(0,1fr) 190px;align-items:center;gap:14px;font-size:18px}
+.util .b{height:26px;border-radius:3px;width:0;transition:width 1.2s}
+.util .x{font-weight:700}
+.ch{flex:1;width:100%;min-height:0}
+.ch text{font-family:"Commissioner Variable",sans-serif;font-size:14px;fill:#9fb6cc}
+.note{font-size:14px;color:var(--mute)}
+footer{grid-column:1/3;background:linear-gradient(90deg,#16375e,#235a99);border-top:4px solid var(--orange);display:flex;align-items:center;gap:18px;padding:0 30px;font-size:25px;font-weight:500}
+footer img{height:36px;width:auto;display:block}
+footer .tg{font-size:14px;font-weight:800;padding:3px 9px;border:2px solid #fff;border-radius:5px;letter-spacing:.5px}
+#tick{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity .5s,transform .5s}#tick.out{opacity:0;transform:translateY(14px)}
+footer .src{font-size:13px;opacity:.85;line-height:1.25;text-align:right}
+@media (prefers-reduced-motion:reduce){#map .ring,#map .glow{animation:none}}
+.tv .scl,.tv .lg,.tv .since,.tv .note,.tv .kpi .d,.tv .ch text{font-size:19px}.tv .cu .l{font-size:18px}.tv footer .src{font-size:16px}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+<header>
+  <span class="logo"><svg width="28" height="20" viewBox="0 0 28 20"><path d="M1 10h6l3-8 5 16 4-12 2 4h6" fill="none" stroke="#ff7420" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/></svg></span>
+  <div class="tt1"><h1>Η ενέργεια στην Ευρώπη</h1><span>το ηλεκτρικό δίκτυο της Ευρώπης, ζωντανά</span></div>
+  <div class="chips">
+    <span class="cp f"><svg id="cpF" viewBox="0 0 90 18"></svg><span id="cpFv">Συχνότητα –</span></span>
+    <span class="cp r"><i style="background:#fbbf24"></i><span id="cpR">ΑΠΕ –</span></span>
+    <span class="cp p"><i style="background:#38bdf8"></i><span id="cpP">Τιμές –</span></span>
+    <span class="cp"><i style="background:#94a3b8;border-radius:50%"></i><span id="cpD">Δεδομένα δικτύου –</span></span>
+    <span class="chip" id="sample" hidden>Δείγμα δεδομένων</span>
+  </div>
+  <div class="dt" id="date"></div>
+  <span class="clock" id="clock">--:--:--</span>
+</header>
+<div id="left">
+  <div class="box" id="mapbox">
+    <div class="tabs" id="tabs"></div>
+    <div class="scl"><b id="sT">–</b><span id="s0">0</span><span class="bar" id="sB"></span><span id="s1"></span><span class="st" id="sN"></span></div>
+    <svg id="map" viewBox="0 0 760 880" preserveAspectRatio="xMidYMid meet"></svg>
+    <div class="mfoot"><span class="badge" id="b1">&nbsp;</span><span class="badge b2" id="b2">&nbsp;</span></div>
+  </div>
+</div>
+<div id="right">
+  <div class="kpis">
+    <div class="box kpi"><div class="l">Η Ευρώπη καταναλώνει</div><svg class="sp" id="spL" viewBox="0 0 120 52"></svg><div class="big" id="kL">–</div><div class="d" id="kLD">&nbsp;</div></div>
+    <div class="box kpi"><div class="l">Τιμή επόμενης ημέρας</div><div class="big" id="kP">–</div><div class="d" id="kPD">μέσος όρος, σταθμισμένος με την παραγωγή</div><span class="tag" id="kPB">&nbsp;</span></div>
+    <div class="box kpi res"><div class="l">Από ανανεώσιμες</div><svg class="sp" id="spR" viewBox="0 0 120 52"></svg><div class="big" id="kR">–</div><div class="d" id="kRD">&nbsp;</div><span class="tag" id="kRB"></span></div>
+  </div>
+  <div class="box strip" id="strip"></div>
+  <div class="box">
+    <h3>Τι παράγει τώρα η Ευρώπη<span class="ps" id="mixT"></span></h3>
+    <div class="grp" id="grp"></div>
+    <div class="mix" id="mix"></div>
+    <div class="lg" id="mixlg"></div>
+    <div class="since" id="since"></div>
+  </div>
+  <div class="box" id="rot">
+    <h3><span id="rT">&nbsp;</span><span class="ps" id="rS"></span><span class="dots" id="rD"></span></h3>
+    <div class="sl" id="slA"></div>
+    <div class="sl" id="slB"></div>
+    <div class="rtb"><i id="rtb"></i></div>
+  </div>
+</div>
+<footer><a href="https://apolloproject.tech/" target="_top" rel="noopener"><img src="/logo-dark.svg" alt="apolloproject.tech" width="1135" height="301"></a><span class="tg" id="tg">ΕΥΡΩΠΗ</span><span id="tick"></span><span class="src" id="src">Δεδομένα: ENTSO-E Transparency Platform · Energy-Charts/Fraunhofer ISE (CC BY 4.0)<br>Χάρτης: Natural Earth · CO₂: συντελεστές κύκλου ζωής IPCC (ενδεικτικά)</span></footer>
+</div></div>
+<script>
+(function () {
+  var st = document.getElementById('stage'), none = /(?:^|[?&])fit=none\b/.test(location.search);
+  function fit() {
+    if (none) { st.style.transform = 'none'; document.body.style.overflow = 'auto'; return; }
+    var w = window.innerWidth || 1920, h = window.innerHeight || 1080, s = Math.min(w / 1920, h / 1080) || 1;
+    st.style.left = Math.round((w - 1920 * s) / 2) + 'px'; st.style.top = Math.round((h - 1080 * s) / 2) + 'px'; st.style.transform = 'scale(' + s + ')';
+  }
+  fit(); window.addEventListener('resize', fit); window.addEventListener('load', fit); setInterval(fit, 2000);
+})();
+</script>
+<script>
+(function () {
+'use strict';
+var $ = function (id) { return document.getElementById(id); };
+var LOCAL = location.protocol === 'file:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+var CN = { AT: 'Αυστρία', BE: 'Βέλγιο', BG: 'Βουλγαρία', CH: 'Ελβετία', CZ: 'Τσεχία', DE: 'Γερμανία', DK: 'Δανία', EE: 'Εσθονία', ES: 'Ισπανία', FI: 'Φινλανδία', FR: 'Γαλλία', GR: 'Ελλάδα',
+  HR: 'Κροατία', HU: 'Ουγγαρία', IE: 'Ιρλανδία', IT: 'Ιταλία', LT: 'Λιθουανία', LV: 'Λετονία', NL: 'Ολλανδία', NO: 'Νορβηγία', PL: 'Πολωνία', PT: 'Πορτογαλία', RO: 'Ρουμανία',
+  RS: 'Σερβία', SE: 'Σουηδία', SI: 'Σλοβενία', SK: 'Σλοβακία', BA: 'Βοσνία-Ερζ.', GB: 'Μ. Βρετανία' };
+var GC = { solar: '#fbbf24', wind: '#38bdf8', hydro: '#3b82f6', biomass: '#65a30d', otherRes: '#86efac', nuclear: '#a78bfa', gas: '#ff7420', lignite: '#a16207', hardcoal: '#64748b', oil: '#b91c1c', waste: '#94a3b8', other: '#475569' };
+var GN = { solar: 'Ήλιος', wind: 'Άνεμος', hydro: 'Νερό', biomass: 'Βιομάζα', otherRes: 'Λοιπές ΑΠΕ', nuclear: 'Πυρηνικά', gas: 'Αέριο', lignite: 'Λιγνίτης', hardcoal: 'Λιθάνθρακας', oil: 'Πετρέλαιο', waste: 'Απορρίμματα', other: 'Λοιπά' };
+var G = ['wind', 'hydro', 'solar', 'biomass', 'otherRes', 'nuclear', 'gas', 'hardcoal', 'lignite', 'oil', 'waste', 'other'];
+var RES = { solar: 1, wind: 1, hydro: 1, biomass: 1, otherRes: 1 };
+var nf = function (n, d) { return isFinite(n) ? Number(n).toLocaleString('el-GR', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }) : '–'; };
+var gw = function (mw, d) { return nf(mw / 1000, d == null ? 1 : d); };
+var hm = function (t) { return new Date(t).toLocaleTimeString('el-GR', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Europe/Athens' }); };
+var hh = function (t) { return new Date(t).toLocaleTimeString('el-GR', { hour: '2-digit', hour12: false, timeZone: 'Europe/Athens' }).replace(/\D/g, '').slice(0, 2); };
+function clock() { var d = new Date(); $('clock').textContent = d.toLocaleTimeString('el-GR', { hour12: false }); $('date').innerHTML = d.toLocaleDateString('el-GR', { weekday: 'long' }) + '<br>' + d.toLocaleDateString('el-GR', { day: 'numeric', month: 'long', year: 'numeric' }) + ' · ώρα Ελλάδας'; }
+setInterval(clock, 1000); clock();
+
+var M = null, D = null, BY = {}, SAMPLE = false, F12 = null;
+/* ---------- δείγμα (τοπικά ή όταν δεν απαντά το ENTSO-E) ---------- */
+function sample() {
+  var H = 36e5, end = Math.floor(Date.now() / H) * H, zones = [], series = [];
+  var P = { AT: [8.5, 72, 0, 210], BE: [12, 18, 42, 212], BG: [5.6, 30, 35, 205], CH: [7.8, 60, 30, 217], CZ: [7.4, 14, 40, 211], DE: [56, 48, 0, 209], DK: [4.7, 70, 0, 200], EE: [1.2, 22, 0, 214],
+    ES: [31, 62, 19, 196], FI: [11, 45, 30, 190], FR: [61, 26, 68, 195], GR: [7.1, 53, 0, 214], HR: [2.4, 72, 0, 213], HU: [5.4, 30, 45, 216], IE: [5.2, 40, 0, 205], IT: [33, 41, 0, 212],
+    LT: [1.8, 66, 0, 214], LV: [1.0, 60, 0, null], NL: [15.8, 22, 3, 211], NO: [18, 98, 0, 190], PL: [19.3, 28, 0, 215], PT: [7.9, 76, 0, 196], RO: [7.0, 47, 18, 210], RS: [5.6, 30, 0, 208],
+    SE: [18, 66, 30, 191], SI: [1.9, 38, 37, 213], SK: [3.4, 22, 58, 212], BA: [1.6, 45, 0, null] };
+  var cap0 = function (id, l) { return { solar: l * 1300, wind: l * 1100, hydro: l * 500, gas: l * 600, nuclear: P[id][2] ? l * 1300 : 0, lignite: id === 'DE' || id === 'PL' || id === 'GR' ? l * 350 : 0, hardcoal: id === 'PL' ? l * 900 : l * 50, biomass: l * 150 }; };
+  Object.keys(P).forEach(function (id, i) {
+    var p = P[id], l = p[0] * 1000, res = p[1], nuc = p[2], ff = Math.max(0, 100 - res - nuc), g = l * (0.92 + (i % 5) * 0.04);
+    var now = { wind: g * res / 100 * 0.45, hydro: g * res / 100 * 0.35, solar: g * res / 100 * 0.05, biomass: g * res / 100 * 0.12, otherRes: g * res / 100 * 0.03, nuclear: g * nuc / 100,
+      gas: g * ff / 100 * (id === 'PL' ? 0.25 : 0.6), hardcoal: g * ff / 100 * (id === 'PL' ? 0.5 : 0.15), lignite: g * ff / 100 * (id === 'PL' ? 0.2 : 0.15), oil: g * ff / 100 * 0.03, waste: g * ff / 100 * 0.04, other: g * ff / 100 * 0.03 };
+    for (var k in now) now[k] = Math.round(now[k]);
+    var prev = {}; for (var k2 in now) prev[k2] = Math.round(now[k2] * (k2 === 'solar' ? 1.8 : k2 === 'gas' ? 0.94 : 0.97));
+    var co2 = Math.round((now.gas * 490 + now.hardcoal * 820 + now.lignite * 1050 + now.oil * 650 + now.biomass * 230 + now.nuclear * 12 + now.wind * 11 + now.hydro * 24 + now.solar * 45) / g);
+    var hourly = []; for (var h = 0; h < 24; h++) hourly.push([end - (end % 864e5) + h * H - 36e5, Math.round((p[3] || 150) * (0.85 + 0.2 * Math.sin((h - 12) / 24 * 2 * Math.PI)) - (h > 9 && h < 16 ? 25 : 0))]);
+    zones.push({ id: id, price: p[3] ? { now: p[3], avg: p[3] - 8, min: p[3] - 60, max: p[3] + 25, hourly: hourly } : null,
+      tomorrow: p[3] ? { avg: p[3] - 12, min: p[3] - 50, minT: end + 9 * H, max: p[3] + 20, maxT: end + 22 * H } : null,
+      gen: { t: end - 2 * H, mw: Math.round(g), now: now, prev: prev, day: now, resNow: res, resDay: Math.min(100, res + 4), co2Now: co2, co2Day: co2 },
+      load: { t: end - 2 * H, mw: Math.round(l), prev: Math.round(l * 1.004) },
+      today: { gwh: Math.round(g * 19 / 1000), resGwh: Math.round(g * 19 / 1000 * (res + 4) / 100), co2t: Math.round(g * 19 * co2 / 1000), value: Math.round(l * 19 * (p[3] || 150) * 0.66), loadMwh: Math.round(l * 19) },
+      cap: cap0(id, p[0]) });
+  });
+  for (var t = end - 26 * H; t <= end - 2 * H; t += H) { var x = (t - end) / H; series.push({ t: t, load: Math.round(371000 + 50000 * Math.sin((x + 5) / 24 * 2 * Math.PI)), gen: 363000, res: Math.round(363000 * (0.44 + 0.06 * Math.sin((x + 2) / 24 * 2 * Math.PI))), n: 28 }); }
+  return { sample: true, updated: Date.now(), zones: zones, series: series };
+}
+function sampleF12() { var e = Date.now() - 120e3, m = []; for (var i = 720; i >= 0; i--) { var c = 50 + 0.02 * Math.sin(i / 37) + (Math.random() - 0.5) * 0.03; m.push([e - i * 60e3, c - 0.015 - Math.random() * 0.01, c + 0.015 + Math.random() * 0.01]); } return { sample: true, minutes: m, swing: { t: e - 470 * 60e3, f: 49.945 }, now: 49.988 }; }
+
+async function load() {
+  if (!M) M = await fetch('/data/europe-map.json').then(function (r) { return r.json(); });
+  try { if (LOCAL) throw 0; var r = await fetch('/api/europe-grid'); if (!r.ok) throw 0; var j = await r.json(); if (!j.zones) throw 0; D = j; SAMPLE = false; }
+  catch (e) { if (!D || SAMPLE) { D = sample(); SAMPLE = true; } }
+  BY = {}; D.zones.forEach(function (z) { BY[z.id] = z; });
+  $('sample').hidden = !SAMPLE;
+  drawMap(); showMetric(MI, true); top(); strip(); mix(); chips();
+  if (CUR >= 0) render(SLIDES[CUR], $(SL[SI]));
+}
+async function loadF() {
+  try { if (LOCAL) throw 0; var r = await fetch('/api/frequency?h=12'); if (!r.ok) throw 0; F12 = await r.json(); if (!F12.minutes) throw 0; }
+  catch (e) { if (!F12) F12 = sampleF12(); }
+  chips();
+}
+
+/* ---------- συνολικά Ευρώπης ---------- */
+function sum(fn) { return D.zones.reduce(function (a, z) { var v = fn(z); return a + (isFinite(v) ? v : 0); }, 0); }
+function eu() {
+  var gz = D.zones.filter(function (z) { return z.gen; }), now = {}, prev = {};
+  gz.forEach(function (z) { G.forEach(function (g) { now[g] = (now[g] || 0) + (z.gen.now[g] || 0); prev[g] = (prev[g] || 0) + (z.gen.prev[g] || 0); }); });
+  var tot = G.reduce(function (a, g) { return a + now[g]; }, 0), ptot = G.reduce(function (a, g) { return a + prev[g]; }, 0);
+  var res = G.reduce(function (a, g) { return a + (RES[g] ? now[g] : 0); }, 0), pres = G.reduce(function (a, g) { return a + (RES[g] ? prev[g] : 0); }, 0);
+  var ld = sum(function (z) { return z.load ? z.load.mw : z.gen ? z.gen.mw : 0; }), lp = sum(function (z) { return z.load ? z.load.prev : z.gen ? z.gen.mw : 0; });
+  var pz = D.zones.filter(function (z) { return z.price && z.gen; }), pw = pz.reduce(function (a, z) { return a + z.price.now * z.gen.mw; }, 0) / (pz.reduce(function (a, z) { return a + z.gen.mw; }, 0) || 1);
+  var co2 = G.reduce(function (a, g) { return a + now[g] * ((D.co2 || {})[g] || { solar: 45, wind: 11, hydro: 24, biomass: 230, otherRes: 38, nuclear: 12, gas: 490, lignite: 1050, hardcoal: 820, oil: 650, waste: 500, other: 400 }[g]); }, 0) / (tot || 1);
+  var tGen = gz.reduce(function (a, z) { return Math.max(a, z.gen.t); }, 0);
+  return { now: now, prev: prev, tot: tot, ptot: ptot, res: res, resPct: res / (tot || 1) * 100, presPct: pres / (ptot || 1) * 100, load: ld, lprev: lp, price: pw, co2: co2, n: gz.length, t: tGen };
+}
+function pricesNow() { return D.zones.filter(function (z) { return z.price; }).sort(function (a, b) { return a.price.now - b.price.now; }); }
+
+/* ---------- πάνω μπάρα ---------- */
+function chips() {
+  if (!D) return;
+  var E = eu(), pz = pricesNow();
+  $('cpR').textContent = 'ΑΠΕ ' + nf(E.resPct) + ' %';
+  if (pz.length) $('cpP').textContent = 'Τιμές ' + nf(pz[0].price.now) + '–' + nf(pz[pz.length - 1].price.now) + ' €/MWh';
+  $('cpD').textContent = 'Δεδομένα δικτύου ' + hh(E.t) + '–' + hh(E.t + 36e5);
+  if (F12 && F12.minutes) {
+    var m = F12.minutes.slice(-90), d = m.map(function (x, i) { return (i ? 'L' : 'M') + (i / (m.length - 1) * 88 + 1).toFixed(1) + ' ' + (9 - ((x[1] + x[2]) / 2 - 50) * 300).toFixed(1); }).join('');
+    $('cpF').innerHTML = '<path d="' + d + '" fill="none" stroke="#10b981" stroke-width="1.6"/>';
+    $('cpFv').textContent = 'Συχνότητα ' + nf(F12.now, 3) + ' Hz';
+  }
+}
+
+/* ---------- χάρτης ---------- */
+var METRICS = [
+  { k: 'res', t: 'ΑΠΕ', s: 'Ανανεώσιμες %', u: '%', lo: 0, hi: 100, cols: ['#475569', '#38bdf8', '#10b981', '#a7f3d0'], get: function (z) { return z.gen && z.gen.resNow; } },
+  { k: 'price', t: 'Τιμή', s: 'Τιμή €/MWh', u: '', lo: 0, hi: 250, cols: ['#10b981', '#fbbf24', '#ff7420', '#ef4444'], get: function (z) { return z.price && z.price.now; } },
+  { k: 'load', t: 'Ζήτηση', s: 'Ζήτηση σε GW', u: '', lo: 0, hi: 65, cols: ['#16375e', '#235a99', '#3b8ebb', '#7dd3fc'], get: function (z) { return z.load ? z.load.mw / 1000 : null; }, d: 1 },
+  { k: 'wind', t: 'Άνεμος', s: 'Μερίδιο ανέμου %', u: '%', lo: 0, hi: 70, cols: ['#16375e', '#0e7490', '#38bdf8', '#e0f2fe'], get: function (z) { return z.gen && z.gen.now.wind / (z.gen.mw || 1) * 100; } },
+  { k: 'solar', t: 'Ήλιος', s: 'Μερίδιο ήλιου %', u: '%', lo: 0, hi: 50, cols: ['#1e293b', '#a16207', '#fbbf24', '#fef3c7'], get: function (z) { return z.gen && z.gen.now.solar / (z.gen.mw || 1) * 100; } },
+  { k: 'co2', t: 'CO₂', s: 'CO₂ ανά kWh σε g', u: ' g', lo: 0, hi: 800, cols: ['#10b981', '#fbbf24', '#ff7420', '#991b1b'], get: function (z) { return z.gen && z.gen.co2Now; } },
+  { k: 'nuc', t: 'Πυρηνικά', s: 'Μερίδιο πυρηνικών %', u: '%', lo: 0, hi: 80, cols: ['#1e293b', '#5b21b6', '#a78bfa', '#ede9fe'], get: function (z) { return z.gen && z.gen.now.nuclear / (z.gen.mw || 1) * 100; } },
+  { k: 'gas', t: 'Αέριο', s: 'Μερίδιο αερίου %', u: '%', lo: 0, hi: 60, cols: ['#1e293b', '#9a3412', '#ff7420', '#fed7aa'], get: function (z) { return z.gen && z.gen.now.gas / (z.gen.mw || 1) * 100; } },
+  { k: 'trade', t: 'Εμπόριο', s: 'Εισαγωγή (−) / εξαγωγή (+) GW', u: '', lo: -10, hi: 10, cols: ['#7c3aed', '#a78bfa', '#334155', '#10b981', '#6ee7b7'], get: function (z) { return z.gen && z.load ? (z.gen.mw - z.load.mw) / 1000 : null; }, d: 1 }
+];
+var MI = 0, VB = [0, 0, 760, 880], VBT = null, FOCUS = null;
+function col(m, v) {
+  if (v == null || !isFinite(v)) return null;
+  var f = Math.max(0, Math.min(1, (v - m.lo) / (m.hi - m.lo))), n = m.cols.length - 1, i = Math.min(n - 1, Math.floor(f * n)), t = f * n - i;
+  var a = m.cols[i].match(/\w\w/g).map(function (x) { return parseInt(x, 16); }), b = m.cols[i + 1].match(/\w\w/g).map(function (x) { return parseInt(x, 16); });
+  return 'rgb(' + a.map(function (v, k) { return Math.round(v + (b[k] - v) * t); }).join(',') + ')';
+}
+var LBL = { BE: [-14, 6], NL: [-8, -4], CH: [-6, 8], SI: [-12, 4], HR: [10, 10], LU: [0, 0], CZ: [0, -2], SK: [6, -2], AT: [4, 4], DK: [-6, 6], EE: [10, -4], LV: [12, 0], LT: [8, 4], BA: [0, 4], RS: [2, 6], HU: [0, 2] };
+function drawMap() {
+  if ($('map').dataset.ok) return;
+  var s = '<g id="mg">';
+  Object.keys(M.countries).forEach(function (id) { var c = M.countries[id]; s += '<path class="c ' + (CN[id] ? 'nd' : 'bg') + '" id="c' + id + '" d="' + c.d + '"/>'; });
+  M.seas.forEach(function (x) { s += '<text class="sea" x="' + x.x + '" y="' + x.y + '" text-anchor="middle" style="font-size:13px">' + x.n + '</text>'; });
+  Object.keys(CN).forEach(function (id) {
+    var c = M.countries[id]; if (!c) return;
+    var w = c.b[2] - c.b[0], o = LBL[id] || [0, 0], big = w > 70, x = c.c[0] + o[0], y = c.c[1] + o[1];
+    s += '<g class="lb" id="l' + id + '"><text class="v" x="' + x + '" y="' + y + '" text-anchor="middle" style="font-size:' + (big ? 26 : 14) + 'px" id="v' + id + '"></text>' +
+      (w > 40 ? '<text class="n" x="' + x + '" y="' + (y + (big ? 17 : 13)) + '" text-anchor="middle" style="font-size:' + (big ? 14 : 11) + 'px">' + CN[id] + '</text>' : '') + '</g>';
+  });
+  s += '</g><circle id="ring" class="ring" r="30" cx="-100" cy="-100"/>';
+  $('map').innerHTML = s; $('map').dataset.ok = 1;
+  $('tabs').innerHTML = METRICS.map(function (m, i) { return '<span id="tb' + i + '">' + m.t + '</span>'; }).join('');
+}
+function showMetric(i, quiet) {
+  var m = METRICS[i];
+  METRICS.forEach(function (_, k) { $('tb' + k).classList.toggle('on', k === i); });
+  $('sT').textContent = m.s; $('s0').textContent = nf(m.lo); $('s1').textContent = nf(m.hi) + (m.u.trim() === '%' ? ' %' : '');
+  $('sB').style.background = 'linear-gradient(90deg,' + m.cols.join(',') + ')';
+  var have = 0, list = [];
+  Object.keys(CN).forEach(function (id, k) {
+    var z = BY[id], v = z ? m.get(z) : null, el = $('c' + id); if (!el) return;
+    var c = col(m, v);
+    setTimeout(function () { el.style.fill = c || ''; el.classList.toggle('nd', !c); var t = $('v' + id); if (t) t.textContent = v == null || !isFinite(v) ? '' : (m.k === 'trade' && v > 0 ? '+' : '') + nf(v, m.d || 0) + (m.u === '%' ? ' %' : m.u); }, quiet ? 0 : k * 35);
+    if (v != null && isFinite(v)) { have++; list.push([id, v]); }
+  });
+  $('sN').textContent = have + ' χώρες με δεδομένα · ' + (BY.GB ? '' : 'Μ. Βρετανία: χωρίς δεδομένα ENTSO-E');
+  list.sort(function (a, b) { return b[1] - a[1]; });
+  var B = { res: 'Περισσότερες ΑΠΕ', price: 'Ακριβότερο ρεύμα', load: 'Μεγαλύτερη κατανάλωση', wind: 'Περισσότερος άνεμος', solar: 'Περισσότερος ήλιος', co2: 'Περισσότερο CO₂', nuc: 'Περισσότερα πυρηνικά', gas: 'Περισσότερο αέριο', trade: 'Μεγαλύτερη εξαγωγή' };
+  if (m.k === 'co2') { var lo = list[list.length - 1]; if (lo) $('b1').innerHTML = '● Καθαρότερο ρεύμα: ' + CN[lo[0]] + ' <b>' + nf(lo[1]) + ' g</b>'; }
+  else if (list[0]) $('b1').innerHTML = '● ' + B[m.k] + ': ' + CN[list[0][0]] + ' <b>' + (m.k === 'trade' ? '+' : '') + nf(list[0][1], m.d || 0) + (m.u === '%' ? ' %' : m.u === '' ? (m.k === 'price' ? ' €/MWh' : ' GW') : m.u) + '</b>';
+  if (!FOCUS && list[0]) ring(list[0][0]);
+}
+function ring(id) { var c = M.countries[id]; if (!c) return; var r = $('ring'); r.setAttribute('cx', c.c[0]); r.setAttribute('cy', c.c[1]); r.setAttribute('r', Math.max(24, Math.min(60, (c.b[2] - c.b[0]) / 3))); }
+/* ζουμ στη χώρα της περιήγησης (ομαλή αλλαγή του viewBox) */
+function zoom(id) {
+  FOCUS = id; $('map').classList.toggle('z', !!id);
+  var to = [0, 0, 760, 880];
+  if (id && M.countries[id]) {
+    var b = M.countries[id].b, w = b[2] - b[0], h = b[3] - b[1], pad = Math.max(w, h) * 0.45 + 30, cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2, sz = Math.max(w, h * 760 / 880) + pad * 2;
+    to = [cx - sz / 2, cy - sz * 880 / 760 / 2, sz, sz * 880 / 760];
+  }
+  var from = VB.slice(), t0 = performance.now();
+  cancelAnimationFrame(VBT);
+  (function step(n) {
+    var k = Math.min(1, (n - t0) / 1600), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+    VB = from.map(function (v, i) { return v + (to[i] - v) * e; });
+    $('map').setAttribute('viewBox', VB.map(function (v) { return v.toFixed(1); }).join(' '));
+    var sc = VB[2] / 760; Array.prototype.forEach.call(document.querySelectorAll('#map text'), function (t) { t.style.transform = ''; });
+    if (k < 1) VBT = requestAnimationFrame(step);
+  })(t0);
+  Object.keys(M.countries).forEach(function (c) { var el = $('c' + c); el.classList.toggle('foc', c === id); el.style.opacity = id && c !== id ? 0.45 : 1; });
+  Object.keys(CN).forEach(function (c) { var l = $('l' + c); if (l) l.style.opacity = id && c !== id ? 0 : 1; });
+  if (id) { ring(id); var lb = $('l' + id); if (lb) lb.setAttribute('transform', ''); }
+  $('b2').innerHTML = id ? 'Αναλυτικά: <b>' + CN[id] + '</b>' : 'Χάρτης: ' + METRICS[MI].t;
+}
+setInterval(function () { MI = (MI + 1) % METRICS.length; showMetric(MI); if (!FOCUS) $('b2').innerHTML = 'Χάρτης: ' + METRICS[MI].t; }, 12e3);
+
+/* ---------- KPI ---------- */
+function spark(id, vals, col) {
+  if (!vals.length) { $(id).innerHTML = ''; return; }
+  var mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals), X = function (i) { return 3 + i / (vals.length - 1 || 1) * 112; }, Y = function (v) { return 48 - (v - mn) / (mx - mn || 1) * 42; };
+  var d = vals.map(function (v, i) { return (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1); }).join('');
+  $(id).innerHTML = '<path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="3" stroke-linejoin="round"/><circle cx="' + X(vals.length - 1) + '" cy="' + Y(vals[vals.length - 1]) + '" r="4.5" fill="' + col + '"/>';
+}
+function arrow(v, d, u) { return '<b class="' + (v < 0 ? 'dn' : 'up') + '">' + (v < 0 ? '▼ ' : '▲ ') + nf(Math.abs(v), d) + u + '</b>'; }
+function top() {
+  var E = eu(), S = D.series || [], pz = pricesNow();
+  $('kL').innerHTML = gw(E.load, 0) + '<small>GW</small>';
+  $('kLD').innerHTML = 'Παράγει <b>' + gw(E.tot, 0) + ' GW</b> · ' + arrow((E.load - E.lprev) / 1000, 1, ' GW') + ' από την προηγούμενη ώρα';
+  spark('spL', S.map(function (x) { return x.load; }), '#38bdf8');
+  $('kP').innerHTML = nf(E.price) + '<small>€/MWh</small>';
+  if (pz.length) $('kPB').textContent = 'χαμηλή ' + CN[pz[0].id] + ' ' + nf(pz[0].price.now) + ' · υψηλή ' + CN[pz[pz.length - 1].id] + ' ' + nf(pz[pz.length - 1].price.now);
+  $('kR').innerHTML = nf(E.resPct) + '<small>%</small>';
+  var avg = S.length ? S.reduce(function (a, x) { return a + x.res / (x.gen || 1) * 100; }, 0) / S.length : E.resPct;
+  $('kRD').innerHTML = arrow(E.resPct - E.presPct, 1, ' μον.') + ' από την προηγούμενη ώρα<br>ήλιος, άνεμος, νερό, βιομάζα';
+  $('kRB').textContent = (E.resPct - avg < 0 ? '▼ ' : '▲ ') + nf(Math.abs(E.resPct - avg), 1) + ' μον. από τον μέσο όρο 24 ωρών';
+  spark('spR', S.map(function (x) { return x.res / (x.gen || 1) * 100; }), '#fbbf24');
+}
+
+/* ---------- λωρίδα: σήμερα / αύριο / εγκατεστημένα (εναλλάσσονται) ---------- */
+var STRIP = 0;
+function strip() {
+  var s = '', E = eu();
+  if (STRIP === 0) {
+    var gwh = sum(function (z) { return z.today && z.today.gwh; }), rg = sum(function (z) { return z.today && z.today.resGwh; }), co = sum(function (z) { return z.today && z.today.co2t; }), val = sum(function (z) { return z.today && z.today.value; }), lm = sum(function (z) { return z.today && z.today.loadMwh; });
+    s = '<span class="t">Σήμερα</span><span><b>' + nf(gwh) + '</b> GWh παραγωγή</span><span class="m">|</span><span><b>' + nf(gwh ? rg / gwh * 100 : 0) + '</b> % ανανεώσιμες</span><span class="m">|</span><span><b>' + nf(co / 1000) + '</b> kt CO₂</span><span class="m">|</span><span><b>' + nf(val / 1e6) + '</b> εκατ. € αξία αγοράς</span><span class="m">|</span><span>Ø <b>' + nf(lm ? val / lm : 0) + '</b> €/MWh</span><span class="r">έως ' + hh(E.t + 36e5) + ':00</span>';
+  } else if (STRIP === 1) {
+    var tz = D.zones.filter(function (z) { return z.tomorrow; });
+    if (tz.length) {
+      var av = tz.reduce(function (a, z) { return a + z.tomorrow.avg; }, 0) / tz.length, lo = tz.reduce(function (a, z) { return z.tomorrow.min < a.tomorrow.min ? z : a; }), hi = tz.reduce(function (a, z) { return z.tomorrow.max > a.tomorrow.max ? z : a; });
+      var gr = D.zones.filter(function (z) { return z.gen; }).sort(function (a, b) { return b.gen.resDay - a.gen.resDay; })[0];
+      s = '<span class="t">Αύριο</span><span>Ø <b>' + nf(av) + '</b> €/MWh</span><span class="m">|</span><span>φθηνότερη ώρα <b>' + hm(lo.tomorrow.minT) + '</b> ' + nf(lo.tomorrow.min) + ' €/MWh (' + CN[lo.id] + ')</span><span class="m">|</span><span>ακριβότερη <b>' + hm(hi.tomorrow.maxT) + '</b> ' + nf(hi.tomorrow.max) + ' €/MWh (' + CN[hi.id] + ')</span>' + (gr ? '<span class="m">|</span><span>πιο πράσινη σήμερα: ' + CN[gr.id] + ' <b>' + nf(gr.gen.resDay) + ' %</b></span>' : '');
+    } else STRIP = 2;
+  }
+  if (STRIP === 2) {
+    var cap = {}; D.zones.forEach(function (z) { if (z.cap) for (var g in z.cap) cap[g] = (cap[g] || 0) + z.cap[g]; });
+    s = '<span class="t">Εγκατεστημένα</span>' + [['solar', 'Ήλιος'], ['wind', 'Άνεμος'], ['hydro', 'Νερό'], ['nuclear', 'Πυρηνικά'], ['gas', 'Αέριο'], ['coal', 'Άνθρακας']].map(function (x) {
+      var v = x[0] === 'coal' ? (cap.lignite || 0) + (cap.hardcoal || 0) : cap[x[0]] || 0; return '<span><b>' + gw(v, 0) + '</b> GW ' + x[1] + '</span>'; }).join('<span class="m">|</span>');
+  }
+  var el = $('strip'); el.style.opacity = 0; setTimeout(function () { el.innerHTML = s; el.style.opacity = 1; }, 400);
+}
+setInterval(function () { STRIP = (STRIP + 1) % 3; strip(); }, 15e3);
+
+/* ---------- τι παράγει τώρα ---------- */
+function mix() {
+  var E = eu(), T = E.tot || 1, r = 0, nu = E.now.nuclear || 0;
+  G.forEach(function (g) { if (RES[g]) r += E.now[g] || 0; });
+  var fo = T - r - nu;
+  $('grp').innerHTML = '<span style="flex-grow:' + r + ';border-color:#10b981;color:#6ee7b7;background:#10b98118">Ανανεώσιμες ' + nf(r / T * 100) + ' %</span><span style="flex-grow:' + nu + ';border-color:#a78bfa;color:#ddd6fe;background:#a78bfa18">Πυρηνικά ' + nf(nu / T * 100) + ' %</span><span style="flex-grow:' + fo + ';border-color:#64748b;color:#cbd5e1;background:#64748b18">Ορυκτά και λοιπά ' + nf(fo / T * 100) + ' %</span>';
+  $('mix').innerHTML = G.map(function (g) { var v = E.now[g] || 0, p = v / T * 100; return '<div style="flex-grow:' + Math.max(0.001, v) + ';background:' + GC[g] + '">' + (p >= 6 ? nf(p) + '%' : '') + '</div>'; }).join('');
+  $('mixlg').innerHTML = G.slice().sort(function (a, b) { return (E.now[b] || 0) - (E.now[a] || 0); }).filter(function (g) { return (E.now[g] || 0) > 300; }).map(function (g) { return '<span><i style="background:' + GC[g] + '"></i>' + GN[g] + ' <b>' + gw(E.now[g]) + ' GW</b></span>'; }).join('');
+  var ch = G.map(function (g) { return [g, (E.now[g] || 0) - (E.prev[g] || 0)]; }).sort(function (a, b) { return Math.abs(b[1]) - Math.abs(a[1]); }).slice(0, 3);
+  $('since').innerHTML = 'Από την προηγούμενη ώρα: ' + ch.map(function (c) { return GN[c[0]] + ' <b class="' + (c[1] < 0 ? 'dn' : 'up') + '">' + (c[1] < 0 ? '−' : '+') + gw(Math.abs(c[1])) + ' GW</b>'; }).join(' · ') + ' · Σύνολο ' + E.n + ' χωρών, χωρίς την αποθήκευση';
+  $('mixT').textContent = 'ώρα ' + hh(E.t) + '–' + hh(E.t + 36e5);
+}
+
+/* ---------- καρτέλες δεξιά: περιήγηση σε χώρες + θέματα, με γραμμή χρόνου ---------- */
+var TOPICS = ['util', 'gas', 'co2', 'swarm', 'freq', 'green', 'trade', 'tomorrow'];
+var SLIDES = [], CUR = -1, SI = 0, SL = ['slA', 'slB'], TOUR = [], TI = 0, SLIDE_MS = 15e3;
+function tour() {
+  var gz = D.zones.filter(function (z) { return z.gen; }), out = [], add = function (id, why) { if (id && !out.some(function (x) { return x.id === id; })) out.push({ id: id, why: why }); };
+  var by = function (f, desc) { return gz.slice().sort(function (a, b) { return desc ? f(b) - f(a) : f(a) - f(b); })[0]; };
+  add('GR', 'Η Ελλάδα σε σχέση με την Ευρώπη');
+  var a = by(function (z) { return z.gen.resNow; }, true); add(a.id, 'Οι περισσότερες ΑΠΕ αυτή τη στιγμή: ' + nf(a.gen.resNow) + ' %');
+  var b = by(function (z) { return z.gen.co2Now; }, true); add(b.id, 'Το περισσότερο CO₂ ανά kWh: ' + nf(b.gen.co2Now) + ' g');
+  var c = by(function (z) { return z.load ? z.load.mw : 0; }, true); add(c.id, 'Η μεγαλύτερη κατανάλωση: ' + gw(c.load ? c.load.mw : 0) + ' GW');
+  var d = by(function (z) { return z.load ? z.gen.mw - z.load.mw : 0; }, true); add(d.id, 'Ο μεγαλύτερος εξαγωγέας: ' + gw(d.load ? d.gen.mw - d.load.mw : 0) + ' GW');
+  var e = by(function (z) { return z.gen.now.wind / (z.gen.mw || 1); }, true); add(e.id, 'Ο περισσότερος άνεμος: ' + nf(e.gen.now.wind / e.gen.mw * 100) + ' % της παραγωγής');
+  var f = by(function (z) { return z.gen.now.solar / (z.gen.mw || 1); }, true); if (f.gen.now.solar > 200) add(f.id, 'Ο περισσότερος ήλιος: ' + nf(f.gen.now.solar / f.gen.mw * 100) + ' % της παραγωγής');
+  gz.map(function (z) { return z.id; }).sort(function () { return 0.5 - Math.random(); }).forEach(function (id) { add(id, 'Η σειρά της στην περιήγηση στις ' + gz.length + ' χώρες'); });
+  return out;
+}
+function nextSlide() {
+  if (!D) return;
+  if (!TOUR.length || TI >= TOUR.length) { TOUR = tour(); TI = 0; }
+  var k = SLIDES.length ? SLIDES[SLIDES.length - 1] : null, s;
+  s = (!k || k.t !== 'cu') ? { t: 'cu', c: TOUR[TI++] } : { t: TOPICS[(SLIDES.filter(function (x) { return x.t !== 'cu'; }).length) % TOPICS.length] };
+  var qt = /[?&]topic=(\w+)/.exec(location.search); if (qt && !k) s = qt[1] === 'cu' ? s : { t: qt[1] }; // ?topic=gas → ξεκινά από αυτή την καρτέλα
+  SLIDES.push(s); if (SLIDES.length > 40) SLIDES.shift(); CUR = SLIDES.length - 1;
+  var nx = $(SL[1 - SI]), cu = $(SL[SI]);
+  render(s, nx); nx.classList.add('on'); cu.classList.remove('on'); SI = 1 - SI;
+  zoom(s.t === 'cu' ? s.c.id : null);
+  var n = 14, pos = SLIDES.length % n; $('rD').innerHTML = Array.apply(null, Array(n)).map(function (_, i) { return '<i' + (i === pos ? ' class="on"' : '') + '></i>'; }).join('');
+  var b = $('rtb'); b.style.transition = 'none'; b.style.width = '0'; b.getBoundingClientRect(); b.style.transition = 'width ' + SLIDE_MS + 'ms linear'; b.style.width = '100%';
+  setTimeout(function () { nx.querySelectorAll('[data-w]').forEach(function (e) { e.style.width = e.getAttribute('data-w'); }); }, 80);
+}
+function title(t, s) { $('rT').textContent = t; $('rS').textContent = s || ''; }
+function bar(list, x) { return '<div style="display:flex;height:26px;gap:2px;margin:4px 0">' + list.map(function (g) { return '<div style="flex-grow:' + Math.max(0.001, x[g] || 0) + ';background:' + GC[g] + ';border-radius:2px"></div>'; }).join('') + '</div>'; }
+function render(s, el) {
+  var h = '', gz = D.zones.filter(function (z) { return z.gen; });
+  if (s.t === 'cu') {
+    var z = BY[s.c.id]; if (!z || !z.gen) return;
+    title('Αναλυτικά: ' + CN[z.id], '');
+    var tr = z.load ? (z.gen.mw - z.load.mw) / 1000 : null, top3 = G.slice().sort(function (a, b) { return (z.gen.now[b] || 0) - (z.gen.now[a] || 0); }).slice(0, 4);
+    h += '<div class="why">Γιατί ' + CN[z.id] + ': ' + s.c.why + '</div>';
+    h += '<div class="cu"><div><div class="l">Ανανεώσιμες</div><div class="v">' + nf(z.gen.resNow) + '<small>%</small></div></div><div><div class="l">Ζήτηση</div><div class="v" style="color:#7dd3fc">' + (z.load ? gw(z.load.mw) : '–') + '<small>GW</small></div></div><div><div class="l">Παραγωγή</div><div class="v">' + gw(z.gen.mw) + '<small>GW</small></div></div>' +
+      '<div><div class="l">Τιμή επόμενης ημέρας</div><div class="v">' + (z.price ? nf(z.price.now) + '<small>€/MWh</small>' : '<small>χωρίς τιμή</small>') + '</div></div><div><div class="l">CO₂ ανά kWh</div><div class="v" style="color:' + col(METRICS[5], z.gen.co2Now) + '">' + nf(z.gen.co2Now) + '<small>g</small></div></div><div><div class="l">Εμπόριο τώρα</div><div class="v">' + (tr == null ? '–' : gw(Math.abs(tr * 1000)) + '<small>GW ' + (tr >= 0 ? 'εξαγωγή' : 'εισαγωγή') + '</small>') + '</div></div></div>';
+    h += bar(G, z.gen.now) + '<div class="lg">' + top3.map(function (g) { return '<span><i style="background:' + GC[g] + '"></i>' + GN[g] + ' <b>' + nf((z.gen.now[g] || 0) / z.gen.mw * 100) + ' %</b></span>'; }).join('') + '</div>';
+    if (z.cap) {
+      var cg = G.filter(function (g) { return (z.cap[g] || 0) > 50; }).sort(function (a, b) { return z.cap[b] - z.cap[a]; }).slice(0, 6);
+      h += '<div class="note" style="margin-top:4px">Λειτουργούν τώρα / εγκατεστημένα</div><div class="ru">' + cg.map(function (g) { var u = Math.min(1, (z.gen.now[g] || 0) / z.cap[g]); return '<div><span>' + GN[g] + '</span><span class="b"><b data-w="' + (u * 100).toFixed(0) + '%" style="background:' + GC[g] + '"></b></span><span class="x">' + gw(z.gen.now[g] || 0) + ' / ' + gw(z.cap[g]) + ' GW</span></div>'; }).join('') + '</div>';
+    }
+  } else if (s.t === 'util') {
+    title('Αξιοποίηση των μονάδων τώρα', 'παραγωγή τώρα / εγκατεστημένη ισχύς · χώρες με στοιχεία ισχύος');
+    var cz = gz.filter(function (z) { return z.cap; }), nw = {}, cp = {};
+    cz.forEach(function (z) { G.forEach(function (g) { nw[g] = (nw[g] || 0) + (z.gen.now[g] || 0); cp[g] = (cp[g] || 0) + ((z.cap || {})[g] || 0); }); });
+    var gl = G.filter(function (g) { return cp[g] > 2000; }).sort(function (a, b) { return nw[b] / cp[b] - nw[a] / cp[a]; }).slice(0, 9);
+    h += '<div class="util">' + gl.map(function (g) { var u = nw[g] / cp[g]; return '<div><span>' + GN[g] + '</span><span><span class="b" data-w="' + Math.min(100, u * 100).toFixed(0) + '%" style="display:block;background:' + GC[g] + '"></span></span><span class="x">' + gw(nw[g], 0) + ' / ' + gw(cp[g], 0) + ' GW · ' + nf(u * 100) + ' %</span></div>'; }).join('') + '</div>';
+    h += '<div class="note">Ο άνεμος και ο ήλιος ακολουθούν τον καιρό· οι μονάδες αερίου και άνθρακα δουλεύουν όταν χρειάζονται.</div>';
+  } else if (s.t === 'gas') {
+    var lg = gz.map(function (z) { return { id: z.id, v: (z.gen.now.gas || 0) / (z.gen.mw || 1) * 100, mw: z.gen.now.gas || 0 }; }).sort(function (a, b) { return b.v - a.v; }), Eg = eu();
+    var few = lg.filter(function (x) { return x.v < 3; }).length;
+    title('Ποιος χρειάζεται αέριο;', 'μερίδιο του φυσικού αερίου στην παραγωγή τώρα · Ευρώπη ' + nf((Eg.now.gas || 0) / (Eg.tot || 1) * 100) + ' %, ' + gw(Eg.now.gas || 0) + ' GW');
+    h += '<div class="rk2">' + lg.slice(0, 24).map(function (x) { return '<div><span class="' + (x.id === 'GR' ? 'me' : '') + '">' + CN[x.id] + '</span><span><span class="b" data-w="' + Math.min(100, x.v / Math.max(1, lg[0].v) * 100).toFixed(0) + '%" style="display:block;background:linear-gradient(90deg,#9a3412,#ff7420)"></span></span><span class="x">' + nf(x.v) + ' %</span></div>'; }).join('') + '</div>';
+    h += '<div class="note">Οι μονάδες αερίου μπαίνουν όταν δεν φτάνουν ο άνεμος και ο ήλιος. ' + few + ' από τις ' + lg.length + ' χώρες δεν χρειάζονται σχεδόν καθόλου αυτή τη στιγμή.</div>';
+  } else if (s.t === 'co2') {
+    title('CO₂ ανά κιλοβατώρα', 'g CO₂ ανά kWh εγχώριας παραγωγής, κύκλος ζωής (IPCC)');
+    var l = gz.slice().sort(function (a, b) { return a.gen.co2Now - b.gen.co2Now; }), mx = Math.max.apply(null, l.map(function (z) { return z.gen.co2Now; }));
+    h += '<div class="rk2">' + l.map(function (z) { return '<div><span class="' + (z.id === 'GR' ? 'me' : '') + '">' + CN[z.id] + '</span><span><span class="b" data-w="' + (z.gen.co2Now / mx * 100).toFixed(0) + '%" style="display:block;background:' + col(METRICS[5], z.gen.co2Now) + '"></span></span><span class="x">' + nf(z.gen.co2Now) + ' g</span></div>'; }).join('') + '</div>';
+  } else if (s.t === 'swarm') {
+    title('Καθαρό και βρόμικο ρεύμα', 'g CO₂ ανά kWh εγχώριας παραγωγής · μία κουκκίδα ανά χώρα');
+    var W = 1000, Hh = 330, X = function (v) { return 40 + v / 1000 * (W - 80); }, l2 = gz.slice().sort(function (a, b) { return a.gen.co2Now - b.gen.co2Now; }), placed = [], E = eu();
+    var g = '<line x1="40" x2="' + (W - 40) + '" y1="' + (Hh - 30) + '" y2="' + (Hh - 30) + '" stroke="#1e3a5f"/>';
+    for (var v = 0; v <= 1000; v += 100) g += '<text x="' + X(v) + '" y="' + (Hh - 8) + '" text-anchor="middle">' + v + ' g</text>';
+    g += '<line x1="' + X(E.co2) + '" x2="' + X(E.co2) + '" y1="30" y2="' + (Hh - 34) + '" stroke="#f1f5f9" stroke-dasharray="4 5" opacity=".6"/><text x="' + X(E.co2) + '" y="22" text-anchor="middle" style="fill:#f1f5f9">Μέσος όρος Ευρώπης ' + nf(E.co2) + ' g</text>';
+    l2.forEach(function (z, i) {
+      var x = X(z.gen.co2Now), y = (Hh - 30) / 2 + 10, k = 0;
+      while (placed.some(function (p) { return Math.hypot(p[0] - x, p[1] - y) < 34; }) && k < 30) { k++; y = (Hh - 30) / 2 + 10 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 33; }
+      placed.push([x, y]);
+      g += '<g style="opacity:0;animation:fi .6s ' + (i * 0.06).toFixed(2) + 's forwards"><circle cx="' + x.toFixed(1) + '" cy="' + y + '" r="16" fill="' + col(METRICS[5], z.gen.co2Now) + '"' + (z.id === 'GR' ? ' stroke="#ff7420" stroke-width="4"' : '') + '/><text x="' + x.toFixed(1) + '" y="' + (y + 5) + '" text-anchor="middle" style="font-size:12px;font-weight:800;fill:#0a1729">' + z.id + '</text></g>';
+    });
+    h += '<style>@keyframes fi{to{opacity:1}}</style><svg class="ch" viewBox="0 0 ' + W + ' ' + Hh + '">' + g + '</svg>';
+  } else if (s.t === 'freq') {
+    title('Συχνότητα δικτύου, τελευταίες 12 ώρες', F12 && F12.swing ? 'μεγαλύτερη απόκλιση: ' + nf(F12.swing.f, 3) + ' Hz στις ' + hm(F12.swing.t) : '');
+    if (F12 && F12.minutes) {
+      var m = F12.minutes, W2 = 1000, H2 = 330, lo = Math.min(49.95, Math.min.apply(null, m.map(function (x) { return x[1]; }))), hi = Math.max(50.05, Math.max.apply(null, m.map(function (x) { return x[2]; })));
+      var X2 = function (i) { return 50 + i / (m.length - 1) * (W2 - 60); }, Y2 = function (v) { return 10 + (hi - v) / (hi - lo) * (H2 - 40); };
+      var g2 = '<line x1="50" x2="' + (W2 - 10) + '" y1="' + Y2(50) + '" y2="' + Y2(50) + '" stroke="#475569" stroke-dasharray="4 4"/>';
+      [hi, 50, lo].forEach(function (v) { g2 += '<text x="44" y="' + (Y2(v) + 5) + '" text-anchor="end">' + nf(v, 2) + '</text>'; });
+      g2 += '<path d="' + m.map(function (x, i) { return 'M' + X2(i).toFixed(1) + ' ' + Y2(x[1]).toFixed(1) + 'L' + X2(i).toFixed(1) + ' ' + Y2(x[2]).toFixed(1); }).join('') + '" stroke="#4ade80" stroke-width="1.6" style="stroke-dasharray:4000;stroke-dashoffset:4000;animation:dr 3s forwards"/>';
+      [0, .25, .5, .75, 1].forEach(function (f) { var i = Math.round(f * (m.length - 1)); g2 += '<text x="' + X2(i) + '" y="' + (H2 - 6) + '" text-anchor="middle">' + hm(m[i][0]) + '</text>'; });
+      h += '<style>@keyframes dr{to{stroke-dashoffset:0}}</style><svg class="ch" viewBox="0 0 ' + W2 + ' ' + H2 + '" preserveAspectRatio="none">' + g2 + '</svg><div class="note">Ίδια συχνότητα σε όλη την ηπειρωτική Ευρώπη, και στην Ελλάδα. Κάτω από 50 Hz: η κατανάλωση ξεπερνά λίγο την παραγωγή. ' + (F12.sample ? 'Δείγμα δεδομένων.' : 'Πηγή: Energy-Charts.') + '</div>';
+    }
+  } else if (s.t === 'green') {
+    title('Πράσινο ρεύμα σήμερα', 'ανανεώσιμες ως % της παραγωγής, μέσος όρος 24 ωρών · λευκή γραμμή = τώρα');
+    var l3 = gz.slice().sort(function (a, b) { return b.gen.resDay - a.gen.resDay; }).slice(0, 26);
+    h += '<div class="rk2">' + l3.map(function (z) { return '<div><span class="' + (z.id === 'GR' ? 'me' : '') + '">' + CN[z.id] + '</span><span style="position:relative"><span class="b" data-w="' + z.gen.resDay.toFixed(0) + '%" style="display:block;background:' + col(METRICS[0], z.gen.resDay) + '"></span><i style="position:absolute;top:-3px;bottom:-3px;width:3px;background:#fff;left:' + Math.min(99, z.gen.resNow).toFixed(0) + '%"></i></span><span class="x">Ø ' + nf(z.gen.resDay) + ' %</span></div>'; }).join('') + '</div>';
+  } else if (s.t === 'trade') {
+    var tz = gz.filter(function (z) { return z.load; }).map(function (z) { return { id: z.id, v: (z.gen.mw - z.load.mw) / 1000 }; }).sort(function (a, b) { return b.v - a.v; });
+    var g50 = gz.filter(function (z) { return z.gen.resNow >= 50; }).length;
+    title('Ποιος εξάγει, ποιος εισάγει', 'παραγωγή μείον κατανάλωση ανά χώρα, GW · ' + g50 + ' από ' + gz.length + ' χώρες πάνω από 50 % πράσινες');
+    var mx2 = Math.max.apply(null, tz.map(function (x) { return Math.abs(x.v); }).concat([1]));
+    h += '<div class="rk2">' + tz.map(function (x) { var w = Math.abs(x.v) / mx2 * 50; return '<div><span class="' + (x.id === 'GR' ? 'me' : '') + '">' + CN[x.id] + '</span><span style="position:relative;height:16px"><i style="position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:#475569"></i><span class="b" data-w="' + w.toFixed(1) + '%" style="position:absolute;height:16px;' + (x.v >= 0 ? 'left:50%;background:#10b981' : 'right:50%;background:#a78bfa') + '"></span></span><span class="x">' + (x.v >= 0 ? '+' : '−') + nf(Math.abs(x.v), 1) + '</span></div>'; }).join('') + '</div>';
+    h += '<div class="note">Πράσινο: εξαγωγή · μοβ: εισαγωγή. Το ρεύμα πηγαίνει από εκεί που είναι φθηνό και άφθονο εκεί που λείπει, και αλλάζει ώρα με την ώρα.</div>';
+  } else if (s.t === 'tomorrow') {
+    var tm = D.zones.filter(function (z) { return z.tomorrow; }).sort(function (a, b) { return a.tomorrow.avg - b.tomorrow.avg; });
+    if (!tm.length) { var pz = pricesNow(); title('Τιμή ρεύματος τώρα', '€/MWh, χονδρική · οι τιμές της αύριο βγαίνουν το μεσημέρι'); tm = pz.map(function (z) { return { id: z.id, tomorrow: { avg: z.price.now, min: z.price.min, max: z.price.max } }; }); }
+    else title('Τιμές για αύριο', 'μέση τιμή €/MWh με το εύρος της ημέρας · από τη φθηνότερη στην ακριβότερη');
+    var mx3 = Math.max.apply(null, tm.map(function (z) { return z.tomorrow.max; }).concat([1]));
+    h += '<div class="rk2">' + tm.map(function (z) { var t = z.tomorrow; return '<div><span class="' + (z.id === 'GR' ? 'me' : '') + '">' + CN[z.id] + '</span><span style="position:relative;height:16px"><i style="position:absolute;top:7px;height:2px;background:#475569;left:' + (Math.max(0, t.min) / mx3 * 100).toFixed(1) + '%;width:' + ((t.max - Math.max(0, t.min)) / mx3 * 100).toFixed(1) + '%"></i><span class="b" data-w="' + (t.avg / mx3 * 100).toFixed(1) + '%" style="position:absolute;height:16px;background:' + col(METRICS[1], t.avg) + ';opacity:.9"></span></span><span class="x">' + nf(t.avg) + '</span></div>'; }).join('') + '</div>';
+  }
+  el.innerHTML = h;
+  el.querySelectorAll('.rk2').forEach(function (r) { r.style.gridTemplateRows = 'repeat(' + Math.ceil(r.children.length / 2) + ',1fr)'; });
+}
+
+/* ---------- ticker ---------- */
+var TK = 0;
+function ticker() {
+  if (!D) return;
+  var E = eu(), gz = D.zones.filter(function (z) { return z.gen; }), a = [], pz = pricesNow();
+  var big = gz.filter(function (z) { return z.load; }).sort(function (x, y) { return y.load.mw - x.load.mw; })[0];
+  if (big) a.push(['ΖΗΤΗΣΗ', 'Η Ευρώπη καταναλώνει ' + gw(E.load, 0) + ' GW αυτή τη στιγμή · μόνο η ' + CN[big.id] + ' ' + gw(big.load.mw, 0) + ' GW']);
+  a.push(['ΑΝΕΜΟΣ', 'Άνεμος ' + gw(E.now.wind || 0, 0) + ' GW και ήλιος ' + gw(E.now.solar || 0, 0) + ' GW · ' + nf(((E.now.wind || 0) + (E.now.solar || 0)) / (E.tot || 1) * 100) + ' % του ρεύματος της Ευρώπης']);
+  var cl = gz.slice().sort(function (x, y) { return x.gen.co2Now - y.gen.co2Now; });
+  if (cl.length) a.push(['CO₂', 'Κάθε kWh προκαλεί κατά μέσο όρο ' + nf(E.co2) + ' g CO₂ · καθαρότερο ρεύμα: ' + CN[cl[0].id] + ' με ' + nf(cl[0].gen.co2Now) + ' g']);
+  if (pz.length) a.push(['ΤΙΜΗ', 'Φθηνότερο ρεύμα τώρα: ' + CN[pz[0].id] + ' ' + nf(pz[0].price.now) + ' €/MWh · ακριβότερο: ' + CN[pz[pz.length - 1].id] + ' ' + nf(pz[pz.length - 1].price.now) + ' €/MWh']);
+  var gr = BY.GR; if (gr && gr.gen) a.push(['ΕΛΛΑΔΑ', 'Ελλάδα: ' + nf(gr.gen.resNow) + ' % ΑΠΕ, ' + nf(gr.gen.co2Now) + ' g CO₂/kWh' + (gr.price ? ', ' + nf(gr.price.now) + ' €/MWh' : '') + ' · μέσος όρος Ευρώπης ' + nf(E.resPct) + ' % ΑΠΕ']);
+  var w = gz.slice().sort(function (x, y) { return (y.gen.now.wind || 0) - (x.gen.now.wind || 0); })[0]; if (w) a.push(['ΑΝΕΜΟΣ', 'Τον περισσότερο άνεμο έχει η ' + CN[w.id] + ' με ' + gw(w.gen.now.wind) + ' GW']);
+  a.push(['APOLLO', 'Η ενέργεια της Ελλάδας και της Ευρώπης ζωντανά: apolloproject.tech']);
+  var x = a[TK++ % a.length], el = $('tick'); el.classList.add('out');
+  setTimeout(function () { $('tg').textContent = x[0]; el.textContent = x[1]; el.classList.remove('out'); }, 450);
+}
+
+load().then(function () { nextSlide(); setInterval(nextSlide, SLIDE_MS); });
+loadF(); setInterval(loadF, 5 * 60e3);
+setInterval(load, 10 * 60e3);
+setTimeout(ticker, 1500); setInterval(ticker, 9e3);
+})();
+</script>
+</body>
+</html>

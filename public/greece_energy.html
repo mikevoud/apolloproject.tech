@@ -85,6 +85,8 @@ h2 span{font:400 16px "Commissioner Variable",sans-serif;color:var(--mute)}
 .mixlab{display:flex;gap:3px;font-size:14px;color:var(--mute)}
 .mixlab div{text-align:center;overflow:hidden;white-space:nowrap}
 .sent{font-size:18px;color:var(--mute);margin-top:8px}
+/* ?v=2: προεπισκόπηση στοιχείων από την «Ενέργεια στην Ευρώπη» (από την προηγούμενη ώρα, αύριο) */
+.v2{margin-top:8px;display:flex;flex-direction:column;gap:6px;font-size:17px;white-space:nowrap;overflow:hidden}.v2 .row{display:flex;gap:12px;align-items:baseline}.v2 .t{font-size:14px;font-weight:700;padding:2px 9px;border-radius:5px;background:#1e3a5f;color:#fff}.v2 b{font-size:20px}.v2 .dn{color:#ef4444}.v2 .up{color:#10b981}.v2 .m{color:#475569}
 .bottom{display:grid;grid-template-columns:400px minmax(0,1fr);gap:36px;min-height:0}
 .panel{display:flex;flex-direction:column;min-height:0}
 .money{font-family:"Commissioner Variable";font-size:60px;font-weight:700;text-align:center;line-height:1.05;margin-top:16px}
@@ -172,6 +174,7 @@ footer .src{font-size:16px;opacity:.85}
     <h2>Από πού έρχεται το ρεύμα <span id="mixT"></span></h2>
     <div class="mixbar" id="mixbar"></div><div class="mixlab" id="mixlab"></div>
     <div class="sent" id="sent"></div>
+    <div class="v2" id="v2" hidden></div>
   </div>
   <div class="bottom">
     <div class="panel">
@@ -565,8 +568,24 @@ function gauge(v){const g=$('gauge'),cx=200,cy=210,R=150,MX=600,ang=x=>Math.PI*(
 // gentle needle wobble so the stream never looks frozen
 setInterval(()=>{if(GV==null||RM)return;const n=$('needle');if(!n)return;const w=(Math.random()-.5)*2.4;n.setAttribute('transform',`rotate(${(GV/600*180-90+w).toFixed(2)} 200 210)`)},900);
 function priceAt(D,t){const P=D.prices||[];let v=null;for(const p of P){if(p.t<=t)v=p.p;else break}return v}
+
+/* ---------- ?v=2: από την προηγούμενη ώρα + αύριο (προεπισκόπηση) ---------- */
+const V2=/[?&]v=2\b/.test(location.search);
+function v2(D){
+ const el=$('v2');if(!V2||!el)return;el.hidden=false;
+ const S=D.series,L=S.at(-1),P=S.filter(x=>x.t<=L.t-36e5).at(-1)||S[0],ks=Object.keys(SHORT).filter(k=>k!=='imports');
+ const ch=ks.map(k=>[k,(L.gen[k]||0)-(P.gen[k]||0)]).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,3);
+ const dl=L.load-P.load,f=v=>(v<0?'−':'+')+nf(Math.abs(v)/1000,2)+' GW';
+ let h=`<div class="row"><span class="t">Από την προηγούμενη ώρα</span><span>κατανάλωση <b class="${dl<0?'dn':'up'}">${f(dl)}</b></span><span class="m">|</span>`+ch.map(c=>`<span>${SHORT[c[0]]} <b class="${c[1]<0?'dn':'up'}">${f(c[1])}</b></span>`).join('<span class="m">·</span>')+'</div>';
+ const tom=athDay(Date.now()+864e5),T=(D.prices||[]).filter(x=>athDay(x.t)===tom);
+ if(T.length>=20){const H=[];for(let i=0;i<T.length;i+=T.length>=90?4:1){const g=T.slice(i,i+(T.length>=90?4:1));H.push({t:g[0].t,p:g.reduce((a,x)=>a+x.p,0)/g.length})}
+  const av=H.reduce((a,x)=>a+x.p,0)/H.length,lo=H.reduce((a,x)=>x.p<a.p?x:a),hi=H.reduce((a,x)=>x.p>a.p?x:a);
+  h+=`<div class="row"><span class="t">Αύριο</span><span>Ø <b>${nf(av)}</b> €/MWh</span><span class="m">|</span><span>φθηνότερη ώρα <b>${hm(lo.t)}</b> ${nf(lo.p)} €/MWh</span><span class="m">|</span><span>ακριβότερη <b>${hm(hi.t)}</b> ${nf(hi.p)} €/MWh</span></div>`}
+ else h+=`<div class="row"><span class="t">Αύριο</span><span>οι τιμές της επόμενης ημέρας βγαίνουν γύρω στις 14:00</span></div>`;
+ el.innerHTML=h;
+}
 function render(D){
- DATA=D;if(window.GRS)GRS.update(D);$('sample').hidden=!(D.sample||D.snapshot);$('sample').textContent=D.snapshot?'Στιγμιότυπο πραγματικών δεδομένων, '+hm(D.updated)+', όχι ζωντανό':'Δείγμα δεδομένων, όχι πραγματικές τιμές';
+ DATA=D;if(window.GRS)GRS.update(D);setTimeout(()=>v2(D),0);$('sample').hidden=!(D.sample||D.snapshot);$('sample').textContent=D.snapshot?'Στιγμιότυπο πραγματικών δεδομένων, '+hm(D.updated)+', όχι ζωντανό':'Δείγμα δεδομένων, όχι πραγματικές τιμές';
  const S=D.series,L=S.at(-1),G=genT(L),net=Object.values(D.flows).reduce((a,b)=>a+b,0)||L.load-G;
  const F=D.forecast||[],ahead=F.filter(p=>athDay(p.t)===athDay(L.t)),pk=(ahead.length?ahead:F.length?F:[L]).reduce((a,b)=>b.load>a.load?b:a);
  const pct=k=>(L.gen[k]||0)/G*100,ws=pct('wind')+pct('solar');
@@ -639,5 +658,7 @@ if(window.GRS)GRS.mount('grs',{compact:true});
 setInterval(load,60e3);setInterval(rotate,20e3);setTimeout(()=>setInterval(lrotate,20e3),10e3);setInterval(ticker,12e3);setInterval(camera,15e3);setInterval(()=>{SR=sunrise()},36e5);
 }
 </script>
+<script src="/js/rot-bar.js"></script>
+<script>RTB('rot',20e3);RTB('lr',20e3);</script>
 </body>
 </html>

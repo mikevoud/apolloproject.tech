@@ -116,5 +116,11 @@ window.I18N_EN = {
 "Η τιμή του ρεύματος σήμερα": "Today’s power price",
 "Το κόστος της ημέρας": "The day’s cost",
 "Πόσο καθαρό είναι τώρα": "How clean it is now",
-"Αθήνα": "Athens", "Πάτρα": "Patras", "Ηράκλειο": "Heraklion", "Ρόδος": "Rhodes", "Κέρκυρα": "Corfu", "Εύβοια": "Evia", "Αττική": "Attica", "Ήπειρος": "Epirus", "Αρκαδία": "Arcadia"
+"Αθήνα": "Athens", "Πάτρα": "Patras", "Ηράκλειο": "Heraklion", "Ρόδος": "Rhodes", "Κέρκυρα": "Corfu", "Εύβοια": "Evia", "Αττική": "Attica", "Ήπειρος": "Epirus", "Αρκαδία": "Arcadia",
+"οι τιμές της επόμενης ημέρας βγαίνουν γύρω στις 14:00": "tomorrow's prices come out around 14:00",
+"Από την προηγούμενη ώρα": "Since last hour",
+"φθηνότερη ώρα": "cheapest hour",
+"ακριβότερη": "priciest",
+"κατανάλωση": "demand",
+"Αύριο": "Tomorrow"
 };

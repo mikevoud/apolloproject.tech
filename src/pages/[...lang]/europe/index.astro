@@ -1,0 +1,31 @@
+---
+/* Κατηγορία «Η ενέργεια στην Ευρώπη»: το δίκτυο της Ευρώπης ζωντανά (europe_grid.html) και η Ελλάδα στην Ευρώπη (europe_energy.html) (ανοίγουν σε αναδυόμενο παράθυρο· οι αυτόνομες σελίδες μένουν για live stream) */
+import Base from '../../../layouts/Base.astro';
+import PartnerBanner from '../../../components/PartnerBanner.astro';
+import { langPaths, toLang, t } from '../../../i18n';
+
+export const getStaticPaths = langPaths;
+const lang = toLang(Astro.params.lang);
+const L = (a: string, b: string) => (lang === 'el' ? a : b);
+const screens = [
+  { href: '/europe_grid.html' + (lang === 'en' ? '?lang=en' : ''), title: L('Η ενέργεια στην Ευρώπη', 'Energy in Europe'),
+    text: L('Το ηλεκτρικό δίκτυο 28 ευρωπαϊκών χωρών ζωντανά: κατανάλωση, τιμή, ανανεώσιμες, CO₂, αέριο, εμπόριο, αξιοποίηση μονάδων, συχνότητα 12 ωρών και περιήγηση χώρα προς χώρα (ENTSO-E, Energy-Charts).', 'The power grid of 28 European countries live: demand, price, renewables, CO₂, gas, trade, plant utilisation, 12-hour frequency and a country-by-country tour (ENTSO-E, Energy-Charts).') },
+  { href: '/europe_energy.html' + (lang === 'en' ? '?lang=en' : ''), title: L('Η Ελλάδα στην Ευρώπη', 'Greece in Europe'),
+    text: L('Η Ελλάδα δίπλα σε 14 ευρωπαϊκές χώρες: τιμή ρεύματος χονδρικής, μερίδιο ΑΠΕ, CO₂ ανά kWh και μίγμα παραγωγής (ENTSO-E).', 'Greece next to 14 European countries: wholesale power price, renewable share, CO₂ per kWh and generation mix (ENTSO-E).') },
+];
+---
+<Base lang={lang} title={t(lang, 'europeCat')}
+  subtitle={L('Παραγωγή, κατανάλωση, τιμές και ανανεώσιμες σε όλη την Ευρώπη, σε πραγματικό χρόνο', 'Generation, demand, prices and renewables across Europe, in real time')}>
+  <div class="grid live-grid live-grid-full" style="margin-top:28px">
+    {screens.map((x) => (
+      <a class="card live-card" href={x.href} target="_blank" rel="noopener" data-live={x.title}>
+        <div class="live-frame"><iframe src={x.href} title={x.title} loading="lazy" tabindex="-1" aria-hidden="true"></iframe></div>
+        <div class="live-meta">
+          <div><h3>{x.title}</h3><p>{x.text}</p></div>
+          <span class="link-arrow">{L('Άνοιγμα', 'Open')} ⤢</span>
+        </div>
+      </a>
+    ))}
+  </div>
+  <PartnerBanner lang={lang} />
+</Base>
