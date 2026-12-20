@@ -1,0 +1,36 @@
+# Εβδομαδιαίος έλεγχος της κοινής μνήμης (Upstash Redis, δωρεάν 250 MB).
+# Κάθε Κυριακή 09:23 (ώρα UTC) διαβάζει https://www.apolloproject.tech/api/cache-health
+# και ανοίγει issue «Κοινή μνήμη: …» αν η χρήση περάσει το 50 % ή υπάρχουν άγνωστα κλειδιά ή το API δεν απαντά.
+# Το GitHub στέλνει email για το νέο issue. Χειροκίνητα: Actions → Cache health → Run workflow.
+name: Cache health
+on:
+  schedule:
+    - cron: '23 9 * * 0'
+  workflow_dispatch:
+permissions:
+  issues: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Έλεγχος
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          J=$(curl -s --max-time 60 https://www.apolloproject.tech/api/cache-health || echo '{"error":"no response"}')
+          echo "$J"
+          MSG=$(echo "$J" | jq -r '
+            if .error then "το /api/cache-health δεν απάντησε: \(.error)"
+            elif .enabled == false then empty
+            elif .pct > 50 then "χρήση \(.pct) % (\(.mb) από \(.limitMb) MB)"
+            elif (.unknown | length) > 0 then "άγνωστα κλειδιά: \(.unknown | join(", "))"
+            else empty end')
+          if [ -n "$MSG" ]; then
+            OPEN=$(gh issue list --state open --search "Κοινή μνήμη in:title" --json number --jq 'length')
+            if [ "$OPEN" = "0" ]; then
+              gh issue create --title "Κοινή μνήμη: $MSG" --body "$(printf 'Αυτόματος έλεγχος %s\n\n```json\n%s\n```\nΟδηγίες: lib/shared-cache.js (ALLOWED, MAX_VALUE, history).' "$(date -u)" "$(echo "$J" | jq .)")"
+            fi
+          else
+            echo "OK"
+          fi
