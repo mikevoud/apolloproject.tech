@@ -1,5 +1,18 @@
 /* Αγγλικά της public/apollo_system.html */
 window.I18N_EN = {
+"Σχεδόν πάντα δουλεύει": "It almost always runs",
+"αυτόνομα, αποκομμένο από το δίκτυο": "off-grid, disconnected from the grid",
+"Το δίκτυο ΔΕΔΔΗΕ μπαίνει μόνο σε έκτακτη ανάγκη, για φόρτιση της μπαταρίας.": "The HEDNO grid is used only in an emergency, to charge the battery.",
+"Κανονικά": "Normally",
+"ανοιχτό": "open",
+"· κλείνει μόνο για έκτακτη φόρτιση της μπαταρίας.": "; it closes only for emergency battery charging.",
+"κανονικά ανοιχτό": "normally open",
+"Από τον ήλιο στο σπίτι": "From the sun to the home",
+"μόνο για έκτακτη": "only for emergency",
+"φόρτιση μπαταρίας": "battery charging",
+"● Αυτόνομη λειτουργία": "● Off-grid operation",
+"ήλιος → μπαταρία → σπίτι,": "sun → battery → home,",
+"αποκομμένο από το δίκτυο": "disconnected from the grid",
 "Το σύστημα Apollo: πολυγραμμικό σε κίνηση · apolloproject.tech": "The Apollo system: wiring diagram in motion · apolloproject.tech",
 "Πολυγραμμικό": "Wiring diagram",
 "Το σύστημα με μια ματιά": "The system at a glance",

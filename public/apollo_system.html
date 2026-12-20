@@ -18,6 +18,11 @@
 .fl{font-size:16px;fill:#9fb6cc;font-weight:600}
 .w{fill:none;stroke:#1e3a5f;stroke-width:8;stroke-linecap:round;stroke-linejoin:round}
 .f{fill:none;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:4 14;animation:dash 1s linear infinite}
+/* γραμμές δικτύου: κανονικά χωρίς ροή (το σύστημα δουλεύει αυτόνομα)· μπαίνουν μόνο σε έκτακτη ανάγκη */
+.f.idle{animation:none;stroke-width:3;stroke-dasharray:3 9;opacity:.5}
+.open{fill:none;stroke:#a78bfa;stroke-width:4;stroke-linecap:round}
+.em{font-size:14px;fill:#c4b5fd;font-weight:600}
+.auto{font-size:17px;font-weight:800;fill:#10b981}
 .grp{transition:opacity .7s}
 #scene.focus .grp{opacity:.18}#scene.focus .grp.hl{opacity:1}
 .sw{transition:transform .8s cubic-bezier(.4,1.6,.5,1);transform-box:fill-box;transform-origin:left center}
@@ -34,8 +39,8 @@
 <main id="deck">
   <div class="scene" id="scene"><svg viewBox="0 0 1310 880" id="sv"></svg></div>
 
-  <section class="sl cap" data-t="Το σύστημα με μια ματιά"><div class="capbox a r" style="--c:var(--sky)"><div class="step">Βήμα 1</div><h2>Από τον ήλιο και το δίκτυο στο σπίτι</h2>
-    <p>Δύο φωτοβολταϊκά πεδία φορτίζουν τη μπαταρία μέσω δύο MPPT. Το <b>MultiPlus-II 6k5</b> τροφοδοτεί το σπίτι.</p><p>Το δίκτυο ΔΕΔΔΗΕ μένει ως εφεδρεία, μέσα από μηχανικά μανδαλωμένους μεταγωγείς.</p></div></section>
+  <section class="sl cap" data-t="Το σύστημα με μια ματιά"><div class="capbox a r" style="--c:var(--sky)"><div class="step">Βήμα 1</div><h2>Από τον ήλιο στο σπίτι</h2>
+    <p>Δύο φωτοβολταϊκά πεδία φορτίζουν τη μπαταρία μέσω δύο MPPT. Το <b>MultiPlus-II 6k5</b> τροφοδοτεί το σπίτι.</p><p>Σχεδόν πάντα δουλεύει <b>αυτόνομα, αποκομμένο από το δίκτυο</b>. Το δίκτυο ΔΕΔΔΗΕ μπαίνει μόνο σε έκτακτη ανάγκη, για φόρτιση της μπαταρίας.</p></div></section>
   <section class="sl cap" data-t="Παροχή ΔΕΔΔΗΕ και υποπίνακας" data-g="grid"><div class="capbox a r" style="--c:var(--grid)"><div class="step">Βήμα 2</div><h2>Τριφασική παροχή 3×40A</h2>
     <p>Ρολόι → κουτί ΟΒΟ IP66 → υποπίνακας: γενικός 4P 63A, 3 × C40, απαγωγέας υπερτάσεων Τύπου 1+2, ενδεικτικά L1-L2-L3.</p>
     <p>Ο <b>EM540</b> μετράει. Το ρελέ <b>KWS-306WF</b> κόβει σε υπέρταση 250V, υπόταση 190V, 40A, 8000W ή 60°C.</p></div></section>
@@ -43,7 +48,7 @@
     <p>Δύο χειροκίνητοι μεταγωγείς 4P 63A. Η <b>μηχανική μανδάλωση</b> αποκλείει την παράλληλη λειτουργία δικτύου και inverter.</p>
     <p>Η κοινή έξοδος πηγαίνει στον κεντρικό πίνακα του σπιτιού (μονοφασικά φορτία).</p></div></section>
   <section class="sl cap" data-t="MultiPlus-II: AC-IN και AC-OUT" data-g="mp"><div class="capbox a r" style="--c:var(--sky)"><div class="step">Βήμα 4</div><h2>Inverter 48/6k5/100-50</h2>
-    <p><b>AC-IN</b>: μετά το KWS, με C32 και RCCB 40A 30mA, όριο ≤ 30 A.</p>
+    <p><b>AC-IN</b>: μετά το KWS, με C32 και RCCB 40A 30mA, όριο ≤ 30 A. Κανονικά <b>ανοιχτό</b>· κλείνει μόνο για έκτακτη φόρτιση της μπαταρίας.</p>
     <p><b>AC-OUT-1</b>: C32 + RCCB, γεφυρωμένο στις L1-L2-L3 του MTS2. <b>AC-OUT-2</b>: σε OFF, χωρίς έξοδο.</p></div></section>
   <section class="sl cap" data-t="Πλευρά DC: μπαταρία και Lynx" data-g="dc"><div class="capbox a r" style="--c:var(--batt)"><div class="step">Βήμα 5</div><h2>16,08 kWh με προστασίες</h2>
     <p><b>EEL V6-PRO</b>, 16 × EVE MB31 314Ah, BMS JK-PB2A16S20P στον αρνητικό.</p>
@@ -74,12 +79,12 @@ function B(x, y, w, h, t, s, cls, code) {
     '<text class="t" x="' + (x + 12) + '" y="' + (y + 26) + '">' + t + '</text>' + (s ? '<text class="s" x="' + (x + 12) + '" y="' + (y + 48) + '">' + s + '</text>' : '') +
     (code ? '<text class="c" x="' + (x + w - 8) + '" y="' + (y + h - 8) + '" text-anchor="end">' + code + '</text>' : '');
 }
-function W(id, d, col) { return '<path class="w" d="' + d + '"/><path class="f" id="' + id + '" d="' + d + '" stroke="' + col + '"/>'; }
+function W(id, d, col, idle) { return '<path class="w" d="' + d + '"/><path class="f' + (idle ? ' idle' : '') + '" id="' + id + '" d="' + d + '" stroke="' + col + '"/>'; }
 function G(name, inner) { return '<g class="grp" data-g="' + name + '">' + inner + '</g>'; }
 
 /* ---- AC δικτύου ---- */
 var grid = '';
-grid += W('fGrid', 'M170 95 H200 M320 95 H370 M470 95 H500 M600 95 H630 M730 95 H760 M860 95 H890', '#a78bfa');
+grid += W('fGrid', 'M170 95 H200 M320 95 H370 M470 95 H500 M600 95 H630 M730 95 H760 M860 95 H890', '#a78bfa', 1);
 grid += B(20, 60, 150, 70, 'Ρολόι ΔΕΔΔΗΕ', '3 × 40A', 'g', '[1]');
 grid += B(200, 60, 120, 70, 'Κουτί ΟΒΟ', 'IP66', 'g', '[2]');
 grid += '<rect class="frame" x="352" y="34" width="680" height="300" rx="14"/><text class="fl" x="364" y="26">Υποπίνακας Τεχνοπλάστ IP65 [3]</text>';
@@ -89,7 +94,7 @@ grid += B(630, 60, 100, 70, 'SPD', 'Τύπου 1+2', 'p', '[9]');
 grid += B(760, 60, 100, 70, 'EM540', '3Φ 65A', 'm', '[11]');
 grid += B(890, 60, 125, 70, 'KWS-306WF', 'υπέρ/υπό-τάση', 'p', '[12]');
 var mts = '';
-mts += W('fMts', 'M952 130 V190', '#a78bfa');
+mts += W('fMts', 'M952 130 V190', '#a78bfa', 1);
 mts += B(890, 190, 125, 64, 'MTS1', 'Δίκτυο 4P', 'g', '[28]');
 mts += B(890, 262, 125, 64, 'MTS2', 'Victron 4P', '', '[29]');
 mts += '<g class="sw" id="lever"><rect x="1018" y="196" width="10" height="56" rx="4" fill="#ff7420"/></g><text class="s" x="1034" y="268">μανδάλωση [30]</text>';
@@ -98,12 +103,16 @@ mts += B(1110, 60, 180, 90, 'Κεντρικός πίνακας', 'σπιτιού
 mts += '<text class="s" x="1110" y="172">κρίσιμα φορτία, μονοφασικά</text>';
 /* ---- MultiPlus ---- */
 var mp = '';
-mp += W('fAcin', 'M890 110 H875 V160 H560 V190', '#a78bfa');
+mp += W('fAcin', 'M890 110 H875 V160 H560 V190', '#a78bfa', 1);
 mp += B(500, 190, 130, 64, 'C32 + RCCB', 'AC-IN ≤ 30A', 'p', '[15][16]');
 mp += B(700, 190, 150, 64, 'C32 + RCCB', 'AC-OUT-1', 'p', '[19][20]');
-mp += W('fAcin2', 'M565 254 V380', '#a78bfa');
+mp += W('fAcin2', 'M565 254 V296 M565 338 V380', '#a78bfa', 1);
+// ανοιχτός διακόπτης στο AC-IN: κλείνει μόνο για έκτακτη φόρτιση της μπαταρίας από το δίκτυο
+mp += '<circle cx="565" cy="298" r="4" fill="#a78bfa"/><circle cx="565" cy="336" r="4" fill="#a78bfa"/><path class="open" d="M565 298 L590 330"/>';
+mp += '<text class="em" x="552" y="300" text-anchor="end">κανονικά ανοιχτό</text><text class="em" x="552" y="318" text-anchor="end">μόνο για έκτακτη</text><text class="em" x="552" y="336" text-anchor="end">φόρτιση μπαταρίας</text>';
 mp += W('fAcout', 'M700 380 V300 H775 V254 M850 222 H870 V294 H890', '#ff7420');
 mp += B(480, 380, 340, 100, 'Victron MultiPlus-II', '48/6k5/100-50 · ESS EN 50549', 'm', '[34]');
+mp += '<text class="auto" x="112" y="220">● Αυτόνομη λειτουργία</text><text class="s" x="112" y="242">ήλιος → μπαταρία → σπίτι,</text><text class="s" x="112" y="260">αποκομμένο από το δίκτυο</text>';
 mp += '<text class="s" x="640" y="462">AC-OUT-2: OFF [23]</text>';
 /* ---- DC ---- */
 var dc = '';
