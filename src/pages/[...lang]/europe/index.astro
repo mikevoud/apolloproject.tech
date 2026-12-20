@@ -1,5 +1,5 @@
 ---
-/* Κατηγορία «Η ενέργεια στην Ευρώπη»: το δίκτυο της Ευρώπης ζωντανά (europe_grid.html) και η Ελλάδα στην Ευρώπη (europe_energy.html) (ανοίγουν σε αναδυόμενο παράθυρο· οι αυτόνομες σελίδες μένουν για live stream) */
+/* Κατηγορία «Ενέργεια στην Ευρώπη»: το δίκτυο της Ευρώπης ζωντανά (europe_grid.html) και η Ελλάδα στην Ευρώπη (europe_energy.html) (ανοίγουν σε αναδυόμενο παράθυρο· οι αυτόνομες σελίδες μένουν για live stream) */
 import Base from '../../../layouts/Base.astro';
 import PartnerBanner from '../../../components/PartnerBanner.astro';
 import { langPaths, toLang, t } from '../../../i18n';
@@ -8,7 +8,7 @@ export const getStaticPaths = langPaths;
 const lang = toLang(Astro.params.lang);
 const L = (a: string, b: string) => (lang === 'el' ? a : b);
 const screens = [
-  { href: '/europe_grid.html' + (lang === 'en' ? '?lang=en' : ''), title: L('Η ενέργεια στην Ευρώπη', 'Energy in Europe'),
+  { href: '/europe_grid.html' + (lang === 'en' ? '?lang=en' : ''), title: L('Ενέργεια στην Ευρώπη', 'Energy in Europe'),
     text: L('Το ηλεκτρικό δίκτυο 28 ευρωπαϊκών χωρών ζωντανά: κατανάλωση, τιμή, ανανεώσιμες, CO₂, αέριο, εμπόριο, αξιοποίηση μονάδων, συχνότητα 12 ωρών και περιήγηση χώρα προς χώρα (ENTSO-E, Energy-Charts).', 'The power grid of 28 European countries live: demand, price, renewables, CO₂, gas, trade, plant utilisation, 12-hour frequency and a country-by-country tour (ENTSO-E, Energy-Charts).') },
   { href: '/europe_energy.html' + (lang === 'en' ? '?lang=en' : ''), title: L('Η Ελλάδα στην Ευρώπη', 'Greece in Europe'),
     text: L('Η Ελλάδα δίπλα σε 14 ευρωπαϊκές χώρες: τιμή ρεύματος χονδρικής, μερίδιο ΑΠΕ, CO₂ ανά kWh και μίγμα παραγωγής (ENTSO-E).', 'Greece next to 14 European countries: wholesale power price, renewable share, CO₂ per kWh and generation mix (ENTSO-E).') },

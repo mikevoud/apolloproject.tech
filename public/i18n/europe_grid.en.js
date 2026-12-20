@@ -1,6 +1,6 @@
-/* Αγγλικά της public/europe_grid.html («Η ενέργεια στην Ευρώπη») · ελληνική φράση → αγγλική */
+/* Αγγλικά της public/europe_grid.html («Ενέργεια στην Ευρώπη») · ελληνική φράση → αγγλική */
 window.I18N_EN = {
-"Η ενέργεια στην Ευρώπη ζωντανά · apolloproject.tech": "Energy in Europe live · apolloproject.tech",
+"Ενέργεια στην Ευρώπη ζωντανά · apolloproject.tech": "Energy in Europe live · apolloproject.tech",
 "Το ηλεκτρικό δίκτυο της Ευρώπης ζωντανά: κατανάλωση, τιμή επόμενης ημέρας, ανανεώσιμες, CO₂, μίγμα παραγωγής, αξιοποίηση μονάδων και συχνότητα, για 28 χώρες. Δεδομένα ENTSO-E και Energy-Charts.": "Europe's power grid live: demand, day-ahead price, renewables, CO₂, generation mix, plant utilisation and frequency for 28 countries. ENTSO-E and Energy-Charts data.",
 "Η ενέργεια της Ελλάδας και της Ευρώπης ζωντανά: apolloproject.tech": "Greece's and Europe's energy live: apolloproject.tech",
 "Ίδια συχνότητα σε όλη την ηπειρωτική Ευρώπη, και στην Ελλάδα. Κάτω από 50 Hz: η κατανάλωση ξεπερνά λίγο την παραγωγή.": "The same frequency across continental Europe, Greece included. Below 50 Hz: demand slightly exceeds generation.",
@@ -62,7 +62,10 @@ window.I18N_EN = {
 "Δείγμα δεδομένων": "Sample data",
 "Πηγή: Energy-Charts.": "Source: Energy-Charts.",
 "Δεδομένα δικτύου": "Grid data",
-"Η ενέργεια στην Ευρώπη": "Energy in Europe",
+"Ενέργεια στην Ευρώπη": "Energy in Europe",
+"Φόρτωση δεδομένων από το ENTSO-E…": "Loading data from ENTSO-E…",
+"δεν απάντησε": "no response",
+"χωρίς δεδομένα αυτή τη στιγμή": "no data right now",
 "Από ανανεώσιμες": "From renewables",
 "εκατ. € αξία αγοράς": "M€ market value",
 "GWh παραγωγή": "GWh generated",

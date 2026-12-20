@@ -5,7 +5,7 @@
 <script src="/i18n/europe_grid.en.js"></script>
 <script src="/js/page-i18n.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Η ενέργεια στην Ευρώπη ζωντανά · apolloproject.tech</title>
+<title>Ενέργεια στην Ευρώπη ζωντανά · apolloproject.tech</title>
 <meta name="description" content="Το ηλεκτρικό δίκτυο της Ευρώπης ζωντανά: κατανάλωση, τιμή επόμενης ημέρας, ανανεώσιμες, CO₂, μίγμα παραγωγής, αξιοποίηση μονάδων και συχνότητα, για 28 χώρες. Δεδομένα ENTSO-E και Energy-Charts.">
 <link rel="stylesheet" href="/fonts/commissioner.css">
 <script>if(/(?:^|[?&])tv=720\b/.test(location.search))document.documentElement.className+=" tv";</script>
@@ -115,7 +115,7 @@ footer .src{font-size:13px;opacity:.85;line-height:1.25;text-align:right}
 <div id="wrap"><div id="stage">
 <header>
   <span class="logo"><svg width="28" height="20" viewBox="0 0 28 20"><path d="M1 10h6l3-8 5 16 4-12 2 4h6" fill="none" stroke="#ff7420" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/></svg></span>
-  <div class="tt1"><h1>Η ενέργεια στην Ευρώπη</h1><span>το ηλεκτρικό δίκτυο της Ευρώπης, ζωντανά</span></div>
+  <div class="tt1"><h1>Ενέργεια στην Ευρώπη</h1><span>το ηλεκτρικό δίκτυο της Ευρώπης, ζωντανά</span></div>
   <div class="chips">
     <span class="cp f"><svg id="cpF" viewBox="0 0 90 18"></svg><span id="cpFv">Συχνότητα –</span></span>
     <span class="cp r"><i style="background:#fbbf24"></i><span id="cpR">ΑΠΕ –</span></span>
@@ -216,14 +216,28 @@ function sample() {
 }
 function sampleF12() { var e = Date.now() - 120e3, m = []; for (var i = 720; i >= 0; i--) { var c = 50 + 0.02 * Math.sin(i / 37) + (Math.random() - 0.5) * 0.03; m.push([e - i * 60e3, c - 0.015 - Math.random() * 0.01, c + 0.015 + Math.random() * 0.01]); } return { sample: true, minutes: m, swing: { t: e - 470 * 60e3, f: 49.945 }, now: 49.988 }; }
 
+var CAP = null, WHY = '';
+function safe(f) { try { f(); } catch (e) { console.error(e); } }
+function paint() {
+  BY = {}; D.zones.forEach(function (z) { BY[z.id] = z; if (CAP && CAP[z.id]) z.cap = CAP[z.id]; });
+  $('sample').hidden = !SAMPLE; $('sample').textContent = SAMPLE ? (WHY || 'Δείγμα δεδομένων') : '';
+  safe(drawMap); safe(function () { showMetric(MI, true); }); safe(top); safe(strip); safe(mix); safe(chips);
+  if (CUR >= 0) safe(function () { render(SLIDES[CUR], $(SL[SI])); });
+}
 async function load() {
   if (!M) M = await fetch('/data/europe-map.json').then(function (r) { return r.json(); });
-  try { if (LOCAL) throw 0; var r = await fetch('/api/europe-grid'); if (!r.ok) throw 0; var j = await r.json(); if (!j.zones) throw 0; D = j; SAMPLE = false; }
-  catch (e) { if (!D || SAMPLE) { D = sample(); SAMPLE = true; } }
-  BY = {}; D.zones.forEach(function (z) { BY[z.id] = z; });
-  $('sample').hidden = !SAMPLE;
-  drawMap(); showMetric(MI, true); top(); strip(); mix(); chips();
-  if (CUR >= 0) render(SLIDES[CUR], $(SL[SI]));
+  // πρώτη φορά: δείγμα αμέσως, με σήμανση, μέχρι να απαντήσει το ENTSO-E (η πρώτη ανανέωση θέλει έως ένα λεπτό)
+  if (!D && !LOCAL) { D = sample(); SAMPLE = true; WHY = 'Φόρτωση δεδομένων από το ENTSO-E…'; paint(); }
+  try {
+    if (LOCAL) throw new Error('τοπικά');
+    var ac = new AbortController(), to = setTimeout(function () { ac.abort(); }, 90e3);
+    var r = await fetch('/api/europe-grid', { signal: ac.signal }); clearTimeout(to);
+    var j = await r.json().catch(function () { return {}; });
+    if (!r.ok || !j.zones) throw new Error(j.error || ('HTTP ' + r.status));
+    D = j; SAMPLE = false; WHY = '';
+  } catch (e) { if (!D || SAMPLE) { D = sample(); SAMPLE = true; WHY = LOCAL ? 'Δείγμα δεδομένων' : 'Δείγμα δεδομένων · ENTSO-E: ' + (e.name === 'AbortError' ? 'δεν απάντησε' : e.message); } }
+  paint();
+  if (!SAMPLE && !CAP) fetch('/api/europe-grid?part=cap').then(function (r) { return r.ok ? r.json() : null; }).then(function (c) { if (c && !c.error) { CAP = c; paint(); } }).catch(function () {});
 }
 async function loadF() {
   try { if (LOCAL) throw 0; var r = await fetch('/api/frequency?h=12'); if (!r.ok) throw 0; F12 = await r.json(); if (!F12.minutes) throw 0; }
@@ -404,6 +418,7 @@ var SLIDES = [], CUR = -1, SI = 0, SL = ['slA', 'slB'], TOUR = [], TI = 0, SLIDE
 function tour() {
   var gz = D.zones.filter(function (z) { return z.gen; }), out = [], add = function (id, why) { if (id && !out.some(function (x) { return x.id === id; })) out.push({ id: id, why: why }); };
   var by = function (f, desc) { return gz.slice().sort(function (a, b) { return desc ? f(b) - f(a) : f(a) - f(b); })[0]; };
+  if (!gz.length) return [{ id: 'GR', why: 'Η Ελλάδα σε σχέση με την Ευρώπη' }];
   add('GR', 'Η Ελλάδα σε σχέση με την Ευρώπη');
   var a = by(function (z) { return z.gen.resNow; }, true); add(a.id, 'Οι περισσότερες ΑΠΕ αυτή τη στιγμή: ' + nf(a.gen.resNow) + ' %');
   var b = by(function (z) { return z.gen.co2Now; }, true); add(b.id, 'Το περισσότερο CO₂ ανά kWh: ' + nf(b.gen.co2Now) + ' g');
@@ -433,7 +448,7 @@ function bar(list, x) { return '<div style="display:flex;height:26px;gap:2px;mar
 function render(s, el) {
   var h = '', gz = D.zones.filter(function (z) { return z.gen; });
   if (s.t === 'cu') {
-    var z = BY[s.c.id]; if (!z || !z.gen) return;
+    var z = BY[s.c.id]; if (!z || !z.gen) { title('Αναλυτικά: ' + (CN[s.c.id] || s.c.id), 'χωρίς δεδομένα αυτή τη στιγμή'); el.innerHTML = ''; return; }
     title('Αναλυτικά: ' + CN[z.id], '');
     var tr = z.load ? (z.gen.mw - z.load.mw) / 1000 : null, top3 = G.slice().sort(function (a, b) { return (z.gen.now[b] || 0) - (z.gen.now[a] || 0); }).slice(0, 4);
     h += '<div class="why">Γιατί ' + CN[z.id] + ': ' + s.c.why + '</div>';
@@ -525,10 +540,10 @@ function ticker() {
   setTimeout(function () { $('tg').textContent = x[0]; el.textContent = x[1]; el.classList.remove('out'); }, 450);
 }
 
-load().then(function () { nextSlide(); setInterval(nextSlide, SLIDE_MS); });
+load().then(function () { safe(nextSlide); setInterval(function () { safe(nextSlide); }, SLIDE_MS); });
 loadF(); setInterval(loadF, 5 * 60e3);
 setInterval(load, 10 * 60e3);
-setTimeout(ticker, 1500); setInterval(ticker, 9e3);
+setTimeout(function () { safe(ticker); }, 1500); setInterval(function () { safe(ticker); }, 9e3);
 })();
 </script>
 </body>

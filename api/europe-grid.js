@@ -1,5 +1,5 @@
 import { shared } from '../lib/shared-cache.js';
-// Vercel Serverless Function  →  /api/europe-grid   (europe_grid.html: «Η ενέργεια στην Ευρώπη»)
+// Vercel Serverless Function  →  /api/europe-grid   (europe_grid.html: «Ενέργεια στην Ευρώπη»)
 //
 // Env var: ENTSOE_TOKEN (ή ENTSIO_API_TOKEN), το ίδιο κλειδί με /api/greece.
 //
@@ -69,7 +69,7 @@ async function entsoe(params, tries = 2) {
   for (let i = 1; ; i++) {
     await slot();
     try {
-      const r = await fetch(url, { signal: AbortSignal.timeout(40e3) });
+      const r = await fetch(url, { signal: AbortSignal.timeout(25e3) });
       const txt = await r.text();
       if (!r.ok) throw new Error(`${params.documentType} ${r.status}`);
       return readSeries(txt);
@@ -166,11 +166,14 @@ async function capacities0() {
 
 async function build() {
   const end = Math.floor(Date.now() / Q) * Q, ids = Object.keys(ZONES);
-  const [got, cap] = await Promise.all([Promise.allSettled(ids.map(id => country(id, end))), capacities().catch(() => ({}))]);
+  // όριο 50΄΄ για όλη την ανανέωση: όσες χώρες δεν πρόλαβαν μένουν χωρίς δεδομένα αυτή τη φορά (η Vercel κόβει τις αργές λειτουργίες)
+  const t0 = Date.now(), late = () => new Promise((_, no) => setTimeout(() => no(new Error('timeout')), Math.max(1000, 50e3 - (Date.now() - t0))));
+  const got = await Promise.allSettled(ids.map(id => Promise.race([country(id, end), late()])));
+  const cap = {}; // εγκατεστημένα: ξεχωριστό αίτημα ?part=cap (cache 24 ώρες), για να μη βαραίνει την ανανέωση
   const zones = [], H2 = {};
   got.forEach((g, i) => {
     if (g.status !== 'fulfilled') { console.error(ids[i], g.reason?.message); zones.push({ id: ids[i] }); return; }
-    const z = g.value.out; if (cap[z.id]) z.cap = cap[z.id]; zones.push(z);
+    const z = g.value.out; zones.push(z);
     for (const [t, h] of Object.entries(g.value.hours)) { const a = H2[t] || (H2[t] = { n: 0, gen: 0, res: 0, load: 0, ln: 0 }); a.n++; a.gen += h.gen; a.res += h.res; if (h.load != null) { a.load += h.load; a.ln++; } }
   });
   if (!zones.some(z => z.gen)) throw new Error('no data from ENTSO-E');
@@ -183,6 +186,11 @@ let memo = null, inflight = null;
 export default async function handler(req, res) {
   try {
     if (!TOKEN()) throw new Error('ENTSOE_TOKEN / ENTSIO_API_TOKEN is not set');
+    if (req.query && req.query.part === 'cap') {
+      const d = await capacities();
+      res.setHeader('Cache-Control', 'public, s-maxage=86400, stale-while-revalidate=86400, stale-if-error=604800');
+      return res.status(200).json(d);
+    }
     if (!memo || Date.now() - memo.at > CACHE_S * 1000) {
       inflight ||= shared('europe-grid', CACHE_S, build).then(d => (memo = { at: Date.now(), d })).finally(() => (inflight = null));
       await inflight;
@@ -196,4 +204,4 @@ export default async function handler(req, res) {
   }
 }
 
-export const config = { maxDuration: 180 };
+export const config = { maxDuration: 120 };

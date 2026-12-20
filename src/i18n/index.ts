@@ -53,7 +53,7 @@ export const UI = {
   greeceSun: { el: 'Ο ήλιος της Ελλάδας σήμερα', en: 'Greece sunshine today' },
   greeceLive: { el: 'Ενέργεια Ελλάδας live', en: 'Greece energy live' },
   greeceCat: { el: 'Ενέργεια στην Ελλάδα', en: 'Energy in Greece' },
-  europeCat: { el: 'Η ενέργεια στην Ευρώπη', en: 'Energy in Europe' },
+  europeCat: { el: 'Ενέργεια στην Ευρώπη', en: 'Energy in Europe' },
   darkMode: { el: 'Σκοτεινό θέμα', en: 'Dark mode' },
   switchLang: { el: 'English', en: 'Ελληνικά' },
   switchLangLabel: { el: 'Read this page in English', en: 'Διαβάστε τη σελίδα στα Ελληνικά' },
