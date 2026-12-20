@@ -1,4 +1,4 @@
-import { shared, getJSON, setJSON } from '../lib/shared-cache.js';
+import { shared, getJSON, setJSON, lockTTL } from '../lib/shared-cache.js';
 // Vercel Serverless Function  →  /api/europe-grid   (europe_grid.html: «Ενέργεια στην Ευρώπη»)
 //
 // Env var: ENTSOE_TOKEN (ή ENTSIO_API_TOKEN), το ίδιο κλειδί με /api/greece.
@@ -169,8 +169,13 @@ async function capacities() {
    κλειδί «europe-grid-parts» της κοινής μνήμης, οπότε η σελίδα δείχνει πάντα όλες όσες έχουν φορτωθεί. Όσο λείπουν χώρες,
    η επόμενη ανανέωση γίνεται σε 1 λεπτό (ttlS) αντί για 15. Έτσι μένουμε μακριά από το όριο του ENTSO-E και της Vercel. */
 const PER_CALL = 8, FRESH_MS = 14 * 60e3;
+const note = d => setJSON('europe-grid-diag', { at: Date.now(), ...d }, 86400).catch(() => {});
 async function build() {
+  try { return await build0(); } catch (e) { await note({ step: 'error', err: String(e.message || e) }); throw e; }
+}
+async function build0() {
   const end = Math.floor(Date.now() / Q) * Q, ids = Object.keys(ZONES), t0 = Date.now();
+  await note({ step: 'start' });
   const parts = (await getJSON('europe-grid-parts').catch(() => null)) || {};
   const todo = ids.filter(id => !parts[id] || Date.now() - parts[id].at > FRESH_MS).sort((a, b) => (parts[a]?.at || 0) - (parts[b]?.at || 0)).slice(0, PER_CALL);
   const late = () => new Promise((_, no) => setTimeout(() => no(new Error('timeout 45s')), Math.max(1000, 45e3 - (Date.now() - t0))));
@@ -182,7 +187,8 @@ async function build() {
       err: g.status === 'fulfilled' ? (g.value.out.err || ['no generation data']) : [String(g.reason?.message || g.reason).slice(0, 60)] };
     if (parts[id].err) console.error('europe-grid', id, parts[id].err.join(' | '));
   });
-  await setJSON('europe-grid-parts', parts).catch(e => console.error('parts write', e.message));
+  const w = await setJSON('europe-grid-parts', parts).catch(e => 'error: ' + e.message);
+  await note({ step: 'fetched', todo, ms: Date.now() - t0, write: w, ok: todo.filter(id => parts[id].out.gen && !parts[id].err) });
   const zones = [], H2 = {}, oldest = Date.now() - 6 * H;
   for (const id of ids) {
     const p = parts[id];
@@ -204,7 +210,9 @@ export default async function handler(req, res) {
     if (req.query && req.query.diag) { // κατάσταση των δόσεων από την κοινή μνήμη, χωρίς αιτήματα στο ENTSO-E
       const parts = (await getJSON('europe-grid-parts').catch(e => ({ _error: e.message }))) || {};
       res.setHeader('Cache-Control', 'no-store');
-      return res.status(200).json({ now: Date.now(), parts: Object.fromEntries(Object.entries(parts).map(([id, p]) => [id, p && p.at ? { ageMin: Math.round((Date.now() - p.at) / 6e4), gen: !!(p.out && p.out.gen), err: p.err } : p])) });
+      const entry = await getJSON('europe-grid').catch(e => ({ e: e.message }));
+      return res.status(200).json({ now: Date.now(), diag: await getJSON('europe-grid-diag').catch(e => e.message), lockTTL: await lockTTL('europe-grid'),
+        entry: entry && { at: entry.at, ageMin: entry.at && Math.round((Date.now() - entry.at) / 6e4), ttl: entry.ttl, pending: entry.d && entry.d.pending, e: entry.e }, parts: Object.fromEntries(Object.entries(parts).map(([id, p]) => [id, p && p.at ? { ageMin: Math.round((Date.now() - p.at) / 6e4), gen: !!(p.out && p.out.gen), err: p.err } : p])) });
     }
     if (req.query && req.query.part === 'cap') {
       const c = await capacities();
