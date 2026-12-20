@@ -59,11 +59,24 @@ function points(ts, field = 'quantity') {
   return out;
 }
 const fmt = t => new Date(t).toISOString().slice(0, 16).replace(/[-T:]/g, '');
-async function entsoe(params) {
-  const r = await fetch(API + '?' + new URLSearchParams({ securityToken: TOKEN(), ...params }), { signal: AbortSignal.timeout(60e3) });
-  const txt = await r.text();
-  if (!r.ok) throw new Error(`${params.documentType} ${r.status}`);
-  return readSeries(txt);
+// ENTSO-E: έως 10 αιτήματα ταυτόχρονα και μία ακόμη προσπάθεια όταν αργεί ή απαντά 429/5xx
+let active = 0; const waiting = [];
+const slot = () => active < 10 ? (active++, Promise.resolve()) : new Promise(r => waiting.push(r));
+const free = () => { const n = waiting.shift(); n ? n() : active--; };
+async function entsoe(params, tries = 2) {
+  const url = API + '?' + new URLSearchParams({ securityToken: TOKEN(), ...params });
+  for (let i = 1; ; i++) {
+    await slot();
+    try {
+      const r = await fetch(url, { signal: AbortSignal.timeout(40e3) });
+      const txt = await r.text();
+      if (!r.ok) throw new Error(`${params.documentType} ${r.status}`);
+      return readSeries(txt);
+    } catch (e) {
+      if (i >= tries || /\b(400|401|403)\b/.test(e.message)) throw e;
+      await new Promise(r => setTimeout(r, 3000));
+    } finally { free(); }
+  }
 }
 const cetDay = t => new Date(t).toLocaleDateString('en-CA', { timeZone: 'Europe/Brussels' });
 const r1 = v => Math.round(v * 10) / 10;
@@ -171,7 +184,7 @@ export default async function handler(req, res) {
       inflight ||= build().then(d => (memo = { at: Date.now(), d })).finally(() => (inflight = null));
       await inflight;
     }
-    res.setHeader('Cache-Control', `public, s-maxage=${CACHE_S}, stale-while-revalidate=1800`);
+    res.setHeader('Cache-Control', `public, s-maxage=${CACHE_S}, stale-while-revalidate=1800, stale-if-error=86400`);
     res.status(200).json(memo.d);
   } catch (e) {
     console.error(e);
