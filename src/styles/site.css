@@ -152,6 +152,7 @@ html[lang='en'] .lang-el, html[lang='el'] .lang-en { display: none !important; }
 .site-footer { text-align: center; padding: 34px 24px 40px; border-top: 1px solid var(--border-color); margin-top: 30px; }
 .footer-logo { width: 220px; height: auto; margin: 0 auto 10px; display: block; }
 .footer-copy { margin: 0; font-weight: 650; color: var(--victron-blue); font-size: 0.92rem; }
+.footer-copy a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .footer-note { margin: 8px auto 0; max-width: 720px; font-size: 0.8rem; color: var(--muted); }
 .footer-note a { color: var(--victron-orange); font-weight: 700; text-decoration: none; white-space: nowrap; }
 

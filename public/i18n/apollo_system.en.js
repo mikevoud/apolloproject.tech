@@ -98,7 +98,6 @@ window.I18N_EN = {
 "Γείωση και έλεγχος": "Earthing and inspection",
 "Σύστημα TT": "TT system",
 "Συνεχής αγωγός PE 10 mm²: MultiPlus, μπαταρία, κεντρική μπάρα, 2 ηλεκτρόδια (παροχή και κεντρικός πίνακας). RCD 30mA στον κεντρικό πίνακα.": "Continuous 10 mm² PE conductor: MultiPlus, battery, main bar, 2 electrodes (supply and main panel). 30mA RCD in the main panel.",
-"Πρότυπο ΕΛΟΤ 60364. Το σχέδιο ελέγχεται και υπογράφεται από αδειούχο ηλεκτρολόγο.": "Standard ELOT 60364. The drawing is checked and signed by a licensed electrician.",
 "Πολυγραμμικό (PDF) ↗": "Wiring diagram (PDF) ↗",
 "Ρολόι ΔΕΔΔΗΕ": "HEDNO meter",
 "Κουτί ΟΒΟ": "OBO box",

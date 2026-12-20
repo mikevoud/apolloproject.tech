@@ -34,8 +34,6 @@ products: [victron-multiplus-ii-48-6k5, victron-lynx-distributor-m10, victron-sm
 7. **Παρακολούθηση.** Το Cerbo GX συνδέεται με το MultiPlus (VE.Bus), το BMS (CAN), τα MPPT και τον EM540 (RS485). Στέλνει τα δεδομένα στο VRM και τρέχει τον Load Manager.
 8. **Γείωση TT.** Συνεχής αγωγός PE 10 mm² και δύο ηλεκτρόδια, με RCD 30mA στον κεντρικό πίνακα.
 
-> Το σχέδιο ακολουθεί το ΕΛΟΤ 60364. Η συμμόρφωση πρέπει να ελεγχθεί και να υπογραφεί από αδειούχο ηλεκτρολόγο.
-
 ## Τα σχέδια σε PDF
 
 - [Μονογραμμικό](/files/apollo-monogrammiko.pdf) (A1, με πίνακα υλικών)

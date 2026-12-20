@@ -34,8 +34,6 @@ The multi-line diagram shows every line, protection device and cable of the inst
 7. **Monitoring.** The Cerbo GX talks to the MultiPlus (VE.Bus), the BMS (CAN), the MPPTs and the EM540 (RS485). It sends data to VRM and runs the Load Manager.
 8. **TT earthing.** A continuous 10 mm² PE conductor and two earth electrodes, with a 30mA RCD in the main panel.
 
-> The design follows ELOT/HD 60364. Compliance must be checked and signed by a licensed electrician.
-
 ## The drawings as PDF
 
 - [Single-line diagram](/files/apollo-monogrammiko.pdf) (A1, with bill of materials)

@@ -5,6 +5,7 @@ export const SITE = {
   name: 'apolloproject.tech',
   url: 'https://www.apolloproject.tech',
   author: 'Mike Voudigaris',
+  email: 'voudigaris@gmail.com', // επικοινωνία στο κάτω μέρος κάθε σελίδας
   /** Google Search Console: ο κωδικός από τη μέθοδο «HTML tag» (μόνο το content="..."). Κενό = δεν μπαίνει. */
   googleSiteVerification: '',
   /** Bing Webmaster Tools (προαιρετικό): ο κωδικός msvalidate.01 */
