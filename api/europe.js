@@ -1,3 +1,4 @@
+import { shared } from '../lib/shared-cache.js';
 // Vercel Serverless Function  →  /api/europe   (used by europe_energy.html: «Η Ελλάδα στην Ευρώπη»)
 //
 // Env var: ENTSOE_TOKEN (or ENTSIO_API_TOKEN), the same token as /api/greece.
@@ -132,7 +133,7 @@ export default async function handler(req, res) {
   try {
     if (!TOKEN()) throw new Error('ENTSOE_TOKEN / ENTSIO_API_TOKEN is not set');
     if (!memo || Date.now() - memo.at > CACHE_S * 1000) {
-      inflight ||= build().then(d => (memo = { at: Date.now(), d })).finally(() => (inflight = null));
+      inflight ||= shared('europe', CACHE_S, build).then(d => (memo = { at: Date.now(), d })).finally(() => (inflight = null));
       await inflight;
     }
     res.setHeader('Cache-Control', `public, s-maxage=${CACHE_S}, stale-while-revalidate=1800, stale-if-error=86400`);

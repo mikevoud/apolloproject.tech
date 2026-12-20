@@ -1,3 +1,4 @@
+import { shared } from '../lib/shared-cache.js';
 // Vercel Serverless Function  →  /api/europe-grid   (europe_grid.html: «Η ενέργεια στην Ευρώπη»)
 //
 // Env var: ENTSOE_TOKEN (ή ENTSIO_API_TOKEN), το ίδιο κλειδί με /api/greece.
@@ -148,7 +149,8 @@ async function country(id, end) {
 
 /* εγκατεστημένη ισχύς ανά τύπο (A68), μία φορά τη μέρα */
 let capMemo = null;
-async function capacities() {
+const capacities = () => shared('europe-cap', CAP_S, capacities0);
+async function capacities0() {
   if (capMemo && Date.now() - capMemo.at < CAP_S * 1000) return capMemo.d;
   const y = new Date().getUTCFullYear(), d = {};
   await Promise.allSettled(Object.keys(ZONES).map(async id => {
@@ -158,7 +160,8 @@ async function capacities() {
     if (Object.keys(o).length) d[id] = Object.fromEntries(Object.entries(o).map(([k, v]) => [k, Math.round(v)]));
   }));
   if (Object.keys(d).length) capMemo = { at: Date.now(), d };
-  return capMemo ? capMemo.d : {};
+  if (!capMemo) throw new Error('no capacity data'); // να μη μείνει άδειο στην κοινή μνήμη για 24 ώρες
+  return capMemo.d;
 }
 
 async function build() {
@@ -181,7 +184,7 @@ export default async function handler(req, res) {
   try {
     if (!TOKEN()) throw new Error('ENTSOE_TOKEN / ENTSIO_API_TOKEN is not set');
     if (!memo || Date.now() - memo.at > CACHE_S * 1000) {
-      inflight ||= build().then(d => (memo = { at: Date.now(), d })).finally(() => (inflight = null));
+      inflight ||= shared('europe-grid', CACHE_S, build).then(d => (memo = { at: Date.now(), d })).finally(() => (inflight = null));
       await inflight;
     }
     res.setHeader('Cache-Control', `public, s-maxage=${CACHE_S}, stale-while-revalidate=1800, stale-if-error=86400`);

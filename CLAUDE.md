@@ -92,3 +92,4 @@ npm run build    # παράγει dist/
 
 ## Μεταβλητές περιβάλλοντος (Vercel)
 `VRM_TOKEN`, `VRM_INSTALLATION_ID` (api/vrm.js), `SHELLY_AUTH_KEY`, `SHELLY_SERVER` (π.χ. `shelly-123-eu.shelly.cloud`), προαιρετικά `SHELLY_IDS` (api/shelly.js), `ENTSOE_TOKEN` ή `ENTSIO_API_TOKEN` (api/greece.js, api/europe.js, api/europe-grid.js). Χωρίς κλειδί: api/frequency.js (Energy-Charts), api/warnings.js (MeteoAlarm).
+Κοινή μνήμη για το ENTSO-E (όριο 400 αιτήματα/λεπτό ανά κλειδί): `KV_REST_API_URL` + `KV_REST_API_TOKEN` (Upstash for Redis από το Storage της Vercel· ή `UPSTASH_REDIS_REST_URL`/`_TOKEN`). Τη χρησιμοποιούν τα api/greece.js, api/europe.js, api/europe-grid.js μέσω `lib/shared-cache.js` (`shared(key, ttl, build)`: μόνο ένα αντίγραφο ανανεώνει τη φορά). Χωρίς αυτές, κάθε αντίγραφο έχει δική του μνήμη όπως πριν.
