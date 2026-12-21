@@ -54,7 +54,9 @@ rate_for() { # bitrate κατά YouTube για ανάλυση/fps
 # ---------- browser ----------
 XVFB=""; CHROME=""
 start_screen() { # $1=WxH
-  [ -n "$XVFB" ] && kill "$XVFB" 2>/dev/null
+  [ -n "$XVFB" ] && kill "$XVFB" 2>/dev/null && sleep 1
+  # μετά από «docker restart» μένει το lock της προηγούμενης οθόνης και το Xvfb δεν ξεκινά
+  rm -f "/tmp/.X${DISP}-lock" "/tmp/.X11-unix/X${DISP}"
   Xvfb "$DISPLAY" -screen 0 "${1}x24" -nolisten tcp -ac >/dev/null 2>&1 & XVFB=$!
   sleep 2
 }
@@ -165,7 +167,11 @@ start_browser "$W" "$H"
 sleep 20   # να φορτώσουν τα δεδομένα πριν ξεκινήσει η μετάδοση
 while true; do
   # ο browser μένει ανοιχτός· ξαναξεκινά μόνο αν έχει κλείσει (π.χ. έλλειψη μνήμης)
-  if ! kill -0 "$CHROME" 2>/dev/null; then
+  # αν έπεσε η εικονική οθόνη, ξαναξεκινά μαζί με τον browser
+  if ! kill -0 "$XVFB" 2>/dev/null; then
+    log "Η εικονική οθόνη έκλεισε· ξεκινά ξανά"; start_screen "${W}x${H}"; kill "$CHROME" 2>/dev/null; CHROME=""
+  fi
+  if [ -z "$CHROME" ] || ! kill -0 "$CHROME" 2>/dev/null; then
     log "Ο browser έκλεισε· ξεκινά ξανά"; start_browser "$W" "$H"; sleep 20
   fi
   log "Μετάδοση: $PAGE_URL"
