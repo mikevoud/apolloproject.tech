@@ -3,7 +3,7 @@
 #
 # Χρειάζεται: STREAM_KEY (YouTube Studio → Go live → Stream key). Ποτέ σε αρχείο του repo.
 # Προαιρετικά:
-#   PAGE_URL   σελίδα που μεταδίδεται (προεπιλογή: stream.html = τα 3 dashboards ενέργειας εναλλάξ)
+#   PAGE_URL   σελίδα που μεταδίδεται (προεπιλογή: stream.html = όλα τα dashboards εναλλάξ)
 #   PROFILE    auto (προεπιλογή: μετράει το μηχάνημα και κρατά το καλύτερο που αντέχει) ή π.χ. 1920x1080@30
 #   WIDTH/HEIGHT/FPS  αντί για PROFILE, σταθερές τιμές
 #   BITRATE    π.χ. 6000k (αλλιώς ανάλογα με την ανάλυση)
@@ -15,7 +15,7 @@
 #   MODE=bench μόνο μέτρηση, χωρίς μετάδοση (δεν χρειάζεται STREAM_KEY)
 set -uo pipefail
 
-PAGE_URL="${PAGE_URL:-https://www.apolloproject.tech/stream.html?p=greece_energy,greece_numbers,europe_energy&min=4}"
+PAGE_URL="${PAGE_URL:-https://www.apolloproject.tech/stream.html?p=greece_energy,greece_numbers,greece_sun,europe_grid,europe_energy,apollo_live,apollo_savings&min=4}"
 MODE="${MODE:-stream}"
 PROFILE="${PROFILE:-auto}"
 ENCODER="${ENCODER:-auto}"

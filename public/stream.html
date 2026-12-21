@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>apolloproject.tech · live stream</title>
 <!-- Σελίδα για το 24/7 stream (streaming/stream.sh): δείχνει τα dashboards εναλλάξ, με ομαλή μετάβαση.
-     ?p=greece_energy,greece_numbers,europe_energy  ποιες σελίδες (από το public/, χωρίς .html)
+     ?p=greece_energy,greece_numbers,greece_sun,europe_grid,europe_energy,apollo_live,apollo_savings  ποιες σελίδες (από το public/, χωρίς .html)
      &min=4      λεπτά ανά σελίδα
      &tv=720     μεγαλύτερα μικρά κείμενα (για 720p)
      &lang=en    αγγλικά
@@ -22,7 +22,7 @@ iframe.on{opacity:1}
 <script>
 (function () {
   var q = new URLSearchParams(location.search);
-  var pages = (q.get('p') || 'greece_energy,greece_numbers,europe_energy').split(',')
+  var pages = (q.get('p') || 'greece_energy,greece_numbers,greece_sun,europe_grid,europe_energy,apollo_live,apollo_savings').split(',')
     .map(function (s) { return s.trim(); }).filter(function (s) { return /^[a-z0-9_]+$/.test(s); });
   var dwell = Math.max(0.5, parseFloat(q.get('min')) || 4) * 60000;
   var pre = Math.min(25000, dwell / 3);
