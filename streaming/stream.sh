@@ -84,9 +84,9 @@ ffmpeg_cmd() { # $1=W $2=H $3=FPS $4=BITRATE $5=PRESET $6=output…
   # OUT_SIZE (π.χ. 1280x720): η εικόνα μεγαλώνει πριν την κωδικοποίηση, ώστε το YouTube να τη δείχνει σε όλο το player
   local SC=""; [ -n "${OUT_SIZE:-}" ] && SC="scale=${OUT_SIZE/x/:}:flags=bilinear,"
   case "$ENCODER" in
-    # ο hardware encoder του Pi γράφει λάθος αναλογία pixel: το YouTube έδειχνε τετράγωνο 720x720 με την εικόνα στη μέση.
-    # setsar + h264_metadata γράφουν ρητά τετράγωνα pixel (1:1), άρα σωστό 16:9.
-    h264_v4l2m2m) V=(-vf "${SC}format=yuv420p,setsar=1,fps=$O" -c:v h264_v4l2m2m -b:v "$B" -aspect 16:9 -bsf:v h264_metadata=sample_aspect_ratio=1/1) ;;
+    # ο hardware encoder του Pi δεν γράφει τα στοιχεία της εικόνας (SPS) στην αρχή της ροής FLV: το YouTube έβλεπε τετράγωνο 720x720.
+    # Γι' αυτό η ροή του περνά από δεύτερο ffmpeg (send(), -c copy), που τα διαβάζει και τα γράφει σωστά.
+    h264_v4l2m2m) V=(-vf "${SC}format=yuv420p,setsar=1,fps=$O" -c:v h264_v4l2m2m -b:v "$B") ;;
     h264_vaapi)   V=(-vaapi_device /dev/dri/renderD128 -vf "fps=$O,format=nv12,hwupload" -c:v h264_vaapi -b:v "$B" -maxrate "$B") ;;
     *)            V=(-vf "${SC}format=yuv420p,fps=$O" -c:v libx264 -preset "$P" -tune zerolatency -b:v "$B" -maxrate "$B" -bufsize "$((${B%k}*2))k") ;;
   esac
@@ -178,7 +178,14 @@ while true; do
   T0=$(date +%s)
   # REFRESH_H: κάθε τόσες ώρες νέο ξεκίνημα browser + ffmpeg (σε αδύναμο Pi ο ρυθμός πέφτει σιγά-σιγά)
   DUR=(); [ "${REFRESH_H:-0}" -gt 0 ] && DUR=(-t $(( REFRESH_H * 3600 )))
-  ffmpeg_cmd "$W" "$H" "$FPS" "$BITRATE" "$PRESET" "${DUR[@]}" -f flv "${RTMP_URL}/${STREAM_KEY}" 2>&1 | mask
+  if [ "$ENCODER" = h264_v4l2m2m ]; then
+    # hardware encoder → MPEG-TS → δεύτερο ffmpeg (αντιγραφή χωρίς κωδικοποίηση) → FLV με σωστή κεφαλίδα
+    { ffmpeg_cmd "$W" "$H" "$FPS" "$BITRATE" "$PRESET" "${DUR[@]}" -f mpegts pipe:1 2>/tmp/ff1.err \
+      | ffmpeg -hide_banner -loglevel error -i pipe:0 -c copy -f flv "${RTMP_URL}/${STREAM_KEY}"; } 2>&1 | mask
+    tail -n 5 /tmp/ff1.err 2>/dev/null | mask
+  else
+    ffmpeg_cmd "$W" "$H" "$FPS" "$BITRATE" "$PRESET" "${DUR[@]}" -f flv "${RTMP_URL}/${STREAM_KEY}" 2>&1 | mask
+  fi
   if [ "${REFRESH_H:-0}" -gt 0 ] && [ $(( $(date +%s) - T0 )) -ge $(( REFRESH_H * 3600 - 60 )) ]; then
     log "Προγραμματισμένη ανανέωση browser"; kill "$CHROME" 2>/dev/null; sleep 1
     continue
