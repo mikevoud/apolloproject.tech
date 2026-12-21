@@ -60,6 +60,8 @@ docker run -d --restart unless-stopped --name energy-live --shm-size=1g \
 | `PAGE_URL=...` | άλλη σελίδα. Για άλλη σειρά ή διάρκεια: `https://www.apolloproject.tech/stream.html?p=greece_energy,europe_energy&min=6`. Για αγγλικά πρόσθεσε `&lang=en` |
 | `BITRATE=8000k` | αλλιώς 6000k στα 1080p30, 3000k στα 720p30 |
 | `ENCODER=libx264` | αν ο hardware encoder του Pi 4 δείχνει πρόβλημα |
+| `OUT_SIZE=1280x720` | η εικόνα μεγαλώνει πριν σταλεί, ώστε στο YouTube να γεμίζει το player (Pi 2B: με `PROFILE=768x432@6` και `ENCODER=h264_v4l2m2m`) |
+| `-v ~/apolloproject.tech/streaming/stream.sh:/stream.sh:ro` | (στο `docker run`) χρησιμοποιεί το `stream.sh` του φακέλου, άρα μετά από `git pull` αρκεί νέο `docker run`, χωρίς `docker build` |
 
 Για τρία **ξεχωριστά** streams (τρία κανάλια live), τρέξε τρία containers. Το καθένα θέλει δικό του key και `PAGE_URL`, π.χ. `.../greece_numbers.html`.
 Σε Pi αυτό χωράει μόνο σε χαμηλότερη ανάλυση, π.χ. `PROFILE=1280x720@25`.

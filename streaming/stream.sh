@@ -7,7 +7,8 @@
 #   PROFILE    auto (προεπιλογή: μετράει το μηχάνημα και κρατά το καλύτερο που αντέχει) ή π.χ. 1920x1080@30
 #   WIDTH/HEIGHT/FPS  αντί για PROFILE, σταθερές τιμές
 #   BITRATE    π.χ. 6000k (αλλιώς ανάλογα με την ανάλυση)
-#   ENCODER    auto | libx264 | h264_v4l2m2m (hardware του Pi 4) | h264_vaapi
+#   ENCODER    auto | libx264 | h264_v4l2m2m (hardware του Pi 2/3/4) | h264_vaapi
+#   OUT_SIZE   μέγεθος εικόνας προς το YouTube, π.χ. 1280x720 (μεγέθυνση της οθόνης PROFILE· φθηνό με hardware encoder)
 #   RTMP_URL   προεπιλογή rtmps://a.rtmps.youtube.com/live2 (αν αποτύχει, πέφτει μόνο του σε rtmp://)
 #   OUT_FPS    fps προς το YouTube (προεπιλογή: ίδιο με FPS, ή 30 αν FPS < 24 – τα καρέ επαναλαμβάνονται)
 #   REFRESH_H  κάθε πόσες ώρες ξαναξεκινούν browser και ffmpeg (0 = ποτέ· στο Pi 2B π.χ. 3)
@@ -78,10 +79,12 @@ ffmpeg_cmd() { # $1=W $2=H $3=FPS $4=BITRATE $5=PRESET $6=output…
   # και τα καρέ διπλασιάζονται φθηνά σε 30 (OUT_FPS) μετά τη μετατροπή χρώματος.
   local O=${OUT_FPS:-$F}; [ -z "${OUT_FPS:-}" ] && [ "$F" -lt 24 ] && O=30
   local V=()
+  # OUT_SIZE (π.χ. 1280x720): η εικόνα μεγαλώνει πριν την κωδικοποίηση, ώστε το YouTube να τη δείχνει σε όλο το player
+  local SC=""; [ -n "${OUT_SIZE:-}" ] && SC="scale=${OUT_SIZE/x/:}:flags=bilinear,"
   case "$ENCODER" in
-    h264_v4l2m2m) V=(-vf "format=yuv420p,fps=$O" -c:v h264_v4l2m2m -b:v "$B") ;;
+    h264_v4l2m2m) V=(-vf "${SC}format=yuv420p,fps=$O" -c:v h264_v4l2m2m -b:v "$B") ;;
     h264_vaapi)   V=(-vaapi_device /dev/dri/renderD128 -vf "fps=$O,format=nv12,hwupload" -c:v h264_vaapi -b:v "$B" -maxrate "$B") ;;
-    *)            V=(-vf "format=yuv420p,fps=$O" -c:v libx264 -preset "$P" -tune zerolatency -b:v "$B" -maxrate "$B" -bufsize "$((${B%k}*2))k") ;;
+    *)            V=(-vf "${SC}format=yuv420p,fps=$O" -c:v libx264 -preset "$P" -tune zerolatency -b:v "$B" -maxrate "$B" -bufsize "$((${B%k}*2))k") ;;
   esac
   ffmpeg -hide_banner -loglevel error -nostats -progress /tmp/ff.prog \
     -thread_queue_size 512 -f x11grab -video_size "${W}x${H}" -framerate "$F" -draw_mouse 0 -i "$DISPLAY" \
