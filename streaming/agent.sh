@@ -53,12 +53,14 @@ LOG=$(docker logs --tail 40 "$NAME" 2>&1 | sed "s/${STREAM_KEY}/****/g")
 STATS=$(docker stats --no-stream --format '{{.CPUPerc}} {{.MemUsage}} {{.NetIO}}' "$NAME" 2>/dev/null)
 STATUS=$(docker inspect -f '{{.State.Status}} since {{.State.StartedAt}}' "$NAME" 2>/dev/null)
 TEMP=$(vcgencmd measure_temp 2>/dev/null | tr -dc '0-9.')
-export LOG STATS STATUS TEMP COMMIT MSG
+# ρυθμός του ffmpeg (fps, bitrate, speed): αν speed < 1, το Pi δεν προλαβαίνει και το YouTube «κολλάει»
+PROG=$(docker exec "$NAME" sh -c 'tail -n 14 /tmp/ff.prog 2>/dev/null' | grep -E '^(frame|fps|bitrate|total_size|drop_frames|dup_frames|speed)=' | tr '\n' ' ')
+export LOG STATS STATUS TEMP COMMIT MSG PROG
 python3 - <<'PY' | curl -s -m 20 -X POST -H 'Content-Type: application/json' --data @- https://www.apolloproject.tech/api/pi-status >/dev/null
 import json, os, time
 up = float(open('/proc/uptime').read().split()[0])
 mem = {l.split(':')[0]: int(l.split()[1]) for l in open('/proc/meminfo') if l.split(':')[0] in ('MemTotal', 'MemAvailable')}
 print(json.dumps({'host': os.uname().nodename, 'at': int(time.time() * 1000), 'commit': os.environ['COMMIT'], 'msg': os.environ['MSG'].strip(),
-  'container': os.environ['STATUS'], 'stats': os.environ['STATS'], 'temp': os.environ['TEMP'], 'load': open('/proc/loadavg').read().split()[:3],
+  'container': os.environ['STATUS'], 'ffmpeg': os.environ['PROG'], 'stats': os.environ['STATS'], 'temp': os.environ['TEMP'], 'load': open('/proc/loadavg').read().split()[:3],
   'uptimeH': round(up / 3600, 1), 'memMB': {k: v // 1024 for k, v in mem.items()}, 'log': os.environ['LOG'].splitlines()[-40:]}))
 PY
