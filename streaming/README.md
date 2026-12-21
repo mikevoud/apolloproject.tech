@@ -65,6 +65,7 @@ docker run -d --restart unless-stopped --name energy-live --shm-size=1g \
 Σε Pi αυτό χωράει μόνο σε χαμηλότερη ανάλυση, π.χ. `PROFILE=1280x720@25`.
 
 ## 5. Έλεγχος
+Στο Pi 2B, τα πρώτα 1–3 λεπτά μετά την εκκίνηση το YouTube μπορεί να δείχνει **λευκή εικόνα**, όσο ο browser φορτώνει την πρώτη σελίδα. Είναι φυσιολογικό. Με `-e ENCODER=h264_v4l2m2m` (hardware encoder, θέλει `/dev/video11`) η CPU πέφτει από ~350 % σε ~160–250 %.
 ```bash
 docker logs --tail 30 energy-live   # δείχνει το προφίλ που διάλεξε και αν μεταδίδει
 docker stats energy-live            # CPU / μνήμη
