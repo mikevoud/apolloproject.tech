@@ -80,3 +80,14 @@ docker rm -f energy-live                                    # σταματά τ�
 cd ~/apolloproject.tech && git pull && cd streaming && docker build -t apollo-stream .   # νέα έκδοση
 ```
 Οι αλλαγές στις σελίδες του site φαίνονται αυτόματα, γιατί το stream φορτώνει τις σελίδες από το apolloproject.tech.
+
+## Agent: έλεγχος του Pi από το GitHub (προτείνεται)
+Μία φορά στο Pi:
+```bash
+cd ~/apolloproject.tech && git pull && bash streaming/install-agent.sh
+```
+Ζητά το stream key (μένει μόνο στο `~/.apollo-stream.env`) και βάζει τον agent (`streaming/agent.sh`) να τρέχει κάθε λεπτό:
+- αλλαγή στο `streaming/pi.env` (encoder, ανάλυση, σελίδα) ή στο `stream.sh` στο GitHub → το Pi ξαναφτιάχνει μόνο του το container·
+- εντολή μίας φοράς στο `streaming/pi-cmd` (γραμμή 1 νέος αριθμός, γραμμή 2 `restart` / `recreate` / `rebuild` / `reboot`)·
+- κατάσταση (container, log, CPU, θερμοκρασία) στο `https://www.apolloproject.tech/api/pi-status`.
+Έλεγχος στο Pi: `journalctl -u apollo-agent -n 30` · σταμάτημα: `sudo systemctl disable --now apollo-agent.timer`.
