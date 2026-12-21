@@ -15,7 +15,7 @@
 #   MODE=bench μόνο μέτρηση, χωρίς μετάδοση (δεν χρειάζεται STREAM_KEY)
 set -uo pipefail
 
-PAGE_URL="${PAGE_URL:-https://www.apolloproject.tech/stream.html?p=greece_energy,greece_numbers,greece_sun,europe_grid,europe_energy,apollo_live,apollo_savings&min=4}"
+PAGE_URL="${PAGE_URL:-https://www.apolloproject.tech/stream.html?p=greece_energy,greece_numbers,greece_sun,europe_grid,europe_energy&min=4}"
 MODE="${MODE:-stream}"
 PROFILE="${PROFILE:-auto}"
 ENCODER="${ENCODER:-auto}"
