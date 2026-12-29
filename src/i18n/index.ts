@@ -55,6 +55,7 @@ export const UI = {
   greeceLive: { el: 'Ενέργεια Ελλάδας live', en: 'Greece energy live' },
   greeceCat: { el: 'Ενέργεια στην Ελλάδα', en: 'Energy in Greece' },
   europeCat: { el: 'Ενέργεια στην Ευρώπη', en: 'Energy in Europe' },
+  providers: { el: 'Πάροχοι ρεύματος & αερίου', en: 'Power & gas suppliers' },
   darkMode: { el: 'Σκοτεινό θέμα', en: 'Dark mode' },
   switchLang: { el: 'English', en: 'Ελληνικά' },
   switchLangLabel: { el: 'Read this page in English', en: 'Διαβάστε τη σελίδα στα Ελληνικά' },

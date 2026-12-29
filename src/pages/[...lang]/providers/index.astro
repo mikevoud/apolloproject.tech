@@ -1,0 +1,165 @@
+---
+/* Κατηγορία «Πάροχοι ρεύματος & αερίου»: σύγκριση προγραμμάτων σε μορφή dashboard.
+   Τιμές: src/data/tariffs.json (εβδομαδιαία ενημέρωση) · Υπολογισμοί/πίνακας: src/lib/tariffs.ts (ίδιος κώδικας στο build και στον browser) */
+import Base from '../../../layouts/Base.astro';
+import PartnerBanner from '../../../components/PartnerBanner.astro';
+import '../../../styles/tools.css';
+import { langPaths, toLang, t } from '../../../i18n';
+import data from '../../../data/tariffs.json';
+import { select, tableHtml, tilesHtml, type Tariff, type View } from '../../../lib/tariffs';
+
+export const getStaticPaths = langPaths;
+const lang = toLang(Astro.params.lang);
+const el = lang === 'el';
+const L = (a: string, b: string) => (el ? a : b);
+const loc = el ? 'el-GR' : 'en-GB';
+const date = (s: string) => new Date(s + 'T12:00:00Z').toLocaleDateString(loc, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const month = (s: string) => new Date(s + '-15T12:00:00Z').toLocaleDateString(loc, { month: 'long', year: 'numeric', timeZone: 'UTC' });
+const num = (n: number) => n.toLocaleString(loc, { maximumFractionDigits: 2 });
+const all = { electricity: data.electricity as unknown as Tariff[], gas: data.gas as unknown as Tariff[] };
+const view: View = { el, disc: true, vat: false, sort: 300, mine: null, dual: 'all', heat: 'auto', month: data.month };
+
+const cats = [
+  { k: 'blue', g: 'electricity', dot: '#3b82f6', t: L('Μπλε', 'Blue'), h: L('Μπλε: σταθερή τιμή', 'Blue: fixed price'),
+    p: L('Η τιμή της κιλοβατώρας κλειδώνει για όσο διαρκεί η σύμβαση, συνήθως 12 έως 24 μήνες. Ξέρετε από πριν τι θα πληρώσετε, ακόμη κι αν ανέβει η χονδρική. Προσέξτε την τιμή χωρίς έκπτωση συνέπειας και το τέλος πρόωρης αποχώρησης.', 'The price per kWh is locked for the whole contract, usually 12 to 24 months. You know what you will pay even if wholesale prices rise. Check the price without the on-time discount and the early-exit fee.') },
+  { k: 'green', g: 'electricity', dot: '#22c55e', t: L('Πράσινο', 'Green'), h: L('Πράσινο: ειδικό τιμολόγιο', 'Green: special tariff'),
+    p: L('Κυμαινόμενη τιμή που ανακοινώνεται στην αρχή κάθε μήνα και ισχύει για όλο τον μήνα. Το δίνουν όλοι οι πάροχοι με κοινό τρόπο υπολογισμού, άρα συγκρίνεται εύκολα. Δεν έχει δέσμευση. Το όνομα δεν σημαίνει ενέργεια από ΑΠΕ.', 'A variable price announced at the start of each month and valid for that month. Every supplier offers it with a common formula, so it is easy to compare. No lock-in. The name does not mean renewable energy.') },
+  { k: 'yellow', g: 'electricity', dot: '#facc15', t: L('Κίτρινο', 'Yellow'), h: L('Κίτρινο: κυμαινόμενη τιμή', 'Yellow: variable price'),
+    p: L('Η τιμή αλλάζει κάθε μήνα με βάση τη χονδρική, με τύπο που ορίζει ο κάθε πάροχος. Σε κάποια η τιμή είναι γνωστή από την αρχή του μήνα, σε άλλα βγαίνει αφού ο μήνας τελειώσει. Όπου δεν έχει βγει ακόμη, φαίνεται η τελευταία τελική τιμή με τον μήνα της.', 'The price changes every month with the wholesale market, using each supplier’s own formula. For some plans it is known at the start of the month, for others only after the month ends. Where it is not out yet, the last final price is shown with its month.') },
+  { k: 'orange', g: 'electricity', dot: '#ff7420', t: L('Πορτοκαλί', 'Orange'), h: L('Πορτοκαλί: δυναμική τιμή ανά ώρα', 'Orange: dynamic hourly price'),
+    p: L('Η τιμή αλλάζει μέσα στην ημέρα και ακολουθεί τη χονδρική. Χρειάζεται έξυπνο μετρητή. Το κόστος εξαρτάται από το πότε καταναλώνετε, όχι μόνο από το πόσο, γι’ αυτό δεν μπαίνει στον ίδιο πίνακα με τα υπόλοιπα. Η σύγκριση με ώρες κατανάλωσης ετοιμάζεται.', 'The price changes during the day and follows the wholesale market. It needs a smart meter. The cost depends on when you use power, not only on how much, so it does not belong in the same table as the others. A comparison by hours of use is on its way.') },
+  { k: 'fixed', g: 'gas', dot: '#3b82f6', t: L('Σταθερό', 'Fixed'), h: L('Αέριο με σταθερή τιμή', 'Fixed-price gas'),
+    p: L('Η τιμή της κιλοβατώρας αερίου μένει ίδια για όλη τη σύμβαση. Αρκετοί πάροχοι δίνουν χαμηλότερη τιμή σε όποιον έχει και το ρεύμα μαζί τους. Αυτά τα προγράμματα εμφανίζονται δύο φορές: μόνο αέριο, και ρεύμα + αέριο.', 'The gas price per kWh stays the same for the whole contract. Several suppliers charge less if you also take electricity from them. Those plans appear twice: gas only, and power + gas.') },
+  { k: 'var', g: 'gas', dot: '#facc15', t: L('Κυμαινόμενο', 'Variable'), h: L('Αέριο με κυμαινόμενη τιμή', 'Variable-price gas'),
+    p: L(`Η τιμή ακολουθεί κάθε μήνα το TTF, τη χονδρική τιμή αερίου στην Ευρώπη, συν το περιθώριο του παρόχου. Για τον υπολογισμό: TTF ${num(data.wholesale.ttf)} €/MWh (${month(data.wholesale.ttfMonth)}).`, `The price follows TTF, the European wholesale gas price, every month plus the supplier’s margin. Used here: TTF €${num(data.wholesale.ttf)}/MWh (${month(data.wholesale.ttfMonth)}).`) },
+];
+const of = (c: (typeof cats)[number]) => all[c.g as 'electricity' | 'gas'].filter((x) => x.cat === c.k);
+const groups = [['electricity', L('Ρεύμα', 'Electricity')], ['gas', L('Αέριο', 'Gas')]];
+const payload = JSON.stringify({ el, month: data.month, electricity: data.electricity, gas: data.gas }).replace(/</g, '\\u003c');
+---
+<Base lang={lang} title={t(lang, 'providers')}
+  subtitle={L('Όλα τα οικιακά προγράμματα ανά κατηγορία, με κόστος για 200 έως 600 kWh τον μήνα', 'Every household plan by category, with the cost for 200 to 600 kWh a month')}>
+
+  <div class="ts ts-noin tr" id="tr">
+    <nav class="ts-bar" aria-label={L('Κατηγορίες', 'Categories')}>
+      {groups.map(([g, name]) => (
+        <>
+          <div class="ts-bar-h">{name}</div>
+          {cats.filter((c) => c.g === g).map((c) => (
+            <a href={'#' + c.k} class:list={['ts-tool', { on: c.k === 'blue' }]} data-cat={c.k}><i class="tr-dot" style={`background:${c.dot}`}></i><span>{c.t}</span><em>{of(c).length}</em></a>
+          ))}
+        </>
+      ))}
+    </nav>
+
+    <section class="ts-main">
+      <form class="tr-ctl tl-form" onsubmit="return false">
+        <label>{L('Η κατανάλωσή μου (kWh/μήνα)', 'My usage (kWh/month)')}<input id="tr-mine" type="number" min="1" max="10000" step="10" placeholder={L('π.χ. 350', 'e.g. 350')} /></label>
+        <label>{L('Τιμές', 'Prices')}<select id="tr-disc"><option value="1">{L('με εκπτώσεις συνέπειας/πάγιας', 'with on-time/standing-order discounts')}</option><option value="0">{L('χωρίς εκπτώσεις', 'without discounts')}</option></select></label>
+        <label>{L('ΦΠΑ', 'VAT')}<select id="tr-vat"><option value="0">{L('χωρίς ΦΠΑ', 'excluding VAT')}</option><option value="1">{L('με ΦΠΑ 6%', 'including 6% VAT')}</option></select></label>
+        <label>{L('Συνδυασμός', 'Bundle')}<select id="tr-dual"><option value="all">{L('όλα', 'all')}</option><option value="single">{L('μόνο του', 'on its own')}</option><option value="dual">{L('ρεύμα + αέριο', 'power + gas')}</option></select></label>
+        <label id="tr-heat-l" hidden>{L('Θέρμανση', 'Heating')}<select id="tr-heat"><option value="all">{L('όλες', 'all')}</option><option value="auto" selected>{L('αυτόνομη', 'individual')}</option><option value="central">{L('κεντρική', 'central')}</option></select></label>
+      </form>
+
+      {cats.map((c) => {
+        const list = select(of(c), view);
+        return (
+          <section class="tr-cat" id={c.k} data-group={c.g} data-cat={c.k}>
+            <div class="card tr-intro" style={`border-left:4px solid ${c.dot}`}><h2>{c.h}</h2><p>{c.p}</p></div>
+            {c.k === 'orange' ? (
+              <div class="card tl-wrap"><table class="tl-table">
+                <thead><tr><th>{L('Πάροχος και πρόγραμμα', 'Supplier and plan')}</th><th>{L('Πώς βγαίνει η τιμή (€/kWh)', 'How the price is set (€/kWh)')}</th><th class="n">{L('Πάγιο €', 'Fee €')}</th></tr></thead>
+                <tbody>{list.map((x) => <tr><th scope="row"><span class="tr-p">{x.provider}</span><span class="tr-n">{x.name}</span></th><td>{(el ? x.formula : x.formulaEn) || L('δεν βρέθηκε δημοσιευμένος τύπος', 'no published formula found')}</td><td class="n">{x.fee.toLocaleString(loc, { minimumFractionDigits: 2 })}</td></tr>)}</tbody>
+              </table></div>
+            ) : (
+              <>
+                <div class="tr-tiles" data-tiles set:html={tilesHtml(list, view)} />
+                <div class="card tl-wrap"><table class="tl-table" data-table set:html={tableHtml(list, view)} /></div>
+              </>
+            )}
+            {c.g === 'electricity' && c.k !== 'orange' && <p class="tl-note">{L('Ρεύμα + αέριο: στις πηγές που ελέγχθηκαν, το όφελος του συνδυασμού φαίνεται στην τιμή του αερίου. Δύο εγγραφές στο ρεύμα έχουν τα προγράμματα που ο πάροχος δίνει ρητά ως πακέτο.', 'Power + gas: in the sources checked, the bundle benefit shows in the gas price. Electricity plans get two entries when the supplier explicitly sells them as a bundle.')}</p>}
+            {c.g === 'gas' && <p class="tl-note">{L('Με αυτόνομη θέρμανση, η χειμερινή κατανάλωση συχνά ξεπερνά τις 600 kWh τον μήνα. Γράψτε τη δική σας στο πεδίο επάνω.', 'With individual heating, winter usage often exceeds 600 kWh a month. Enter your own figure in the field above.')}</p>}
+          </section>
+        );
+      })}
+    </section>
+  </div>
+
+  <section class="card tr-foot">
+    <h2>{L('Τι περιλαμβάνουν οι τιμές', 'What the prices include')}</h2>
+    <p>{L('Χρέωση προμήθειας και πάγιο του παρόχου, σε ευρώ τον μήνα. Δεν περιλαμβάνονται οι ρυθμιζόμενες χρεώσεις, οι φόροι και τα δημοτικά τέλη, που δεν εξαρτώνται από τον πάροχο. Όσα γράφουν «προς επιβεβαίωση» έχουν μία μόνο πηγή ή διαφωνία πηγών και δεν μετρούν στο «φθηνότερο». Στα πακέτα, η παύλα σημαίνει ότι δεν βρέθηκε η τιμή για κατανάλωση πάνω από το πακέτο.', 'The supply charge and the supplier’s monthly fee, in euros per month. Regulated charges, taxes and municipal fees are not included, as they do not depend on the supplier. Plans marked “to be confirmed” have a single source or conflicting sources and are left out of “cheapest”. For packs, a dash means no price was found for usage above the pack.')}</p>
+    <p><b>{L('Τελευταίος έλεγχος', 'Last checked')}: {date(data.updated)}</b> · {L('τιμές', 'prices for')} {month(data.month)}. {L('Ενδεικτική σύγκριση από δημόσιες πηγές. Πριν υπογράψετε, επιβεβαιώστε την τιμή και τους όρους στον πάροχο ή στο', 'An indicative comparison from public sources. Before you sign, confirm the price and terms with the supplier or on')} <a href="https://energycost.gr/" target="_blank" rel="noopener">energycost.gr</a> {L('της ΡΑΑΕΥ.', '(the Greek regulator).')}</p>
+    <p class="tl-note">{L('Πηγές', 'Sources')}: {data.sources.map((s, i) => <>{i > 0 && ' · '}<a href={s.url} target="_blank" rel="noopener nofollow">{s.name}</a></>)}</p>
+    <details><summary>{L('Αλλαγές', 'Changes')}</summary><ul>{data.changelog.slice(0, 10).map((x) => <li><b>{date(x.date)}</b>: {el ? x.el : x.en}</li>)}</ul></details>
+  </section>
+  <PartnerBanner lang={lang} />
+  <script type="application/json" id="tr-data" set:html={payload}></script>
+</Base>
+
+<script>
+  import { select, tableHtml, tilesHtml, type Tariff, type View } from '../../../lib/tariffs';
+  const D = JSON.parse(document.getElementById('tr-data')!.textContent!);
+  const root = document.getElementById('tr')!;
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const v: View = { el: D.el, disc: true, vat: false, sort: 300, mine: null, dual: 'all', heat: 'auto', month: D.month };
+  const secs = [...root.querySelectorAll<HTMLElement>('.tr-cat')];
+  const links = [...root.querySelectorAll<HTMLAnchorElement>('a[data-cat]')];
+  let cur = 'blue';
+  function render() {
+    const s = secs.find((x) => x.dataset.cat === cur)!, gas = s.dataset.group === 'gas', tb = s.querySelector('[data-table]');
+    $('tr-heat-l').hidden = !gas;
+    root.querySelector<HTMLElement>('.tr-ctl')!.hidden = !tb;
+    if (!tb) return;
+    const list = select((D[s.dataset.group!] as Tariff[]).filter((x) => x.cat === cur), { ...v, heat: gas ? v.heat : 'all' });
+    s.querySelector('[data-tiles]')!.innerHTML = tilesHtml(list, v);
+    tb.innerHTML = tableHtml(list, v);
+  }
+  function show(k: string) {
+    if (!secs.some((x) => x.dataset.cat === k)) k = 'blue';
+    cur = k;
+    secs.forEach((x) => (x.hidden = x.dataset.cat !== k));
+    links.forEach((a) => { const on = a.dataset.cat === k; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    render();
+  }
+  links.forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); history.replaceState(null, '', '#' + a.dataset.cat); show(a.dataset.cat!); }));
+  addEventListener('hashchange', () => show(location.hash.slice(1)));
+  root.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-sort]'); if (b) { v.sort = +b.dataset.sort!; render(); root.querySelector<HTMLElement>(`.tr-cat:not([hidden]) [data-sort="${v.sort}"]`)?.focus(); } });
+  $<HTMLInputElement>('tr-mine').addEventListener('input', (e) => { const n = Math.round(+(e.target as HTMLInputElement).value); v.mine = n > 0 && n <= 10000 ? n : null; v.sort = v.mine || 300; render(); });
+  $<HTMLSelectElement>('tr-disc').addEventListener('change', (e) => { v.disc = (e.target as HTMLSelectElement).value === '1'; render(); });
+  $<HTMLSelectElement>('tr-vat').addEventListener('change', (e) => { v.vat = (e.target as HTMLSelectElement).value === '1'; render(); });
+  $<HTMLSelectElement>('tr-dual').addEventListener('change', (e) => { v.dual = (e.target as HTMLSelectElement).value; render(); });
+  $<HTMLSelectElement>('tr-heat').addEventListener('change', (e) => { v.heat = (e.target as HTMLSelectElement).value; render(); });
+  show(location.hash.slice(1) || 'blue');
+</script>
+
+<style is:global>
+  .tr .tr-dot { width: 12px; height: 12px; border-radius: 50%; flex: none; box-shadow: 0 0 0 2px rgba(255,255,255,.25); }
+  .tr .ts-tool em { margin-left: auto; font-style: normal; font-size: .76rem; opacity: .8; }
+  .tr .ts-bar-h:not(:first-child) { margin-top: 16px; }
+  .tr.ts-noin { grid-template-columns: 158px minmax(0, 1fr); }
+  .tr-ctl { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .tr-ctl[hidden], .tr-ctl label[hidden], .tr-cat[hidden] { display: none !important; }
+  .tr-intro h2 { margin: 0 0 6px; font-size: 1.2rem; color: #fff; }
+  .tr-intro p { margin: 0; color: #cbd5e1; font-size: .94rem; max-width: 80ch; }
+  .tr-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 14px 0; }
+  .tr-cat .tl-wrap { margin-top: 14px; padding: 0 6px 6px; }
+  .tr .tl-table { margin-top: 0; min-width: 900px; }
+  .tr #orange .tl-table { min-width: 0; }
+  .tr .tl-table thead th { text-transform: none; font-size: .8rem; color: #9fb3c8; }
+  .tr .tl-table tbody th { text-transform: none; letter-spacing: 0; color: #fff; font-size: .9rem; font-weight: 500; min-width: 230px; }
+  .tr .tr-p { font-weight: 800; margin-right: 7px; }
+  .tr .tr-n { margin-right: 6px; }
+  .tr .tl-table small { display: block; color: #9fb3c8; font-size: .77rem; font-weight: 500; line-height: 1.4; }
+  .tr-tag { display: inline-block; font-style: normal; font-size: .7rem; font-weight: 700; padding: 1px 7px; border-radius: 10px; background: #0a1729; color: #cbd5e1; margin: 1px 4px 1px 0; }
+  .tr-tag.dual { background: #ff7420; color: #0a1729; }
+  .tr-tag.warn { background: #facc15; color: #0a1729; }
+  .tr-b { display: block; font-size: .78rem; color: #cbd5e1; }
+  .tr .tl-table td.win { background: rgba(255,116,32,.22); font-weight: 800; color: #fff; }
+  .tr .tl-table [data-sort] { font: inherit; background: none; border: 0; color: inherit; cursor: pointer; padding: 4px 0; white-space: nowrap; }
+  .tr .tl-table [aria-sort=ascending] { color: #ff9a5c; }
+  .tr-foot { margin-top: 24px; }
+  .tr-foot h2 { margin: 0 0 8px; font-size: 1.15rem; }
+  .tr-foot p { margin: 0 0 10px; }
+  @media (max-width: 1100px) { .tr.ts-noin { grid-template-columns: minmax(0, 1fr); } .tr .ts-bar { overflow: visible; flex-wrap: wrap; } .tr .ts-bar-h { display: block; flex-basis: 100%; margin: 4px 0 0 !important; padding: 0 6px; } }
+  @media (max-width: 640px) { .tr .tl-table tbody th { min-width: 170px; } .tr-ctl, .tr-tiles { grid-template-columns: 1fr 1fr; } }
+</style>
