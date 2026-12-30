@@ -1,6 +1,6 @@
 ---
 /* Πορτοκαλί προγράμματα (σελίδα /providers/): τιμές σήμερα/αύριο, ιστορικό 30 ημερών και υπολογισμός με 5 τρόπους (προφίλ, 24ωρο, ζώνες, συσκευές, αρχείο μετρητή).
-   Τιμές: /api/greece-prices · Υπολογισμοί: src/lib/dynamic.ts · Προγράμματα: dyn στο src/data/tariffs.json */
+   Τιμές: /api/greece?prices=30 · Υπολογισμοί: src/lib/dynamic.ts · Προγράμματα: dyn στο src/data/tariffs.json */
 import type { Lang } from '../i18n';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -190,7 +190,7 @@ const apps: [string, number, number, number, number][] = [
   $('og-plan').innerHTML = `<option value="">${L('χονδρική (ΤΕΑ)', 'wholesale (day-ahead)')}</option>` + plans.filter((t) => t.dyn).map((t) => `<option value="${t.id}">${esc(t.provider)} · ${esc(t.name)}</option>`).join('');
   async function load() {
     try {
-      const r = await fetch('/api/greece-prices'); if (!r.ok) throw new Error(String(r.status));
+      const r = await fetch('/api/greece?prices=30'); if (!r.ok) throw new Error(String(r.status));
       const j = await r.json(); days = j.days; today = ath(Date.now()).d; hist = days.filter((d) => d.d <= today).slice(-30);
       root.querySelector<HTMLButtonElement>('[data-day="1"]')!.disabled = !dayOf(1);
       if (!hist.length) throw new Error('empty');
