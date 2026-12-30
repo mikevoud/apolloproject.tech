@@ -8,11 +8,13 @@ export function year(): Promise<Day[]> {
     if (l.length < 300) throw new Error('short'); return l;
   })().catch((e) => { p = null; throw e; }));
 }
-/** Πραγματική ηλιοφάνεια των ίδιων ημερών (Open-Meteo Archive, απευθείας από τον browser): W/m² ανά ώρα σε νότια επιφάνεια 30°, Αττική. Οι τελευταίες ημέρες που δεν έχουν βγει λείπουν από τον χάρτη. */
+/** Πραγματική ηλιοφάνεια των ίδιων ημερών (Open-Meteo Archive, /api/greece?sun=365 → lib/greece-sun.js, εφεδρικά απευθείας από τον browser): W/m² ανά ώρα σε νότια επιφάνεια 30°, Αττική. Οι τελευταίες ημέρες που δεν έχουν βγει λείπουν από τον χάρτη. */
 const SUN = 'apollo_sun_v1';
 let s: Promise<Map<string, number[]>> | null = null;
 export function sun(from: string, to: string): Promise<Map<string, number[]>> {
   return (s ||= (async () => {
+    // Πρώτα από τη δική μας κοινή μνήμη (μία λήψη την ημέρα για όλους), αλλιώς απευθείας
+    try { const a = await fetch('/api/greece?sun=365'); if (a.ok) { const l = (await a.json()).days as Day[]; if (l?.length >= 300) return new Map(l.map((x) => [x.d, x.h as number[]])); } } catch { /* απευθείας */ }
     // Κρατιέται στον browser μία εβδομάδα, για να μη χτυπά το όριο του Open-Meteo
     try { const c = JSON.parse(localStorage.getItem(SUN) || 'null'); if (c && c.from <= from && Date.parse(to) - Date.parse(c.to) < 7 * 864e5) return new Map(c.g as [string, number[]][]); } catch { /* χωρίς αποθήκευση */ }
     const r = await fetch(`https://archive-api.open-meteo.com/v1/archive?latitude=37.98&longitude=23.73&start_date=${from}&end_date=${to}&hourly=global_tilted_irradiance&tilt=30&azimuth=0&timezone=Europe%2FAthens`); if (!r.ok) throw new Error(String(r.status));

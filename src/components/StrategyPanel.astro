@@ -18,6 +18,7 @@ const prof = [['away', L('Λείπω το πρωί', 'Out in the morning')], ['h
       <label data-for="p-shift">{L('Κατανάλωση που μεταφέρεται', 'Usage you can move')}: <output id="st-flex-o"></output><input id="st-flex" type="range" min="0" max="80" step="5" value="40" /></label>
       <label data-for="p-pv">{L('Ισχύς φωτοβολταϊκών (kWp)', 'Solar panels (kWp)')}<input id="st-kwp" type="number" min="0" max="30" step="0.5" value="5" /></label>
       <label data-for="p-pv">{L('Παραγωγή (kWh ανά kWp τον χρόνο)', 'Output (kWh per kWp a year)')}<input id="st-yield" type="number" min="500" max="2200" step="10" value="1470" /></label>
+      <label data-for="p-pv">{L('Επιπλέον ημέρες χωρίς ήλιο τον μήνα', 'Extra days without sun per month')}<input id="st-dark" type="number" min="0" max="28" step="1" value="0" /></label>
       <label data-for="p-pv p-batt">{L('Μπαταρία, ωφέλιμες kWh', 'Battery, usable kWh')}<input id="st-bat" type="number" min="0" max="60" step="1" value="10" /></label>
       <label data-for="p-pv p-batt">{L('Ισχύς φόρτισης (kW)', 'Charging power (kW)')}<input id="st-kw" type="number" min="0.5" max="20" step="0.5" value="5" /></label>
       <label data-for="p-pv p-batt">{L('Ιδιοκατανάλωση εξοπλισμού (W)', 'Equipment standby (W)')}<input id="st-own" type="number" min="0" max="500" step="5" value="40" /></label>
@@ -32,6 +33,7 @@ const prof = [['away', L('Λείπω το πρωί', 'Out in the morning')], ['h
   <div id="st-out" hidden>
     <p class="card tr-save" id="st-win"></p>
     <div class="card tl-wrap"><h3>{L('Τι θα πληρώνατε με κάθε πρόγραμμα', 'What you would pay with each plan')}</h3><table class="tl-table" id="st-plans"></table></div>
+    <div class="card" id="st-sun-c"><h3>{L('Ημέρες χωρίς ήλιο ανά μήνα', 'Days without sun by month')}</h3><p class="tl-note" id="st-sun-t"></p><div class="tl-wrap"><table class="tl-table" id="st-sun"></table></div></div>
     <div class="card" id="st-size-c"><h3>{L('Πόση μπαταρία χρειάζεται', 'How much battery you need')}</h3><div class="tl-wrap"><table class="tl-table gp-tab" id="st-size"></table></div></div>
     <div class="card"><h3>{L('Το μέσο 24ωρο (kWh ανά ώρα)', 'The average day (kWh per hour)')}</h3>
       <p class="st-key"><span><i class="u"></i>{L('Κατανάλωση', 'Usage')}</span><span><i class="g"></i>{L('Από το δίκτυο', 'From the grid')}</span></p>
@@ -48,7 +50,7 @@ const prof = [['away', L('Λείπω το πρωί', 'Out in the morning')], ['h
   import { best, esc, money, total, type Reg, type Tariff, type View } from '../lib/tariffs';
   import { PROF, sum, type Day } from '../lib/dynamic';
   import { sun, year } from '../lib/prices';
-  import { loadOf, simulate, type Result, type Setup } from '../lib/strategy';
+  import { loadOf, simulate, sunMonths, withDark, type Result, type Setup } from '../lib/strategy';
   import { get, on } from '../lib/usage';
   const box = document.getElementById('st')!, root = document.getElementById('tr')!, el = box.dataset.lang === 'el', L = (a: string, b: string) => (el ? a : b), loc = el ? 'el-GR' : 'en-GB';
   const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T, val = (id: string, d: number) => { const i = $<HTMLInputElement>(id), n = +i.value; return i.value === '' || !(n >= 0) ? d : Math.min(n, +i.max || n); };
@@ -62,6 +64,7 @@ const prof = [['away', L('Λείπω το πρωί', 'Out in the morning')], ['h
   /** Εφεδρικά, χωρίς πραγματική ηλιοφάνεια: πεντάδες με ηλιόλουστες και συννεφιασμένες ημέρες, μέσος όρος 1 (παραδοχή), ώστε ο χειμώνας να μη φαίνεται καλύτερος από ό,τι είναι. */
   const cloud = (d: string) => { const m = +d.slice(5, 7), i = Math.floor(Date.parse(d) / 864e5) % 5; return (m > 10 || m < 4 ? [1.5, 1.4, 1.2, 0.6, 0.3] : m > 9 || m < 6 ? [1.2, 1.2, 1.1, 0.9, 0.6] : [1, 1, 1, 1, 1])[i]; };
   let sunErr = '';
+  let pvK = '', pvM = new Map<string, number[]>(); // παραγωγή ανά ημέρα, ξαναφτιάχνεται όταν αλλάζουν τα πεδία
   const isSim = (k: string) => !!k && !!root.querySelector(`#${k} [data-st]`);
 
   function setup(bat = val('st-bat', 0)): { o: Setup; plain: Setup; noGrid: Setup; home: number } {
@@ -72,7 +75,7 @@ const prof = [['away', L('Λείπω το πρωί', 'Out in the morning')], ['h
     if (car) { const c = (car * 12) / 365.25; o.move = () => c; }
     // Με πραγματική ηλιοφάνεια φαίνονται οι συννεφιασμένες ημέρες· αλλιώς η μέση ημέρα του μήνα. Το σύνολο έτους είναι πάντα kWp × παραγωγή.
     const kg = GY ? (val('st-kwp', 0) * val('st-yield', 1470)) / GY : 0;
-    if (cur === 'p-pv') o.pv = (d) => { const g = G?.get(d); return g ? g.map((x) => x * kg) : gen[+d.slice(5, 7) - 1].map((x) => x * cloud(d)); };
+    if (cur === 'p-pv') { const raw = (d: string) => { const g = G?.get(d); return g ? g.map((x) => x * kg) : gen[+d.slice(5, 7) - 1].map((x) => x * cloud(d)); }, ex = Math.round(val('st-dark', 0)), key = [kg, k, ex, days.length, days[0]?.d].join(); if (key !== pvK) { pvK = key; pvM = withDark(days, raw, ex); } o.pv = (d) => pvM.get(d)!; }
     if (cur === 'p-pv' || cur === 'p-batt') o.batt = { kwh: bat, kw: Math.max(0.5, val('st-kw', 5)), eff: 0.9, own: val('st-own', 40) / 1000, min: val('st-min', 50) / 1000, trust: 0.7, grid: cur === 'p-batt' || $<HTMLSelectElement>('st-grid').value === '1' };
     // Χωρίς στρατηγική: ίδιο σπίτι, αυτοκίνητο που φορτίζει μόλις γυρίσει (18:00–22:00)
     const c4 = (car * 12) / 365.25 / 4, plain: Setup = { load: car ? (d) => full(d).map((x, h) => x + (h >= 18 && h < 22 ? c4 : 0)) : full };
@@ -126,14 +129,22 @@ const prof = [['away', L('Λείπω το πρωί', 'Out in the morning')], ['h
       const cb = val('st-bat', 0), sz = [...new Set([0, 5, 10, 15, 20, cb])].sort((a, b) => a - b);
       $('st-size').innerHTML = `<thead><tr><th scope="col">${L('Ωφέλιμες kWh', 'Usable kWh')}</th><th scope="col" class="n">${L('Εκτός τριώρου, kWh/έτος', 'Outside the 3 hours, kWh/year')}</th><th scope="col" class="n">${L('€/μήνα', '€/month')}</th><th scope="col" class="n">${L('€/έτος', '€/year')}</th></tr></thead><tbody>` + sz.map((b) => { const r = simulate(days, pt.t, setup(b).o, R); return `<tr${b === cb ? ' class="sum"' : ''}><th scope="row">${b ? dec(b) : L('χωρίς', 'none')}</th><td class="n">${int(r.year.grid - r.inWin)}</td>${two(r.year.total)}</tr>`; }).join('') + '</tbody>';
     }
+    // Ημέρες χωρίς ήλιο
+    $('st-sun-c').hidden = cur !== 'p-pv';
+    if (cur === 'p-pv') {
+      const s = sunMonths(days, pvM, pt.r), S1 = (f: (m: (typeof s)[0]) => number) => sum(s.map(f)), dark = S1((m) => m.dark), low = S1((m) => m.low), worst = s.indexOf([...s].sort((a, b) => b.dark - a.dark || b.dark + b.low - a.dark - a.low)[0]);
+      $('st-sun-t').textContent = L(`Τον χρόνο: ${dark} ημέρες χωρίς ήλιο και ${low} με λίγο ήλιο. Χειρότερος μήνας: ${MONL[worst]}. Οι ημέρες που δεν έφτασε ο ήλιος και η μπαταρία ήταν ${S1((m) => m.need)}. Τότε το σπίτι πήρε ${int(S1((m) => m.grid))} kWh από το δίκτυο, από τις οποίες ${int(S1((m) => m.out))} εκτός τριώρου.`, `Over the year: ${dark} days without sun and ${low} with little sun. Worst month: ${MONL[worst]}. The sun and battery fell short on ${S1((m) => m.need)} days. The home then took ${int(S1((m) => m.grid))} kWh from the grid, ${int(S1((m) => m.out))} of them outside the 3 hours.`);
+      const c = (m: (typeof s)[0], y = false) => [int(m.kwh), m.dark, m.low, y ? Math.max(...s.map((x) => x.run)) : m.run, m.need, int(m.grid)].map((x) => `<td class="n">${y ? `<b>${x}</b>` : x}</td>`).join('');
+      $('st-sun').innerHTML = `<thead><tr><th scope="col">${L('Μήνας', 'Month')}</th>${[L('Παραγωγή kWh', 'Output kWh'), L('Ημέρες χωρίς ήλιο', 'Days without sun'), L('Ημέρες με λίγο ήλιο', 'Days with little sun'), L('Συνεχόμενες, το πολύ', 'Longest run'), L('Ημέρες που χρειάστηκε δίκτυο', 'Days grid was needed'), L('kWh δικτύου', 'Grid kWh')].map((x) => `<th scope="col" class="n">${x}</th>`).join('')}</tr></thead><tbody>` + s.map((m, i) => `<tr><th scope="row">${MONL[i]}</th>${c(m)}</tr>`).join('') + `<tr class="sum"><th scope="row"><b>${L('Σύνολο έτους', 'Year total')}</b></th>${c({ kwh: S1((m) => m.kwh), dark, low, run: 0, need: S1((m) => m.need), grid: S1((m) => m.grid), out: 0 }, true)}</tr></tbody>`;
+    }
     // Μήνες
     $('st-plan').innerHTML = sims.map(({ t }) => `<option value="${t.id}"${t === pt.t ? ' selected' : ''}>${nm(t)}</option>`).join('');
     const cell = (m: Result['year'], b = false) => [int(m.grid), money(m.supply, el), money(m.trans, el), money(m.dist, el), money(m.etmear + m.yko, el), money(m.efk + m.special + m.vat, el), `<b>${money(m.total, el)}</b>`].map((x) => `<td class="n">${b ? `<b>${x}</b>` : x}</td>`).join('');
     $('st-month').innerHTML = `<thead><tr><th scope="col">${L('Μήνας', 'Month')}</th>${[L('kWh δικτύου', 'Grid kWh'), L('Προμήθεια €', 'Supply €'), L('Μεταφορά €', 'Transmission €'), L('Διανομή €', 'Distribution €'), L('ΕΤΜΕΑΡ, ΥΚΩ €', 'ETMEAR, YKO €'), L('Φόροι €', 'Taxes €'), L('Σύνολο €', 'Total €')].map((x) => `<th scope="col" class="n">${x}</th>`).join('')}</tr></thead><tbody>` + pt.r.months.map((m, i) => `<tr><th scope="row">${MONL[i]}</th>${cell(m)}</tr>`).join('') + `<tr class="sum"><th scope="row"><b>${L('Σύνολο έτους', 'Year total')}</b></th>${cell(pt.r.year, true)}</tr></tbody>`;
     day(top.r);
     const f = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString(loc, { day: 'numeric', month: 'numeric', year: 'numeric', timeZone: 'UTC' });
-    $('st-note').textContent = L(`Ωριαία προσομοίωση με τις πραγματικές τιμές ${f(days[0].d)} έως ${f(days.at(-1)!.d)}. Τα πορτοκαλί έχουν τις ρυθμιζόμενες του έξυπνου μετρητή: η μεταφορά και η διανομή χρεώνονται με την ισχύ στις ώρες αιχμής των εργάσιμων. Αν χρεωθείτε με τις τιμές του απλού μετρητή, το πρώτο πρόγραμμα βγαίνει ${money(simple / 12, el)} €/μήνα. Παραδοχές: cosφ ${R.hourly.cosf.toLocaleString(loc)}, παροχή 8 kVA${hasB ? ', απώλειες μπαταρίας 10%, η φόρτιση στο τρίωρο υπολογίζει μόνο το 70% του αναμενόμενου ήλιου για ασφάλεια, το ρεύμα που περισσεύει δεν πωλείται' : ''}${cur === 'p-pv' ? `, νότια Φ/Β με κλίση 30° στην Αττική χωρίς σκιές, ${G ? 'με την πραγματική ηλιοφάνεια των ίδιων ημερών (Open-Meteo)' : `με τη μέση παραγωγή κάθε μήνα και εναλλαγή ηλιόλουστων και συννεφιασμένων ημερών, επειδή δεν φορτώθηκε η πραγματική ηλιοφάνεια (${sunErr})`}` : ''}. Οι μελλοντικές τιμές μπορεί να διαφέρουν. Η απόσβεση υποθέτει ότι οι ίδιοι όροι προγράμματος συνεχίζονται κάθε χρόνο.`,
-      `Hourly simulation with the actual prices from ${f(days[0].d)} to ${f(days.at(-1)!.d)}. Orange plans use the smart-meter regulated charges: transmission and distribution are billed on power in the peak hours of working days. If you are billed at standard-meter prices, the first plan comes to €${money(simple / 12, el)}/month. Assumptions: power factor ${R.hourly.cosf}, 8 kVA connection${hasB ? ', 10% battery losses, charging in the 3 hours counts on only 70% of the expected sun, for safety, surplus power is not sold' : ''}${cur === 'p-pv' ? `, south-facing panels at 30° in Attica without shading, ${G ? 'using the actual sunshine of the same days (Open-Meteo)' : `using each month’s average output with alternating sunny and cloudy days, because the actual sunshine did not load (${sunErr})`}` : ''}. Future prices may differ. Payback assumes the same plan terms continue every year.`);
+    $('st-note').textContent = L(`Ωριαία προσομοίωση με τις πραγματικές τιμές ${f(days[0].d)} έως ${f(days.at(-1)!.d)}. Τα πορτοκαλί έχουν τις ρυθμιζόμενες του έξυπνου μετρητή: η μεταφορά και η διανομή χρεώνονται με την ισχύ στις ώρες αιχμής των εργάσιμων. Αν χρεωθείτε με τις τιμές του απλού μετρητή, το πρώτο πρόγραμμα βγαίνει ${money(simple / 12, el)} €/μήνα. Παραδοχές: cosφ ${R.hourly.cosf.toLocaleString(loc)}, παροχή 8 kVA${hasB ? ', απώλειες μπαταρίας 10%, η φόρτιση στο τρίωρο υπολογίζει μόνο το 70% του αναμενόμενου ήλιου για ασφάλεια, το ρεύμα που περισσεύει δεν πωλείται' : ''}${cur === 'p-pv' ? `, νότια Φ/Β με κλίση 30° στην Αττική χωρίς σκιές, ${G ? 'με την πραγματική ηλιοφάνεια των ίδιων ημερών (Open-Meteo). Χωρίς ήλιο: παραγωγή κάτω από το 1/4 μιας ηλιόλουστης ημέρας του ίδιου μήνα. Λίγος ήλιος: από το 1/4 έως το 1/2' : `με τη μέση παραγωγή κάθε μήνα και εναλλαγή ηλιόλουστων και συννεφιασμένων ημερών, επειδή δεν φορτώθηκε η πραγματική ηλιοφάνεια (${sunErr})`}` : ''}. Οι μελλοντικές τιμές μπορεί να διαφέρουν. Η απόσβεση υποθέτει ότι οι ίδιοι όροι προγράμματος συνεχίζονται κάθε χρόνο.`,
+      `Hourly simulation with the actual prices from ${f(days[0].d)} to ${f(days.at(-1)!.d)}. Orange plans use the smart-meter regulated charges: transmission and distribution are billed on power in the peak hours of working days. If you are billed at standard-meter prices, the first plan comes to €${money(simple / 12, el)}/month. Assumptions: power factor ${R.hourly.cosf}, 8 kVA connection${hasB ? ', 10% battery losses, charging in the 3 hours counts on only 70% of the expected sun, for safety, surplus power is not sold' : ''}${cur === 'p-pv' ? `, south-facing panels at 30° in Attica without shading, ${G ? 'using the actual sunshine of the same days (Open-Meteo). Without sun: output below 1/4 of a sunny day in the same month. Little sun: from 1/4 to 1/2' : `using each month’s average output with alternating sunny and cloudy days, because the actual sunshine did not load (${sunErr})`}` : ''}. Future prices may differ. Payback assumes the same plan terms continue every year.`);
     $('st-out').hidden = false;
   }
   /** Μέσο 24ωρο: κατανάλωση και ρεύμα δικτύου δίπλα δίπλα. */
@@ -164,7 +175,7 @@ const prof = [['away', L('Λείπω το πρωί', 'Out in the morning')], ['h
   .st > .card, .st #st-out > .card { margin-top: 14px; } .st [hidden] { display: none !important; }
   .tr .st h3 { margin: 0 0 6px; font-size: 1.05rem; color: #fff; }
   .tr .st .tl-wrap.card { padding: 16px; } .tr .st .card .tl-wrap { padding: 0; margin: 0; }
-  .tr .st #st-plans { min-width: 720px; } .tr .st #st-month { min-width: 720px; } .tr .st #st-month tbody th { min-width: 0; }
+  .tr .st #st-plans { min-width: 720px; } .tr .st #st-month, .tr .st #st-sun { min-width: 720px; } .tr .st #st-month tbody th, .tr .st #st-sun tbody th { min-width: 0; } #st-sun-c .tl-note { margin: 0 0 10px; }
   @media (max-width: 640px) { .tr .st #st-plans { min-width: 520px; } .tr .st #st-plans tbody th { min-width: 140px; } }
   .st .ref th, .st .ref td, .st .sum th, .st .sum td { background: #0f2846; }
   .st-key { display: flex; gap: 18px; margin: 0; font-size: .82rem; color: #dbe7f3; } .st-key i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 6px; } .st-key .u { background: #4f8fd6; } .st-key .g { background: #ff7420; }

@@ -1,5 +1,6 @@
 import { shared } from '../lib/shared-cache.js';
 import { pricesHandler } from '../lib/greece-prices.js';
+import { sunHandler } from '../lib/greece-sun.js';
 // Vercel Serverless Function  →  /api/greece   (used by greece_energy.html)
 //
 // Env var (Vercel → Project → Settings → Environment Variables), then redeploy:
@@ -128,6 +129,7 @@ async function build() {
 
 let memo = null, inflight = null; // per warm instance
 export default async function handler(req, res) {
+  if (req.query && req.query.sun) return sunHandler(req, res); // ηλιοφάνεια ενός έτους (στρατηγική Φ/Β + μπαταρία)
   if (req.query && req.query.prices) return pricesHandler(req, res); // ωριαίες τιμές 30 ημερών ή (prices=365) ενός έτους
   try {
     if (!TOKEN()) throw new Error('ENTSOE_TOKEN / ENTSIO_API_TOKEN is not set');
