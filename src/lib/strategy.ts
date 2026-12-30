@@ -29,10 +29,10 @@ export interface Setup {
   /** Παραγωγή Φ/Β, kWh ανά ώρα. */
   pv?: (d: string) => number[];
   /** Μπαταρία: ωφέλιμες kWh, ισχύς φόρτισης kW, απόδοση κύκλου 0–1, φόρτιση από το δίκτυο στο φθηνό τρίωρο. */
-  batt?: { kwh: number; kw: number; eff: number; grid: boolean };
+  batt?: { kwh: number; kw: number; eff: number; grid: boolean; /** kW που καίει ο ίδιος ο εξοπλισμός όλο το 24ωρο */ own: number; /** kW που τραβά πάντα από το δίκτυο ο μετατροπέας (Victron ESS «Grid setpoint», προεπιλογή 50 W)· 0 = πλήρης αποσύνδεση */ min: number; /** μέρος της αναμενόμενης ηλιοφάνειας που λογαριάζεται όταν αποφασίζεται η φόρτιση */ trust: number };
 }
 export interface Month { grid: number; supply: number; trans: number; dist: number; etmear: number; yko: number; efk: number; special: number; vat: number; total: number }
-export interface Result { months: Month[]; year: Month; use: number; pv: number; /** kWh δικτύου μέσα στο τρίωρο */ inWin: number; /** ώρες τον χρόνο χωρίς καθόλου δίκτυο */ off: number; gridH: number[]; useH: number[] }
+export interface Result { months: Month[]; year: Month; use: number; pv: number; /** kWh δικτύου μέσα στο τρίωρο */ inWin: number; /** ώρες τον χρόνο χωρίς δίκτυο (πέρα από την ελάχιστη λήψη) */ off: number; gridH: number[]; useH: number[] }
 const zero = (): Month => ({ grid: 0, supply: 0, trans: 0, dist: 0, etmear: 0, yko: 0, efk: 0, special: 0, vat: 0, total: 0 });
 
 /** dyn = null: μόνο οι kWh από το δίκτυο (για σύγκριση με προγράμματα απλού μετρητή). fee = €/μήνα. */
@@ -42,7 +42,9 @@ export function simulate(days: Day[], t: Tariff | null, o: Setup, R: Reg['electr
   const win = days.map((d) => 10 + cheapest(fill(d.h).slice(10, 22), 3));
   const use = new Float64Array(N * 24), gen = new Float64Array(N * 24), grid = new Float64Array(N * 24);
   days.forEach((d, i) => { const l = o.load(d.d), g = o.pv?.(d.d), mv = (o.move?.(d.d) || 0) / 3; for (let h = 0; h < 24; h++) { use[i * 24 + h] = l[h] + (h >= win[i] && h < win[i] + 3 ? mv : 0); gen[i * 24 + h] = g ? g[h] : 0; } });
-  const B = o.batt?.kwh ? o.batt : null; let soc = 0;
+  const B = o.batt?.kwh ? o.batt : null, low = B?.min || 0; let soc = 0;
+  // Η ελάχιστη λήψη καλύπτει μέρος της κατανάλωσης κάθε ώρα και προστίθεται στο δίκτυο στο τέλος
+  if (B) for (let k = 0; k < use.length; k++) use[k] = Math.max(0, use[k] + B.own - low);
   const run = (k: number, charge = 0) => { // μία ώρα· charge = kWh από το δίκτυο προς τη μπαταρία
     let x = use[k] - gen[k];
     if (!B) { grid[k] = Math.max(0, x); return; }
@@ -55,8 +57,8 @@ export function simulate(days: Day[], t: Tariff | null, o: Setup, R: Reg['electr
     if (!i) for (let k = 0; k < a; k++) run(k);
     if (B?.grid) {
       // Πόση ενέργεια χρειάζεται στο τέλος του τριώρου για να βγει ως το επόμενο (αφήνει χώρο για τον ήλιο)
-      let need = 0; for (let k = b - 1; k >= a + 3; k--) { const x = use[k] - gen[k]; need = x > 0 ? Math.min(B.kwh, need + x) : Math.max(0, need + Math.max(x, -B.kw) * B.eff); }
-      let sun = 0; for (let k = a; k < a + 3; k++) sun += Math.min(B.kw, Math.max(0, gen[k] - use[k])) * B.eff;
+      let need = 0; for (let k = b - 1; k >= a + 3; k--) { const x = use[k] - gen[k] * B.trust; need = x > 0 ? Math.min(B.kwh, need + x) : Math.max(0, need + Math.max(x, -B.kw) * B.eff); }
+      let sun = 0; for (let k = a; k < a + 3; k++) sun += Math.min(B.kw, Math.max(0, gen[k] * B.trust - use[k])) * B.eff;
       let left = Math.max(0, need - soc - sun) / B.eff; const q = [0, 0, 0];
       // Πρώτα οι ώρες του τριώρου που δεν είναι αιχμή δικτύου
       for (const j of [0, 1, 2].sort((x, y) => +netPeak(days[i].d, win[i] + x) - +netPeak(days[i].d, win[i] + y))) { const room = Math.max(0, B.kw - Math.max(0, gen[a + j] - use[a + j])); q[j] = Math.min(left, room); left -= q[j]; }
@@ -69,7 +71,7 @@ export function simulate(days: Day[], t: Tariff | null, o: Setup, R: Reg['electr
   days.forEach((d, i) => {
     const m = +d.d.slice(5, 7) - 1, p = t?.dyn ? hourly(d, t.dyn) : null, X = M[m]; n[m]++;
     for (let h = 0; h < 24; h++) {
-      const g = grid[i * 24 + h]; X.grid += g; gridH[h] += g / N; useH[h] += use[i * 24 + h] / N; if (p) X.supply += p[h] * g; if (g < 1e-3) off++;
+      const g = grid[i * 24 + h] + low; X.grid += g; gridH[h] += g / N; useH[h] += (use[i * 24 + h] + low) / N; if (p) X.supply += p[h] * g; if (g < low + 1e-3) off++;
       if (h >= win[i] && h < win[i] + 3) inWin += g;
       if (netPeak(d.d, h)) { peaks++; X.dist += g; } if (sysPeak(d.d, h)) top[m].push(g);
     }
@@ -83,7 +85,7 @@ export function simulate(days: Day[], t: Tariff | null, o: Setup, R: Reg['electr
   for (const b of [0, 4, 8]) { const q = M.slice(b, b + 4), G = sum(q.map((x) => x.grid)), y = 4 * energy(R.yko, G / 4, 'step')!; q.forEach((x) => (x.yko = G ? (y * x.grid) / G : 0)); }
   const year = zero();
   M.forEach((X) => { const s = X.supply + X.trans + X.dist + X.etmear + X.yko + X.efk; X.special = (s - X.etmear) * R.special; X.vat = s * R.vat; X.total = s + X.special + X.vat; (Object.keys(year) as (keyof Month)[]).forEach((k) => (year[k] += X[k])); });
-  return { months: M, year, use: sum([...use]), pv: sum([...gen]), inWin, off, gridH, useH };
+  return { months: M, year, use: sum([...use]) + low * use.length, pv: sum([...gen]), inWin, off, gridH, useH };
 }
 
 /** kWh ανά ώρα κάθε ημέρας: από το αρχείο μετρητή (ίδια ημερομηνία, αλλιώς μέσο 24ωρο του μήνα) ή από kwh/μήνα και μερίδια w. scale = μέρος της κατανάλωσης. */
