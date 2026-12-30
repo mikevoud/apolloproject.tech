@@ -19,6 +19,8 @@ for (const k of ['electricity', 'gas']) for (const t of D[k]) {
   if (t.ok && t.check) e('ok μαζί με check');
   if (t.rate === undefined || t.base === undefined) e('λείπει rate/base (βάλε null)');
   if (k === 'gas' && !['auto', 'central', 'both'].includes(t.heat)) e('heat');
+  if (k === 'gas' && ['rate', 'base'].some((f) => t[f] !== null && typeof t[f] !== 'number')) e('στο αέριο το rate/base είναι ένας αριθμός');
+  if (t.ttfK !== undefined && !(t.cat === 'var' && t.ttfK >= 0.5 && t.ttfK <= 1.6)) e('ttfK ' + t.ttfK);
   for (const c of t.cond || []) if (!COND.includes(c)) e('άγνωστο cond ' + c);
   if (t.note && !(t.note.el && t.note.en)) e('note χωρίς el/en');
   if (!!t.formula !== !!t.formulaEn) e('formula χωρίς formulaEn');
@@ -27,6 +29,12 @@ for (const k of ['electricity', 'gas']) for (const t of D[k]) {
     for (const p of list(t[f])) if (!(p >= LIM[k][0] && p <= LIM[k][1])) e(`${f} ${p} εκτός ορίων (μήπως με ΦΠΑ ή σε λεπτά;)`);
   }
 }
+const RE = D.regulated?.electricity, RG = D.regulated?.gas;
+for (const [n, x, lo, hi] of [['ΑΔΜΗΕ', RE?.transmission, 0.003, 0.03], ['ΔΕΔΔΗΕ kVA', RE?.distKva, 2, 15], ['ΔΕΔΔΗΕ', RE?.dist, 0.001, 0.03], ['ΕΤΜΕΑΡ', RE?.etmear, 0, 0.04], ['ΕΦΚ', RE?.efk, 0, 0.01], ['ΦΠΑ', RE?.vat, 0.03, 0.25], ['μεταφορά αερίου', RG?.transmission, 0.0005, 0.01], ['διανομή αερίου', RG?.dist, 0.005, 0.04], ['δυναμικότητα', RG?.capacity, 0.2, 3], ['ΤΑΕ', RG?.tae, 0, 0.005], ['ΕΦΚ αερίου', RG?.efk, 0, 0.01], ['ΦΠΑ αερίου', RG?.vat, 0.03, 0.25]]) if (!(x >= lo && x <= hi)) err.push(`regulated ${n}: ${x}`);
+if (!Array.isArray(RE?.yko) || RE.yko.at(-1)[0] !== null) err.push('regulated yko');
+const W = D.wholesale, tm = Object.keys(W.ttfHistory || {}).sort();
+if (tm.length !== 12 || new Set(tm.map((x) => x.slice(5))).size !== 12 || tm[11] !== W.ttfMonth || W.ttfHistory[tm[11]] !== W.ttf) err.push('ttfHistory: 12 συνεχόμενοι μήνες, ο τελευταίος ίδιος με ttfMonth/ttf');
+for (const x of Object.values(W.ttfHistory || {})) if (!(x > 5 && x < 400)) err.push('ttfHistory ' + x + ' €/MWh;');
 if (!D.changelog?.[0]?.el || !D.changelog[0].en) err.push('changelog χωρίς el/en');
 try {
   const old = JSON.parse(execFileSync('git', ['show', 'HEAD:' + FILE], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }));

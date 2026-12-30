@@ -37,7 +37,8 @@ const apps: [string, number, number, number, number][] = [
     <h3>{L('Πότε καταναλώνετε;', 'When do you use power?')}</h3>
     <div class="og-top">
       <label>{L('Κατανάλωση (kWh/μήνα)', 'Usage (kWh/month)')}<input id="og-kwh" type="number" min="10" max="10000" step="10" value="300" /></label>
-      <label>{L('ΦΠΑ', 'VAT')}<select id="og-vat"><option value="0">{L('χωρίς ΦΠΑ', 'excluding VAT')}</option><option value="1">{L('με ΦΠΑ 6%', 'including 6% VAT')}</option></select></label>
+      <label>{L('Ποσά', 'Amounts')}<select id="og-full"><option value="1">{L('με ρυθμιζόμενες και φόρους', 'with regulated charges and taxes')}</option><option value="0">{L('μόνο προμήθεια, χωρίς ΦΠΑ', 'supply only, excluding VAT')}</option></select></label>
+      <label>{L('Ισχύς παροχής', 'Connection power')}<select id="og-kva">{[8, 12, 15, 25, 35].map((x) => <option value={String(x)}>{x} kVA</option>)}</select></label>
     </div>
     <div class="ts-tabs" role="tablist">{tabs.map(([k, t], i) => <button type="button" role="tab" id={'ogt-' + k} aria-controls={'ogp-' + k} aria-selected={i === 0 ? 'true' : 'false'} class:list={[{ on: i === 0 }]} data-tab={k}>{t}</button>)}</div>
     <div role="tabpanel" id="ogp-profile" aria-labelledby="ogt-profile" class="og-prof">{profiles.map(([k, t, s]) => <button type="button" data-prof={k} aria-pressed={k === 'away' ? 'true' : 'false'}><b>{t}</b><span>{s}</span></button>)}</div>
@@ -59,16 +60,16 @@ const apps: [string, number, number, number, number][] = [
     <h4>{L('Μέση χονδρική τιμή ανά ώρα, 30 ημέρες (€/kWh)', 'Average wholesale price by hour, 30 days (€/kWh)')}</h4>
     <div id="og-avg" class="og-chart"></div>
   </div>
-  <div class="card tl-wrap"><h3 id="og-res-t">{L('Κόστος με το δικό σας 24ωρο', 'Cost with your own 24 hours')}</h3><p class="tl-note" id="og-note"></p>
+  <div class="card tl-wrap"><h3 id="og-res-t">{L('Κόστος με το δικό σας 24ωρο', 'Cost with your own 24 hours')}</h3><p class="tl-note" id="og-note"></p><p class="tl-note">{L('Οι ρυθμιζόμενες υπολογίζονται με τις τιμές του απλού μετρητή. Στον έξυπνο μετρητή η μεταφορά και η διανομή χρεώνονται με βάση την ισχύ στην αιχμή, οπότε το ποσό θα διαφέρει.', 'Regulated charges use the standard-meter prices. With a smart meter, transmission and distribution are billed on peak power, so the amount will differ.')}</p>
     <table class="tl-table" id="og-res"></table></div>
 </div>
 
 <script>
-  import { best, cost, KWH, money, type Tariff, type View } from '../lib/tariffs';
+  import { best, final, KWH, money, type Reg, type Tariff, type View } from '../lib/tariffs';
   import { avgPrice, cheapest, combine, dynCost, hourly, norm, parseCsv, sum, type Appliance, type Day } from '../lib/dynamic';
   const root = document.getElementById('og')!, el = root.dataset.lang === 'el', L = (a: string, b: string) => (el ? a : b), loc = el ? 'el-GR' : 'en-GB';
   const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
-  const D = JSON.parse($('tr-data').textContent!) as { month: string; electricity: Tariff[] };
+  const D = JSON.parse($('tr-data').textContent!) as { month: string; electricity: Tariff[]; regulated: Reg };
   const plans = D.electricity.filter((t) => t.cat === 'orange');
   const p3 = (x: number) => x.toLocaleString(loc, { minimumFractionDigits: 3, maximumFractionDigits: 3 });
   const hh = (h: number) => String(h % 24).padStart(2, '0') + ':00';
@@ -83,7 +84,7 @@ const apps: [string, number, number, number, number][] = [
     solar: S((h) => (h >= 11 && h < 16 ? 11 : h < 7 ? 2 : h < 17 ? 3 : 4.5)), flat: S(() => 1),
   };
   const ZH: Record<string, (h: number) => boolean> = { night: (h) => h >= 23 || h < 7, day: (h) => h >= 7 && h < 17, eve: (h) => h >= 17 && h < 23 };
-  let base = PROF.away.slice(), days: Day[] = [], hist: Day[] = [], sel = 0, tab = 'profile', today = '', vat = false;
+  let base = PROF.away.slice(), days: Day[] = [], hist: Day[] = [], sel = 0, tab = 'profile', today = '', full = true, kva = 8;
   const kwh = () => Math.min(10000, Math.max(10, +$<HTMLInputElement>('og-kwh').value || 300));
   const apps = (): Appliance[] => [...root.querySelectorAll('[data-app]')].map((r) => { const g = (k: string) => r.querySelector<HTMLInputElement>(`[data-a=${k}]`)!; return { on: g('on').checked, kwh: Math.max(0, +g('kwh').value || 0), uses: Math.max(0, +g('uses').value || 0), start: +g('start').value, hours: Math.min(24, Math.max(1, Math.round(+g('hours').value) || 1)) }; });
 
@@ -108,9 +109,9 @@ const apps: [string, number, number, number, number][] = [
   }
   const dayOf = (k: number) => days.find((x) => x.d === (k ? days.map((q) => q.d).find((q) => q > today) : today));
   function drawToday() {
-    const d = dayOf(sel), id = $<HTMLSelectElement>('og-plan').value, t = plans.find((x) => x.id === id), now = ath(Date.now()).h, k = vat ? 1.06 : 1;
+    const d = dayOf(sel), id = $<HTMLSelectElement>('og-plan').value, t = plans.find((x) => x.id === id), now = ath(Date.now()).h;
     if (!d) { $('og-tiles').innerHTML = `<p class="tl-note">${L('Δεν υπάρχουν ακόμη τιμές για αυτή την ημέρα.', 'No prices for this day yet.')}</p>`; $('og-today').innerHTML = ''; return; }
-    const p = hourly(d, t?.dyn || null).map((x) => x * k), c = cheapest(p, 3), hi = p.indexOf(Math.max(...p)), lo = p.indexOf(Math.min(...p)), u = '<small>€/kWh</small>';
+    const p = hourly(d, t?.dyn || null), c = cheapest(p, 3), hi = p.indexOf(Math.max(...p)), lo = p.indexOf(Math.min(...p)), u = '<small>€/kWh</small>';
     $('og-day-t').textContent = (sel ? L('Τιμές αύριο', 'Prices tomorrow') : L('Τιμές σήμερα', 'Prices today')) + ', ' + dn(d.d, { day: 'numeric', month: 'long' });
     const tile = (l: string, v: string, s: string) => `<div class="pv-tile"><div class="l">${l}</div><div class="v">${v}${u}</div><div class="s">${s}</div></div>`;
     $('og-tiles').innerHTML = (sel ? tile(L('Φθηνότερη ώρα', 'Cheapest hour'), p3(p[lo]), `${hh(lo)}–${hh(lo + 1)}`) : tile(L('Τώρα', 'Now'), p3(p[now]), `${hh(now)}–${hh(now + 1)}`)) +
@@ -133,15 +134,15 @@ const apps: [string, number, number, number, number][] = [
     $('og-prof').classList.toggle('edit', tab === 'draw');
   }
   function results() {
-    const c = combine(base, apps(), kwh()), mine = Math.round(c.kwh), k = vat ? 1.06 : 1, cols = [...KWH.filter((x) => x !== mine), mine].sort((a, b) => a - b);
+    const c = combine(base, apps(), kwh()), mine = Math.round(c.kwh), cols = [...KWH.filter((x) => x !== mine), mine].sort((a, b) => a - b);
     if (!drag) drawProfile(c.w, c.kwh); 
     Object.keys(ZH).forEach((z) => { const s = Math.round(sum(norm(base).filter((_, h) => ZH[z](h))) * 100); const i = root.querySelector<HTMLInputElement>(`[data-zone=${z}]`)!; if (document.activeElement !== i) i.value = String(s); root.querySelector(`[data-zout=${z}]`)!.textContent = s + '%'; });
     if (!hist.length) return;
-    const v = { el, disc: true, vat, sort: mine, mine: null, dual: 'single', heat: 'all', month: D.month } as View;
-    const rows = plans.map((t) => ({ t, a: t.dyn ? avgPrice(hist, t.dyn, c.w) : null, c: cols.map((q) => dynCost(t, hist, c.w, q)) })).sort((x, y) => (x.c[cols.indexOf(mine)] ?? 1e9) - (y.c[cols.indexOf(mine)] ?? 1e9));
-    const ref = (cat: string, name: string) => { const list = D.electricity.filter((t) => t.cat === cat && !t.dual); return `<tr class="ref"><th scope="row"><span class="tr-n">${name}</span></th><td class="n">–</td><td class="n">–</td>${cols.map((q) => { const b = best(list, q, v); return `<td class="n">${b ? money(b.c * k, el) + `<span class="tr-b">${esc(b.t.provider)} ${esc(b.t.name)}</span>` : '–'}</td>`; }).join('')}</tr>`; };
+    const v = { el, disc: true, full, reg: D.regulated, kva, sort: mine, mine: null, dual: 'single', heat: 'all', month: D.month } as View;
+    const rows = plans.map((t) => ({ t, a: t.dyn ? avgPrice(hist, t.dyn, c.w) : null, c: cols.map((q) => { const s = dynCost(t, hist, c.w, q); return s === null ? null : final(s, q, v); }) })).sort((x, y) => (x.c[cols.indexOf(mine)] ?? 1e9) - (y.c[cols.indexOf(mine)] ?? 1e9));
+    const ref = (cat: string, name: string) => { const list = D.electricity.filter((t) => t.cat === cat && !t.dual); return `<tr class="ref"><th scope="row"><span class="tr-n">${name}</span></th><td class="n">–</td><td class="n">–</td>${cols.map((q) => { const b = best(list, q, v); return `<td class="n">${b ? money(b.c, el) + `<span class="tr-b">${esc(b.t.provider)} ${esc(b.t.name)}</span>` : '–'}</td>`; }).join('')}</tr>`; };
     $('og-res').innerHTML = `<thead><tr><th scope="col">${L('Πάροχος και πρόγραμμα', 'Supplier and plan')}</th><th scope="col" class="n">${L('Μέση τιμή €/kWh', 'Average €/kWh')}</th><th scope="col" class="n">${L('Πάγιο €', 'Fee €')}</th>${cols.map((q) => `<th scope="col" class="n${q === mine ? ' me' : ''}">${q} kWh</th>`).join('')}</tr></thead><tbody>` +
-      rows.map((r, i) => `<tr><th scope="row"><span class="tr-p">${esc(r.t.provider)}</span><span class="tr-n">${esc(r.t.name)}</span>${r.t.ok ? `<i class="tr-tag ok">✓ ${L('από τον πάροχο', 'from supplier')}</i>` : ''}${r.t.check ? `<i class="tr-tag warn">${L('προς επιβεβαίωση', 'to be confirmed')}</i>` : ''}<small>${esc((el ? r.t.formula : r.t.formulaEn) || '')}</small>${r.t.note ? `<small>${esc(el ? r.t.note.el : r.t.note.en)}</small>` : ''}</th><td class="n">${r.a === null ? '–' : `<b>${p3(r.a * k)}</b>`}</td><td class="n">${money(r.t.fee * k, el)}</td>${r.c.map((x, j) => `<td class="n${cols[j] === mine ? ' me' : ''}">${x === null ? '–' : money(x * k, el)}</td>`).join('')}</tr>`).join('') +
+      rows.map((r, i) => `<tr><th scope="row"><span class="tr-p">${esc(r.t.provider)}</span><span class="tr-n">${esc(r.t.name)}</span>${r.t.ok ? `<i class="tr-tag ok">✓ ${L('από τον πάροχο', 'from supplier')}</i>` : ''}${r.t.check ? `<i class="tr-tag warn">${L('προς επιβεβαίωση', 'to be confirmed')}</i>` : ''}<small>${esc((el ? r.t.formula : r.t.formulaEn) || '')}</small>${r.t.note ? `<small>${esc(el ? r.t.note.el : r.t.note.en)}</small>` : ''}</th><td class="n">${r.a === null ? '–' : `<b>${p3(r.a)}</b>`}</td><td class="n">${money(r.t.fee, el)}</td>${r.c.map((x, j) => `<td class="n${cols[j] === mine ? ' me' : ''}">${x === null ? '–' : money(x, el)}</td>`).join('')}</tr>`).join('') +
       ref('blue', L('Για σύγκριση: φθηνότερο μπλε', 'For comparison: cheapest blue')) + ref('green', L('Για σύγκριση: φθηνότερο πράσινο', 'For comparison: cheapest green')) + '</tbody>';
     $('og-note').textContent = L(`Ευρώ τον μήνα, με τις ωριαίες τιμές ${dn(hist[0].d, { day: 'numeric', month: 'numeric' })} έως ${dn(hist.at(-1)!.d, { day: 'numeric', month: 'numeric' })}. Οι επόμενοι μήνες μπορεί να διαφέρουν πολύ.`, `Euros per month, using hourly prices from ${dn(hist[0].d, { day: 'numeric', month: 'numeric' })} to ${dn(hist.at(-1)!.d, { day: 'numeric', month: 'numeric' })}. The coming months may be very different.`) + (c.appliances > kwh() ? ' ' + L(`Οι συσκευές ξεπερνούν το σύνολο, γι’ αυτό υπολογίζονται ${mine} kWh.`, `Appliances exceed the total, so ${mine} kWh are used.`) : '');
   }
@@ -178,7 +179,7 @@ const apps: [string, number, number, number, number][] = [
       press(''); scale = 0; results();
     } else if (t.id === 'og-kwh' || t.dataset.a) { scale = 0; results(); }
   });
-  root.addEventListener('change', (e) => { const t = e.target as HTMLSelectElement; if (t.id === 'og-vat') { vat = t.value === '1'; drawToday(); results(); } if (t.id === 'og-plan') drawToday(); });
+  root.addEventListener('change', (e) => { const t = e.target as HTMLSelectElement; if (t.id === 'og-full') { full = t.value === '1'; results(); } if (t.id === 'og-kva') { kva = +t.value; results(); } if (t.id === 'og-plan') drawToday(); });
   $<HTMLInputElement>('og-file').addEventListener('change', async (e) => {
     const f = (e.target as HTMLInputElement).files?.[0]; if (!f) return;
     const r = f.size > 30e6 ? null : parseCsv(await f.text());
