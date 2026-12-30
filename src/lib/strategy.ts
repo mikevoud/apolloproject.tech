@@ -108,18 +108,6 @@ export function typical(days: Day[], pv: (d: string) => number[], S: SunStats, k
   byMonth(days).forEach((ix, m) => { const q = S.months[m].q; [...ix].sort((a, b) => t[a] - t[b]).forEach((i, r) => { const v = q[Math.floor(((r + 0.5) / ix.length) * q.length)] * k; out.set(days[i].d, g[i].map((x) => (t[i] ? (x / t[i]) * v : 0))); }); });
   return out;
 }
-/** Παραγωγή kWh ανά ώρα για κάθε ημέρα, με extra επιπλέον ημέρες τον μήνα χωρίς ήλιο (10% μιας ηλιόλουστης), μοιρασμένες μέσα στον μήνα. */
-export function withDark(days: Day[], pv: (d: string) => number[], extra: number): Map<string, number[]> {
-  const g = days.map((d) => pv(d.d)), t = g.map(sum), out = g.slice();
-  if (extra > 0) byMonth(days).forEach((ix) => {
-    const c = clear(ix.map((i) => t[i])), used = new Set(ix.filter((i) => t[i] < c / 4));
-    for (let j = 0; j < Math.min(extra, ix.length); j++) {
-      const s = Math.floor(((j + 0.5) * ix.length) / extra); let k = 0; while (k < ix.length && used.has(ix[(s + k) % ix.length])) k++;
-      if (k === ix.length) break; const i = ix[(s + k) % ix.length]; used.add(i); out[i] = g[i].map((x) => (t[i] ? (x / t[i]) * c * 0.1 : 0));
-    }
-  });
-  return new Map(days.map((d, i) => [d.d, out[i]]));
-}
 export function sunMonths(days: Day[], pv: Map<string, number[]>, r: Result): SunMonth[] {
   const t = days.map((d) => sum(pv.get(d.d)!));
   return byMonth(days).map((ix) => {

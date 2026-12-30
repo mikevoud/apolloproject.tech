@@ -49,7 +49,7 @@ export const PROFILES: Profile[] = [
     p: ['Αέριο μόνο για μαγείρεμα και ζεστό νερό. Ο ειδικός φόρος κατανάλωσης υπολογίζεται με τον συντελεστή για χρήση εκτός θέρμανσης.', 'Gas only for cooking and hot water. Excise duty uses the rate for non-heating use.'],
     s: [['Οι kWh είναι λίγες, άρα διαλέξτε με βάση το πάγιο.', 'Usage is low, so choose by the fixed fee.'], ['Αν έχετε και ρεύμα στον ίδιο πάροχο, δείτε τις εγγραφές «ρεύμα + αέριο».', 'If you have power from the same supplier, see the “power + gas” entries.']] },
 ];
-const special = (t: Tariff) => !!t.cond?.some((c) => c === 'student' || c === 'pv');
+const special = (t: Tariff) => !!t.cond?.includes('student');
 /** Ένα πρόγραμμα ανά πάροχο (το φθηνότερο στις v.sort kWh) και τα ειδικά του προφίλ. */
 export function pick(list: Tariff[], p: Profile, v: View): Tariff[] {
   const key = (t: Tariff) => total(t, v.sort, v) ?? Infinity;

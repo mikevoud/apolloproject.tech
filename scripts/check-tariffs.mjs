@@ -7,7 +7,7 @@ const D = JSON.parse(fs.readFileSync(FILE, 'utf8'));
 const err = [], warn = [], ids = new Set();
 const CATS = { electricity: ['blue', 'green', 'yellow', 'orange'], gas: ['fixed', 'var'] };
 const LIM = { electricity: [0.05, 0.6], gas: [0.02, 0.3] };
-const COND = ['ontime', 'card', 'ebill', 'night', 'pack', 'smart', 'student', 'pv'];
+const COND = ['ontime', 'card', 'ebill', 'night', 'pack', 'smart', 'student'];
 const list = (r) => (r == null ? [] : Array.isArray(r) ? r.map((x) => x[1]) : [r]);
 for (const k of ['electricity', 'gas']) for (const t of D[k]) {
   const e = (m) => err.push(`${t.id}: ${m}`);

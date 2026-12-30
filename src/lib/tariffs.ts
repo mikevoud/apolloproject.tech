@@ -128,7 +128,7 @@ export const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;')
 const COND: Record<string, [string, string]> = {
   ontime: ['εμπρόθεσμη πληρωμή', 'on-time payment'], card: ['πάγια εντολή σε κάρτα', 'standing order on card'], ebill: ['e-bill', 'e-bill'],
   night: ['διζωνικό: υπολογισμός με τιμή ημέρας', 'dual-zone: day price used'], pack: ['πακέτο kWh', 'kWh pack'], smart: ['έξυπνος μετρητής', 'smart meter'],
-  student: ['μόνο φοιτητές', 'students only'], pv: ['μόνο με Φ/Β και μπαταρία', 'only with PV and battery'],
+  student: ['μόνο φοιτητές', 'students only'],
 };
 const CAT: Record<string, [string, string]> = { blue: ['μπλε', 'blue'], green: ['πράσινο', 'green'], yellow: ['κίτρινο', 'yellow'], orange: ['πορτοκαλί', 'orange'], fixed: ['σταθερό', 'fixed'], var: ['κυμαινόμενο', 'variable'] };
 const MON: [string, string][] = [['Ιαν', 'Jan'], ['Φεβ', 'Feb'], ['Μαρ', 'Mar'], ['Απρ', 'Apr'], ['Μάι', 'May'], ['Ιουν', 'Jun'], ['Ιουλ', 'Jul'], ['Αυγ', 'Aug'], ['Σεπ', 'Sep'], ['Οκτ', 'Oct'], ['Νοε', 'Nov'], ['Δεκ', 'Dec']];
@@ -141,7 +141,7 @@ export function select(list: Tariff[], v: View) {
 }
 export const kwhs = (n: number, el: boolean) => n.toLocaleString(el ? 'el-GR' : 'en-GB');
 export function money(n: number, el: boolean) { return n.toLocaleString(el ? 'el-GR' : 'en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
-const isGeneral = (t: Tariff, v: View) => (v.any || !t.cond?.some((c) => c === 'student' || c === 'pv'));
+const isGeneral = (t: Tariff, v: View) => (v.any || !t.cond?.includes('student'));
 /** Το φθηνότερο ανά κατανάλωση (χωρίς φοιτητικά και όσα ζητούν Φ/Β). */
 export function best(list: Tariff[], kwh: number, v: View) {
   let b: { t: Tariff; c: number } | null = null;

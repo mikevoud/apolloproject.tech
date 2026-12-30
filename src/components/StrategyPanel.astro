@@ -20,7 +20,6 @@ const prof = [['away', L('Λείπω το πρωί', 'Out in the morning')], ['h
       <label data-for="p-shift">{L('Κατανάλωση που μεταφέρεται', 'Usage you can move')}: <output id="st-flex-o"></output><input id="st-flex" type="range" min="0" max="80" step="5" value="40" /></label>
       <label data-for="p-pv">{L('Ισχύς φωτοβολταϊκών (kWp)', 'Solar panels (kWp)')}<input id="st-kwp" type="number" min="0" max="30" step="0.5" value="5" /></label>
       <label data-for="p-pv">{L('Παραγωγή (kWh ανά kWp τον χρόνο)', 'Output (kWh per kWp a year)')}<input id="st-yield" type="number" min="500" max="2200" step="10" value="1470" /></label>
-      <label data-for="p-pv">{L('Επιπλέον ημέρες χωρίς ήλιο τον μήνα', 'Extra days without sun per month')}<input id="st-dark" type="number" min="0" max="28" step="1" value="0" /></label>
       <label data-for="p-pv p-batt">{L('Μπαταρία, ωφέλιμες kWh', 'Battery, usable kWh')}<input id="st-bat" type="number" min="0" max="60" step="1" value="10" /></label>
       <label data-for="p-pv p-batt">{L('Ισχύς φόρτισης (kW)', 'Charging power (kW)')}<input id="st-kw" type="number" min="0.5" max="20" step="0.5" value="5" /></label>
       <label data-for="p-pv p-batt">{L('Ιδιοκατανάλωση εξοπλισμού (W)', 'Equipment standby (W)')}<input id="st-own" type="number" min="0" max="500" step="5" value="40" /></label>
@@ -42,7 +41,7 @@ const prof = [['away', L('Λείπω το πρωί', 'Out in the morning')], ['h
         <li>{L('«Χωρίς ήλιο»: παραγωγή κάτω από το 1/4 μιας ηλιόλουστης ημέρας του ίδιου μήνα. «Λίγος ήλιος»: από το 1/4 έως το 1/2.', '“Without sun”: output below 1/4 of a sunny day in the same month. “Little sun”: from 1/4 to 1/2.')}</li>
         <li>{L(`Από τις ${el1(year0)} ημέρες χωρίς ήλιο τον χρόνο, οι ${el1(winter)} είναι από Νοέμβριο έως Φεβρουάριο. Τότε χρειάζεστε περισσότερο το δίκτυο.`, `Of the ${year0} days without sun a year, ${winter} fall between November and February. That is when you need the grid most.`)}</li>
         <li>{L('Με φόρτιση στο φθηνό τρίωρο, αυτές τις ημέρες η μπαταρία γεμίζει από το δίκτυο. Στο πρόγραμμα με δωρεάν ώρες πληρώνετε τότε μόνο ρυθμιζόμενες και φόρους.', 'With charging in the cheap 3 hours, the battery fills from the grid on those days. On the plan with free hours you then pay only regulated charges and taxes.')}</li>
-        <li>{L('Σε βόρειες ή ορεινές περιοχές οι ημέρες μπορεί να είναι περισσότερες. Προσθέστε τες στο πεδίο «Επιπλέον ημέρες χωρίς ήλιο τον μήνα».', 'Northern or mountain areas may have more such days. Add them in the “Extra days without sun per month” field.')}</li>
+        <li>{L('Σε βόρειες ή ορεινές περιοχές οι ημέρες μπορεί να είναι περισσότερες.', 'Northern or mountain areas may have more such days.')}</li>
       </ul></div>
     <div class="card" id="st-size-c"><h3>{L('Πόση μπαταρία χρειάζεται', 'How much battery you need')}</h3><div class="tl-wrap"><table class="tl-table gp-tab" id="st-size"></table></div></div>
     <div class="card"><h3>{L('Το μέσο 24ωρο (kWh ανά ώρα)', 'The average day (kWh per hour)')}</h3>
@@ -60,7 +59,7 @@ const prof = [['away', L('Λείπω το πρωί', 'Out in the morning')], ['h
   import { best, esc, money, total, type Reg, type Tariff, type View } from '../lib/tariffs';
   import { PROF, sum, type Day } from '../lib/dynamic';
   import { sun, year } from '../lib/prices';
-  import { loadOf, simulate, sunMonths, typical, withDark, type Result, type Setup, type SunStats } from '../lib/strategy';
+  import { loadOf, simulate, sunMonths, typical, type Result, type Setup, type SunStats } from '../lib/strategy';
   import { get, on } from '../lib/usage';
   const box = document.getElementById('st')!, root = document.getElementById('tr')!, el = box.dataset.lang === 'el', L = (a: string, b: string) => (el ? a : b), loc = el ? 'el-GR' : 'en-GB';
   const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T, val = (id: string, d: number) => { const i = $<HTMLInputElement>(id), n = +i.value; return i.value === '' || !(n >= 0) ? d : Math.min(n, +i.max || n); };
@@ -85,7 +84,7 @@ const prof = [['away', L('Λείπω το πρωί', 'Out in the morning')], ['h
     if (car) { const c = (car * 12) / 365.25; o.move = () => c; }
     // Με πραγματική ηλιοφάνεια φαίνονται οι συννεφιασμένες ημέρες· αλλιώς η μέση ημέρα του μήνα. Το σύνολο έτους είναι πάντα kWp × παραγωγή.
     const kg = GY ? (val('st-kwp', 0) * val('st-yield', 1470)) / GY : 0;
-    if (cur === 'p-pv') { const raw = (d: string) => { const g = G?.get(d); return g ? g.map((x) => x * kg) : gen[+d.slice(5, 7) - 1].map((x) => x * cloud(d)); }, ex = Math.round(val('st-dark', 0)), key = [kg, k, ex, days.length, days[0]?.d].join(); if (key !== pvK) { pvK = key; const ty = typical(days, raw, ST, val('st-kwp', 0) * val('st-yield', 1470)); pvM = withDark(days, (d) => ty.get(d)!, ex); } o.pv = (d) => pvM.get(d)!; }
+    if (cur === 'p-pv') { const raw = (d: string) => { const g = G?.get(d); return g ? g.map((x) => x * kg) : gen[+d.slice(5, 7) - 1].map((x) => x * cloud(d)); }, key = [kg, k, days.length, days[0]?.d].join(); if (key !== pvK) { pvK = key; pvM = typical(days, raw, ST, val('st-kwp', 0) * val('st-yield', 1470)); } o.pv = (d) => pvM.get(d)!; }
     if (cur === 'p-pv' || cur === 'p-batt') o.batt = { kwh: bat, kw: Math.max(0.5, val('st-kw', 5)), eff: 0.9, own: val('st-own', 40) / 1000, min: val('st-min', 50) / 1000, trust: 0.7, grid: cur === 'p-batt' || $<HTMLSelectElement>('st-grid').value === '1' };
     // Χωρίς στρατηγική: ίδιο σπίτι, αυτοκίνητο που φορτίζει μόλις γυρίσει (18:00–22:00)
     const c4 = (car * 12) / 365.25 / 4, plain: Setup = { load: car ? (d) => full(d).map((x, h) => x + (h >= 18 && h < 22 ? c4 : 0)) : full };
@@ -116,9 +115,8 @@ const prof = [['away', L('Λείπω το πρωί', 'Out in the morning')], ['h
     const T = (t: Tariff) => `<span class="tr-p">${esc(t.provider)}</span><span class="tr-n">${esc(t.name)}</span>`;
     let refs = ''; const cand: { n: string; y: number }[] = [{ n: nm(top.t), y: y.total }, { n: nm(blue.t) + ' ' + L('χωρίς στρατηγική', 'with no strategy'), y: bc }];
     if (cur === 'p-pv') {
-      const n = simulate(days, null, S.noGrid, R), vn = view(grids(n)), hel = D.electricity.find((t) => t.id === 'pro-helios'), b2 = best(pool('blue'), 0, vn)!, sub = L('ίδια Φ/Β και μπαταρία, φόρτιση μόνο από τον ήλιο', 'same panels and battery, charging only from the sun');
-      if (hel) refs += row(T(hel), sub, hel.cat, n.year.grid, null, total(hel, 0, vn)! * 12, true);
-      cand.push({ n: nm(b2.t) + ' ' + L('με φόρτιση μόνο από τον ήλιο', 'charging only from the sun'), y: b2.c * 12 }); if (hel) cand.push({ n: nm(hel), y: total(hel, 0, vn)! * 12 });
+      const n = simulate(days, null, S.noGrid, R), vn = view(grids(n)), b2 = best(pool('blue'), 0, vn)!, sub = L('ίδια Φ/Β και μπαταρία, φόρτιση μόνο από τον ήλιο', 'same panels and battery, charging only from the sun');
+      cand.push({ n: nm(b2.t) + ' ' + L('με φόρτιση μόνο από τον ήλιο', 'charging only from the sun'), y: b2.c * 12 });
       refs += row(T(b2.t), sub, 'blue', n.year.grid, null, b2.c * 12, true);
     }
     if (cur === 'p-ev') {
@@ -142,8 +140,8 @@ const prof = [['away', L('Λείπω το πρωί', 'Out in the morning')], ['h
     // Ημέρες χωρίς ήλιο
     $('st-sun-c').hidden = cur !== 'p-pv';
     if (cur === 'p-pv') {
-      const ex = Math.round(val('st-dark', 0)), s = sunMonths(days, pvM, pt.r).map((m, i) => ({ ...m, dark: ST.months[i].dark + ex, low: ST.months[i].low, run: ex ? m.run : ST.months[i].run })), S1 = (f: (m: (typeof s)[0]) => number) => sum(s.map(f)), dark = S1((m) => m.dark), low = S1((m) => m.low), worst = s.indexOf([...s].sort((a, b) => b.dark - a.dark || b.dark + b.low - a.dark - a.low)[0]);
-      $('st-sun-t').textContent = L(`Μέσος όρος ${ST.from}–${ST.to} για την Αττική${ex ? `, συν ${ex} επιπλέον ημέρες τον μήνα` : ''}: ${dec(dark)} ημέρες τον χρόνο χωρίς ήλιο και ${dec(low)} με λίγο ήλιο. Χειρότερος μήνας: ${MONL[worst]}. Ο ήλιος και η μπαταρία δεν φτάνουν σε ${S1((m) => m.need)} ημέρες. Τότε το σπίτι παίρνει ${int(S1((m) => m.grid))} kWh από το δίκτυο, από τις οποίες ${int(S1((m) => m.out))} εκτός τριώρου.`, `${ST.from}–${ST.to} average for Attica${ex ? `, plus ${ex} extra days per month` : ''}: ${dec(dark)} days a year without sun and ${dec(low)} with little sun. Worst month: ${MONL[worst]}. The sun and battery fall short on ${S1((m) => m.need)} days. The home then takes ${int(S1((m) => m.grid))} kWh from the grid, ${int(S1((m) => m.out))} of them outside the 3 hours.`);
+      const s = sunMonths(days, pvM, pt.r).map((m, i) => ({ ...m, dark: ST.months[i].dark, low: ST.months[i].low, run: ST.months[i].run })), S1 = (f: (m: (typeof s)[0]) => number) => sum(s.map(f)), dark = S1((m) => m.dark), low = S1((m) => m.low), worst = s.indexOf([...s].sort((a, b) => b.dark - a.dark || b.dark + b.low - a.dark - a.low)[0]);
+      $('st-sun-t').textContent = L(`Μέσος όρος ${ST.from}–${ST.to} για την Αττική: ${dec(dark)} ημέρες τον χρόνο χωρίς ήλιο και ${dec(low)} με λίγο ήλιο. Χειρότερος μήνας: ${MONL[worst]}. Ο ήλιος και η μπαταρία δεν φτάνουν σε ${S1((m) => m.need)} ημέρες. Τότε το σπίτι παίρνει ${int(S1((m) => m.grid))} kWh από το δίκτυο, από τις οποίες ${int(S1((m) => m.out))} εκτός τριώρου.`, `${ST.from}–${ST.to} average for Attica: ${dec(dark)} days a year without sun and ${dec(low)} with little sun. Worst month: ${MONL[worst]}. The sun and battery fall short on ${S1((m) => m.need)} days. The home then takes ${int(S1((m) => m.grid))} kWh from the grid, ${int(S1((m) => m.out))} of them outside the 3 hours.`);
       const c = (m: (typeof s)[0], y = false) => [int(m.kwh), dec(m.dark), dec(m.low), dec(y ? Math.max(...s.map((x) => x.run)) : m.run), m.need, int(m.grid)].map((x) => `<td class="n">${y ? `<b>${x}</b>` : x}</td>`).join('');
       $('st-sun').innerHTML = `<thead><tr><th scope="col">${L('Μήνας', 'Month')}</th>${[L('Παραγωγή kWh', 'Output kWh'), L('Ημέρες χωρίς ήλιο, μ.ό.', 'Days without sun, avg.'), L('Ημέρες με λίγο ήλιο, μ.ό.', 'Days with little sun, avg.'), L('Συνεχόμενες, το πολύ', 'Longest run'), L('Ημέρες που χρειάστηκε δίκτυο', 'Days grid was needed'), L('kWh δικτύου', 'Grid kWh')].map((x) => `<th scope="col" class="n">${x}</th>`).join('')}</tr></thead><tbody>` + s.map((m, i) => `<tr><th scope="row">${MONL[i]}</th>${c(m)}</tr>`).join('') + `<tr class="sum"><th scope="row"><b>${L('Σύνολο έτους', 'Year total')}</b></th>${c({ kwh: S1((m) => m.kwh), dark, low, run: 0, need: S1((m) => m.need), grid: S1((m) => m.grid), out: 0 }, true)}</tr></tbody>`;
     }
