@@ -42,13 +42,13 @@ export function pick(list: Tariff[], p: Profile, v: View): Tariff[] {
   for (const t of f) {
     if (special(t) || key(t) === Infinity) continue;
     const o = by.get(t.provider);
-    if (!o || (!!o.check === !!t.check ? key(t) < key(o) : !!o.check)) by.set(t.provider, t);
+    if (!o || key(t) < key(o)) by.set(t.provider, t);
   }
   return [...new Set([...by.values(), ...f.filter((t) => p.special?.(t) && key(t) < Infinity)])].sort((a, b) => key(a) - key(b));
 }
 /** Πίνακας «Ρεύμα + αέριο»: €/έτος ανά πάροχο. vE = ρεύμα (vE.sort kWh/μήνα), vG = αέριο. */
 export function comboHtml(power: Tariff[], gas: Tariff[], vE: View, vG: View, cols: number[]) {
-  const el = vE.el, L = (a: string, b: string) => (el ? a : b), ok = (t: Tariff) => !t.check && !special(t) && t.cat !== 'orange' && t.heat !== 'central';
+  const el = vE.el, L = (a: string, b: string) => (el ? a : b), ok = (t: Tariff) => !special(t) && t.cat !== 'orange' && t.heat !== 'central';
   const min = (l: Tariff[], kwh: number, v: View) => l.filter(ok).map((t) => ({ t, c: total(t, kwh, v) })).filter((x) => x.c !== null).sort((a, b) => a.c! - b.c!)[0] as { t: Tariff; c: number } | undefined;
   const rows = [...new Set(gas.map((t) => t.provider))].map((p) => ({ p, e: min(power.filter((t) => t.provider === p), vE.sort, vE), g: min(gas.filter((t) => t.provider === p), vG.sort, vG) })).filter((r) => r.e && r.g)
     .map((r) => ({ ...r, c: cols.map((q) => r.e!.c * 12 + total(r.g!.t, q, vG)!), s: r.e!.c * 12 + r.g!.c })).sort((a, b) => a.s - b.s);

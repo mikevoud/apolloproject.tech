@@ -1,0 +1,97 @@
+---
+/* Κάρτα «Αρχείο μετρητή» της σελίδας /providers/: κοινή για όλες τις κατηγορίες (ρεύμα, αέριο ή και τα δύο).
+   Ανάγνωση, αναγωγή σε μήνα/έτος και αποθήκευση: src/lib/usage.ts */
+import type { Lang } from '../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const L = (a: string, b: string) => (lang === 'el' ? a : b);
+const kinds = [['power', L('Ρεύμα', 'Electricity')], ['gas', L('Αέριο', 'Gas')]];
+---
+<div class="card uf tl-form" id="uf" data-lang={lang}>
+  <h3>{L('Υπολογισμός με αρχείο μετρητή (CSV)', 'Calculate with a meter file (CSV)')}</h3>
+  {kinds.map(([k, t]) => (
+    <div class="uf-k" data-uf={k} hidden>
+      <h4 class="uf-kt">{t}</h4>
+      <div class="uf-up">
+        <label class="uf-btn"><span>{L('Επιλογή αρχείου', 'Choose file')}</span><input type="file" accept=".csv,.txt,text/csv" aria-label={L('Αρχείο μετρήσεων', 'Readings file') + ': ' + t} /></label>
+        <p class="uf-sum" role="status"></p>
+        <button type="button" class="uf-x" data-uf-remove hidden>{L('Κατάργηση αρχείου', 'Remove file')}</button>
+      </div>
+      <details class="uf-ed" hidden><summary>{L('Το ετήσιο προφίλ μου: αλλαγή ανά μήνα', 'My yearly profile: edit by month')}</summary>
+        <p class="tl-note uf-help"></p>
+        <div class="og-chart" data-uf-chart></div>
+        <div class="uf-m">{Array.from({ length: 12 }, (_, i) => <label><span></span><input type="number" min="0" max="100000" step="1" data-m={i} /><small></small></label>)}</div>
+        <p class="uf-tot"></p>
+        <button type="button" class="uf-x" data-uf-reset hidden>{L('Επαναφορά στην κατανομή του αρχείου', 'Restore the file’s distribution')}</button>
+      </details>
+    </div>
+  ))}
+  <details class="uf-how"><summary>{L('Τι αρχείο δέχεται και πώς υπολογίζει', 'Which files work and how it calculates')}</summary>
+    <ul>
+      <li>{L('Ωριαίες ή 15λεπτες μετρήσεις (ημερομηνία, ώρα, kWh), μία ημέρα ανά γραμμή με 24 ή 96 στήλες, ημερήσιες, μηνιαίες ή ανά περίοδο λογαριασμού (από, έως, kWh). Αν έχετε Excel, αποθηκεύστε το ως CSV. Στο αέριο δέχεται και κυβικά (m³).', 'Hourly or 15-minute readings (date, time, kWh), one day per row with 24 or 96 columns, daily, monthly or per billing period (from, to, kWh). If you have Excel, save it as CSV. For gas it also accepts cubic metres (m³).')}</li>
+      <li>{L('Λίγες ημέρες (έως 45): η κατανάλωση ανάγεται σε έναν μέσο μήνα, αναλογικά με τις ώρες που καλύπτει το αρχείο.', 'A few days (up to 45): usage is scaled to an average month, in proportion to the hours the file covers.')}</li>
+      <li>{L('Από 45 ημέρες: ανάγεται σε έτος. Οι μήνες του αρχείου μένουν όπως μετρήθηκαν, οι υπόλοιποι εκτιμώνται. Στο αέριο η εκτίμηση ακολουθεί το προφίλ θέρμανσης της πόλης σας.', 'From 45 days: it is scaled to a year. Months in the file stay as measured, the rest are estimated. For gas the estimate follows your city’s heating profile.')}</li>
+      <li>{L('Ένα έτος: υπολογίζονται οι 12 πραγματικοί μήνες, χωρίς εκτίμηση.', 'One year: the 12 actual months are used, with no estimate.')}</li>
+      <li>{L('Το αρχείο διαβάζεται και μένει μόνο στη συσκευή σας, δεν ανεβαίνει πουθενά. Ισχύει σε όλες τις κατηγορίες μέχρι να το καταργήσετε.', 'The file is read and kept only on your device; it is not uploaded anywhere. It applies to every category until you remove it.')}</li>
+    </ul></details>
+</div>
+
+<script>
+  import { get, load, on, remove, resetMonths, setMonth, type Kind, type Usage } from '../lib/usage';
+  const root = document.getElementById('uf')!, el = root.dataset.lang === 'el', L = (a: string, b: string) => (el ? a : b), loc = el ? 'el-GR' : 'en-GB';
+  const int = (n: number) => Math.round(n).toLocaleString(loc), short = (i: number) => (el ? ['Ιαν', 'Φεβ', 'Μαρ', 'Απρ', 'Μάι', 'Ιουν', 'Ιουλ', 'Αυγ', 'Σεπ', 'Οκτ', 'Νοε', 'Δεκ'] : ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'])[i];
+  const date = (s: string) => new Date(s + 'T12:00:00Z').toLocaleDateString(loc, { day: 'numeric', month: 'numeric', year: 'numeric', timeZone: 'UTC' });
+  const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  const SRC = { m: L('από το αρχείο', 'from file'), p: L('από μέρος του μήνα', 'from part of month'), e: L('εκτίμηση', 'estimate'), u: L('δική σας τιμή', 'your value') };
+  const boxes = [...root.querySelectorAll<HTMLElement>('[data-uf]')], q = <T extends HTMLElement>(b: HTMLElement, s: string) => b.querySelector<T>(s)!;
+  const err: Partial<Record<Kind, string>> = {};
+  function chart(box: HTMLElement, u: Usage) {
+    const c = q(box, '[data-uf-chart]'), W = Math.min(900, Math.max(280, Math.round(c.clientWidth || 700))), H = 170, top = 18, b = 20, bw = W / 12, mx = Math.max(...u.months, 1), y = (x: number) => top + (H - top - b) * (1 - x / mx);
+    c.innerHTML = `<svg viewBox="0 0 ${W} ${H}"${W < 480 ? ' class="sm"' : ''} role="img" aria-label="${L('kWh ανά μήνα', 'kWh by month')}"><line x1="0" x2="${W}" y1="${H - b}" y2="${H - b}" class="gl"/>` + u.months.map((x, i) => `<g data-i="${i}"><title>${short(i)}: ${int(x)} kWh, ${SRC[u.src[i]]}</title><rect x="${i * bw + 2}" y="${y(x)}" width="${bw - 4}" height="${Math.max(1, H - b - y(x))}" rx="3" class="b s-${u.src[i]}"/><text x="${i * bw + bw / 2}" y="${y(x) - 5}" text-anchor="middle">${int(x)}</text><text x="${i * bw + bw / 2}" y="${H - 5}" text-anchor="middle">${short(i)}</text></g>`).join('') + '</svg>';
+  }
+  function draw() {
+    for (const box of boxes) {
+      const k = box.dataset.uf as Kind, u = get(k), sum = q(box, '.uf-sum');
+      q(box, '[data-uf-remove]').hidden = !u; q(box, '.uf-ed').hidden = !u; q(box, '.uf-btn span').textContent = u ? L('Άλλο αρχείο', 'Another file') : L('Επιλογή αρχείου', 'Choose file');
+      box.classList.toggle('act', !!u);
+      if (!u) { sum.textContent = err[k] || (k === 'gas' ? L('Χωρίς αρχείο αερίου: ισχύει η κατανάλωση που γράφετε.', 'No gas file: the usage you enter applies.') : L('Χωρίς αρχείο ρεύματος: ισχύει η κατανάλωση που γράφετε.', 'No electricity file: the usage you enter applies.')); sum.classList.toggle('bad', !!err[k]); continue; }
+      sum.classList.toggle('bad', !!err[k]);
+      const d = Math.round(u.days * 10) / 10, how = u.edited ? L('Ισχύει το ετήσιο προφίλ με τις δικές σας αλλαγές', 'Your edited yearly profile applies') : u.mode === 'short' ? L('Αναγωγή σε μέσο μήνα με βάση τις ώρες', 'Scaled to an average month by hours covered') : u.mode === 'mid' ? L('Αναγωγή σε έτος', 'Scaled to a year') : L('Πλήρες έτος, ακριβής υπολογισμός', 'Full year, exact calculation');
+      sum.innerHTML = (err[k] ? `<b>${esc(err[k]!)}</b><br>` : '') + `<b>${esc(u.name)}</b>: ${date(u.from)} ${L('έως', 'to')} ${date(u.to)}, ${d.toLocaleString(loc)} ${L('ημέρες', 'days')}, ${int(u.measured)} kWh.<br>${how}: <b>${int(u.total / 12)} kWh/${L('μήνα', 'month')}</b> · <b>${int(u.total)} kWh/${L('έτος', 'year')}</b>.`;
+      q(box, '.uf-help').textContent = L('Αλλάξτε όποιον μήνα θέλετε, π.χ. επειδή τον χειμώνα θερμαίνεστε με κλιματιστικό. Όλα τα προγράμματα υπολογίζονται ξανά αμέσως. Σβήστε μια τιμή για να επιστρέψει η αρχική.', 'Change any month, for example because you heat with air conditioning in winter. Every plan is recalculated at once. Clear a value to restore the original.');
+      box.querySelectorAll<HTMLInputElement>('[data-m]').forEach((i) => { const m = +i.dataset.m!; if (document.activeElement !== i) i.value = String(Math.round(u.months[m])); i.placeholder = String(Math.round(u.auto[m])); i.previousElementSibling!.textContent = short(m); i.nextElementSibling!.textContent = SRC[u.src[m]]; i.parentElement!.classList.toggle('own', u.src[m] === 'u'); });
+      q(box, '.uf-tot').innerHTML = `${L('Σύνολο έτους', 'Year total')}: <b>${int(u.total)} kWh</b>${u.edited ? ` (${L('από το αρχείο', 'from the file')}: ${int(u.auto.reduce((a, b) => a + b, 0))})` : ''}`;
+      q(box, '[data-uf-reset]').hidden = !u.edited; chart(box, u);
+    }
+  }
+  for (const box of boxes) {
+    const k = box.dataset.uf as Kind, inp = q<HTMLInputElement>(box, 'input[type=file]');
+    inp.addEventListener('change', async () => {
+      const f = inp.files?.[0]; if (!f) return; delete err[k];
+      let ok = false; try { ok = f.size <= 30e6 && load(k, f.name, await f.text()); } catch (e) { console.error(e); }
+      inp.value = '';
+      if (!ok) { err[k] = L(`Το «${f.name}» δεν διαβάστηκε. Χρειάζεται CSV με ημερομηνία και kWh σε κάθε γραμμή.`, `“${f.name}” could not be read. It needs a CSV with a date and kWh on each row.`); draw(); }
+    });
+    q(box, '[data-uf-remove]').addEventListener('click', () => { delete err[k]; remove(k); inp.focus(); });
+    q(box, '[data-uf-reset]').addEventListener('click', () => resetMonths(k));
+    box.querySelectorAll<HTMLInputElement>('[data-m]').forEach((i) => { i.addEventListener('input', () => { const v = parseFloat(i.value); setMonth(k, +i.dataset.m!, i.value === '' || !(v >= 0) ? null : Math.min(1e5, v)); }); i.addEventListener('blur', draw); });
+    q(box, '.uf-ed').addEventListener('toggle', draw);
+  }
+  on(draw); root.addEventListener('uf-draw', draw);
+</script>
+
+<style is:global>
+  .tr .uf { margin-bottom: 14px; } .tr .uf h3 { margin: 0 0 8px; font-size: 1.02rem; color: #fff; } .tr .uf .uf-kt { margin: 8px 0 6px; font-size: .88rem; color: #dbe7f3; } .uf[data-n="1"] .uf-kt { display: none; }
+  .uf-k[hidden], .uf-ed[hidden], .tr .uf-x[hidden] { display: none; }
+  .uf-up { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+  .tr .uf .uf-btn { position: relative; display: inline-block; margin: 0; padding: 10px 16px; border-radius: 10px; background: #ff7420; color: #0a1729; font-weight: 800; font-size: .9rem; cursor: pointer; overflow: hidden; }
+  .tr .uf .uf-btn input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; font-size: 0; } .uf-btn:focus-within { outline: 3px solid #fff; outline-offset: 2px; }
+  .uf-k.act .uf-btn { background: #235a99 !important; color: #fff !important; }
+  .tr .uf-sum { flex: 1 1 260px; margin: 0; font-size: .88rem; line-height: 1.5; color: #dbe7f3; overflow-wrap: anywhere; } .tr .uf-sum.bad { color: #fecaca; }
+  .tr .uf-x { font: inherit; font-size: .88rem; font-weight: 700; padding: 9px 14px; border-radius: 10px; border: 1.5px solid #ff7420; background: transparent; color: #fff; cursor: pointer; } .tr .uf-x:hover { background: rgba(255,116,32,.2); }
+  .uf details { margin-top: 10px; } .uf summary { cursor: pointer; color: #fff; font-weight: 700; font-size: .9rem; } .uf-how ul { margin: 8px 0 0; padding-left: 18px; color: #cbd5e1; font-size: .87rem; } .uf-how li { margin: 4px 0; }
+  .uf-m { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin-top: 10px; } .tr .uf-m label { margin: 0; } .tr .uf-m input { width: 100%; min-width: 0; padding: 8px; } .uf-m small { display: block; font-size: .7rem; color: #9fb3c8; line-height: 1.25; margin-top: 2px; } .tr .uf-m .own input { border-color: #ff7420; }
+  .tr .uf-tot { margin: 10px 0; color: #dbe7f3; font-size: .92rem; }
+  .uf .og-chart .b.s-m, .uf .og-chart .b.s-p { fill: #4f8fd6; } .uf .og-chart .b.s-e { fill: #2b5280; stroke: #7fb0e6; stroke-width: 1; stroke-dasharray: 4 3; } .uf .og-chart .b.s-u { fill: #ff7420; } .uf .og-chart svg.sm text { font-size: 9px; }
+  @media (max-width: 640px) { .uf-m { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+</style>

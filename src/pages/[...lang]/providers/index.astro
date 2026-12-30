@@ -3,6 +3,7 @@
    Τιμές: src/data/tariffs.json (μηνιαία ενημέρωση, στις 2) · Υπολογισμοί/πίνακας: src/lib/tariffs.ts (ίδιος κώδικας στο build και στον browser) */
 import Base from '../../../layouts/Base.astro';
 import OrangePanel from '../../../components/OrangePanel.astro';
+import UsageFile from '../../../components/UsageFile.astro';
 import PartnerBanner from '../../../components/PartnerBanner.astro';
 import '../../../styles/tools.css';
 import { langPaths, toLang, t } from '../../../i18n';
@@ -32,7 +33,7 @@ const cats = [
   { k: 'yellow', g: 'electricity', dot: '#facc15', t: L('Κίτρινο', 'Yellow'), h: L('Κίτρινο: κυμαινόμενη τιμή', 'Yellow: variable price'),
     p: L('Η τιμή αλλάζει κάθε μήνα με βάση τη χονδρική, με τύπο που ορίζει ο κάθε πάροχος. Σε κάποια η τιμή είναι γνωστή από την αρχή του μήνα, σε άλλα βγαίνει αφού ο μήνας τελειώσει. Όπου δεν έχει βγει ακόμη, φαίνεται η τελευταία τελική τιμή με τον μήνα της.', 'The price changes every month with the wholesale market, using each supplier’s own formula. For some plans it is known at the start of the month, for others only after the month ends. Where it is not out yet, the last final price is shown with its month.') },
   { k: 'orange', g: 'electricity', dot: '#ff7420', t: L('Πορτοκαλί', 'Orange'), h: L('Πορτοκαλί: δυναμική τιμή ανά ώρα', 'Orange: dynamic hourly price'),
-    p: L('Η τιμή αλλάζει μέσα στην ημέρα και ακολουθεί τη χονδρική. Χρειάζεται έξυπνο μετρητή. Το κόστος εξαρτάται από το πότε καταναλώνετε, όχι μόνο από το πόσο, γι’ αυτό εδώ υπολογίζεται με το δικό σας 24ωρο και τις πραγματικές ωριαίες τιμές των τελευταίων 30 ημερών.', 'The price changes during the day and follows the wholesale market. It needs a smart meter. The cost depends on when you use power, not only on how much, so here it is calculated with your own 24 hours and the actual hourly prices of the last 30 days.') },
+    p: L('Η τιμή αλλάζει μέσα στην ημέρα και ακολουθεί τη χονδρική. Χρειάζεται έξυπνο μετρητή. Το κόστος εξαρτάται από το πότε καταναλώνετε, όχι μόνο από το πόσο, γι’ αυτό εδώ υπολογίζεται με το δικό σας 24ωρο και τις πραγματικές ωριαίες τιμές του τελευταίου έτους.', 'The price changes during the day and follows the wholesale market. It needs a smart meter. The cost depends on when you use power, not only on how much, so here it is calculated with your own 24 hours and the actual hourly prices of the past year.') },
   { k: 'fixed', g: 'gas', dot: '#3b82f6', t: L('Σταθερό', 'Fixed'), h: L('Αέριο με σταθερή τιμή', 'Fixed-price gas'),
     p: L('Η τιμή της κιλοβατώρας αερίου μένει ίδια για όλη τη σύμβαση. Αρκετοί πάροχοι δίνουν χαμηλότερη τιμή σε όποιον έχει και το ρεύμα μαζί τους. Αυτά τα προγράμματα εμφανίζονται δύο φορές: μόνο αέριο, και ρεύμα + αέριο.', 'The gas price per kWh stays the same for the whole contract. Several suppliers charge less if you also take electricity from them. Those plans appear twice: gas only, and power + gas.') },
   { k: 'var', g: 'gas', dot: '#facc15', t: L('Κυμαινόμενο', 'Variable'), h: L('Αέριο με κυμαινόμενη τιμή', 'Variable-price gas'),
@@ -62,7 +63,7 @@ const payload = JSON.stringify({ el, month: data.month, electricity: data.electr
 
     <section class="ts-main">
       <form class="tr-ctl tl-form" onsubmit="return false">
-        <label><span id="tr-mine-l">{L('Η κατανάλωσή μου (kWh/μήνα)', 'My usage (kWh/month)')}</span><input id="tr-mine" type="number" min="1" max="10000" step="10" placeholder={L('π.χ. 350', 'e.g. 350')} /></label>
+        <label id="tr-mine-w"><span id="tr-mine-l">{L('Η κατανάλωσή μου (kWh/μήνα)', 'My usage (kWh/month)')}</span><input id="tr-mine" type="number" min="1" max="10000" step="10" placeholder={L('π.χ. 350', 'e.g. 350')} /></label>
         <label>{L('Τιμές', 'Prices')}<select id="tr-disc"><option value="1">{L('με εκπτώσεις συνέπειας/πάγιας', 'with on-time/standing-order discounts')}</option><option value="0">{L('χωρίς εκπτώσεις', 'without discounts')}</option></select></label>
         <label>{L('Ποσά', 'Amounts')}<select id="tr-full"><option value="1">{L('με ρυθμιζόμενες και φόρους', 'with regulated charges and taxes')}</option><option value="0">{L('μόνο προμήθεια, χωρίς ΦΠΑ', 'supply only, excluding VAT')}</option></select></label>
         <label id="tr-kva-l">{L('Ισχύς παροχής', 'Connection power')}<select id="tr-kva">{[8, 12, 15, 25, 35].map((x) => <option value={String(x)}>{x} kVA</option>)}</select></label>
@@ -71,6 +72,7 @@ const payload = JSON.stringify({ el, month: data.month, electricity: data.electr
         <label id="tr-pow-l" hidden>{L('Ρεύμα (kWh/μήνα)', 'Power (kWh/month)')}<input id="tr-pow" type="number" min="1" max="10000" step="10" value="300" /></label>
         <label id="tr-heat-l" hidden>{L('Θέρμανση', 'Heating')}<select id="tr-heat"><option value="all">{L('όλες', 'all')}</option><option value="auto" selected>{L('αυτόνομη', 'individual')}</option><option value="central">{L('κεντρική', 'central')}</option></select></label>
       </form>
+      <UsageFile lang={lang} />
 
       {items.map((c) => {
         const cv = c.prof ? pview(c.prof) : c.g === 'gas' ? gasView : view;
@@ -89,7 +91,7 @@ const payload = JSON.stringify({ el, month: data.month, electricity: data.electr
                 <details class="card tr-bill"><summary>{L('Από τι αποτελείται το ποσό (φθηνότερο πρόγραμμα)', 'What the amount is made of (cheapest plan)')}</summary><table class="tl-table" data-bill set:html={billHtml(list, cv)} /></details>
               </>
             )}
-            {c.g === 'electricity' && c.k !== 'orange' && <p class="tl-note">{L('Ρεύμα + αέριο: στις πηγές που ελέγχθηκαν, το όφελος του συνδυασμού φαίνεται στην τιμή του αερίου. Δύο εγγραφές στο ρεύμα έχουν τα προγράμματα που ο πάροχος δίνει ρητά ως πακέτο.', 'Power + gas: in the sources checked, the bundle benefit shows in the gas price. Electricity plans get two entries when the supplier explicitly sells them as a bundle.')}</p>}
+            {c.g === 'electricity' && c.k !== 'orange' && <p class="tl-note">{L('Ρεύμα + αέριο: στα προγράμματα των παρόχων, το όφελος του συνδυασμού φαίνεται στην τιμή του αερίου. Δύο εγγραφές στο ρεύμα έχουν τα προγράμματα που ο πάροχος δίνει ρητά ως πακέτο.', 'Power + gas: in the suppliers’ plans, the bundle benefit shows in the gas price. Electricity plans get two entries when the supplier explicitly sells them as a bundle.')}</p>}
             {c.prof && c.prof.unit !== 'both' && !c.prof.only && <p class="tl-note">{L('Ένα πρόγραμμα ανά πάροχο: το φθηνότερό του στην κατανάλωση που έχετε επιλέξει. Πατήστε μια στήλη kWh για να αλλάξει η επιλογή. Τα δυναμικά (πορτοκαλί) έχουν δική τους σελίδα.', 'One plan per supplier: its cheapest at the usage you selected. Click a kWh column to change the selection. Dynamic (orange) plans have their own page.')}</p>}
             {c.g === 'gas' && <p class="tl-note">{L('Ευρώ τον χρόνο: δώδεκα πάγια και οι kWh όλου του έτους. Την ετήσια κατανάλωσή σας θα τη βρείτε αθροίζοντας τους λογαριασμούς ενός χρόνου.', 'Euros per year: twelve monthly fees plus the kWh of the whole year. Add up a year of bills to find your annual usage.')}</p>}
             {c.k === 'fixed' && (
@@ -120,10 +122,10 @@ const payload = JSON.stringify({ el, month: data.month, electricity: data.electr
   <section class="card tr-foot">
     <h2>{L('Τι περιλαμβάνουν οι τιμές', 'What the prices include')}</h2>
     <p>{L('Τα ποσά είναι σε ευρώ, τον μήνα για το ρεύμα και τον χρόνο για το αέριο. Περιλαμβάνουν την προμήθεια, το πάγιο, όλες τις ρυθμιζόμενες χρεώσεις (μεταφορά, διανομή, ΕΤΜΕΑΡ, ΥΚΩ), τον ειδικό φόρο κατανάλωσης, το ειδικό τέλος 5‰ και τον ΦΠΑ 6%. Δεν περιλαμβάνουν την ΕΡΤ, τα δημοτικά τέλη και φόρους και το ΤΑΠ. Οι στήλες €/kWh και πάγιο δείχνουν μόνο την προμήθεια, χωρίς ΦΠΑ.', 'Amounts are in euros, per month for power and per year for gas. They include supply, the monthly fee, all regulated charges (transmission, distribution, ETMEAR, YKO), excise duty, the 5‰ special levy and 6% VAT. They do not include the ERT fee, municipal fees and taxes or the property levy (TAP). The €/kWh and fee columns show supply only, excluding VAT.')}</p>
-    <p>{L('Οι κλίμακες ΥΚΩ ισχύουν ανά τετράμηνο, εδώ με ίδια κατανάλωση κάθε μήνα. Η δυναμικότητα στο αέριο υπολογίζεται με 11,5 kWh ανά κυβικό. Τα δίκτυα εκτός των βασικών περιοχών (π.χ. Καλαμάτα, HENGAS) έχουν άλλες τιμές διανομής.', 'YKO bands apply per four months; here the same usage is assumed every month. Gas capacity is calculated at 11.5 kWh per cubic metre. Networks outside the main areas (e.g. Kalamata, HENGAS) have different distribution prices.')}</p>
-    <p>{L('Το «✓ από τον πάροχο» σημαίνει ότι η τιμή ή ο τύπος βρέθηκε στη σελίδα ή στα έγγραφα του παρόχου· τα υπόλοιπα προέρχονται από ιστοσελίδες σύγκρισης. Όσα γράφουν «προς επιβεβαίωση» έχουν μία μόνο πηγή ή διαφωνία πηγών και δεν μετρούν στο «φθηνότερο». Στα πακέτα, η παύλα σημαίνει ότι δεν βρέθηκε η τιμή για κατανάλωση πάνω από το πακέτο.', '“✓ from supplier” means the price or formula was found on the supplier’s own site or documents; the rest come from comparison sites. Plans marked “to be confirmed” have a single source or conflicting sources and are left out of “cheapest”. For packs, a dash means no price was found for usage above the pack.')}</p>
+    <p>{L('Οι κλίμακες ΥΚΩ ισχύουν ανά τετράμηνο, εδώ με ίδια κατανάλωση κάθε μήνα ή, με αρχείο μετρητή, με τα τετράμηνα Ιαν–Απρ, Μάι–Αυγ, Σεπ–Δεκ. Η δυναμικότητα στο αέριο υπολογίζεται με 11,5 kWh ανά κυβικό. Τα δίκτυα εκτός των βασικών περιοχών (π.χ. Καλαμάτα, HENGAS) έχουν άλλες τιμές διανομής.', 'YKO bands apply per four months; here the same usage is assumed every month or, with a meter file, Jan–Apr, May–Aug and Sep–Dec. Gas capacity is calculated at 11.5 kWh per cubic metre. Networks outside the main areas (e.g. Kalamata, HENGAS) have different distribution prices.')}</p>
+    <p>{L('Όλα τα προγράμματα και οι τιμές προέρχονται από τις ιστοσελίδες και τα έγγραφα των παρόχων. Όταν ο πάροχος δεν έχει βγάλει ακόμη την τιμή του μήνα, φαίνεται η τελευταία που έχει δημοσιεύσει, με τον μήνα της. Η παύλα σημαίνει ότι ο πάροχος δεν δημοσιεύει τελική τιμή, άρα το πρόγραμμα δεν υπολογίζεται.', 'All plans and prices come from the suppliers’ own websites and documents. When a supplier has not yet published this month’s price, its latest published one is shown with its month. A dash means the supplier publishes no final price, so the plan is not calculated.')}</p>
     <p class="tr-week"><b>{L('Τα προγράμματα και οι τιμές ενημερώνονται κάθε μήνα, στις 2 του μήνα.', 'Plans and prices are updated every month, on the 2nd.')}</b></p>
-    <p><b>{L('Τελευταίος έλεγχος', 'Last checked')}: {date(data.updated)}</b> · {L('τιμές', 'prices for')} {month(data.month)}. {L('Ενδεικτική σύγκριση από δημόσιες πηγές. Πριν υπογράψετε, επιβεβαιώστε την τιμή και τους όρους στον πάροχο ή στο', 'An indicative comparison from public sources. Before you sign, confirm the price and terms with the supplier or on')} <a href="https://energycost.gr/" target="_blank" rel="noopener">energycost.gr</a> {L('της ΡΑΑΕΥ.', '(the Greek regulator).')}</p>
+    <p><b>{L('Τελευταίος έλεγχος', 'Last checked')}: {date(data.updated)}</b> · {L('τιμές', 'prices for')} {month(data.month)}. {L('Ενδεικτική σύγκριση. Πριν υπογράψετε, επιβεβαιώστε την τιμή και τους όρους στον πάροχο ή στο', 'An indicative comparison. Before you sign, confirm the price and terms with the supplier or on')} <a href="https://energycost.gr/" target="_blank" rel="noopener">energycost.gr</a> {L('της ΡΑΑΕΥ.', '(the Greek regulator).')}</p>
     <p class="tl-note">{L('Πηγές', 'Sources')}: {data.sources.map((s, i) => <>{i > 0 && ' · '}<a href={s.url} target="_blank" rel="noopener nofollow">{s.name}</a></>)}</p>
     <details><summary>{L('Αλλαγές', 'Changes')}</summary><ul>{data.changelog.slice(0, 10).map((x) => <li><b>{date(x.date)}</b>: {el ? x.el : x.en}</li>)}</ul></details>
   </section>
@@ -133,6 +135,7 @@ const payload = JSON.stringify({ el, month: data.month, electricity: data.electr
 
 <script>
   import { comboHtml, pick, PROFILES } from '../../../lib/profiles';
+  import { get, on, setGasWeights, type Kind } from '../../../lib/usage';
   import { best, billHtml, final, gasPrice, gasProfile, money, select, tableHtml, tilesHtml, total, type Tariff, type View } from '../../../lib/tariffs';
   const D = JSON.parse(document.getElementById('tr-data')!.textContent!);
   const root = document.getElementById('tr')!;
@@ -152,32 +155,43 @@ const payload = JSON.stringify({ el, month: data.month, electricity: data.electr
   const secs = [...root.querySelectorAll<HTMLElement>('.tr-cat')];
   const links = [...root.querySelectorAll<HTMLAnchorElement>('a[data-cat]')];
   let cur = 'blue';
+  /** Αρχείο μετρητή → View: μήνες, νυχτερινό και στήλες €/μήνα, €/έτος. */
+  const main = (u: { mode: string; edited: boolean }) => (u.mode === 'short' && !u.edited ? 'm' : 'y') as 'm' | 'y';
+  const share = (m: number[], t: number) => m.map((x) => (t ? x / t : 1 / 12));
+  function gasFile(x: View): View { const u = get('gas'); return u ? { ...x, use: { months: u.months, main: main(u) }, sort: u.total, mine: null, cols: undefined, gas: { ...x.gas!, w: share(u.months, u.total) } } : x; }
+  function powerFile(x: View): View { const u = get('power'); if (!u) return x; const n = x.night === undefined ? undefined : u.night || Array(12).fill(x.night); return { ...x, use: { months: u.months, night: n, main: main(u) }, sort: u.total / 12, mine: null, cols: undefined, night: n ? 1 : undefined }; }
+  function files(kinds: Kind[]) { const b = $('uf'); b.dataset.n = String(kinds.length); b.querySelectorAll<HTMLElement>('[data-uf]').forEach((x) => (x.hidden = !kinds.includes(x.dataset.uf as Kind))); b.dispatchEvent(new Event('uf-draw')); }
   function render() {
     const s = secs.find((x) => x.dataset.cat === cur)!, gas = s.dataset.group === 'gas', tb = s.querySelector('[data-table]');
     const pf = prof();
-    $('tr-heat-l').hidden = !gas; $('tr-kva-l').hidden = gas || pf?.unit === 'gas'; $('tr-night-l').hidden = !pf?.night; $('tr-pow-l').hidden = pf?.unit !== 'both'; $('tr-dual-l').hidden = pf?.unit === 'both';
+    $('tr-heat-l').hidden = !gas; $('tr-kva-l').hidden = gas || pf?.unit === 'gas'; $('tr-night-l').hidden = !pf?.night || !!get('power')?.night; $('tr-pow-l').hidden = pf?.unit !== 'both' || !!get('power');
+    const unit = pf?.unit ?? (gas ? 'gas' : 'electricity');
+    $('tr-mine-w').hidden = !!get(unit === 'electricity' ? 'power' : 'gas'); $('tr-dual-l').hidden = pf?.unit === 'both';
     root.querySelector<HTMLElement>('.tr-ctl')!.hidden = !tb;
+    const gw = gas ? gasProfile(D.climate[+$<HTMLSelectElement>('gp-city').value].t, +$<HTMLInputElement>('gp-share').value / 100) : gasProfile(D.climate[0].t, unit === 'gas' ? 0 : 0.85);
+    setGasWeights(gw); files(unit === 'both' ? ['power', 'gas'] : [unit === 'gas' ? 'gas' : 'power']);
     if (!tb) return;
-    Object.assign(v, { cols: undefined, night: undefined, mix: false, any: false }, S());
+    Object.assign(v, { cols: undefined, night: undefined, mix: false, any: false, use: undefined }, S());
     if (pf) {
-      const T = D.climate[0].t, gv = { w: gasProfile(T, pf.unit === 'gas' ? 0 : 0.85), ttf: null, now: D.wholesale.ttf, meter: 69, heating: pf.unit !== 'gas' };
-      if (pf.unit === 'both') { const cols = v.mine && !pf.cols.includes(v.mine) ? [...pf.cols, v.mine] : pf.cols; tb.innerHTML = comboHtml(D.electricity, D.gas, { ...v, gas: undefined, sort: Math.min(10000, Math.max(1, +$<HTMLInputElement>('tr-pow').value || 300)) }, { ...v, gas: gv }, cols); return; }
+      const gv = { w: gw, ttf: null, now: D.wholesale.ttf, meter: 69, heating: pf.unit !== 'gas' };
+      if (pf.unit === 'both') { const vG = gasFile({ ...v, gas: gv }), cols = vG.use ? [vG.sort] : v.mine && !pf.cols.includes(v.mine) ? [...pf.cols, v.mine] : pf.cols; tb.innerHTML = comboHtml(D.electricity, D.gas, powerFile({ ...v, gas: undefined, sort: Math.min(10000, Math.max(1, +$<HTMLInputElement>('tr-pow').value || 300)) }), vG, cols); return; }
       Object.assign(v, { cols: pf.cols, mix: true, any: !!pf.only, night: pf.night ? PS[cur].night! / 100 : undefined, gas: pf.unit === 'gas' ? gv : undefined });
       if (pf.night) { $<HTMLInputElement>('tr-night').value = String(PS[cur].night); $('tr-night-o').textContent = PS[cur].night + '%'; }
-      const list = pick(D[pf.unit], pf, v);
-      s.querySelector('[data-tiles]')!.innerHTML = tilesHtml(list, v); tb.innerHTML = tableHtml(list, v); s.querySelector('[data-bill]')!.innerHTML = billHtml(list, v);
+      const V = pf.unit === 'gas' ? gasFile(v) : powerFile(v), list = pick(D[pf.unit], pf, V);
+      s.querySelector('[data-tiles]')!.innerHTML = tilesHtml(list, V); tb.innerHTML = tableHtml(list, V); s.querySelector('[data-bill]')!.innerHTML = billHtml(list, V);
       return;
     }
-    v.gas = gas ? { w: gasProfile(D.climate[+$<HTMLSelectElement>('gp-city').value].t, +$<HTMLInputElement>('gp-share').value / 100), ttf: $<HTMLSelectElement>('gp-ttf').value === 'hist' ? hist : null, now: D.wholesale.ttf, meter: +$<HTMLSelectElement>('gp-meter').value, heating: +$<HTMLInputElement>('gp-share').value > 0 } : undefined;
-    const list = select((D[s.dataset.group!] as Tariff[]).filter((x) => x.cat === cur), { ...v, heat: gas ? v.heat : 'all' });
-    s.querySelector('[data-tiles]')!.innerHTML = tilesHtml(list, v);
-    tb.innerHTML = tableHtml(list, v);
-    s.querySelector('[data-bill]')!.innerHTML = billHtml(list, v);
-    if (gas) profile(s, list);
+    v.gas = gas ? { w: gw, ttf: $<HTMLSelectElement>('gp-ttf').value === 'hist' ? hist : null, now: D.wholesale.ttf, meter: +$<HTMLSelectElement>('gp-meter').value, heating: +$<HTMLInputElement>('gp-share').value > 0 } : undefined;
+    const V = gas ? gasFile(v) : powerFile(v), list = select((D[s.dataset.group!] as Tariff[]).filter((x) => x.cat === cur), { ...V, heat: gas ? v.heat : 'all' });
+    s.querySelector('[data-tiles]')!.innerHTML = tilesHtml(list, V);
+    tb.innerHTML = tableHtml(list, V);
+    s.querySelector('[data-bill]')!.innerHTML = billHtml(list, V);
+    if (gas) profile(s, list, V);
   }
   let plan = '', lw = 0;
   /** Κάρτα «Προφίλ θέρμανσης»: κοινή για σταθερό και κυμαινόμενο, μεταφέρεται στην ανοιχτή κατηγορία. */
-  function profile(s: HTMLElement, list: Tariff[]) {
+  function profile(s: HTMLElement, list: Tariff[], v: View) {
+    const est = !v.use || get('gas')!.src.includes('e'); ['gp-city', 'gp-use', 'gp-share'].forEach((id) => ($(id).closest('label')!.hidden = !est)); // χωρίς εκτίμηση, το προφίλ θέρμανσης δεν μετρά
     const box = $('gp'), kwh = v.sort, w = v.gas!.w, T: number[] = D.climate[+$<HTMLSelectElement>('gp-city').value].t, c = kwh ? w.map((x) => x * kwh) : [];
     const tiles = s.querySelector('[data-tiles]')!; if (box.nextElementSibling !== tiles) tiles.before(box);
     $('gp-ttf-l').hidden = cur !== 'var';
@@ -219,6 +233,7 @@ const payload = JSON.stringify({ el, month: data.month, electricity: data.electr
   $<HTMLSelectElement>('tr-kva').addEventListener('change', (e) => { v.kva = +(e.target as HTMLSelectElement).value; render(); });
   $<HTMLSelectElement>('tr-dual').addEventListener('change', (e) => { v.dual = (e.target as HTMLSelectElement).value; render(); });
   $<HTMLSelectElement>('tr-heat').addEventListener('change', (e) => { v.heat = (e.target as HTMLSelectElement).value; render(); });
+  on(render);
   show(location.hash.slice(1) || 'blue');
 </script>
 
@@ -243,8 +258,6 @@ const payload = JSON.stringify({ el, month: data.month, electricity: data.electr
   .tr-tag { display: inline-block; font-style: normal; font-size: .7rem; font-weight: 700; padding: 1px 7px; border-radius: 10px; background: #0a1729; color: #cbd5e1; margin: 1px 4px 1px 0; }
   .tr-tag.c-blue, .tr-tag.c-fixed { background: #1d4ed8; color: #fff; } .tr-tag.c-green { background: #166534; color: #fff; } .tr-tag.c-yellow, .tr-tag.c-var { background: #713f12; color: #fef9c3; }
   .tr-tag.dual { background: #ff7420; color: #0a1729; }
-  .tr-tag.ok { background: #14532d; color: #dcfce7; }
-  .tr-tag.warn { background: #facc15; color: #0a1729; }
   .tr-b { display: block; font-size: .78rem; color: #cbd5e1; }
   .tr .tl-table td.win { background: rgba(255,116,32,.22); font-weight: 800; color: #fff; }
   .tr .tl-table [data-sort] { font: inherit; background: none; border: 0; color: inherit; cursor: pointer; padding: 4px 0; white-space: nowrap; }

@@ -17,7 +17,7 @@ for (const k of ['electricity', 'gas']) for (const t of D[k]) {
   if (typeof t.fee !== 'number' || t.fee < 0 || t.fee > (t.included ? 250 : 30)) e('πάγιο ' + t.fee);
   if (t.dyn && !(t.dyn.a >= 1 && t.dyn.a <= 1.6 && t.dyn.b >= 0 && t.dyn.b <= 0.2)) e('dyn εκτός ορίων');
   if (t.night !== undefined && !(t.night >= 0.05 && t.night <= 0.6 && t.nightBase !== undefined)) e('night χωρίς nightBase ή εκτός ορίων');
-  if (t.ok && t.check) e('ok μαζί με check');
+  if (t.ok !== true || t.check) e('χωρίς ok: κάθε τιμή πρέπει να έχει βρεθεί στη σελίδα ή στα έγγραφα του παρόχου');
   if (t.rate === undefined || t.base === undefined) e('λείπει rate/base (βάλε null)');
   if (k === 'gas' && !['auto', 'central', 'both'].includes(t.heat)) e('heat');
   if (k === 'gas' && ['rate', 'base'].some((f) => t[f] !== null && typeof t[f] !== 'number')) e('στο αέριο το rate/base είναι ένας αριθμός');
@@ -27,7 +27,7 @@ for (const k of ['electricity', 'gas']) for (const t of D[k]) {
   if (!!t.formula !== !!t.formulaEn) e('formula χωρίς formulaEn');
   for (const f of ['rate', 'base']) {
     if (Array.isArray(t[f]) && (t[f].at(-1)[0] !== null || !['zone', 'step'].includes(t.mode))) e(f + ': κλίμακες χωρίς τελικό null ή mode');
-    for (const p of list(t[f])) if (!(p >= LIM[k][0] && p <= LIM[k][1])) e(`${f} ${p} εκτός ορίων (μήπως με ΦΠΑ ή σε λεπτά;)`);
+    for (const p of list(t[f])) if (p !== null && !(p >= LIM[k][0] && p <= LIM[k][1])) e(`${f} ${p} εκτός ορίων (μήπως με ΦΠΑ ή σε λεπτά;)`);
   }
 }
 const RE = D.regulated?.electricity, RG = D.regulated?.gas;

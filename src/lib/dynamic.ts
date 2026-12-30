@@ -1,4 +1,4 @@
-/* Δυναμικά (πορτοκαλί) προγράμματα: κόστος με ωριαίες τιμές 30 ημερών και ωριαίο προφίλ κατανάλωσης. */
+/* Δυναμικά (πορτοκαλί) προγράμματα: κόστος με ωριαίες τιμές ενός έτους και ωριαίο προφίλ κατανάλωσης. */
 import type { Tariff } from './tariffs';
 export interface Day { d: string; h: (number | null)[] }
 export const sum = (a: number[]) => a.reduce((x, y) => x + y, 0);
@@ -15,7 +15,6 @@ export function hourly(day: Day, dyn: Tariff['dyn'] | null): number[] {
 export function cheapest(p: number[], n: number) { let b = 0, bs = Infinity; for (let i = 0; i + n <= p.length; i++) { const s = sum(p.slice(i, i + n)); if (s < bs) { bs = s; b = i; } } return b; }
 /** Μέση τιμή €/kWh για το προφίλ w (24 μερίδια με άθροισμα 1), μέσος όρος όλων των ημερών. */
 export function avgPrice(days: Day[], dyn: Tariff['dyn'] | null, w: number[]) { return sum(days.map((d) => sum(hourly(d, dyn).map((p, i) => p * w[i])))) / days.length; }
-export function dynCost(t: Tariff, days: Day[], w: number[], kwh: number) { return t.dyn && days.length ? t.fee + kwh * avgPrice(days, t.dyn, w) : null; }
 
 export interface Appliance { on: boolean; kwh: number; uses: number; start: number; hours: number }
 /** kWh/μήνα ανά ώρα από τις συσκευές. */
@@ -30,24 +29,11 @@ export function combine(base: number[], list: Appliance[], kwh: number) {
   return { w: norm(a.map((x, i) => x + rest * b[i])), kwh: Math.max(kwh, s), appliances: s };
 }
 
-const n = (s: string) => { const t = s.trim().replace(/^"|"$/g, ''); if (!/^-?\d+([.,]\d+)?$/.test(t)) return NaN; return parseFloat(t.replace(',', '.')); };
-/** Διαβάζει CSV με μία μέτρηση ανά γραμμή (ημερομηνία, ώρα, kWh) ή μία ημέρα ανά γραμμή (ημερομηνία + 24/96 στήλες). */
-export function parseCsv(text: string): { w: number[]; monthly: number; days: number } | null {
-  const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/).filter((l) => l.trim());
-  const sep = [';', '\t', ','].map((c) => [c, lines.slice(0, 20).join('').split(c).length] as const).sort((a, b) => b[1] - a[1])[0][0];
-  const h = Array(24).fill(0) as number[], days = new Set<string>();
-  const dre = /(\d{4}[-/.]\d{1,2}[-/.]\d{1,2}|\d{1,2}[-/.]\d{1,2}[-/.]\d{4})/;
-  for (const l of lines) {
-    const d = l.match(dre); if (!d) continue;
-    const c = l.split(sep);
-    const rest = c.filter((x) => !dre.test(x)), nums = rest.map(n);
-    const wide = nums.filter((x) => !isNaN(x));
-    if (wide.length >= 96) { wide.slice(0, 96).forEach((x, i) => { h[i >> 2] += Math.max(0, x); }); days.add(d[0]); continue; }
-    if (wide.length >= 24) { wide.slice(0, 24).forEach((x, i) => { h[i] += Math.max(0, x); }); days.add(d[0]); continue; }
-    const t = l.replace(d[0], ' ').match(/(?:^|[^\d])(\d{1,2}):(\d{2})/); if (!t || +t[1] > 24) continue;
-    const v = nums.find((x) => !isNaN(x)); if (v === undefined) continue;
-    h[+t[1] % 24] += Math.max(0, v); days.add(d[0]);
-  }
-  const s = sum(h);
-  return s > 0 && days.size ? { w: norm(h), monthly: Math.round((s / days.size) * 30), days: days.size } : null;
+/** Μέση τιμή €/kWh έτους με αρχείο μετρητή: κάθε ημέρα τιμών παίρνει τις ώρες της ίδιας ημερομηνίας από το αρχείο (byDate), αλλιώς το μέσο 24ωρο του μήνα (shape)· κάθε μήνας ζυγίζει όσο οι kWh του (months, Ιαν–Δεκ). */
+export function usePrice(days: Day[], dyn: Tariff['dyn'] | null, months: number[], shape: number[][], byDate: Map<string, number[]> | null) {
+  const E = Array(12).fill(0) as number[], K = Array(12).fill(0) as number[], own = Array(12).fill(0) as number[], cnt = Array(12).fill(0) as number[];
+  if (byDate) for (const [d, h] of byDate) { const m = +d.slice(5, 7) - 1; own[m] += sum(h); cnt[m]++; }
+  for (const d of days) { const m = +d.d.slice(5, 7) - 1, k = cnt[m] ? own[m] / cnt[m] : 1, u = byDate?.get(d.d) || shape[m].map((x) => x * k), p = hourly(d, dyn); for (let h = 0; h < 24; h++) { E[m] += p[h] * u[h]; K[m] += u[h]; } }
+  const all = sum(E) / (sum(K) || 1), T = sum(months) || 1; // μήνας χωρίς τιμές: μέση όλων
+  return sum(months.map((x, m) => (x / T) * (K[m] ? E[m] / K[m] : all)));
 }

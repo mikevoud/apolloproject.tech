@@ -128,7 +128,7 @@ async function build() {
 
 let memo = null, inflight = null; // per warm instance
 export default async function handler(req, res) {
-  if (req.query && req.query.prices) return pricesHandler(req, res); // ωριαίες τιμές 30 ημερών
+  if (req.query && req.query.prices) return pricesHandler(req, res); // ωριαίες τιμές 30 ημερών ή (prices=365) ενός έτους
   try {
     if (!TOKEN()) throw new Error('ENTSOE_TOKEN / ENTSIO_API_TOKEN is not set');
     if (!memo || Date.now() - memo.at > CACHE_S * 1000) {
