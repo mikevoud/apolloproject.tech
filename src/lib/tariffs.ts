@@ -2,7 +2,7 @@
 export type Rate = number | [number | null, number][] | null;
 export interface Tariff {
   id: string; provider: string; cat: string; name: string; months: number | null; fee: number; rate: Rate; base: Rate;
-  mode?: 'zone' | 'step'; included?: number; feeLow?: [number, number]; formula?: string | null; formulaEn?: string | null;
+  mode?: 'zone' | 'step'; included?: number; feeLow?: [number, number]; feeTiers?: [number | null, number][]; refund?: number; ok?: boolean; dyn?: { a: number; b: number; free?: number }; formula?: string | null; formulaEn?: string | null;
   priceMonth?: string; dual?: boolean; check?: boolean; heat?: 'auto' | 'central' | 'both'; cond?: string[]; note?: { el: string; en: string };
 }
 export const KWH = [200, 300, 400, 500, 600];
@@ -21,10 +21,10 @@ function energy(r: Exclude<Rate, null>, kwh: number, mode?: string): number {
 /** Κόστος προμήθειας (€/μήνα) μαζί με το πάγιο, ή null όταν δεν υπάρχει τιμή. */
 export function cost(t: Tariff, kwh: number, disc = true): number | null {
   const r = disc ? t.rate : t.base;
-  const fee = t.feeLow && kwh <= t.feeLow[0] ? t.feeLow[1] : t.fee;
+  const fee = t.feeTiers ? t.feeTiers.find(([to]) => to === null || kwh <= to)![1] : t.feeLow && kwh <= t.feeLow[0] ? t.feeLow[1] : t.fee;
   if (t.included !== undefined) {
     if (!disc && t.base === null) return null;
-    if (kwh <= t.included) return fee;
+    if (kwh <= t.included) return fee - (t.included - kwh) * (t.refund || 0);
     return r === null ? null : fee + energy(r, kwh - t.included, t.mode);
   }
   return r === null ? null : fee + energy(r, kwh, t.mode);
@@ -74,13 +74,14 @@ export function tableHtml(list: Tariff[], v: View) {
       t.dual ? `<i class="tr-tag dual">${L('ρεύμα + αέριο', 'power + gas')}</i>` : '',
       t.heat === 'central' ? `<i class="tr-tag">${L('κεντρική θέρμανση', 'central heating')}</i>` : '',
       t.priceMonth && t.priceMonth !== v.month ? `<i class="tr-tag">${L('τιμή', 'price of')} ${MON[+t.priceMonth.slice(5) - 1][el ? 0 : 1]}</i>` : '',
+      t.ok ? `<i class="tr-tag ok" title="${L('Η τιμή ή ο τύπος βρέθηκε στη σελίδα ή στα έγγραφα του παρόχου', 'Price or formula found on the supplier’s site or documents')}">✓ ${L('από τον πάροχο', 'from supplier')}</i>` : '',
       t.check ? `<i class="tr-tag warn">${L('προς επιβεβαίωση', 'to be confirmed')}</i>` : '',
     ].join('');
     const f = el ? t.formula : t.formulaEn;
     const sub = [f, ...(t.cond || []).map((c) => COND[c]?.[el ? 0 : 1] || c)].filter(Boolean).join(' · ');
     return `<tr><th scope="row"><span class="tr-p">${esc(t.provider)}</span><span class="tr-n">${esc(t.name)}</span>${tags}` +
       `${sub ? `<small>${esc(sub)}</small>` : ''}${t.note ? `<small>${esc(el ? t.note.el : t.note.en)}</small>` : ''}</th>` +
-      `<td class="n">${price(t)}</td><td class="n">${money(t.fee, el)}${t.feeLow ? `<span class="tr-b">≤ ${t.feeLow[0]}: ${money(t.feeLow[1], el)}</span>` : ''}</td><td class="n">${t.months ? t.months + ' ' + L('μήνες', 'mo.') : '–'}</td>` +
+      `<td class="n">${price(t)}</td><td class="n">${t.feeTiers ? t.feeTiers.map(([to, f], i) => `<span class="tr-b">${to === null ? '&gt; ' + t.feeTiers![i - 1][0] : '≤ ' + to}: ${money(f, el)}</span>`).join('') : money(t.fee, el)}${t.feeLow ? `<span class="tr-b">≤ ${t.feeLow[0]}: ${money(t.feeLow[1], el)}</span>` : ''}</td><td class="n">${t.months ? t.months + ' ' + L('μήνες', 'mo.') : '–'}</td>` +
       cols.map((q, i) => { const c = cost(t, q, v.disc); return `<td class="n${c !== null && c === mins[i] && isGeneral(t) ? ' win' : ''}">${c === null ? '–' : money(c * k, el)}</td>`; }).join('') + '</tr>';
   }).join('');
   return `<thead><tr><th scope="col">${L('Πάροχος και πρόγραμμα', 'Supplier and plan')}</th><th scope="col" class="n">€/kWh</th><th scope="col" class="n">${L('Πάγιο €', 'Fee €')}</th><th scope="col" class="n">${L('Διάρκεια', 'Term')}</th>` +

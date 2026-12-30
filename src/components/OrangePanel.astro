@@ -1,0 +1,230 @@
+---
+/* Πορτοκαλί προγράμματα (σελίδα /providers/): τιμές σήμερα/αύριο, ιστορικό 30 ημερών και υπολογισμός με 5 τρόπους (προφίλ, 24ωρο, ζώνες, συσκευές, αρχείο μετρητή).
+   Τιμές: /api/greece-prices · Υπολογισμοί: src/lib/dynamic.ts · Προγράμματα: dyn στο src/data/tariffs.json */
+import type { Lang } from '../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const L = (a: string, b: string) => (lang === 'el' ? a : b);
+const tabs = [['profile', L('Έτοιμα προφίλ', 'Ready profiles')], ['draw', L('24ωρο με μπάρες', '24-hour bars')], ['zones', L('Τρεις ζώνες', 'Three zones')], ['apps', L('Συσκευές', 'Appliances')], ['file', L('Αρχείο μετρητή', 'Meter file')]];
+const profiles = [
+  ['away', L('Λείπω το πρωί', 'Out in the morning'), L('Αιχμή μετά τις 17:00', 'Peak after 17:00')], ['home', L('Τηλεργασία', 'Working from home'), L('Κατανάλωση όλη την ημέρα', 'Usage all day')],
+  ['evening', L('Βραδινός', 'Evening type'), L('Το περισσότερο 19:00–01:00', 'Mostly 19:00–01:00')], ['ev', L('Φόρτιση αυτοκινήτου τη νύχτα', 'Car charging at night'), L('Αιχμή 01:00–06:00', 'Peak 01:00–06:00')],
+  ['solar', L('Μεσημεριανός', 'Midday type'), L('Συσκευές 11:00–16:00', 'Appliances 11:00–16:00')], ['flat', L('Ομοιόμορφα', 'Even'), L('Ίδια κάθε ώρα', 'Same every hour')],
+];
+const zones = [['night', L('Νύχτα 23:00–07:00', 'Night 23:00–07:00')], ['day', L('Πρωί και μεσημέρι 07:00–17:00', 'Morning and midday 07:00–17:00')], ['eve', L('Βράδυ 17:00–23:00', 'Evening 17:00–23:00')]];
+// kWh ανά χρήση, χρήσεις/μήνα, ώρα έναρξης, διάρκεια: ενδεικτικές τιμές που αλλάζει ο επισκέπτης
+const apps: [string, number, number, number, number][] = [
+  [L('Θερμοσίφωνας', 'Water heater'), 3, 30, 19, 1], [L('Πλυντήριο ρούχων', 'Washing machine'), 0.8, 14, 18, 2], [L('Στεγνωτήριο', 'Tumble dryer'), 2, 10, 20, 2],
+  [L('Πλυντήριο πιάτων', 'Dishwasher'), 1, 20, 22, 2], [L('Φούρνος', 'Oven'), 1.5, 15, 13, 1], [L('Κλιματιστικό', 'Air conditioner'), 4, 30, 17, 6], [L('Φόρτιση αυτοκινήτου', 'Car charging'), 10, 15, 1, 4],
+];
+---
+<div class="og" id="og" data-lang={lang}>
+  <div class="card">
+    <div class="og-head"><h3 id="og-day-t">{L('Τιμές σήμερα', 'Prices today')}</h3>
+      <div class="ts-tabs og-days"><button type="button" class="on" data-day="0">{L('Σήμερα', 'Today')}</button><button type="button" data-day="1" disabled>{L('Αύριο', 'Tomorrow')}</button></div>
+      <label class="og-sel">{L('Τιμή για', 'Price for')}<select id="og-plan"></select></label></div>
+    <div class="tr-tiles" id="og-tiles" aria-live="polite"><p class="tl-note">{L('Φόρτωση τιμών…', 'Loading prices…')}</p></div>
+    <div id="og-today" class="og-chart"></div>
+    <p class="og-read" id="og-read" aria-live="polite"></p>
+  </div>
+  <div class="card">
+    <h3>{L('Χονδρική τιμή, τελευταίες 30 ημέρες', 'Wholesale price, last 30 days')}</h3>
+    <p class="tl-note">{L('Μέση τιμή κάθε ημέρας σε €/kWh. Πατήστε ή περάστε πάνω από μία μπάρα για λεπτομέρειες.', 'Average price of each day in €/kWh. Tap or hover a bar for details.')}</p>
+    <div id="og-hist" class="og-chart"></div>
+    <p class="og-read" id="og-hread" aria-live="polite"></p>
+  </div>
+  <div class="card tl-form">
+    <h3>{L('Πότε καταναλώνετε;', 'When do you use power?')}</h3>
+    <div class="og-top">
+      <label>{L('Κατανάλωση (kWh/μήνα)', 'Usage (kWh/month)')}<input id="og-kwh" type="number" min="10" max="10000" step="10" value="300" /></label>
+      <label>{L('ΦΠΑ', 'VAT')}<select id="og-vat"><option value="0">{L('χωρίς ΦΠΑ', 'excluding VAT')}</option><option value="1">{L('με ΦΠΑ 6%', 'including 6% VAT')}</option></select></label>
+    </div>
+    <div class="ts-tabs" role="tablist">{tabs.map(([k, t], i) => <button type="button" role="tab" id={'ogt-' + k} aria-controls={'ogp-' + k} aria-selected={i === 0 ? 'true' : 'false'} class:list={[{ on: i === 0 }]} data-tab={k}>{t}</button>)}</div>
+    <div role="tabpanel" id="ogp-profile" aria-labelledby="ogt-profile" class="og-prof">{profiles.map(([k, t, s]) => <button type="button" data-prof={k} aria-pressed={k === 'away' ? 'true' : 'false'}><b>{t}</b><span>{s}</span></button>)}</div>
+    <div role="tabpanel" id="ogp-draw" aria-labelledby="ogt-draw" hidden><p class="tl-note">{L('Σύρετε τις μπάρες στο διάγραμμα πάνω ή κάτω. Με πληκτρολόγιο: Tab για την ώρα και βελάκια για την τιμή.', 'Drag the bars in the chart up or down. With a keyboard: Tab to the hour, arrows to change it.')}</p></div>
+    <div role="tabpanel" id="ogp-zones" aria-labelledby="ogt-zones" hidden>{zones.map(([k, t]) => <label class="og-zone">{t}<input type="range" min="0" max="100" step="1" data-zone={k} /><output data-zout={k}></output></label>)}</div>
+    <div role="tabpanel" id="ogp-apps" aria-labelledby="ogt-apps" hidden>
+      <p class="tl-note">{L('Οι συσκευές είναι μέσα στη συνολική κατανάλωση. Η υπόλοιπη μοιράζεται με το προφίλ που διαλέξατε. Οι kWh είναι ενδεικτικές, αλλάξτε τες.', 'Appliances are part of the total usage. The rest follows the profile you chose. The kWh are indicative, so change them.')}</p>
+      <div class="tl-wrap"><table class="tl-table og-apps"><thead><tr><th>{L('Συσκευή', 'Appliance')}</th><th>{L('kWh ανά χρήση', 'kWh per use')}</th><th>{L('Χρήσεις τον μήνα', 'Uses a month')}</th><th>{L('Ώρα έναρξης', 'Start hour')}</th><th>{L('Ώρες', 'Hours')}</th></tr></thead>
+        <tbody>{apps.map(([t, k, u, s, h]) => <tr data-app><th scope="row"><label class="inline"><input type="checkbox" data-a="on" /> {t}</label></th>
+          <td><input type="number" min="0" max="100" step="0.1" value={k} data-a="kwh" aria-label={t + ': kWh'} /></td><td><input type="number" min="0" max="200" value={u} data-a="uses" aria-label={t + ': ' + L('χρήσεις', 'uses')} /></td>
+          <td><select data-a="start" aria-label={t + ': ' + L('ώρα έναρξης', 'start hour')}>{Array.from({ length: 24 }, (_, i) => <option value={String(i)} selected={i === s}>{String(i).padStart(2, '0')}:00</option>)}</select></td><td><input type="number" min="1" max="24" value={h} data-a="hours" aria-label={t + ': ' + L('ώρες', 'hours')} /></td></tr>)}</tbody></table></div>
+    </div>
+    <div role="tabpanel" id="ogp-file" aria-labelledby="ogt-file" hidden>
+      <p class="tl-note">{L('Αρχείο CSV με τις μετρήσεις του έξυπνου μετρητή: μία μέτρηση ανά γραμμή (ημερομηνία, ώρα, kWh) ή μία ημέρα ανά γραμμή με 24 ή 96 στήλες. Αν έχετε Excel, αποθηκεύστε το ως CSV. Το αρχείο διαβάζεται μόνο στη συσκευή σας και δεν ανεβαίνει πουθενά.', 'A CSV file with your smart meter readings: one reading per row (date, time, kWh) or one day per row with 24 or 96 columns. If you have Excel, save it as CSV. The file is read only on your device and is not uploaded.')}</p>
+      <input type="file" id="og-file" accept=".csv,.txt,text/csv" aria-label={L('Αρχείο μετρήσεων', 'Readings file')} /><p id="og-fmsg" role="status"></p>
+    </div>
+    <h4>{L('Το 24ωρό σας (kWh ανά ώρα)', 'Your 24 hours (kWh per hour)')}</h4>
+    <div id="og-prof" class="og-chart"></div>
+    <h4>{L('Μέση χονδρική τιμή ανά ώρα, 30 ημέρες (€/kWh)', 'Average wholesale price by hour, 30 days (€/kWh)')}</h4>
+    <div id="og-avg" class="og-chart"></div>
+  </div>
+  <div class="card tl-wrap"><h3 id="og-res-t">{L('Κόστος με το δικό σας 24ωρο', 'Cost with your own 24 hours')}</h3><p class="tl-note" id="og-note"></p>
+    <table class="tl-table" id="og-res"></table></div>
+</div>
+
+<script>
+  import { best, cost, KWH, money, type Tariff, type View } from '../lib/tariffs';
+  import { avgPrice, cheapest, combine, dynCost, hourly, norm, parseCsv, sum, type Appliance, type Day } from '../lib/dynamic';
+  const root = document.getElementById('og')!, el = root.dataset.lang === 'el', L = (a: string, b: string) => (el ? a : b), loc = el ? 'el-GR' : 'en-GB';
+  const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+  const D = JSON.parse($('tr-data').textContent!) as { month: string; electricity: Tariff[] };
+  const plans = D.electricity.filter((t) => t.cat === 'orange');
+  const p3 = (x: number) => x.toLocaleString(loc, { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+  const hh = (h: number) => String(h % 24).padStart(2, '0') + ':00';
+  const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  const dn = (d: string, o: Intl.DateTimeFormatOptions = { weekday: 'short', day: 'numeric', month: 'short' }) => new Date(d + 'T12:00:00Z').toLocaleDateString(loc, { ...o, timeZone: 'UTC' });
+  const ath = (t: number) => { const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Athens', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23' }).formatToParts(t).map((x) => [x.type, x.value])); return { d: `${p.year}-${p.month}-${p.day}`, h: +p.hour }; };
+
+  const S = (f: (h: number) => number) => norm(Array.from({ length: 24 }, (_, h) => f(h)));
+  const PROF: Record<string, number[]> = {
+    away: S((h) => (h < 6 ? 2 : h < 9 ? 4 : h < 17 ? 2 : h < 23 ? 8 : 4)), home: S((h) => (h < 7 ? 2 : h < 9 ? 4 : h < 23 ? 5.5 : 3)),
+    evening: S((h) => (h < 1 ? 9 : h < 8 ? 2 : h < 19 ? 2.5 : 10)), ev: S((h) => (h >= 1 && h < 6 ? 14 : h < 17 ? 2 : h < 23 ? 5 : 3)),
+    solar: S((h) => (h >= 11 && h < 16 ? 11 : h < 7 ? 2 : h < 17 ? 3 : 4.5)), flat: S(() => 1),
+  };
+  const ZH: Record<string, (h: number) => boolean> = { night: (h) => h >= 23 || h < 7, day: (h) => h >= 7 && h < 17, eve: (h) => h >= 17 && h < 23 };
+  let base = PROF.away.slice(), days: Day[] = [], hist: Day[] = [], sel = 0, tab = 'profile', today = '', vat = false;
+  const kwh = () => Math.min(10000, Math.max(10, +$<HTMLInputElement>('og-kwh').value || 300));
+  const apps = (): Appliance[] => [...root.querySelectorAll('[data-app]')].map((r) => { const g = (k: string) => r.querySelector<HTMLInputElement>(`[data-a=${k}]`)!; return { on: g('on').checked, kwh: Math.max(0, +g('kwh').value || 0), uses: Math.max(0, +g('uses').value || 0), start: +g('start').value, hours: Math.min(24, Math.max(1, Math.round(+g('hours').value) || 1)) }; });
+
+  /** Πλάτος σχεδίασης = πραγματικό πλάτος, ώστε τα γράμματα να διαβάζονται και στο κινητό. */
+  const width = () => Math.min(900, Math.max(280, Math.round($('og-today').clientWidth || 760)));
+  const step = (x: number) => { const m = 10 ** Math.floor(Math.log10(x)), f = x / m; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * m; };
+  interface Bar { v: number; label: string; tip: string; cls?: string }
+  /** Μπάρες σε SVG (δέχεται και αρνητικές τιμές). */
+  function bars(id: string, data: Bar[], o: { every: number; fmt: (x: number) => string; read?: string; edit?: boolean; max?: number }) {
+    const W = width(), H = 210, l = 46, b = 24, top = 10, raw0 = Math.min(0, ...data.map((x) => x.v)), rawX = o.max ?? Math.max(...data.map((x) => x.v), 0.0001);
+    const st = step((rawX - raw0) / 4), mx = o.max ?? Math.ceil(rawX / st - 1e-9) * st, mn = Math.floor(raw0 / st + 1e-9) * st;
+    const y = (v: number) => top + (H - top - b) * (1 - (v - mn) / (mx - mn)), w = (W - l) / data.length;
+    let s = `<svg viewBox="0 0 ${W} ${H}" ${o.edit ? '' : 'role="img"'} aria-label="${esc(document.querySelector('#' + id)?.previousElementSibling?.textContent?.trim() || '')}">`;
+    for (let v = mn; v <= mx + st * 1e-6; v += st) { s += `<line x1="${l}" x2="${W}" y1="${y(v)}" y2="${y(v)}" class="gl"/><text x="${l - 6}" y="${y(v) + 4}" text-anchor="end">${o.fmt(v)}</text>`; }
+    data.forEach((x, i) => {
+      const y0 = y(Math.max(0, x.v)), h = Math.max(1, Math.abs(y(x.v) - y(0)));
+      s += `<g data-i="${i}" ${o.edit ? `tabindex="0" role="slider" aria-label="${x.label}" aria-valuemin="0" aria-valuemax="${mx.toFixed(2)}" aria-valuenow="${x.v.toFixed(2)}" aria-valuetext="${esc(x.tip)}"` : ''}><rect x="${l + i * w}" y="0" width="${w}" height="${H - b}" class="hit"/><rect x="${l + i * w + 1.5}" y="${y0}" width="${w - 3}" height="${h}" rx="3" class="b ${x.cls || ''}"/></g>`;
+      if (i % (W < 480 ? o.every * 2 : o.every) === 0) s += `<text x="${l + i * w + w / 2}" y="${H - 6}" text-anchor="middle">${x.label}</text>`;
+    });
+    $(id).innerHTML = s + '</svg>';
+    if (o.read) { const R = $(o.read); const f = (e: Event) => { const g = (e.target as Element).closest('[data-i]'); if (g) R.textContent = data[+g.getAttribute('data-i')!].tip; }; $(id).onpointerover = f; $(id).onpointerdown = f; }
+  }
+  const dayOf = (k: number) => days.find((x) => x.d === (k ? days.map((q) => q.d).find((q) => q > today) : today));
+  function drawToday() {
+    const d = dayOf(sel), id = $<HTMLSelectElement>('og-plan').value, t = plans.find((x) => x.id === id), now = ath(Date.now()).h, k = vat ? 1.06 : 1;
+    if (!d) { $('og-tiles').innerHTML = `<p class="tl-note">${L('Δεν υπάρχουν ακόμη τιμές για αυτή την ημέρα.', 'No prices for this day yet.')}</p>`; $('og-today').innerHTML = ''; return; }
+    const p = hourly(d, t?.dyn || null).map((x) => x * k), c = cheapest(p, 3), hi = p.indexOf(Math.max(...p)), lo = p.indexOf(Math.min(...p)), u = '<small>€/kWh</small>';
+    $('og-day-t').textContent = (sel ? L('Τιμές αύριο', 'Prices tomorrow') : L('Τιμές σήμερα', 'Prices today')) + ', ' + dn(d.d, { day: 'numeric', month: 'long' });
+    const tile = (l: string, v: string, s: string) => `<div class="pv-tile"><div class="l">${l}</div><div class="v">${v}${u}</div><div class="s">${s}</div></div>`;
+    $('og-tiles').innerHTML = (sel ? tile(L('Φθηνότερη ώρα', 'Cheapest hour'), p3(p[lo]), `${hh(lo)}–${hh(lo + 1)}`) : tile(L('Τώρα', 'Now'), p3(p[now]), `${hh(now)}–${hh(now + 1)}`)) +
+      tile(L('Φθηνότερο 3ωρο', 'Cheapest 3 hours'), p3(sum(p.slice(c, c + 3)) / 3), `${hh(c)}–${hh(c + 3)}`) + tile(L('Ακριβότερη ώρα', 'Dearest hour'), p3(p[hi]), `${hh(hi)}–${hh(hi + 1)}`) + tile(L('Μέση τιμή ημέρας', 'Day average'), p3(sum(p) / 24), t ? esc(t.provider + ' · ' + t.name) : L('χονδρική', 'wholesale'));
+    bars('og-today', p.map((v, i) => ({ v, label: String(i).padStart(2, '0'), tip: `${hh(i)}–${hh(i + 1)}: ${p3(v)} €/kWh`, cls: !sel && i === now ? 'hot' : i >= c && i < c + 3 ? 'low' : '' })), { every: 2, fmt: (x) => x.toLocaleString(loc, { maximumFractionDigits: 2 }), read: 'og-read' });
+    $('og-read').textContent = (sel ? '' : L('Πορτοκαλί: τώρα. ', 'Orange: now. ')) + L('Ανοιχτό μπλε: το φθηνότερο 3ωρο.', 'Light blue: the cheapest 3 hours.');
+  }
+  function drawHist() {
+    bars('og-hist', hist.map((d) => { const p = hourly(d, null), a = sum(p) / 24; return { v: a, label: dn(d.d, { day: 'numeric', month: 'numeric' }), tip: `${dn(d.d)}: ${L('μέση', 'average')} ${p3(a)}, ${L('από', 'from')} ${p3(Math.min(...p))} ${L('έως', 'to')} ${p3(Math.max(...p))} €/kWh` }; }), { every: 5, fmt: (x) => x.toLocaleString(loc, { maximumFractionDigits: 2 }), read: 'og-hread' });
+    const a = avgPrice(hist, null, PROF.flat);
+    $('og-hread').textContent = L(`Μέση χονδρική ${hist.length} ημερών: ${p3(a)} €/kWh`, `${hist.length}-day average wholesale price: €${p3(a)}/kWh`);
+    const h = Array.from({ length: 24 }, (_, i) => sum(hist.map((d) => hourly(d, null)[i])) / hist.length);
+    bars('og-avg', h.map((v, i) => ({ v, label: String(i).padStart(2, '0'), tip: `${hh(i)}: ${p3(v)} €/kWh` })), { every: 2, fmt: (x) => x.toLocaleString(loc, { maximumFractionDigits: 2 }) });
+    $('og-avg').querySelectorAll('[data-i]').forEach((g, i) => { g.insertAdjacentHTML('afterbegin', `<title>${hh(i)}: ${p3(h[i])} €/kWh</title>`); });
+  }
+  let scale = 0;
+  function drawProfile(w: number[], total: number) {
+    const v = w.map((x) => (x * total) / 30); if (!scale) scale = Math.max(...v, 0.02) * 1.35;
+    bars('og-prof', v.map((x, i) => ({ v: x, label: String(i).padStart(2, '0'), tip: `${hh(i)}: ${x.toLocaleString(loc, { maximumFractionDigits: 2 })} kWh`, cls: 'mine' })), { every: 2, fmt: (x) => x.toLocaleString(loc, { maximumFractionDigits: 2 }), edit: tab === 'draw', max: Math.max(scale, ...v) });
+    $('og-prof').classList.toggle('edit', tab === 'draw');
+  }
+  function results() {
+    const c = combine(base, apps(), kwh()), mine = Math.round(c.kwh), k = vat ? 1.06 : 1, cols = [...KWH.filter((x) => x !== mine), mine].sort((a, b) => a - b);
+    if (!drag) drawProfile(c.w, c.kwh); 
+    Object.keys(ZH).forEach((z) => { const s = Math.round(sum(norm(base).filter((_, h) => ZH[z](h))) * 100); const i = root.querySelector<HTMLInputElement>(`[data-zone=${z}]`)!; if (document.activeElement !== i) i.value = String(s); root.querySelector(`[data-zout=${z}]`)!.textContent = s + '%'; });
+    if (!hist.length) return;
+    const v = { el, disc: true, vat, sort: mine, mine: null, dual: 'single', heat: 'all', month: D.month } as View;
+    const rows = plans.map((t) => ({ t, a: t.dyn ? avgPrice(hist, t.dyn, c.w) : null, c: cols.map((q) => dynCost(t, hist, c.w, q)) })).sort((x, y) => (x.c[cols.indexOf(mine)] ?? 1e9) - (y.c[cols.indexOf(mine)] ?? 1e9));
+    const ref = (cat: string, name: string) => { const list = D.electricity.filter((t) => t.cat === cat && !t.dual); return `<tr class="ref"><th scope="row"><span class="tr-n">${name}</span></th><td class="n">–</td><td class="n">–</td>${cols.map((q) => { const b = best(list, q, v); return `<td class="n">${b ? money(b.c * k, el) + `<span class="tr-b">${esc(b.t.provider)} ${esc(b.t.name)}</span>` : '–'}</td>`; }).join('')}</tr>`; };
+    $('og-res').innerHTML = `<thead><tr><th scope="col">${L('Πάροχος και πρόγραμμα', 'Supplier and plan')}</th><th scope="col" class="n">${L('Μέση τιμή €/kWh', 'Average €/kWh')}</th><th scope="col" class="n">${L('Πάγιο €', 'Fee €')}</th>${cols.map((q) => `<th scope="col" class="n${q === mine ? ' me' : ''}">${q} kWh</th>`).join('')}</tr></thead><tbody>` +
+      rows.map((r, i) => `<tr><th scope="row"><span class="tr-p">${esc(r.t.provider)}</span><span class="tr-n">${esc(r.t.name)}</span>${r.t.ok ? `<i class="tr-tag ok">✓ ${L('από τον πάροχο', 'from supplier')}</i>` : ''}${r.t.check ? `<i class="tr-tag warn">${L('προς επιβεβαίωση', 'to be confirmed')}</i>` : ''}<small>${esc((el ? r.t.formula : r.t.formulaEn) || '')}</small>${r.t.note ? `<small>${esc(el ? r.t.note.el : r.t.note.en)}</small>` : ''}</th><td class="n">${r.a === null ? '–' : `<b>${p3(r.a * k)}</b>`}</td><td class="n">${money(r.t.fee * k, el)}</td>${r.c.map((x, j) => `<td class="n${cols[j] === mine ? ' me' : ''}">${x === null ? '–' : money(x * k, el)}</td>`).join('')}</tr>`).join('') +
+      ref('blue', L('Για σύγκριση: φθηνότερο μπλε', 'For comparison: cheapest blue')) + ref('green', L('Για σύγκριση: φθηνότερο πράσινο', 'For comparison: cheapest green')) + '</tbody>';
+    $('og-note').textContent = L(`Ευρώ τον μήνα, με τις ωριαίες τιμές ${dn(hist[0].d, { day: 'numeric', month: 'numeric' })} έως ${dn(hist.at(-1)!.d, { day: 'numeric', month: 'numeric' })}. Οι επόμενοι μήνες μπορεί να διαφέρουν πολύ.`, `Euros per month, using hourly prices from ${dn(hist[0].d, { day: 'numeric', month: 'numeric' })} to ${dn(hist.at(-1)!.d, { day: 'numeric', month: 'numeric' })}. The coming months may be very different.`) + (c.appliances > kwh() ? ' ' + L(`Οι συσκευές ξεπερνούν το σύνολο, γι’ αυτό υπολογίζονται ${mine} kWh.`, `Appliances exceed the total, so ${mine} kWh are used.`) : '');
+  }
+  const press = (k: string) => root.querySelectorAll('[data-prof]').forEach((b) => b.setAttribute('aria-pressed', String(b.getAttribute('data-prof') === k)));
+  function setTab(k: string) { tab = k; root.querySelectorAll<HTMLElement>('[data-tab]').forEach((b) => { const on = b.dataset.tab === k; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); $('ogp-' + b.dataset.tab).hidden = !on; }); scale = 0; results(); }
+
+  // 24ωρο με μπάρες: σύρσιμο και πληκτρολόγιο
+  let drag = false;
+  function setHour(i: number, share: number) { const c = combine(base, apps(), kwh()); const w = c.w.slice(); w[i] = Math.max(0, share); root.querySelectorAll<HTMLInputElement>('[data-a=on]').forEach((x) => (x.checked = false)); base = norm(w); press(''); }
+  const plot = $('og-prof');
+  function at(e: PointerEvent) { const r = plot.querySelector('svg')!.getBoundingClientRect(), x = ((e.clientX - r.left) / r.width) * width(), y = ((e.clientY - r.top) / r.height) * 210; const i = Math.floor((x - 46) / ((width() - 46) / 24)); if (i < 0 || i > 23) return null; return { i, v: Math.max(0, Math.min(1, 1 - (y - 10) / (210 - 34))) * scale }; }
+  let edit: number[] = [];
+  const paint = (e: PointerEvent) => { const a = at(e); if (a) { edit[a.i] = a.v; drawRaw(); } };
+  function drawRaw() { bars('og-prof', edit.map((x, i) => ({ v: x, label: String(i).padStart(2, '0'), tip: '', cls: 'mine' })), { every: 2, fmt: (x) => x.toLocaleString(loc, { maximumFractionDigits: 2 }), edit: true, max: scale }); }
+  plot.addEventListener('pointerdown', (e) => { if (tab !== 'draw') return; e.preventDefault(); drag = true; plot.setPointerCapture(e.pointerId); const c = combine(base, apps(), kwh()); edit = c.w.map((x) => (x * c.kwh) / 30); scale = Math.max(scale, ...edit); paint(e); });
+  plot.addEventListener('pointermove', (e) => { if (drag) paint(e); });
+  const end = () => { if (!drag) return; drag = false; root.querySelectorAll<HTMLInputElement>('[data-a=on]').forEach((x) => (x.checked = false)); if (sum(edit) > 0) base = norm(edit); press(''); scale = 0; results(); };
+  plot.addEventListener('pointerup', end); plot.addEventListener('pointercancel', end);
+  plot.addEventListener('keydown', (e) => { const g = (e.target as Element).closest('[data-i]'), d = { ArrowUp: 1.15, ArrowRight: 1.15, ArrowDown: 0.87, ArrowLeft: 0.87 }[e.key]; if (tab !== 'draw' || !g || !d) return; e.preventDefault(); const i = +g.getAttribute('data-i')!; setHour(i, Math.max(d > 1 ? 0.005 : 0, combine(base, apps(), kwh()).w[i] * d)); results(); plot.querySelector<SVGElement>(`[data-i="${i}"]`)?.focus(); });
+
+  root.addEventListener('click', (e) => {
+    const b = (e.target as Element).closest<HTMLElement>('button'); if (!b) return;
+    if (b.dataset.tab) setTab(b.dataset.tab);
+    if (b.dataset.prof) { base = PROF[b.dataset.prof].slice(); press(b.dataset.prof); scale = 0; results(); }
+    if (b.dataset.day) { sel = +b.dataset.day; root.querySelectorAll<HTMLElement>('[data-day]').forEach((x) => x.classList.toggle('on', x === b)); drawToday(); }
+  });
+  root.addEventListener('input', (e) => {
+    const t = e.target as HTMLInputElement;
+    if (t.dataset.zone) {
+      const v: Record<string, number> = {}; root.querySelectorAll<HTMLInputElement>('[data-zone]').forEach((x) => (v[x.dataset.zone!] = +x.value));
+      const others = Object.keys(v).filter((z) => z !== t.dataset.zone), left = 100 - v[t.dataset.zone], so = v[others[0]] + v[others[1]];
+      others.forEach((z) => (v[z] = so ? (v[z] / so) * left : left / 2));
+      const b = norm(base); base = norm(b.map((x, h) => { const z = Object.keys(ZH).find((q) => ZH[q](h))!; const n = b.filter((_, i) => ZH[z](i)), s = sum(n); return (s ? x / s : 1 / n.length) * v[z] + 1e-9; }));
+      press(''); scale = 0; results();
+    } else if (t.id === 'og-kwh' || t.dataset.a) { scale = 0; results(); }
+  });
+  root.addEventListener('change', (e) => { const t = e.target as HTMLSelectElement; if (t.id === 'og-vat') { vat = t.value === '1'; drawToday(); results(); } if (t.id === 'og-plan') drawToday(); });
+  $<HTMLInputElement>('og-file').addEventListener('change', async (e) => {
+    const f = (e.target as HTMLInputElement).files?.[0]; if (!f) return;
+    const r = f.size > 30e6 ? null : parseCsv(await f.text());
+    if (!r) { $('og-fmsg').textContent = L('Δεν βρέθηκαν ωριαίες μετρήσεις στο αρχείο. Χρειάζεται ημερομηνία, ώρα και kWh σε CSV.', 'No hourly readings found in the file. It needs date, time and kWh in CSV.'); return; }
+    base = r.w; press(''); $<HTMLInputElement>('og-kwh').value = String(Math.max(10, r.monthly)); scale = 0; results();
+    $('og-fmsg').textContent = L(`Διαβάστηκαν ${r.days} ημέρες: περίπου ${r.monthly} kWh τον μήνα. Χρησιμοποιείται το μέσο 24ωρο του αρχείου.`, `${r.days} days read: about ${r.monthly} kWh a month. The average day in the file is used.`);
+  });
+
+  $('og-plan').innerHTML = `<option value="">${L('χονδρική (ΤΕΑ)', 'wholesale (day-ahead)')}</option>` + plans.filter((t) => t.dyn).map((t) => `<option value="${t.id}">${esc(t.provider)} · ${esc(t.name)}</option>`).join('');
+  async function load() {
+    try {
+      const r = await fetch('/api/greece-prices'); if (!r.ok) throw new Error(String(r.status));
+      const j = await r.json(); days = j.days; today = ath(Date.now()).d; hist = days.filter((d) => d.d <= today).slice(-30);
+      root.querySelector<HTMLButtonElement>('[data-day="1"]')!.disabled = !dayOf(1);
+      if (!hist.length) throw new Error('empty');
+      drawToday(); drawHist(); results();
+    } catch { if (!hist.length) { $('og-tiles').innerHTML = `<p class="tl-note">${L('Οι τιμές δεν είναι διαθέσιμες αυτή τη στιγμή. Δοκιμάστε ξανά σε λίγο.', 'Prices are not available right now. Please try again shortly.')}</p>`; $('og-note').textContent = L('Χωρίς τιμές δεν γίνεται υπολογισμός.', 'No calculation without prices.'); } }
+  }
+  results(); load(); setInterval(load, 15 * 60e3);
+  let lw = 0; new ResizeObserver(() => { const w = $('og-today').clientWidth; if (w && w !== lw) { lw = w; if (hist.length) { drawToday(); drawHist(); } results(); } }).observe($('og-today'));
+</script>
+
+<style is:global>
+  .og > .card { margin-top: 14px; }
+  .tr .og h3 { margin: 0 0 6px; font-size: 1.05rem; color: #fff; }
+  .og h4 { margin: 18px 0 4px; font-size: .9rem; color: #dbe7f3; }
+  .og-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 10px; }
+  .og-head h3 { margin: 0; flex: 1 1 220px; }
+  .og-days { margin: 0; } .og .ts-tabs button:disabled { opacity: .45; cursor: default; }
+  .og-sel { font-size: .82rem; color: #dbe7f3; display: flex; align-items: center; gap: 8px; }
+  .og-sel select { font: inherit; padding: 7px 9px; border-radius: 9px; border: 1.5px solid #24496f; background: #0a1729; color: #fff; max-width: 240px; }
+  .og .tr-tiles { margin: 0 0 10px; }
+  .og-chart svg { width: 100%; height: auto; display: block; }
+  .og-chart text { font-size: 11px; fill: #b6c7d9; font-family: inherit; }
+  .og-chart .gl { stroke: #2b5280; stroke-width: 1; }
+  .og-chart .hit { fill: transparent; } .og-chart .b { fill: #4f8fd6; } .og-chart .b.low { fill: #a9d0f7; } .og-chart .b.hot, .og-chart .b.mine { fill: #ff7420; }
+  .og-chart g[data-i]:hover .b { filter: brightness(1.2); }
+  .og-chart.edit { cursor: ns-resize; touch-action: none; } .og-chart.edit g:focus { outline: none; } .og-chart.edit g:focus .hit { fill: rgba(255,255,255,.14); }
+  .og-read { margin: 4px 0 0; font-size: .85rem; color: #dbe7f3; min-height: 1.4em; }
+  .og-top { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 240px)); gap: 12px; }
+  .og-prof[role=tabpanel] { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; } .og [role=tabpanel][hidden] { display: none; }
+  .og-prof button { font: inherit; text-align: left; padding: 10px 12px; border-radius: 10px; border: 1.5px solid #24496f; background: #0f2846; color: #fff; cursor: pointer; }
+  .og-prof button[aria-pressed=true] { border-color: #ff7420; background: #1c3f69; } .og-prof button span { display: block; font-size: .8rem; color: #b6c7d9; }
+  .og .og-zone { display: grid; grid-template-columns: minmax(150px, 260px) 1fr 48px; gap: 12px; align-items: center; margin: 8px 0; } .og-zone input { margin: 0 !important; } .og-zone output { text-align: right; font-variant-numeric: tabular-nums; }
+  .tr .og-apps { min-width: 620px; } .tr .og-apps input[type=number], .tr .og-apps select { width: 92px; } .og-apps input[type=checkbox] { width: 18px; height: 18px; margin: 0 8px 0 0; accent-color: #ff7420; } .tr .og-apps label { display: flex; align-items: center; color: #fff; }
+  .tr .og .tl-wrap { padding: 16px; } .tr .og .tl-form .tl-wrap { padding: 0; } #og-res .me { background: rgba(255,116,32,.16); color: #fff; font-weight: 700; } #og-res .ref td, #og-res .ref th { background: #0f2846; }
+  .tr #orange #og-res { min-width: 760px; } .tr #og-res td .tr-b { white-space: normal; font-size: .72rem; line-height: 1.25; } .tr #og-res td, .tr #og-res th { padding-left: 6px; padding-right: 6px; } .tr #og-res thead th { white-space: normal; }
+  @media (max-width: 640px) { .og .og-zone { grid-template-columns: 1fr 48px; } .og-zone input { grid-column: 1 / -1; grid-row: 2; } }
+</style>

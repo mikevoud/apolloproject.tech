@@ -1,7 +1,8 @@
 ---
-/* Κατηγορία «Πάροχοι ρεύματος & αερίου»: σύγκριση προγραμμάτων σε μορφή dashboard.
+/* Κατηγορία «Σύγκριση προγραμμάτων ενέργειας»: σύγκριση προγραμμάτων σε μορφή dashboard.
    Τιμές: src/data/tariffs.json (εβδομαδιαία ενημέρωση) · Υπολογισμοί/πίνακας: src/lib/tariffs.ts (ίδιος κώδικας στο build και στον browser) */
 import Base from '../../../layouts/Base.astro';
+import OrangePanel from '../../../components/OrangePanel.astro';
 import PartnerBanner from '../../../components/PartnerBanner.astro';
 import '../../../styles/tools.css';
 import { langPaths, toLang, t } from '../../../i18n';
@@ -27,7 +28,7 @@ const cats = [
   { k: 'yellow', g: 'electricity', dot: '#facc15', t: L('Κίτρινο', 'Yellow'), h: L('Κίτρινο: κυμαινόμενη τιμή', 'Yellow: variable price'),
     p: L('Η τιμή αλλάζει κάθε μήνα με βάση τη χονδρική, με τύπο που ορίζει ο κάθε πάροχος. Σε κάποια η τιμή είναι γνωστή από την αρχή του μήνα, σε άλλα βγαίνει αφού ο μήνας τελειώσει. Όπου δεν έχει βγει ακόμη, φαίνεται η τελευταία τελική τιμή με τον μήνα της.', 'The price changes every month with the wholesale market, using each supplier’s own formula. For some plans it is known at the start of the month, for others only after the month ends. Where it is not out yet, the last final price is shown with its month.') },
   { k: 'orange', g: 'electricity', dot: '#ff7420', t: L('Πορτοκαλί', 'Orange'), h: L('Πορτοκαλί: δυναμική τιμή ανά ώρα', 'Orange: dynamic hourly price'),
-    p: L('Η τιμή αλλάζει μέσα στην ημέρα και ακολουθεί τη χονδρική. Χρειάζεται έξυπνο μετρητή. Το κόστος εξαρτάται από το πότε καταναλώνετε, όχι μόνο από το πόσο, γι’ αυτό δεν μπαίνει στον ίδιο πίνακα με τα υπόλοιπα. Η σύγκριση με ώρες κατανάλωσης ετοιμάζεται.', 'The price changes during the day and follows the wholesale market. It needs a smart meter. The cost depends on when you use power, not only on how much, so it does not belong in the same table as the others. A comparison by hours of use is on its way.') },
+    p: L('Η τιμή αλλάζει μέσα στην ημέρα και ακολουθεί τη χονδρική. Χρειάζεται έξυπνο μετρητή. Το κόστος εξαρτάται από το πότε καταναλώνετε, όχι μόνο από το πόσο, γι’ αυτό εδώ υπολογίζεται με το δικό σας 24ωρο και τις πραγματικές ωριαίες τιμές των τελευταίων 30 ημερών.', 'The price changes during the day and follows the wholesale market. It needs a smart meter. The cost depends on when you use power, not only on how much, so here it is calculated with your own 24 hours and the actual hourly prices of the last 30 days.') },
   { k: 'fixed', g: 'gas', dot: '#3b82f6', t: L('Σταθερό', 'Fixed'), h: L('Αέριο με σταθερή τιμή', 'Fixed-price gas'),
     p: L('Η τιμή της κιλοβατώρας αερίου μένει ίδια για όλη τη σύμβαση. Αρκετοί πάροχοι δίνουν χαμηλότερη τιμή σε όποιον έχει και το ρεύμα μαζί τους. Αυτά τα προγράμματα εμφανίζονται δύο φορές: μόνο αέριο, και ρεύμα + αέριο.', 'The gas price per kWh stays the same for the whole contract. Several suppliers charge less if you also take electricity from them. Those plans appear twice: gas only, and power + gas.') },
   { k: 'var', g: 'gas', dot: '#facc15', t: L('Κυμαινόμενο', 'Variable'), h: L('Αέριο με κυμαινόμενη τιμή', 'Variable-price gas'),
@@ -67,10 +68,7 @@ const payload = JSON.stringify({ el, month: data.month, electricity: data.electr
           <section class="tr-cat" id={c.k} data-group={c.g} data-cat={c.k}>
             <div class="card tr-intro" style={`border-left:4px solid ${c.dot}`}><h2>{c.h}</h2><p>{c.p}</p></div>
             {c.k === 'orange' ? (
-              <div class="card tl-wrap"><table class="tl-table">
-                <thead><tr><th>{L('Πάροχος και πρόγραμμα', 'Supplier and plan')}</th><th>{L('Πώς βγαίνει η τιμή (€/kWh)', 'How the price is set (€/kWh)')}</th><th class="n">{L('Πάγιο €', 'Fee €')}</th></tr></thead>
-                <tbody>{list.map((x) => <tr><th scope="row"><span class="tr-p">{x.provider}</span><span class="tr-n">{x.name}</span></th><td>{(el ? x.formula : x.formulaEn) || L('δεν βρέθηκε δημοσιευμένος τύπος', 'no published formula found')}</td><td class="n">{x.fee.toLocaleString(loc, { minimumFractionDigits: 2 })}</td></tr>)}</tbody>
-              </table></div>
+              <OrangePanel lang={lang} />
             ) : (
               <>
                 <div class="tr-tiles" data-tiles set:html={tilesHtml(list, view)} />
@@ -87,7 +85,7 @@ const payload = JSON.stringify({ el, month: data.month, electricity: data.electr
 
   <section class="card tr-foot">
     <h2>{L('Τι περιλαμβάνουν οι τιμές', 'What the prices include')}</h2>
-    <p>{L('Χρέωση προμήθειας και πάγιο του παρόχου, σε ευρώ τον μήνα. Δεν περιλαμβάνονται οι ρυθμιζόμενες χρεώσεις, οι φόροι και τα δημοτικά τέλη, που δεν εξαρτώνται από τον πάροχο. Όσα γράφουν «προς επιβεβαίωση» έχουν μία μόνο πηγή ή διαφωνία πηγών και δεν μετρούν στο «φθηνότερο». Στα πακέτα, η παύλα σημαίνει ότι δεν βρέθηκε η τιμή για κατανάλωση πάνω από το πακέτο.', 'The supply charge and the supplier’s monthly fee, in euros per month. Regulated charges, taxes and municipal fees are not included, as they do not depend on the supplier. Plans marked “to be confirmed” have a single source or conflicting sources and are left out of “cheapest”. For packs, a dash means no price was found for usage above the pack.')}</p>
+    <p>{L('Χρέωση προμήθειας και πάγιο του παρόχου, σε ευρώ τον μήνα. Δεν περιλαμβάνονται οι ρυθμιζόμενες χρεώσεις, οι φόροι και τα δημοτικά τέλη, που δεν εξαρτώνται από τον πάροχο. Το «✓ από τον πάροχο» σημαίνει ότι η τιμή ή ο τύπος βρέθηκε στη σελίδα ή στα έγγραφα του παρόχου· τα υπόλοιπα προέρχονται από ιστοσελίδες σύγκρισης. Όσα γράφουν «προς επιβεβαίωση» έχουν μία μόνο πηγή ή διαφωνία πηγών και δεν μετρούν στο «φθηνότερο». Στα πακέτα, η παύλα σημαίνει ότι δεν βρέθηκε η τιμή για κατανάλωση πάνω από το πακέτο.', 'The supply charge and the supplier’s monthly fee, in euros per month. Regulated charges, taxes and municipal fees are not included, as they do not depend on the supplier. “✓ from supplier” means the price or formula was found on the supplier’s own site or documents; the rest come from comparison sites. Plans marked “to be confirmed” have a single source or conflicting sources and are left out of “cheapest”. For packs, a dash means no price was found for usage above the pack.')}</p>
     <p><b>{L('Τελευταίος έλεγχος', 'Last checked')}: {date(data.updated)}</b> · {L('τιμές', 'prices for')} {month(data.month)}. {L('Ενδεικτική σύγκριση από δημόσιες πηγές. Πριν υπογράψετε, επιβεβαιώστε την τιμή και τους όρους στον πάροχο ή στο', 'An indicative comparison from public sources. Before you sign, confirm the price and terms with the supplier or on')} <a href="https://energycost.gr/" target="_blank" rel="noopener">energycost.gr</a> {L('της ΡΑΑΕΥ.', '(the Greek regulator).')}</p>
     <p class="tl-note">{L('Πηγές', 'Sources')}: {data.sources.map((s, i) => <>{i > 0 && ' · '}<a href={s.url} target="_blank" rel="noopener nofollow">{s.name}</a></>)}</p>
     <details><summary>{L('Αλλαγές', 'Changes')}</summary><ul>{data.changelog.slice(0, 10).map((x) => <li><b>{date(x.date)}</b>: {el ? x.el : x.en}</li>)}</ul></details>
@@ -133,6 +131,7 @@ const payload = JSON.stringify({ el, month: data.month, electricity: data.electr
 </script>
 
 <style is:global>
+  @media (min-width: 1101px) { .ts.tr.ts-noin { grid-template-columns: 172px minmax(0, 1fr); } }
   .tr .tr-dot { width: 12px; height: 12px; border-radius: 50%; flex: none; box-shadow: 0 0 0 2px rgba(255,255,255,.25); }
   .tr .ts-tool em { margin-left: auto; font-style: normal; font-size: .76rem; opacity: .8; }
   .tr .ts-bar-h:not(:first-child) { margin-top: 16px; }
@@ -144,7 +143,6 @@ const payload = JSON.stringify({ el, month: data.month, electricity: data.electr
   .tr-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 14px 0; }
   .tr-cat .tl-wrap { margin-top: 14px; padding: 0 6px 6px; }
   .tr .tl-table { margin-top: 0; min-width: 900px; }
-  .tr #orange .tl-table { min-width: 0; }
   .tr .tl-table thead th { text-transform: none; font-size: .8rem; color: #9fb3c8; }
   .tr .tl-table tbody th { text-transform: none; letter-spacing: 0; color: #fff; font-size: .9rem; font-weight: 500; min-width: 230px; }
   .tr .tr-p { font-weight: 800; margin-right: 7px; }
@@ -152,6 +150,7 @@ const payload = JSON.stringify({ el, month: data.month, electricity: data.electr
   .tr .tl-table small { display: block; color: #9fb3c8; font-size: .77rem; font-weight: 500; line-height: 1.4; }
   .tr-tag { display: inline-block; font-style: normal; font-size: .7rem; font-weight: 700; padding: 1px 7px; border-radius: 10px; background: #0a1729; color: #cbd5e1; margin: 1px 4px 1px 0; }
   .tr-tag.dual { background: #ff7420; color: #0a1729; }
+  .tr-tag.ok { background: #14532d; color: #dcfce7; }
   .tr-tag.warn { background: #facc15; color: #0a1729; }
   .tr-b { display: block; font-size: .78rem; color: #cbd5e1; }
   .tr .tl-table td.win { background: rgba(255,116,32,.22); font-weight: 800; color: #fff; }
@@ -161,5 +160,5 @@ const payload = JSON.stringify({ el, month: data.month, electricity: data.electr
   .tr-foot h2 { margin: 0 0 8px; font-size: 1.15rem; }
   .tr-foot p { margin: 0 0 10px; }
   @media (max-width: 1100px) { .tr.ts-noin { grid-template-columns: minmax(0, 1fr); } .tr .ts-bar { overflow: visible; flex-wrap: wrap; } .tr .ts-bar-h { display: block; flex-basis: 100%; margin: 4px 0 0 !important; padding: 0 6px; } }
-  @media (max-width: 640px) { .tr .tl-table tbody th { min-width: 170px; } .tr-ctl, .tr-tiles { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 640px) { .tr .tl-table tbody th { min-width: 170px; } .tr-ctl, .tr-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tr .pv-tile { padding-left: 10px; padding-right: 8px; } }
 </style>
