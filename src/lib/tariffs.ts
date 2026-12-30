@@ -77,6 +77,24 @@ export function supplyCost(t: Tariff, kwh: number, v: View): number | null {
 }
 /** Ό,τι δείχνει ο πίνακας. */
 export function total(t: Tariff, kwh: number, v: View): number | null { const s = supplyCost(t, kwh, v); return s === null ? null : final(s, kwh, v) / (v.use && !v.gas ? 12 : 1); }
+/** Ένα πρόγραμμα ανά μήνα (Ιαν–Δεκ): k = kWh, s = προμήθεια με το πάγιο, e = ποσό. Το άθροισμα των e είναι το ποσό του έτους. Ρεύμα: μόνο με v.use (αρχείο μετρητή). */
+export function monthly(t: Tariff, v: View): { k: number; s: number; e: number }[] | null {
+  if (v.gas) {
+    const fee = (t.fee * (12 - (t.freeFees || 0))) / 12, r = v.gas.w.map((w, m) => ({ k: w * v.sort, p: gasPrice(t, m, v) }));
+    return r.some((x) => x.p === null) ? null : r.map(({ k, p }) => { const s = fee + k * p!; return { k, s, e: final(s, k, v, 1 / 12) }; });
+  }
+  const U = v.use; if (!U) return null;
+  const year = supplyCost(t, 0, v); if (year === null) return null;
+  const T = add(U.months), R = v.reg.electricity, one = (m: number): View => ({ ...v, use: undefined, night: U.night?.[m] });
+  return U.months.map((k, m) => {
+    const s = t.packYear ? t.fee + (T ? ((year - t.fee * 12) * k) / T : 0) : supplyCost(t, k, one(m))!;
+    if (!v.full) return { k, s, e: s };
+    // το ΥΚΩ του τετραμήνου μοιράζεται στους μήνες του ανάλογα με τις kWh
+    const b = m - (m % 4), q = U.months.slice(b, b + 4), Q = add(q), n = add(q.map((x, i) => x * (U.night?.[b + i] || 0)));
+    const yko = 4 * (band(R.yko, (Q - n) / 4) + band(R.ykoNight, n / 4)), kn = k * (U.night?.[m] || 0), own = band(R.yko, k - kn) + band(R.ykoNight, kn);
+    return { k, s, e: final(s, k, one(m)) + ((Q ? (yko * k) / Q : 0) - own) * (1 + R.vat + R.special) };
+  });
+}
 /** Πίνακας ανάλυσης για το φθηνότερο πρόγραμμα. */
 export function billHtml(list: Tariff[], v: View) {
   const b = best(list, v.sort, v); if (!b) return '';
