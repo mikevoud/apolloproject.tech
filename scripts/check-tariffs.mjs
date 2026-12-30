@@ -16,6 +16,7 @@ for (const k of ['electricity', 'gas']) for (const t of D[k]) {
   if (!CATS[k].includes(t.cat)) e('άγνωστη κατηγορία ' + t.cat);
   if (typeof t.fee !== 'number' || t.fee < 0 || t.fee > (t.included ? 250 : 30)) e('πάγιο ' + t.fee);
   if (t.dyn && !(t.dyn.a >= 1 && t.dyn.a <= 1.6 && t.dyn.b >= 0 && t.dyn.b <= 0.2)) e('dyn εκτός ορίων');
+  if (t.night !== undefined && !(t.night >= 0.05 && t.night <= 0.6 && t.nightBase !== undefined)) e('night χωρίς nightBase ή εκτός ορίων');
   if (t.ok && t.check) e('ok μαζί με check');
   if (t.rate === undefined || t.base === undefined) e('λείπει rate/base (βάλε null)');
   if (k === 'gas' && !['auto', 'central', 'both'].includes(t.heat)) e('heat');

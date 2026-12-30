@@ -2,15 +2,17 @@
 export type Rate = number | [number | null, number][] | null;
 export interface Tariff {
   id: string; provider: string; cat: string; name: string; months: number | null; fee: number; rate: Rate; base: Rate;
-  mode?: 'zone' | 'step'; included?: number; feeLow?: [number, number]; feeTiers?: [number | null, number][]; refund?: number; ok?: boolean; ttfK?: number; freeFees?: number; dyn?: { a: number; b: number; free?: number }; formula?: string | null; formulaEn?: string | null;
+  mode?: 'zone' | 'step'; included?: number; feeLow?: [number, number]; feeTiers?: [number | null, number][]; refund?: number; ok?: boolean; ttfK?: number; freeFees?: number; night?: number; nightBase?: number | null; dyn?: { a: number; b: number; free?: number }; formula?: string | null; formulaEn?: string | null;
   priceMonth?: string; dual?: boolean; check?: boolean; heat?: 'auto' | 'central' | 'both'; cond?: string[]; note?: { el: string; en: string };
 }
 export const KWH = [200, 300, 400, 500, 600];
-export interface View { el: boolean; disc: boolean; full: boolean; reg: Reg; kva: number; sort: number; mine: number | null; dual: string; heat: string; month: string; gas?: GasView }
+export interface View { el: boolean; disc: boolean; full: boolean; reg: Reg; kva: number; sort: number; mine: number | null; dual: string; heat: string; month: string; gas?: GasView;
+  /** Ενεργειακά προφίλ: cols = στήλες, night = μερίδιο kWh σε ώρες μειωμένης χρέωσης (0–1), mix = δείχνει την κατηγορία (μπλε, πράσινο…), any = μετρούν και φοιτητικά/Φ/Β στο «φθηνότερο». */
+  cols?: number[]; night?: number; mix?: boolean; any?: boolean }
 /** Αέριο (ετήσιος υπολογισμός): w = μερίδιο κάθε μήνα (Ιαν–Δεκ, άθροισμα 1), ttf = TTF κάθε μήνα σε €/MWh ή null (όλοι οι μήνες με το τωρινό), now = τωρινό TTF. */
 export interface GasView { w: number[]; ttf: number[] | null; now: number; meter: number; heating: boolean }
 export interface Reg {
-  electricity: { transmission: number; distKva: number; dist: number; etmear: number; yko: [number | null, number][]; efk: number; special: number; vat: number };
+  electricity: { transmission: number; distKva: number; dist: number; etmear: number; yko: [number | null, number][]; ykoNight: [number | null, number][]; efk: number; special: number; vat: number };
   gas: { transmission: number; dist: number; penetration: number; capacity: number; tae: number; efk: number; efkOther: number; special: number; vat: number };
 }
 /** Ανάλυση λογαριασμού: προμήθεια + ρυθμιζόμενες + φόροι, χωρίς ΕΡΤ και δημοτικά τέλη. Ρεύμα: kwh/μήνα. Αέριο: kwh για μέρος του έτους part (1 = έτος, 1/12 = μήνας). */
@@ -25,7 +27,7 @@ export function billRows(supply: number, kwh: number, v: View, part = 1): { el: 
   const r = v.reg.electricity, etmear = kwh * r.etmear, a = [
     { el: 'Προμήθεια (πάροχος)', en: 'Supply (supplier)', e: supply }, { el: 'Μεταφορά (ΑΔΜΗΕ)', en: 'Transmission (ADMIE)', e: kwh * r.transmission },
     { el: 'Διανομή (ΔΕΔΔΗΕ)', en: 'Distribution (DEDDIE)', e: (r.distKva * v.kva) / 12 + kwh * r.dist }, { el: 'ΕΤΜΕΑΡ', en: 'ETMEAR (renewables levy)', e: etmear },
-    { el: 'ΥΚΩ', en: 'YKO (public service obligations)', e: energy(r.yko, kwh, 'step') }, { el: 'Ειδικός φόρος κατανάλωσης', en: 'Excise duty', e: kwh * r.efk }], s = a.reduce((x, y) => x + y.e, 0);
+    { el: 'ΥΚΩ', en: 'YKO (public service obligations)', e: energy(r.yko, kwh * (1 - (v.night || 0)), 'step') + energy(r.ykoNight, kwh * (v.night || 0), 'step') }, { el: 'Ειδικός φόρος κατανάλωσης', en: 'Excise duty', e: kwh * r.efk }], s = a.reduce((x, y) => x + y.e, 0);
   return [...a, { el: 'Ειδικό τέλος 5‰', en: 'Special levy 5‰', e: (s - etmear) * r.special }, { el: 'ΦΠΑ 6%', en: 'VAT 6%', e: s * r.vat }];
 }
 /** Τελικό ποσό (ή σκέτη προμήθεια όταν v.full = false). */
@@ -52,7 +54,11 @@ export function gasAvg(t: Tariff, v: View): number | null {
 }
 /** Σκέτη προμήθεια: €/μήνα για το ρεύμα, €/έτος για το αέριο. */
 export function supplyCost(t: Tariff, kwh: number, v: View): number | null {
-  if (!v.gas) return cost(t, kwh, v.disc);
+  if (!v.gas) {
+    if (!v.night || t.night === undefined) return cost(t, kwh, v.disc);
+    const n = v.disc ? t.night : t.nightBase, d = cost(t, kwh * (1 - v.night), v.disc); // η κλίμακα μετρά τις kWh ημέρας
+    return d === null || n === null || n === undefined ? null : d + kwh * v.night * n;
+  }
   const p = gasAvg(t, v);
   return p === null ? null : t.fee * (12 - (t.freeFees || 0)) + p * kwh;
 }
@@ -86,27 +92,28 @@ export function cost(t: Tariff, kwh: number, disc = true): number | null {
   }
   return r === null ? null : fee + energy(r, kwh, t.mode);
 }
-const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+export const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const COND: Record<string, [string, string]> = {
   ontime: ['εμπρόθεσμη πληρωμή', 'on-time payment'], card: ['πάγια εντολή σε κάρτα', 'standing order on card'], ebill: ['e-bill', 'e-bill'],
   night: ['διζωνικό: υπολογισμός με τιμή ημέρας', 'dual-zone: day price used'], pack: ['πακέτο kWh', 'kWh pack'], smart: ['έξυπνος μετρητής', 'smart meter'],
   student: ['μόνο φοιτητές', 'students only'], pv: ['μόνο με Φ/Β και μπαταρία', 'only with PV and battery'],
 };
+const CAT: Record<string, [string, string]> = { blue: ['μπλε', 'blue'], green: ['πράσινο', 'green'], yellow: ['κίτρινο', 'yellow'], orange: ['πορτοκαλί', 'orange'], fixed: ['σταθερό', 'fixed'], var: ['κυμαινόμενο', 'variable'] };
 const MON: [string, string][] = [['Ιαν', 'Jan'], ['Φεβ', 'Feb'], ['Μαρ', 'Mar'], ['Απρ', 'Apr'], ['Μάι', 'May'], ['Ιουν', 'Jun'], ['Ιουλ', 'Jul'], ['Αυγ', 'Aug'], ['Σεπ', 'Sep'], ['Οκτ', 'Oct'], ['Νοε', 'Nov'], ['Δεκ', 'Dec']];
 
-export function columns(v: View) { const k = v.gas ? GAS_KWH : KWH; return v.mine && !k.includes(v.mine) ? [...k, v.mine] : k; }
+export function columns(v: View) { const k = v.cols || (v.gas ? GAS_KWH : KWH); return v.mine && !k.includes(v.mine) ? [...k, v.mine] : k; }
 export function select(list: Tariff[], v: View) {
   const f = list.filter((t) => (v.dual === 'all' || (v.dual === 'dual') === !!t.dual) && (v.heat === 'all' || !t.heat || t.heat === 'both' || t.heat === v.heat));
   const key = (t: Tariff) => total(t, v.sort, v) ?? Infinity;
   return f.sort((a, b) => (key(a) === key(b) ? 0 : key(a) - key(b)));
 }
-const kwhs = (n: number, el: boolean) => n.toLocaleString(el ? 'el-GR' : 'en-GB');
+export const kwhs = (n: number, el: boolean) => n.toLocaleString(el ? 'el-GR' : 'en-GB');
 export function money(n: number, el: boolean) { return n.toLocaleString(el ? 'el-GR' : 'en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
-const isGeneral = (t: Tariff) => !t.check && !t.cond?.some((c) => c === 'student' || c === 'pv');
+const isGeneral = (t: Tariff, v: View) => !t.check && (v.any || !t.cond?.some((c) => c === 'student' || c === 'pv'));
 /** Το φθηνότερο ανά κατανάλωση (χωρίς φοιτητικά, όσα ζητούν Φ/Β και όσα είναι «προς επιβεβαίωση»). */
 export function best(list: Tariff[], kwh: number, v: View) {
   let b: { t: Tariff; c: number } | null = null;
-  for (const t of list) { const c = isGeneral(t) ? total(t, kwh, v) : null; if (c !== null && (!b || c < b.c)) b = { t, c }; }
+  for (const t of list) { const c = isGeneral(t, v) ? total(t, kwh, v) : null; if (c !== null && (!b || c < b.c)) b = { t, c }; }
   return b;
 }
 export function tilesHtml(list: Tariff[], v: View) {
@@ -123,13 +130,15 @@ export function tableHtml(list: Tariff[], v: View) {
   const mins = cols.map((q) => best(list, q, v)?.c);
   const price = (t: Tariff) => {
     if (v.gas?.ttf && t.cat === 'var') { const a = gasAvg(t, v); return a === null ? '–' : `<b>${num(+a.toFixed(4))}</b><span class="tr-b">${L('μέση έτους', 'year average')}</span>`; }
-    const r = v.disc ? t.rate : t.base;
-    if (Array.isArray(r)) return r.map(([to, p], i) => `<span class="tr-b">${to === null ? '&gt; ' + r[i - 1][0] : '≤ ' + to}: <b>${num(p)}</b></span>`).join('');
-    if (r !== null) return `<b>${num(r)}</b>${t.included !== undefined ? `<span class="tr-b">${L('πάνω από', 'above')} ${Math.round(t.included)}</span>` : ''}`;
+    const r = v.disc ? t.rate : t.base, nr = v.night ? (v.disc ? t.night : t.nightBase) : undefined, N = nr ? `<span class="tr-b">${L('νύχτα', 'night')}: <b>${num(nr)}</b></span>` : '';
+    if (Array.isArray(r)) return r.map(([to, p], i) => `<span class="tr-b">${to === null ? '&gt; ' + r[i - 1][0] : '≤ ' + to}: <b>${num(p)}</b></span>`).join('') + N;
+    if (r !== null) return `<b>${num(r)}</b>${t.included !== undefined ? `<span class="tr-b">${L('πάνω από', 'above')} ${Math.round(t.included)}</span>` : ''}${N}`;
     return '–';
   };
   const body = list.map((t) => {
     const tags = [
+      v.mix ? `<i class="tr-tag c-${t.cat}">${CAT[t.cat][el ? 0 : 1]}</i>` : '',
+      v.night && t.night !== undefined ? `<i class="tr-tag dual">${L('νυχτερινή τιμή', 'night price')}</i>` : '',
       t.dual ? `<i class="tr-tag dual">${L('ρεύμα + αέριο', 'power + gas')}</i>` : '',
       t.heat === 'central' ? `<i class="tr-tag">${L('κεντρική θέρμανση', 'central heating')}</i>` : '',
       t.priceMonth && t.priceMonth !== v.month ? `<i class="tr-tag">${L('τιμή', 'price of')} ${MON[+t.priceMonth.slice(5) - 1][el ? 0 : 1]}</i>` : '',
@@ -138,11 +147,11 @@ export function tableHtml(list: Tariff[], v: View) {
     ].join('');
     if (v.gas?.ttf && t.cat === 'var' && t.ttfK === undefined) t = { ...t, note: { el: 'Ο πάροχος δεν δημοσιεύει τύπο, άρα οι προηγούμενοι μήνες δεν υπολογίζονται.', en: 'The supplier publishes no formula, so past months cannot be calculated.' } };
     const f = el ? t.formula : t.formulaEn;
-    const sub = [f, ...(t.cond || []).map((c) => COND[c]?.[el ? 0 : 1] || c)].filter(Boolean).join(' · ');
+    const sub = [f, ...(t.cond || []).filter((c) => !(v.night && c === 'night')).map((c) => COND[c]?.[el ? 0 : 1] || c)].filter(Boolean).join(' · ');
     return `<tr><th scope="row"><span class="tr-p">${esc(t.provider)}</span><span class="tr-n">${esc(t.name)}</span>${tags}` +
       `${sub ? `<small>${esc(sub)}</small>` : ''}${t.note ? `<small>${esc(el ? t.note.el : t.note.en)}</small>` : ''}</th>` +
       `<td class="n">${price(t)}</td><td class="n">${t.feeTiers ? t.feeTiers.map(([to, f], i) => `<span class="tr-b">${to === null ? '&gt; ' + t.feeTiers![i - 1][0] : '≤ ' + to}: ${money(f, el)}</span>`).join('') : money(t.fee, el)}${t.feeLow ? `<span class="tr-b">≤ ${t.feeLow[0]}: ${money(t.feeLow[1], el)}</span>` : ''}</td><td class="n">${t.months ? t.months + ' ' + L('μήνες', 'mo.') : '–'}</td>` +
-      cols.map((q, i) => { const c = total(t, q, v); return `<td class="n${c !== null && c === mins[i] && isGeneral(t) ? ' win' : ''}">${c === null ? '–' : money(c, el)}</td>`; }).join('') + '</tr>';
+      cols.map((q, i) => { const c = total(t, q, v); return `<td class="n${c !== null && c === mins[i] && isGeneral(t, v) ? ' win' : ''}">${c === null ? '–' : money(c, el)}</td>`; }).join('') + '</tr>';
   }).join('');
   return `<thead><tr><th scope="col">${L('Πάροχος και πρόγραμμα', 'Supplier and plan')}</th><th scope="col" class="n">€/kWh</th><th scope="col" class="n">${v.gas ? L('Πάγιο €/μήνα', 'Fee €/month') : L('Πάγιο €', 'Fee €')}</th><th scope="col" class="n">${L('Διάρκεια', 'Term')}</th>` +
     cols.map((q) => `<th scope="col" class="n" aria-sort="${q === v.sort ? 'ascending' : 'none'}"><button type="button" data-sort="${q}">${kwhs(q, el)} kWh${q === v.sort ? ' ▲' : ''}</button></th>`).join('') +
