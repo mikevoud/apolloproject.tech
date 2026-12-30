@@ -59,13 +59,15 @@ const apps: [string, number, number, number, number][] = [
     <h4>{L('Μέση χονδρική τιμή ανά ώρα, τελευταίο έτος (€/kWh)', 'Average wholesale price by hour, past year (€/kWh)')}</h4>
     <div id="og-avg" class="og-chart"></div>
   </div>
-  <div class="card tl-wrap"><h3 id="og-res-t">{L('Κόστος με το δικό σας 24ωρο', 'Cost with your own 24 hours')}</h3><p class="tl-note" id="og-note"></p><p class="tl-note">{L('Οι ρυθμιζόμενες υπολογίζονται με τις τιμές του απλού μετρητή. Στον έξυπνο μετρητή η μεταφορά και η διανομή χρεώνονται με βάση την ισχύ στην αιχμή, οπότε το ποσό θα διαφέρει.', 'Regulated charges use the standard-meter prices. With a smart meter, transmission and distribution are billed on peak power, so the amount will differ.')}</p>
+  <div class="card tl-wrap"><h3 id="og-res-t">{L('Κόστος με το δικό σας 24ωρο', 'Cost with your own 24 hours')}</h3><p class="tl-note" id="og-note"></p><p class="tl-note" id="og-smart" hidden>{L('Στα πορτοκαλί, η μεταφορά και η διανομή υπολογίζονται με τις χρεώσεις του έξυπνου μετρητή: μετρά η ισχύς που τραβάτε στις ώρες αιχμής των εργάσιμων ημερών. Το μπλε και το πράσινο της σύγκρισης έχουν τις χρεώσεις του απλού μετρητή.', 'For orange plans, transmission and distribution use the smart-meter charges: what counts is the power you draw in the peak hours of working days. The blue and green plans shown for comparison use the standard-meter charges.')}</p>
     <table class="tl-table" id="og-res"></table></div>
 </div>
 
 <script>
   import { best, final, KWH, money, type Reg, type Tariff, type View } from '../lib/tariffs';
-  import { avgPrice, cheapest, combine, hourly, norm, sum, usePrice, type Appliance, type Day } from '../lib/dynamic';
+  import { avgPrice, cheapest, combine, hourly, norm, PROF, sum, usePrice, type Appliance, type Day } from '../lib/dynamic';
+  import { year } from '../lib/prices';
+  import { loadOf, simulate } from '../lib/strategy';
   import { get, on } from '../lib/usage';
   const root = document.getElementById('og')!, el = root.dataset.lang === 'el', L = (a: string, b: string) => (el ? a : b), loc = el ? 'el-GR' : 'en-GB';
   const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -77,12 +79,6 @@ const apps: [string, number, number, number, number][] = [
   const dn = (d: string, o: Intl.DateTimeFormatOptions = { weekday: 'short', day: 'numeric', month: 'short' }) => new Date(d + 'T12:00:00Z').toLocaleDateString(loc, { ...o, timeZone: 'UTC' });
   const ath = (t: number) => { const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Athens', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23' }).formatToParts(t).map((x) => [x.type, x.value])); return { d: `${p.year}-${p.month}-${p.day}`, h: +p.hour }; };
 
-  const S = (f: (h: number) => number) => norm(Array.from({ length: 24 }, (_, h) => f(h)));
-  const PROF: Record<string, number[]> = {
-    away: S((h) => (h < 6 ? 2 : h < 9 ? 4 : h < 17 ? 2 : h < 23 ? 8 : 4)), home: S((h) => (h < 7 ? 2 : h < 9 ? 4 : h < 23 ? 5.5 : 3)),
-    evening: S((h) => (h < 1 ? 9 : h < 8 ? 2 : h < 19 ? 2.5 : 10)), ev: S((h) => (h >= 1 && h < 6 ? 14 : h < 17 ? 2 : h < 23 ? 5 : 3)),
-    solar: S((h) => (h >= 11 && h < 16 ? 11 : h < 7 ? 2 : h < 17 ? 3 : 4.5)), flat: S(() => 1),
-  };
   const ZH: Record<string, (h: number) => boolean> = { night: (h) => h >= 23 || h < 7, day: (h) => h >= 7 && h < 17, eve: (h) => h >= 17 && h < 23 };
   let base = PROF.away.slice(), days: Day[] = [], hist: Day[] = [], sel = 0, tab = 'profile', today = '', full = true, kva = 8;
   const kwh = () => Math.min(10000, Math.max(10, +$<HTMLInputElement>('og-kwh').value || 300));
@@ -144,7 +140,11 @@ const apps: [string, number, number, number, number][] = [
     if (!hist.length) return;
     const v = { el, disc: true, full, reg: D.regulated, kva, sort: mine, mine: null, dual: 'single', heat: 'all', month: D.month, use: u ? { months: u.months, main: 'y' } : undefined } as View;
     const price = (t: Tariff) => (!t.dyn ? null : u ? usePrice(hist, t.dyn, u.months, u.shape || Array(12).fill(c.w), u.byDate) : avgPrice(hist, t.dyn, c.w));
-    const rows = plans.map((t) => { const a = price(t); return { t, a, c: cols.map((q) => (a === null ? null : u ? final(t.fee * 12 + a * u.total, u.total, v) / 12 : final(t.fee + a * q, q, v))) }; }).sort((x, y) => (x.c[cols.indexOf(mine)] ?? 1e9) - (y.c[cols.indexOf(mine)] ?? 1e9));
+    // Ρυθμιζόμενες με τους κανόνες του έξυπνου μετρητή (ισχύς στις ώρες αιχμής)· με λιγότερες από 300 ημέρες τιμών μένουν του απλού
+    const R = D.regulated.electricity, smart = hist.length >= 300, reg0 = smart && full ? cols.map((q) => simulate(hist, null, { load: loadOf(u, c.w, q) }, R).year.total / 12) : [];
+    const pay = (t: Tariff, a: number, q: number, j: number) => { const s = t.fee + a * (u ? u.total / 12 : q); return !full ? s : smart ? reg0[j] + s * (1 + R.special + R.vat) : u ? final(s * 12, u.total, v) / 12 : final(s, q, v); };
+    $('og-smart').hidden = !smart || !full;
+    const rows = plans.map((t) => { const a = price(t); return { t, a, c: cols.map((q, j) => (a === null ? null : pay(t, a, q, j))) }; }).sort((x, y) => (x.c[cols.indexOf(mine)] ?? 1e9) - (y.c[cols.indexOf(mine)] ?? 1e9));
     const cell = (x: number | null, me: boolean, sub = '') => (u ? [x, x === null ? null : x * 12] : [x]).map((y, i) => `<td class="n${me ? ' me' : ''}">${y === null ? '–' : money(y, el) + (i ? '' : sub)}</td>`).join('');
     const ref = (cat: string, name: string) => { const list = D.electricity.filter((t) => t.cat === cat && !t.dual); return `<tr class="ref"><th scope="row"><span class="tr-n">${name}</span></th><td class="n">–</td><td class="n">–</td>${cols.map((q) => { const b = best(list, q, v); return b ? cell(b.c, false, `<span class="tr-b">${esc(b.t.provider)} ${esc(b.t.name)}</span>`) : cell(null, false); }).join('')}</tr>`; };
     $('og-res').innerHTML = `<thead><tr><th scope="col">${L('Πάροχος και πρόγραμμα', 'Supplier and plan')}</th><th scope="col" class="n">${L('Μέση τιμή €/kWh', 'Average €/kWh')}</th><th scope="col" class="n">${L('Πάγιο €', 'Fee €')}</th>${u ? `<th scope="col" class="n me">${L('€/μήνα (μέσος)', '€/month (average)')}</th><th scope="col" class="n me">${L('€/έτος', '€/year')}</th>` : cols.map((q) => `<th scope="col" class="n${q === mine ? ' me' : ''}">${q} kWh</th>`).join('')}</tr></thead><tbody>` +
@@ -199,7 +199,7 @@ const apps: [string, number, number, number, number][] = [
   }
   /** Ένα έτος τιμών για τους υπολογισμούς. Αν δεν έρθει, μένουν οι 30 ημέρες (φαίνεται στη σημείωση). */
   async function loadYear() {
-    try { const r = await fetch('/api/greece?prices=365'); if (!r.ok) throw new Error(String(r.status)); const j = await r.json(), t = ath(Date.now()).d, l = (j.days as Day[]).filter((d) => d.d <= t).slice(-365); if (l.length < 60) throw new Error('short'); hist = l; drawHist(); results(); } catch (e) { console.warn('prices=365', e); }
+    try { hist = await year(); drawHist(); results(); } catch (e) { console.warn('prices=365', e); }
   }
   on(() => { scale = 0; results(); }); results();
   // Οι τιμές ζητούνται μόνο όταν ανοίξει το «Πορτοκαλί» (λιγότερες κλήσεις στη Vercel)

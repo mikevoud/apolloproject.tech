@@ -10,7 +10,7 @@
     "ttfMonth": "2026-12","ttfHistory":{"2026-01":27.645,"2026-02":33.622,"2026-03":32.751,"2026-04":52.015,"2026-05":44.988,"2026-06":47.295,"2026-07":45.072,"2026-08":53.338,"2026-09":61.588,"2026-10":75.248,"2026-11":85.305,"2026-12":88.31}
   },
   "regulated": {
-    "electricity": {"since":"2026-08","transmission":0.01151,"distKva":6.766,"dist":0.00349,"etmear":0.017,"yko":[[400,0.0069],[500,0.05],[null,0.085]],"ykoNight":[[400,0.0069],[500,0.015],[null,0.03]],"efk":0.0022,"special":0.005,"vat":0.06},
+    "electricity": {"since":"2026-08","transmission":0.01151,"distKva":6.766,"dist":0.00349,"etmear":0.017,"yko":[[400,0.0069],[500,0.05],[null,0.085]],"ykoNight":[[400,0.0069],[500,0.015],[null,0.03]],"efk":0.0022,"special":0.005,"vat":0.06,"hourly":{"transKw":5.482,"distKva":210.139,"dist":0.0033,"cosf":0.95}},
     "gas": {"since":"2026-01","transmission":0.00221,"dist":0.0150842,"penetration":0.0010061,"capacity":0.9381401,"tae":0.00078,"efk":0.00108,"efkOther":0.0054,"special":0.005,"vat":0.06}
   },
   "sources": [
@@ -29,6 +29,7 @@
     {"name": "Protergia (TTF)", "url": "https://www.protergia.gr/spiti/fysiko-aerio-gia-spiti/prices-ttf/"}
   ],
   "changelog": [
+    {"date":"2026-12-30","el":"Η ομάδα έγινε «Στρατηγικές εξοικονόμησης»: νέα ωριαία προσομοίωση για Φ/Β + μπαταρία, μόνο μπαταρία, δωρεάν ώρες και αυτοκίνητο. Στα πορτοκαλί, η μεταφορά και η διανομή υπολογίζονται πλέον με τις χρεώσεις του έξυπνου μετρητή.","en":"The group is now “Saving strategies”, with a new hourly simulation for solar + battery, battery only, free hours and electric car. For orange plans, transmission and distribution now use the smart-meter charges."},
     {"date": "2026-12-30", "el": "Το ΗΡΩΝ Happy Hour Home υπολογίζεται πλέον κανονικά: ο τύπος βρέθηκε στους ειδικούς όρους του παρόχου.", "en": "HERON Happy Hour Home is now calculated: the formula was found in the supplier’s special terms."},
     {"date": "2026-12-30", "el": "Όλα τα προγράμματα και οι τιμές προέρχονται πλέον μόνο από τους παρόχους: αφαιρέθηκαν οι ιστοσελίδες σύγκρισης και 12 προγράμματα χωρίς δημοσιευμένη τιμή παρόχου, διορθώθηκαν άλλα. Νέο: υπολογισμός με αρχείο μετρητή σε όλες τις κατηγορίες, ετήσιο προφίλ, ωριαίες τιμές ενός έτους στο πορτοκαλί.", "en": "All plans and prices now come from suppliers only: comparison sites and 12 plans without a published supplier price were removed, others corrected. New: meter-file calculation in every category, yearly profile, one year of hourly prices for orange."},
     {"date": "2026-12-30", "el": "Νέα ομάδα «Ενεργειακό προφίλ» (νυχτερινό, αυτοκίνητο, μικρό και μεγάλο σπίτι κ.ά.). Διορθώσεις στη ΔΕΗ: Γ1 χωρίς έκπτωση και myHome 4All πάνω από 500 kWh.", "en": "New “Energy profile” group (night rate, electric car, small and large home, and more). PPC corrections: G1 without discount and myHome 4All above 500 kWh."},

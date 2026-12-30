@@ -14,7 +14,8 @@ export interface View { el: boolean; disc: boolean; full: boolean; reg: Reg; kva
 /** Αέριο (ετήσιος υπολογισμός): w = μερίδιο κάθε μήνα (Ιαν–Δεκ, άθροισμα 1), ttf = TTF κάθε μήνα σε €/MWh ή null (όλοι οι μήνες με το τωρινό), now = τωρινό TTF. */
 export interface GasView { w: number[]; ttf: number[] | null; now: number; meter: number; heating: boolean }
 export interface Reg {
-  electricity: { transmission: number; distKva: number; dist: number; etmear: number; yko: [number | null, number][]; ykoNight: [number | null, number][]; efk: number; special: number; vat: number };
+  electricity: { transmission: number; distKva: number; dist: number; etmear: number; yko: [number | null, number][]; ykoNight: [number | null, number][]; efk: number; special: number; vat: number;
+    /** Ωριαίος (έξυπνος) μετρητής: μεταφορά €/kW/μήνα, διανομή €/kVA/έτος και €/kWh, cosφ (παραδοχή). */ hourly: { transKw: number; distKva: number; dist: number; cosf: number } };
   gas: { transmission: number; dist: number; penetration: number; capacity: number; tae: number; efk: number; efkOther: number; special: number; vat: number };
 }
 /** Ανάλυση λογαριασμού: προμήθεια + ρυθμιζόμενες + φόροι, χωρίς ΕΡΤ και δημοτικά τέλη. Ρεύμα: kwh/μήνα. Αέριο: kwh για μέρος του έτους part (1 = έτος, 1/12 = μήνας). */
@@ -102,7 +103,7 @@ export function billHtml(list: Tariff[], v: View) {
   return `<caption>${esc(b.t.provider)} · ${esc(b.t.name)}, ${kwhs(Math.round(v.use ? add(v.use.months) : v.sort), v.el)} kWh ${v.gas || v.use ? L('τον χρόνο', 'a year') : L('τον μήνα', 'a month')}</caption><tbody>` + rows.map((r) => `<tr><th scope="row">${v.el ? r.el : r.en}</th><td class="n">${money(r.e, v.el)} €</td></tr>`).join('') + `<tr><th scope="row"><b>${L('Σύνολο', 'Total')}</b></th><td class="n"><b>${money(rows.reduce((a, r) => a + r.e, 0), v.el)} €</b></td></tr></tbody>`;
 }
 
-function energy(r: Exclude<Rate, null>, kwh: number, mode?: string): number | null {
+export function energy(r: Exclude<Rate, null>, kwh: number, mode?: string): number | null {
   if (typeof r === 'number') return r * kwh;
   if (mode === 'zone') { const p = r.find(([to]) => to === null || kwh <= to)![1]; return p === null ? null : kwh * p; }
   let sum = 0, from = 0;

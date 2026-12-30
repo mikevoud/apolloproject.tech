@@ -3,6 +3,7 @@
    Τιμές: src/data/tariffs.json (μηνιαία ενημέρωση, στις 2) · Υπολογισμοί/πίνακας: src/lib/tariffs.ts (ίδιος κώδικας στο build και στον browser) */
 import Base from '../../../layouts/Base.astro';
 import OrangePanel from '../../../components/OrangePanel.astro';
+import StrategyPanel from '../../../components/StrategyPanel.astro';
 import UsageFile from '../../../components/UsageFile.astro';
 import PartnerBanner from '../../../components/PartnerBanner.astro';
 import '../../../styles/tools.css';
@@ -42,8 +43,8 @@ const cats = [
 const pview = (p: Profile): View => ({ ...(p.unit === 'gas' ? { ...gasView, gas: { ...gasView.gas!, w: gasProfile(climate.cities[0].t, 0), heating: false } } : view), sort: p.sort, cols: p.cols, night: p.night ? p.night / 100 : undefined, mix: true, any: !!p.only });
 const items = [...cats.map((c) => ({ ...c, prof: undefined as Profile | undefined })), ...PROFILES.map((p) => ({ k: p.k, g: 'profile', dot: p.dot, t: L(...p.t), h: L(...p.h), p: L(...p.p), prof: p as Profile | undefined }))];
 const bothV = { ...gasView, cols: PROFILES.find((p) => p.unit === 'both')!.cols };
-const of = (c: (typeof items)[number]) => c.prof ? (c.prof.unit === 'both' ? [] : pick(all[c.prof.unit], c.prof, pview(c.prof))) : all[c.g as 'electricity' | 'gas'].filter((x) => x.cat === c.k);
-const groups = [['electricity', L('Ρεύμα', 'Electricity')], ['gas', L('Αέριο', 'Gas')], ['profile', L('Ενεργειακό προφίλ', 'Energy profile')]];
+const of = (c: (typeof items)[number]) => c.prof ? (c.prof.unit === 'both' || c.prof.sim ? [] : pick(all[c.prof.unit], c.prof, pview(c.prof))) : all[c.g as 'electricity' | 'gas'].filter((x) => x.cat === c.k);
+const groups = [['electricity', L('Ρεύμα', 'Electricity')], ['gas', L('Αέριο', 'Gas')], ['profile', L('Στρατηγικές εξοικονόμησης', 'Saving strategies')]];
 const payload = JSON.stringify({ el, month: data.month, electricity: data.electricity, gas: data.gas, wholesale: data.wholesale, regulated: data.regulated, climate: climate.cities }).replace(/</g, '\\u003c');
 ---
 <Base lang={lang} title={t(lang, 'providers')}
@@ -85,9 +86,12 @@ const payload = JSON.stringify({ el, month: data.month, electricity: data.electr
         const list = c.prof ? of(c) : select(of(c), cv);
         return (
           <section class="tr-cat" id={c.k} data-group={c.g} data-cat={c.k}>
-            <div class="card tr-intro" style={`border-left:4px solid ${c.dot}`}><h2>{c.h}</h2><p>{c.p}</p></div>
+            <div class="card tr-intro" style={`border-left:4px solid ${c.dot}`}><h2>{c.h}</h2><p>{c.p}</p>{c.prof && <ol class="tr-steps">{c.prof.s.map((x) => <li>{L(...x)}</li>)}</ol>}</div>
+            {c.prof && !c.prof.sim && <p class="card tr-save" data-save hidden></p>}
             {c.k === 'orange' ? (
               <OrangePanel lang={lang} />
+            ) : c.prof?.sim ? (
+              <div data-st>{c.k === 'p-pv' && <StrategyPanel lang={lang} />}</div>
             ) : c.prof?.unit === 'both' ? (
               <div class="card tl-wrap"><table class="tl-table" data-table set:html={comboHtml(all.electricity, all.gas, view, bothV, c.prof.cols)} /></div>
             ) : (
@@ -98,7 +102,7 @@ const payload = JSON.stringify({ el, month: data.month, electricity: data.electr
               </>
             )}
             {c.g === 'electricity' && c.k !== 'orange' && <p class="tl-note">{L('Ρεύμα + αέριο: στα προγράμματα των παρόχων, το όφελος του συνδυασμού φαίνεται στην τιμή του αερίου. Δύο εγγραφές στο ρεύμα έχουν τα προγράμματα που ο πάροχος δίνει ρητά ως πακέτο.', 'Power + gas: in the suppliers’ plans, the bundle benefit shows in the gas price. Electricity plans get two entries when the supplier explicitly sells them as a bundle.')}</p>}
-            {c.prof && c.prof.unit !== 'both' && !c.prof.only && <p class="tl-note">{L('Ένα πρόγραμμα ανά πάροχο: το φθηνότερό του στην κατανάλωση που έχετε επιλέξει. Πατήστε μια στήλη kWh για να αλλάξει η επιλογή. Τα δυναμικά (πορτοκαλί) έχουν δική τους σελίδα.', 'One plan per supplier: its cheapest at the usage you selected. Click a kWh column to change the selection. Dynamic (orange) plans have their own page.')}</p>}
+            {c.prof && !c.prof.sim && c.prof.unit !== 'both' && !c.prof.only && <p class="tl-note">{L('Ένα πρόγραμμα ανά πάροχο: το φθηνότερό του στην κατανάλωση που έχετε επιλέξει. Πατήστε μια στήλη kWh για να αλλάξει η επιλογή. Τα δυναμικά (πορτοκαλί) έχουν δική τους σελίδα.', 'One plan per supplier: its cheapest at the usage you selected. Click a kWh column to change the selection. Dynamic (orange) plans have their own page.')}</p>}
             {c.g === 'gas' && <p class="tl-note">{L('Ευρώ τον χρόνο: δώδεκα πάγια και οι kWh όλου του έτους. Την ετήσια κατανάλωσή σας θα τη βρείτε αθροίζοντας τους λογαριασμούς ενός χρόνου.', 'Euros per year: twelve monthly fees plus the kWh of the whole year. Add up a year of bills to find your annual usage.')}</p>}
             {c.k === 'fixed' && (
               <div class="card tl-form gp" id="gp">
@@ -137,7 +141,7 @@ const payload = JSON.stringify({ el, month: data.month, electricity: data.electr
 </Base>
 
 <script>
-  import { comboHtml, pick, PROFILES } from '../../../lib/profiles';
+  import { comboHtml, pick, PROFILES, saveHtml, splitHtml } from '../../../lib/profiles';
   import { get, on, setGasWeights, type Kind } from '../../../lib/usage';
   import { best, billHtml, gasPrice, gasProfile, money, monthly, select, tableHtml, tilesHtml, total, type Tariff, type View } from '../../../lib/tariffs';
   const D = JSON.parse(document.getElementById('tr-data')!.textContent!);
@@ -175,13 +179,14 @@ const payload = JSON.stringify({ el, month: data.month, electricity: data.electr
     setGasWeights(gw); files(unit === 'both' ? ['power', 'gas'] : [unit === 'gas' ? 'gas' : 'power']);
     $('mb').hidden = true;
     if (!tb) return;
+    const save = (h: string) => { const x = s.querySelector<HTMLElement>('[data-save]'); if (x) { x.innerHTML = h; x.hidden = !h; } };
     Object.assign(v, { cols: undefined, night: undefined, mix: false, any: false, use: undefined }, S());
     if (pf) {
       const gv = { w: gw, ttf: null, now: D.wholesale.ttf, meter: 69, heating: pf.unit !== 'gas' };
-      if (pf.unit === 'both') { const vG = gasFile({ ...v, gas: gv }), cols = vG.use ? [vG.sort] : v.mine && !pf.cols.includes(v.mine) ? [...pf.cols, v.mine] : pf.cols; tb.innerHTML = comboHtml(D.electricity, D.gas, powerFile({ ...v, gas: undefined, sort: Math.min(10000, Math.max(1, +$<HTMLInputElement>('tr-pow').value || 300)) }), vG, cols); return; }
+      if (pf.unit === 'both') { const vG = gasFile({ ...v, gas: gv }), cols = vG.use ? [vG.sort] : v.mine && !pf.cols.includes(v.mine) ? [...pf.cols, v.mine] : pf.cols; const vE = powerFile({ ...v, gas: undefined, sort: Math.min(10000, Math.max(1, +$<HTMLInputElement>('tr-pow').value || 300)) }); tb.innerHTML = comboHtml(D.electricity, D.gas, vE, vG, cols); save(splitHtml(D.electricity, D.gas, vE, vG)); return; }
       Object.assign(v, { cols: pf.cols, mix: true, any: !!pf.only, night: pf.night ? PS[cur].night! / 100 : undefined, gas: pf.unit === 'gas' ? gv : undefined });
       if (pf.night) { $<HTMLInputElement>('tr-night').value = String(PS[cur].night); $('tr-night-o').textContent = PS[cur].night + '%'; }
-      const V = pf.unit === 'gas' ? gasFile(v) : powerFile(v), list = pick(D[pf.unit], pf, V);
+      const V = pf.unit === 'gas' ? gasFile(v) : powerFile(v), list = pick(D[pf.unit], pf, V); save(saveHtml(pf, list, D[pf.unit], V));
       s.querySelector('[data-tiles]')!.innerHTML = tilesHtml(list, V); tb.innerHTML = tableHtml(list, V); s.querySelector('[data-bill]')!.innerHTML = billHtml(list, V); byMonth(s, list, V);
       return;
     }
@@ -232,6 +237,7 @@ const payload = JSON.stringify({ el, month: data.month, electricity: data.electr
     secs.forEach((x) => (x.hidden = x.dataset.cat !== k));
     links.forEach((a) => { const on = a.dataset.cat === k; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
     render();
+    root.dataset.cur = k; root.dispatchEvent(new Event('tr-cat'));
   }
   links.forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); history.replaceState(null, '', '#' + a.dataset.cat); show(a.dataset.cat!); }));
   addEventListener('hashchange', () => show(location.hash.slice(1)));
