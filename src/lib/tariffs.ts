@@ -2,7 +2,7 @@
 export type Rate = number | [number | null, number | null][] | null; // κλίμακα με τιμή null = άγνωστη
 export interface Tariff {
   id: string; provider: string; cat: string; name: string; months: number | null; fee: number; rate: Rate; base: Rate;
-  mode?: 'zone' | 'step'; included?: number; packYear?: boolean; feeLow?: [number, number]; feeTiers?: [number | null, number][]; refund?: number; ok?: boolean; ttfK?: number; freeFees?: number; night?: number; nightBase?: number | null; dyn?: { a: number; b: number; free?: number }; formula?: string | null; formulaEn?: string | null;
+  mode?: 'zone' | 'step'; included?: number; packYear?: boolean; feeLow?: [number, number]; feeTiers?: [number | null, number][]; refund?: number; ok?: boolean; ttfK?: number; freeFees?: number; night?: number; nightBase?: number | null; dyn?: { a: number; b: number; free?: number; win?: [number, number] }; formula?: string | null; formulaEn?: string | null;
   priceMonth?: string; dual?: boolean; heat?: 'auto' | 'central' | 'both'; cond?: string[]; note?: { el: string; en: string };
 }
 export const KWH = [200, 300, 400, 500, 600];

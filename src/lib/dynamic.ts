@@ -8,7 +8,8 @@ export const fill = (h: (number | null)[]) => { const o: number[] = []; h.forEac
 /** €/kWh ανά ώρα για ένα πρόγραμμα (ή η χονδρική όταν dyn = null), χωρίς πάγιο και ΦΠΑ. */
 export function hourly(day: Day, dyn: Tariff['dyn'] | null): number[] {
   const p = fill(day.h).map((x) => (dyn ? (dyn.a * x) / 1000 + dyn.b : x / 1000));
-  if (dyn?.free) { const s = cheapest(p, dyn.free); for (let i = s; i < s + dyn.free; i++) p[i] = 0; }
+  // Ώρες με μηδενική χρέωση: οι φθηνότερες συνεχόμενες, μέσα στο διάστημα win αν το ορίζει ο πάροχος (αρνητικές τιμές μένουν)
+  if (dyn?.free) { const [a, b] = dyn.win || [0, 24], s = a + cheapest(p.slice(a, b), dyn.free); for (let i = s; i < s + dyn.free; i++) p[i] = Math.min(0, p[i]); }
   return p;
 }
 /** Αρχή του φθηνότερου συνεχόμενου διαστήματος n ωρών. */
