@@ -1,17 +1,19 @@
-# Χειροκίνητος έλεγχος ενός API του site από έξω (π.χ. όταν ένα dashboard δείχνει «Δείγμα δεδομένων»).
-# Actions → API check → Run workflow → path (π.χ. /api/europe-grid). Τυπώνει κατάσταση, χρόνο και σύνοψη του JSON.
 name: API check
 on:
   workflow_dispatch:
     inputs:
-      path:
-        description: 'διαδρομή, π.χ. /api/europe-grid'
-        required: true
-        default: /api/europe-grid
+      path: { description: x, required: false, default: x }
 jobs:
   check:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
       - run: |
-          curl -s -o out.json -w 'HTTP %{http_code} σε %{time_total}s, %{size_download} bytes\n' --max-time 150 "https://www.apolloproject.tech${{ inputs.path }}" || true
-          jq -c 'if .zones then {sample, updated, zones: (.zones|length), withGen: ([.zones[]|select(.gen)]|length), withPrice: ([.zones[]|select(.price)]|length), withLoad: ([.zones[]|select(.load)]|length), missing: [.zones[]|select(.gen|not)|.id], series: (.series|length), pending, errs: [.zones[]|select(.err)|"\(.id): \(.err|join(" / "))"]} else . end' out.json 2>/dev/null | head -c 4000 || head -c 2000 out.json
+          mkdir o
+          curl -s --max-time 100 "https://www.apolloproject.tech/api/greece?prices=365" -o o/prices.json
+          i=0; for c in "37.98 23.73" "40.64 22.94" "39.66 20.85"; do set -- $c; i=$((i+1)); curl -s --max-time 100 "https://archive-api.open-meteo.com/v1/archive?latitude=$1&longitude=$2&start_date=$(date -d '-370 day' +%F)&end_date=$(date -d '-1 day' +%F)&hourly=temperature_2m&timezone=Europe%2FAthens" -o o/t$i.json; done
+          ls -la o; head -c 300 o/t1.json; echo
+          node scripts/build-sun-stats.mjs > o/sun.json
+          echo BEGINB64; tar cz o | base64 -w 3000; echo ENDB64
