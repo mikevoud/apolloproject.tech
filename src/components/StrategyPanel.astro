@@ -6,7 +6,7 @@ import pv from '../data/pv-yield.json';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const L = (a: string, b: string) => (lang === 'el' ? a : b);
-const prof = [['away', L('Λείπω το πρωί', 'Out in the morning')], ['home', L('Τηλεργασία', 'Working from home')], ['evening', L('Βραδινός', 'Evening type')], ['flat', L('Ίδια κάθε ώρα', 'Same every hour')]];
+const prof = [['away', L('Λείπω το πρωί', 'Out in the morning')], ['home', L('Τηλεργασία', 'Working from home')], ['morning', L('Πρωινή κατανάλωση (09:00–13:00)', 'Morning usage (09:00–13:00)')], ['evening', L('Βραδινός', 'Evening type')], ['flat', L('Ίδια κάθε ώρα', 'Same every hour')]];
 ---
 <div class="st" id="st" data-lang={lang} data-pv={JSON.stringify(pv.day)}>
   <div class="card tl-form">

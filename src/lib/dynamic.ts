@@ -43,6 +43,7 @@ const S = (f: (h: number) => number) => norm(Array.from({ length: 24 }, (_, h) =
 /** Έτοιμα 24ωρα (μερίδια ανά ώρα). */
 export const PROF: Record<string, number[]> = {
   away: S((h) => (h < 6 ? 2 : h < 9 ? 4 : h < 17 ? 2 : h < 23 ? 8 : 4)), home: S((h) => (h < 7 ? 2 : h < 9 ? 4 : h < 23 ? 5.5 : 3)),
+  morning: S((h) => (h < 6 ? 2 : h < 9 ? 4 : h < 13 ? 12 : h < 17 ? 3 : h < 23 ? 4 : 2)),
   evening: S((h) => (h < 1 ? 9 : h < 8 ? 2 : h < 19 ? 2.5 : 10)), ev: S((h) => (h >= 1 && h < 6 ? 14 : h < 17 ? 2 : h < 23 ? 5 : 3)),
   solar: S((h) => (h >= 11 && h < 16 ? 11 : h < 7 ? 2 : h < 17 ? 3 : 4.5)), flat: S(() => 1),
 };

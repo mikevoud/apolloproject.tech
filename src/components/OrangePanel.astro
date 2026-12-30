@@ -7,7 +7,7 @@ const { lang } = Astro.props;
 const L = (a: string, b: string) => (lang === 'el' ? a : b);
 const tabs = [['profile', L('Έτοιμα προφίλ', 'Ready profiles')], ['draw', L('24ωρο με μπάρες', '24-hour bars')], ['zones', L('Τρεις ζώνες', 'Three zones')], ['apps', L('Συσκευές', 'Appliances')]];
 const profiles = [
-  ['away', L('Λείπω το πρωί', 'Out in the morning'), L('Αιχμή μετά τις 17:00', 'Peak after 17:00')], ['home', L('Τηλεργασία', 'Working from home'), L('Κατανάλωση όλη την ημέρα', 'Usage all day')],
+  ['away', L('Λείπω το πρωί', 'Out in the morning'), L('Αιχμή μετά τις 17:00', 'Peak after 17:00')], ['home', L('Τηλεργασία', 'Working from home'), L('Κατανάλωση όλη την ημέρα', 'Usage all day')], ['morning', L('Πρωινή κατανάλωση', 'Morning usage'), L('Αιχμή 09:00–13:00', 'Peak 09:00–13:00')],
   ['evening', L('Βραδινός', 'Evening type'), L('Το περισσότερο 19:00–01:00', 'Mostly 19:00–01:00')], ['ev', L('Φόρτιση αυτοκινήτου τη νύχτα', 'Car charging at night'), L('Αιχμή 01:00–06:00', 'Peak 01:00–06:00')],
   ['solar', L('Μεσημεριανός', 'Midday type'), L('Συσκευές 11:00–16:00', 'Appliances 11:00–16:00')], ['flat', L('Ομοιόμορφα', 'Even'), L('Ίδια κάθε ώρα', 'Same every hour')],
 ];
