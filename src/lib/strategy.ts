@@ -101,6 +101,13 @@ export function loadOf(u: Usage | null, w: number[], kwh: number, scale = 1): (d
 export interface SunMonth { kwh: number; dark: number; low: number; run: number; need: number; grid: number; out: number }
 const clear = (l: number[]) => [...l].sort((a, b) => a - b)[Math.floor(l.length * 0.9)] || 0;
 const byMonth = (days: Day[]) => { const M = Array.from({ length: 12 }, () => [] as number[]); days.forEach((d, i) => M[+d.d.slice(5, 7) - 1].push(i)); return M; };
+export interface SunStats { from: number; to: number; months: { dark: number; low: number; run: number; max: number; clear: number; q: number[] }[] }
+/** Τυπικός χρόνος: κρατά τη σειρά των ημερών του τελευταίου έτους (ποιες ήταν καλές και ποιες κακές, άρα και τη σχέση με τις τιμές), αλλά κάθε μήνας παίρνει τις ημερήσιες αποδόσεις των στατιστικών. kwh = παραγωγή έτους. */
+export function typical(days: Day[], pv: (d: string) => number[], S: SunStats, kwh: number): Map<string, number[]> {
+  const g = days.map((d) => pv(d.d)), t = g.map(sum), k = kwh / sum(S.months.map((m, i) => (sum(m.q) / m.q.length) * (i === 1 ? 28.25 : MDAYS[i]))), out = new Map<string, number[]>();
+  byMonth(days).forEach((ix, m) => { const q = S.months[m].q; [...ix].sort((a, b) => t[a] - t[b]).forEach((i, r) => { const v = q[Math.floor(((r + 0.5) / ix.length) * q.length)] * k; out.set(days[i].d, g[i].map((x) => (t[i] ? (x / t[i]) * v : 0))); }); });
+  return out;
+}
 /** Παραγωγή kWh ανά ώρα για κάθε ημέρα, με extra επιπλέον ημέρες τον μήνα χωρίς ήλιο (10% μιας ηλιόλουστης), μοιρασμένες μέσα στον μήνα. */
 export function withDark(days: Day[], pv: (d: string) => number[], extra: number): Map<string, number[]> {
   const g = days.map((d) => pv(d.d)), t = g.map(sum), out = g.slice();
