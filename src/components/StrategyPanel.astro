@@ -7,6 +7,7 @@ import stats from '../data/sun-stats.json';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const L = (a: string, b: string) => (lang === 'el' ? a : b);
+const r1 = (n: number) => Math.round(n * 10) / 10, el1 = (n: number) => String(n).replace('.', ','), dk = stats.months.map((m) => m.dark), year0 = r1(dk.reduce((a, b) => a + b, 0)), winter = r1(dk[10] + dk[11] + dk[0] + dk[1]);
 const prof = [['away', L('Λείπω το πρωί', 'Out in the morning')], ['home', L('Τηλεργασία', 'Working from home')], ['morning', L('Πρωινή κατανάλωση (09:00–13:00)', 'Morning usage (09:00–13:00)')], ['evening', L('Βραδινός', 'Evening type')], ['flat', L('Ίδια κάθε ώρα', 'Same every hour')]];
 ---
 <div class="st" id="st" data-lang={lang} data-pv={JSON.stringify(pv.day)} data-sun={JSON.stringify({ from: stats.from, to: stats.to, months: stats.months })}>
@@ -34,7 +35,15 @@ const prof = [['away', L('Λείπω το πρωί', 'Out in the morning')], ['h
   <div id="st-out" hidden>
     <p class="card tr-save" id="st-win"></p>
     <div class="card tl-wrap"><h3>{L('Τι θα πληρώνατε με κάθε πρόγραμμα', 'What you would pay with each plan')}</h3><table class="tl-table" id="st-plans"></table></div>
-    <div class="card" id="st-sun-c"><h3>{L('Ημέρες χωρίς ήλιο ανά μήνα', 'Days without sun by month')}</h3><p class="tl-note" id="st-sun-t"></p><div class="tl-wrap"><table class="tl-table" id="st-sun"></table></div></div>
+    <div class="card" id="st-sun-c"><h3>{L('Ημέρες χωρίς ήλιο ανά μήνα', 'Days without sun by month')}</h3><p class="tl-note" id="st-sun-t"></p><div class="tl-wrap"><table class="tl-table" id="st-sun"></table></div>
+      <h4>{L('Σχόλια για τις ημέρες χωρίς ήλιο', 'Notes on days without sun')}</h4>
+      <ul class="tr-steps">
+        <li>{L(`Ο αριθμός των ημερών είναι ο μέσος όρος κάθε μήνα, ${stats.from}–${stats.to}, για την Αττική. Προέρχεται από μετεωρολογικό μοντέλο (Open-Meteo), όχι από μετρήσεις σταθμού.`, `The number of days is each month’s average for ${stats.from}–${stats.to} in Attica. It comes from a weather model (Open-Meteo), not from station measurements.`)}</li>
+        <li>{L('«Χωρίς ήλιο»: παραγωγή κάτω από το 1/4 μιας ηλιόλουστης ημέρας του ίδιου μήνα. «Λίγος ήλιος»: από το 1/4 έως το 1/2.', '“Without sun”: output below 1/4 of a sunny day in the same month. “Little sun”: from 1/4 to 1/2.')}</li>
+        <li>{L(`Από τις ${el1(year0)} ημέρες χωρίς ήλιο τον χρόνο, οι ${el1(winter)} είναι από Νοέμβριο έως Φεβρουάριο. Τότε χρειάζεστε περισσότερο το δίκτυο.`, `Of the ${year0} days without sun a year, ${winter} fall between November and February. That is when you need the grid most.`)}</li>
+        <li>{L('Με φόρτιση στο φθηνό τρίωρο, αυτές τις ημέρες η μπαταρία γεμίζει από το δίκτυο. Στο πρόγραμμα με δωρεάν ώρες πληρώνετε τότε μόνο ρυθμιζόμενες και φόρους.', 'With charging in the cheap 3 hours, the battery fills from the grid on those days. On the plan with free hours you then pay only regulated charges and taxes.')}</li>
+        <li>{L('Σε βόρειες ή ορεινές περιοχές οι ημέρες μπορεί να είναι περισσότερες. Προσθέστε τες στο πεδίο «Επιπλέον ημέρες χωρίς ήλιο τον μήνα».', 'Northern or mountain areas may have more such days. Add them in the “Extra days without sun per month” field.')}</li>
+      </ul></div>
     <div class="card" id="st-size-c"><h3>{L('Πόση μπαταρία χρειάζεται', 'How much battery you need')}</h3><div class="tl-wrap"><table class="tl-table gp-tab" id="st-size"></table></div></div>
     <div class="card"><h3>{L('Το μέσο 24ωρο (kWh ανά ώρα)', 'The average day (kWh per hour)')}</h3>
       <p class="st-key"><span><i class="u"></i>{L('Κατανάλωση', 'Usage')}</span><span><i class="g"></i>{L('Από το δίκτυο', 'From the grid')}</span></p>
@@ -120,8 +129,8 @@ const prof = [['away', L('Λείπω το πρωί', 'Out in the morning')], ['h
     }
     const own = simulate(days, top.t, S.plain, R), none = L('χωρίς στρατηγική', 'no strategy');
     refs += row(T(top.t), none, '', own.year.grid, own.year.supply, own.year.total, true) + row(T(blue.t), none + ', ' + L('το φθηνότερο μπλε', 'the cheapest blue'), 'blue', base.year.grid, null, bc, true) + row(T(g1), none, 'green', base.year.grid, null, gc, true);
-    $('st-plans').innerHTML = `<thead><tr><th scope="col">${L('Πάροχος και πρόγραμμα', 'Supplier and plan')}</th><th scope="col" class="n">${L('kWh δικτύου/έτος', 'Grid kWh/year')}</th><th scope="col" class="n">${L('Προμήθεια €/έτος, χωρίς ΦΠΑ', 'Supply €/year, excl. VAT')}</th><th scope="col" class="n">${L('Σύνολο €/μήνα', 'Total €/month')}</th><th scope="col" class="n">${L('Σύνολο €/έτος', 'Total €/year')}</th></tr></thead><tbody>` +
-      sims.map(({ t, r }, i) => row(T(t), esc((el ? t.formula : t.formulaEn) || '') + (t.dyn!.free ? L(' · 3 ώρες την ημέρα με μηδενική χρέωση', ' · 3 hours a day at zero charge') : ''), '', r.year.grid, r.year.supply, r.year.total, false, !i)).join('') + refs + '</tbody>';
+    $('st-plans').innerHTML = `<thead><tr><th scope="col">${L('Πάροχος και πρόγραμμα', 'Supplier and plan')}</th><th scope="col" class="n">${L('kWh δικτύου/έτος', 'Grid kWh/year')}</th><th scope="col" class="n">${L('Προμήθεια και πάγιο €/έτος, χωρίς ΦΠΑ', 'Supply and fee €/year, excl. VAT')}</th><th scope="col" class="n">${L('Σύνολο €/μήνα', 'Total €/month')}</th><th scope="col" class="n">${L('Σύνολο €/έτος', 'Total €/year')}</th></tr></thead><tbody>` +
+      sims.map(({ t, r }, i) => row(T(t), esc((el ? t.formula : t.formulaEn) || '') + ` · ${L('πάγιο', 'fee')} ${money(t.fee, el)} ${L('€/μήνα', '€/month')}` + (t.dyn!.free ? L(' · 3 ώρες την ημέρα με μηδενική χρέωση', ' · 3 hours a day at zero charge') : ''), '', r.year.grid, r.year.supply, r.year.total, false, !i)).join('') + refs + '</tbody>';
     const win = cand.sort((a, b) => a.y - b.y)[0]; const eq = hasB && win.y !== bc; $('st-win').innerHTML = L(`Φθηνότερος δρόμος με αυτά τα στοιχεία: <b>${win.n}</b>, ${money(win.y / 12, el)} €/μήνα${eq ? ', χωρίς το κόστος του εξοπλισμού' : ''}.`, `Cheapest route with these details: <b>${win.n}</b>, €${money(win.y / 12, el)}/month${eq ? ', not counting equipment' : ''}.`);
     // Μεγέθη μπαταρίας
     $('st-size-c').hidden = !hasB;
@@ -178,6 +187,7 @@ const prof = [['away', L('Λείπω το πρωί', 'Out in the morning')], ['h
   .tr .st .tl-wrap.card { padding: 16px; } .tr .st .card .tl-wrap { padding: 0; margin: 0; }
   .tr .st #st-plans { min-width: 720px; } .tr .st #st-month, .tr .st #st-sun { min-width: 720px; } .tr .st #st-month tbody th, .tr .st #st-sun tbody th { min-width: 0; } #st-sun-c .tl-note { margin: 0 0 10px; }
   @media (max-width: 640px) { .tr .st #st-plans { min-width: 520px; } .tr .st #st-plans tbody th { min-width: 140px; } }
+  .tr .st h4 { margin: 14px 0 0; font-size: .95rem; color: #fff; } .tr .st ul.tr-steps { font-size: .86rem; margin-top: 6px; }
   .st .ref th, .st .ref td, .st .sum th, .st .sum td { background: #0f2846; }
   .st-key { display: flex; gap: 18px; margin: 0; font-size: .82rem; color: #dbe7f3; } .st-key i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 6px; } .st-key .u { background: #4f8fd6; } .st-key .g { background: #ff7420; }
   .tr-steps { margin: 10px 0 0; padding-left: 20px; color: #dbe7f3; font-size: .92rem; } .tr-steps li { margin: 4px 0; max-width: 80ch; }
