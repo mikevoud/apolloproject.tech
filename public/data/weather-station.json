@@ -103,7 +103,7 @@
         "t": "Ενέργεια της συσκευής",
         "items": [
           "Πάνελ φόρτισης 15 W και 4 ανεξάρτητες μπαταρίες Li-ion: μια χαλασμένη απομονώνεται",
-          "Κατανάλωση του σταθμού και τάση κάθε μπαταρίας",
+          "Κατανάλωση και τάση κάθε μπαταρίας· αυτονομία ~5 ημέρες χωρίς ήλιο (υπολογισμός)",
           "Η φόρτιση κόβεται σε κρύο και ζέστη· στους ~60°C αποσυνδέεται η μπαταρία που ζεστάθηκε"
         ]
       },
@@ -111,7 +111,7 @@
         "t": "Device power",
         "items": [
           "15 W charging panel and 4 independent Li-ion batteries: a faulty one is isolated",
-          "Station consumption and the voltage of each battery",
+          "Consumption and the voltage of each battery; ~5 days without sun (calculated)",
           "Charging stops in cold and heat; at ~60°C the battery that got hot is disconnected"
         ]
       }
@@ -161,34 +161,36 @@
       "el": [
         "Σχέδια σύνδεσης και διάταξης για κάθε κουτάκι",
         "Λίστα υλικών της πρώτης κατασκευής",
-        "Εφαρμογή και εγχειρίδιο γραμμένα"
+        "Εφαρμογή και εγχειρίδιο σε πρώτη μορφή"
       ],
       "en": [
         "Wiring and layout drawings for every box",
         "Parts list for the first build",
-        "App and manual written"
+        "First version of the app and the manual"
       ]
     },
     "progress": {
       "el": [
-        "Νέο firmware για τη βάση και τα ενσύρματα κουτάκια",
-        "Το firmware για τη σύγκριση παραγωγής δεν έχει γραφτεί",
+        "Νέο firmware για τη βάση, τα ενσύρματα κουτάκια και τη σύγκριση παραγωγής: δεν έχει αρχίσει",
+        "Ενημέρωση εφαρμογής και εγχειριδίου στο νέο σχέδιο",
         "Τίποτα δεν έχει δοκιμαστεί ακόμη σε πραγματικό υλικό"
       ],
       "en": [
-        "New firmware for the base and the wired boxes",
-        "The production-comparison firmware is not written yet",
+        "New firmware for the base, the wired boxes and the production comparison: not started",
+        "Updating the app and the manual to the new design",
         "Nothing has been tested on real hardware yet"
       ]
     },
     "next": {
       "el": [
+        "Δοκιμές στον πάγκο με τα 2 πρώτα κουτάκια",
         "Η πρώτη κατασκευή: βάση, καιρός, κεραυνοί, θερμοκρασία πάνελ, δόνηση 2, μόνιτορ",
-        "Μετά, 15 μέρες εκμάθησης με καθαρά πάνελ και δοκιμή σε πραγματική βάση με χαλαρωμένες βίδες"
+        "Εκμάθηση 15 ημερών και δοκιμή σε πραγματική βάση με χαλαρωμένες βίδες"
       ],
       "en": [
+        "Bench tests with the first 2 boxes",
         "The first build: base, weather, lightning, panel temperature, vibration 2, monitor",
-        "Then 15 days of learning with clean panels, and a test on a real frame with loosened bolts"
+        "15 days of learning and a test on a real frame with loosened bolts"
       ]
     }
   },
@@ -200,8 +202,8 @@
     },
     {
       "date": "2026-12-13",
-      "el": "Σχεδιασμός: σχέδιο εγκατάστασης σε Φ/Β με 2 σειρές πάνελ (κάτοψη, πλάγια όψη, PDF). Πού μπαίνει κάθε κουτί, πρόσθετα (κουτί φωτός, πάνελ αναφοράς, ομίχλη με laser), μόνιτορ τοίχου 5″, αποστάσεις καλωδίου και ESP-NOW.",
-      "en": "Design: installation drawing for a PV array with 2 rows (plan, side view, PDF). Where each box goes, add-ons (light box, reference panels, laser fog sensor), 5″ wall monitor, cable and ESP-NOW distances."
+      "el": "Σχεδιασμός: σχέδιο εγκατάστασης σε Φ/Β με 2 σειρές πάνελ (κάτοψη, πλάγια όψη). Πού μπαίνει κάθε κουτί, πρόσθετα (κουτί φωτός, πάνελ αναφοράς, ομίχλη με laser), μόνιτορ τοίχου 5″, αποστάσεις καλωδίου και ESP-NOW.",
+      "en": "Design: installation drawing for a PV array with 2 rows (plan, side view). Where each box goes, add-ons (light box, reference panels, laser fog sensor), 5″ wall monitor, cable and ESP-NOW distances."
     },
     {
       "date": "2026-12-13",
