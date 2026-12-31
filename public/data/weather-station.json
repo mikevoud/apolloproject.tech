@@ -1,6 +1,6 @@
 {
-  "_doc": "Δεδομένα της παρουσίασης public/weather_station.html (κατηγορία «Μετεωρολογικός σταθμός»). Πεδία: controller (ετικέτα κύριας μονάδας), monitors (τι παρακολουθεί: ομάδες με icon/color/el/en {t, items}), series (σειρές προϊόντος), status (today/progress/next), changelog (νεότερη πρώτα). Τα ενημερώνει ο watchdog από το έγγραφο weather-station/spec.md του claude.ai Project. Σχέδιο εγκατάστασης (διαφάνειες 10-11): σταθερό στο HTML, PDF στο /files/weather-station-egkatastasi-v1.pdf. Κάθε αλλαγή = νέα γραμμή στο changelog.",
-  "updated": "2026-12-13",
+  "_doc": "Δεδομένα της παρουσίασης public/weather_station.html (κατηγορία «Μετεωρολογικός σταθμός»). Πεδία: controller (ετικέτα κύριας μονάδας), monitors (τι παρακολουθεί: ομάδες με icon/color/el/en {t, items}), series (πακέτα της πρώτης κατασκευής, διαφάνεια 9), addons, status (today/progress/next), changelog (νεότερη πρώτα). Σχέδιο εγκατάστασης (διαφάνειες 10-11): σταθερό στο HTML. Χωρίς κόστη και χωρίς κωδικούς αισθητήρων. Κάθε αλλαγή = νέα γραμμή στο changelog.",
+  "updated": "2026-12-31",
   "project": {
     "el": "Μετεωρολογικός σταθμός και μέτρηση ηλιακής ακτινοβολίας",
     "en": "Weather station and solar irradiance measurement"
@@ -16,15 +16,17 @@
       "el": {
         "t": "Βάση (υγεία κατασκευής)",
         "items": [
-          "Κλισίμετρο ακριβείας: κλίση και δονήσεις → φυσική συχνότητα, χαλάρωση",
-          "Αισθητήρας κίνησης 9 αξόνων: κρούσεις (χαλάζι, σεισμός, κλοπή) και προσανατολισμός"
+          "Κλισίμετρο ακριβείας στην κύρια μονάδα: κλίση και δονήσεις → φυσική συχνότητα, χαλάρωση",
+          "Δεύτερο σημείο δόνησης, ενσύρματο, προς την άκρη της σειράς",
+          "Προαιρετικά: αισθητήρας κίνησης 9 αξόνων"
         ]
       },
       "en": {
         "t": "Frame (structural health)",
         "items": [
-          "Precision inclinometer: tilt and vibration → natural frequency, loosening",
-          "9-axis motion sensor: impacts (hail, earthquake, theft) and orientation"
+          "Precision inclinometer in the main unit: tilt and vibration → natural frequency, loosening",
+          "Second vibration point, wired, towards the end of the row",
+          "Optional: 9-axis motion sensor"
         ]
       }
     },
@@ -36,11 +38,9 @@
         "items": [
           "Ανεμόμετρο κυπέλλων στον ιστό: ταχύτητα, ριπές, συναγερμός ριπών",
           "Ανεμοδείκτης: από πού φυσάει",
-          "Βροχόμετρο ανατρεπόμενου δοχείου: βροχή και «καθάρισμα» των πάνελ",
+          "Βροχόμετρο ανατρεπόμενου δοχείου",
           "Θερμοκρασία, υγρασία, πίεση στη θωράκιση ακτινοβολίας",
-          "Υγρασία και θερμοκρασία ακριβείας",
-          "Κεραυνοί έως ~40 km και απόσταση (κουτί φωτός)",
-          "Ομίχλη με δέσμη laser (πρόσθετο, προαιρετικό)"
+          "Κεραυνοί: απόσταση καταιγίδας 1–40 km (εκτίμηση)"
         ]
       },
       "en": {
@@ -48,11 +48,9 @@
         "items": [
           "Cup anemometer on the mast: speed, gusts, gust alarm",
           "Wind vane: where the wind comes from",
-          "Tipping-bucket rain gauge: rain and panels washed by rain",
+          "Tipping-bucket rain gauge",
           "Temperature, humidity, pressure in the radiation shield",
-          "Precision humidity and temperature",
-          "Lightning up to ~40 km and its distance (light box)",
-          "Fog via a laser beam (add-on, optional)"
+          "Lightning: storm distance 1–40 km (estimate)"
         ]
       }
     },
@@ -60,19 +58,21 @@
       "icon": "☀️",
       "color": "var(--solar)",
       "el": {
-        "t": "Ήλιος και φως",
+        "t": "Ήλιος και απόδοση",
         "items": [
-          "Πάνελ αναφοράς (πρόσθετο): 2 μικρά πάνελ στο επίπεδο της συστοιχίας, ακτινοβολία, ρύπανση, χαμένες kWh",
-          "Φωτοδίοδος: γρήγορη μέτρηση, πιάνει τα σύννεφα",
-          "Φως σε lux και δείκτης UV (κουτί φωτός)"
+          "Παραγωγή του Φ/Β από το δίκτυο, μόνο ανάγνωση",
+          "Σύγκριση MPPT με MPPT και με καθαρές μέρες",
+          "Ηλιακή ακτινοβολία ημέρας από δορυφόρο",
+          "Αργότερα: δικός του αισθητήρας ακτινοβολίας"
         ]
       },
       "en": {
-        "t": "Sun and light",
+        "t": "Sun and performance",
         "items": [
-          "Reference panels (add-on): 2 small panels in the array plane, irradiance, soiling, lost kWh",
-          "Photodiode: fast reading that catches passing clouds",
-          "Light in lux and UV index (light box)"
+          "PV production over the network, read only",
+          "Compares MPPT with MPPT, and with clear days",
+          "Daily solar irradiance from satellite data",
+          "Later: its own irradiance sensor"
         ]
       }
     },
@@ -82,17 +82,17 @@
       "el": {
         "t": "Θερμοκρασίες σε σημεία",
         "items": [
-          "Θερμόμετρα καλωδίου στην πλάτη των πάνελ (από κάθε κουτάκι βάσης και τα πάνελ αναφοράς)",
-          "Αέρα στη θωράκιση, μπαταρίας στο κουτί ισχύος",
-          "Υγρασία κουτιού: συμπύκνωση μέσα στη μονάδα"
+          "Πλάτη του πάνελ, κατευθείαν στη βάση: διορθώνει τη σύγκριση παραγωγής",
+          "Αέρας στη θωράκιση, μπαταρίες στο κουτί τους",
+          "Προαιρετικά: υγρασία μέσα στην κύρια μονάδα"
         ]
       },
       "en": {
         "t": "Spot temperatures",
         "items": [
-          "Cable thermometers on the back of the panels (from each frame box and the reference panels)",
-          "Air in the radiation shield, battery in the power box",
-          "Enclosure humidity: condensation inside the unit"
+          "Back of the panel, straight to the base: corrects the production comparison",
+          "Air in the shield, batteries in their box",
+          "Optional: humidity inside the main unit"
         ]
       }
     },
@@ -102,17 +102,17 @@
       "el": {
         "t": "Ενέργεια της συσκευής",
         "items": [
-          "Μικρό πάνελ φόρτισης 6 W και κουτί ισχύος με LiFePO4",
-          "Ρεύμα και τάση: μπαταρία, φόρτιση, αυτονομία",
-          "Θερμικός διακόπτης 60°C: κόβει τη φόρτιση"
+          "Πάνελ φόρτισης 15 W και 4 ανεξάρτητες μπαταρίες Li-ion: μια χαλασμένη απομονώνεται",
+          "Κατανάλωση του σταθμού και τάση κάθε μπαταρίας",
+          "Η φόρτιση κόβεται σε κρύο και ζέστη· στους ~60°C αποσυνδέεται η μπαταρία που ζεστάθηκε"
         ]
       },
       "en": {
         "t": "Device power",
         "items": [
-          "Small 6 W charging panel and a LiFePO4 power box",
-          "Current and voltage: battery, charging, runtime",
-          "60°C thermal switch: cuts charging"
+          "15 W charging panel and 4 independent Li-ion batteries: a faulty one is isolated",
+          "Station consumption and the voltage of each battery",
+          "Charging stops in cold and heat; at ~60°C the battery that got hot is disconnected"
         ]
       }
     },
@@ -135,53 +135,69 @@
   ],
   "series": [
     {
-      "name": "Mount",
+      "name": "Βάση",
+      "nameEn": "Base",
       "color": "var(--grid)",
-      "el": "",
-      "en": ""
+      "el": "Δόνηση και κλίση, κάρτα SD, πάνελ φόρτισης 15 W και 4 μπαταρίες Li-ion σε δικό τους κουτί.",
+      "en": "Vibration and tilt, SD card, 15 W charging panel and 4 Li-ion batteries in their own box."
     },
     {
-      "name": "Home",
+      "name": "Καιρός",
+      "nameEn": "Weather",
       "color": "var(--sky)",
-      "el": "Η βάση της σειράς μετρά μόνο καιρό. Η υγεία της βάσης μπαίνει με πρόσθετα κουτάκια.",
-      "en": "The base unit measures weather only. Frame health is added with extra boxes."
+      "el": "Άνεμος, βροχή, θερμοκρασία, υγρασία και πίεση, όλα από ένα κουτάκι στον ιστό.",
+      "en": "Wind, rain, temperature, humidity and pressure, all from one box on the mast."
     },
     {
-      "name": "Pro",
+      "name": "Πρόσθετα",
+      "nameEn": "Add-ons",
       "color": "var(--orange)",
-      "el": "",
-      "en": ""
+      "el": "Κεραυνοί, θερμοκρασία πλάτης πάνελ, δεύτερο σημείο δόνησης, μόνιτορ με οθόνη αφής 5″.",
+      "en": "Lightning, panel back temperature, a second vibration point, a monitor with a 5″ touch screen."
     }
   ],
   "status": {
     "today": {
       "el": [
-        "Firmware, εφαρμογή και εγχειρίδιο γραμμένα",
-        "Κύρια μονάδα ESP32-S3, πρόσθετα κουτάκια ESP32-C3, firmware σε ESP-IDF"
+        "Σχέδια σύνδεσης και διάταξης για κάθε κουτάκι",
+        "Λίστα υλικών της πρώτης κατασκευής",
+        "Εφαρμογή και εγχειρίδιο γραμμένα"
       ],
       "en": [
-        "Firmware, app and manual written",
-        "ESP32-S3 main unit, ESP32-C3 add-on boxes, ESP-IDF firmware"
+        "Wiring and layout drawings for every box",
+        "Parts list for the first build",
+        "App and manual written"
       ]
     },
     "progress": {
       "el": [
-        "Δεν έχουν δοκιμαστεί ακόμη σε πραγματικό υλικό"
+        "Νέο firmware για τη βάση και τα ενσύρματα κουτάκια",
+        "Το firmware για τη σύγκριση παραγωγής δεν έχει γραφτεί",
+        "Τίποτα δεν έχει δοκιμαστεί ακόμη σε πραγματικό υλικό"
       ],
       "en": [
-        "Not yet tested on real hardware"
+        "New firmware for the base and the wired boxes",
+        "The production-comparison firmware is not written yet",
+        "Nothing has been tested on real hardware yet"
       ]
     },
     "next": {
       "el": [
-        "Το πρωτότυπο"
+        "Η πρώτη κατασκευή: βάση, καιρός, κεραυνοί, θερμοκρασία πάνελ, δόνηση 2, μόνιτορ",
+        "Μετά, 15 μέρες εκμάθησης με καθαρά πάνελ και δοκιμή σε πραγματική βάση με χαλαρωμένες βίδες"
       ],
       "en": [
-        "The prototype"
+        "The first build: base, weather, lightning, panel temperature, vibration 2, monitor",
+        "Then 15 days of learning with clean panels, and a test on a real frame with loosened bolts"
       ]
     }
   },
   "changelog": [
+    {
+      "date": "2026-12-26",
+      "el": "Πρώτη κατασκευή: η βάση μετρά η ίδια δόνηση και κλίση, τα κουτάκια συνδέονται σε δύο ενσύρματες αλυσίδες, 4 ανεξάρτητες μπαταρίες Li-ion και πάνελ 15 W. Η απόδοση βγαίνει από σύγκριση παραγωγής· αισθητήρας ακτινοβολίας, ομίχλη και ασύρματα κουτάκια μένουν για αργότερα.",
+      "en": "First build: the base itself measures vibration and tilt, the boxes connect in two wired chains, 4 independent Li-ion batteries and a 15 W panel. Performance comes from comparing production; the irradiance sensor, fog and wireless boxes are left for later."
+    },
     {
       "date": "2026-12-13",
       "el": "Σχεδιασμός: σχέδιο εγκατάστασης σε Φ/Β με 2 σειρές πάνελ (κάτοψη, πλάγια όψη, PDF). Πού μπαίνει κάθε κουτί, πρόσθετα (κουτί φωτός, πάνελ αναφοράς, ομίχλη με laser), μόνιτορ τοίχου 5″, αποστάσεις καλωδίου και ESP-NOW.",
@@ -199,8 +215,8 @@
     },
     {
       "date": "2026-12-13",
-      "el": "Κύρια μονάδα ESP32-S3 (DevKitC-1 N32R16V), ασύρματα κουτάκια υγείας βάσης με ESP32-C3, firmware σε ESP-IDF.",
-      "en": "ESP32-S3 main unit (DevKitC-1 N32R16V), wireless frame-health boxes with ESP32-C3, firmware in ESP-IDF."
+      "el": "Κύρια μονάδα ESP32-S3, ασύρματα κουτάκια υγείας βάσης με ESP32-C3, firmware σε ESP-IDF.",
+      "en": "ESP32-S3 main unit, wireless frame-health boxes with ESP32-C3, firmware in ESP-IDF."
     },
     {
       "date": "2026-12-09",
@@ -210,14 +226,14 @@
   ],
   "addons": {
     "el": [
-      "Υγεία βάσης: 1ο κουτάκι ενσύρματο (έως 3 m, 10 m με επέκταση), 2ο και 3ο ασύρματα με ESP-NOW, με δικό τους κλισίμετρο ακριβείας, μέτρηση μπαταρίας και μικρό πάνελ",
-      "Κουτί φωτός (lux, UV, κεραυνοί) · πάνελ αναφοράς · ομίχλη με laser",
-      "Μόνιτορ τοίχου 5″ στο μηχανοστάσιο: χωρίς αισθητήρες· δείχνει τις μετρήσεις, σειρήνα ή ρελέ σε συναγερμό"
+      "Δύο ανεξάρτητες ενσύρματες αλυσίδες, καιρός και δόνηση: ρεύμα και δεδομένα στο ίδιο καλώδιο",
+      "Κάθε κουτάκι έχει δικό του μικρό ελεγκτή και λέει μόνο του ποιο είναι· η σειρά δεν έχει σημασία",
+      "Αργότερα: αισθητήρας ακτινοβολίας, ομίχλη, κι άλλο κουτάκι δόνησης, ασύρματο κουτάκι βάσης"
     ],
     "en": [
-      "Frame health: 1st box wired (up to 3 m, 10 m with extension), 2nd and 3rd wireless over ESP-NOW, with their own precision inclinometer, battery reading and small panel",
-      "Light box (lux, UV, lightning) · reference panels · laser fog sensor",
-      "5″ wall monitor in the plant room: no sensors; shows the readings, siren or relay on alarm"
+      "Two independent wired chains, weather and vibration: power and data in the same cable",
+      "Each box has its own small controller and says which one it is; the order does not matter",
+      "Later: irradiance sensor, fog, another vibration box, wireless frame box"
     ]
   }
 }
