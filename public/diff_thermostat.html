@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Διαφορικός θερμοστάτης · apolloproject.tech</title>
+<meta name="description" content="Διαφορικός θερμοστάτης DIY με Arduino Nano για τον εξαερισμό του χώρου του inverter: λειτουργία, συνδεσμολογία, εφεδρεία και κόστος υλικών.">
+<link rel="stylesheet" href="/fonts/commissioner.css">
+<link rel="stylesheet" href="/css/apollo-deck.css">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<!-- Κείμενα: ελληνικά στο HTML, αγγλικά στο data-en / data-t-en (και L('el','en') στη JS). Υλικά και κόστος: BOM. Όρια: LIM (ίδια με τον κώδικα του Nano). -->
+<style>
+.spin{transform-origin:0 0;animation:rot .9s linear infinite}.spin.off{animation-play-state:paused}
+@keyframes rot{to{transform:rotate(360deg)}}
+.heat{fill:none;stroke:#ff7420;stroke-width:5;stroke-linecap:round;animation:ht 2.2s ease-in-out infinite}
+.heat.d2{animation-delay:.5s}.heat.d3{animation-delay:1s}
+@keyframes ht{0%{opacity:0;transform:translateY(18px)}45%{opacity:.95}100%{opacity:0;transform:translateY(-26px)}}
+.sm{font-size:20px;fill:#9fb6cc}.tx{font-size:24px;fill:#f1f5f9;font-weight:700}.bx{fill:#0f223b;stroke:#3b8ebb;stroke-width:3}
+.wire{fill:none;stroke:#1e3a5f;stroke-width:12;stroke-linecap:round;stroke-linejoin:round}
+.idle{opacity:0}
+.note{font-size:20px;color:var(--mute)}
+.lcd{background:#cbd84f;border:12px solid #07121f;border-radius:12px;padding:16px 22px;color:#1c2206;font:600 38px/1.35 ui-monospace,"DejaVu Sans Mono",Menlo,Consolas,monospace;white-space:pre;width:max-content;box-shadow:0 0 0 2px var(--line)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:34px}
+.vs .card{padding:24px 34px 28px;text-align:center}.vs p{font-size:26px;margin:10px 0 0}
+.rules{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+.rules .card{padding:28px 26px;min-height:470px;display:flex;flex-direction:column}
+.rules b.n{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:var(--c);color:#0a1729;font-size:30px;margin-bottom:18px}
+.rules .big{font-size:76px;color:var(--c);margin:10px 0 16px}
+.rules p{margin:0 0 12px;font-size:24px;color:#e2e8f0}.rules .off{margin-top:auto;border-top:1px solid var(--line);padding-top:14px;color:var(--mute);font-size:22px}
+.scr{display:grid;grid-template-columns:repeat(2,1fr);gap:26px 40px;height:100%;align-content:center}
+.scr .card{display:flex;gap:28px;align-items:center;padding:24px 26px}.scr .lcd{font-size:32px;flex:none}.scr p{margin:0;font-size:23px;color:#cfdceb}
+table.bom{width:100%;border-collapse:collapse;font-size:23px}
+table.bom th{font-size:17px;color:var(--mute);font-weight:500;text-align:right;padding:6px 10px;border-bottom:2px solid var(--line)}
+table.bom td{padding:12px 10px;border-bottom:1px solid #1e3a5f99;text-align:right;white-space:nowrap}
+table.bom th:first-child,table.bom td:first-child{text-align:left;white-space:normal}table.bom td:first-child{font-weight:600}
+table.bom tr.tot td{border-top:2px solid var(--orange);border-bottom:0;font-weight:700;font-size:26px;color:var(--solar)}
+.sl.on table.bom tbody tr{animation:up .5s both;animation-delay:calc(var(--r,0) * 70ms + 250ms)}
+.lg{display:grid;grid-template-columns:22px 1fr auto;gap:14px;align-items:center;font-size:27px;padding:13px 0;border-bottom:1px solid #1e3a5f99}
+.lg i{width:22px;height:22px;border-radius:5px;background:var(--c)}.lg b{color:var(--ink)}
+.chk{display:grid;grid-template-columns:repeat(5,1fr);gap:20px}
+.chk .card{padding:26px 24px;min-height:300px}.chk b.n{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--c);color:#0a1729;font-size:26px;margin-bottom:16px}
+.chk p{margin:0;font-size:22px;color:#cfdceb}
+.sw{transition:transform .5s;transform-box:fill-box;transform-origin:0% 50%}
+@media (prefers-reduced-motion:reduce){.spin,.heat,.sl.on table.bom tbody tr{animation:none}.heat{opacity:.8}}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+<header>
+  <a href="/" target="_top" rel="noopener"><img src="/logo-dark.svg" alt="apolloproject.tech" width="1135" height="301"></a>
+  <span class="tag" data-en="Differential thermostat">Διαφορικός θερμοστάτης</span>
+  <h1 id="ttl">&nbsp;</h1><span id="cnt"></span>
+</header>
+<main id="deck">
+<button class="nav" id="prev" aria-label="‹">‹</button>
+<button class="nav" id="next" aria-label="›">›</button>
+
+<!-- 1 · σκοπός -->
+<section class="sl" data-t="Αυτόματος εξαερισμός για το inverter" data-t-en="Automatic ventilation for the inverter">
+  <div style="display:grid;grid-template-columns:1fr 860px;gap:30px;height:100%;align-items:center">
+    <div>
+      <div class="a l" style="font-size:76px;font-weight:800;line-height:1.05;letter-spacing:-2px" data-en="Differential<br><span style='color:var(--solar)'>thermostat</span>">Διαφορικός<br><span style="color:var(--solar)">θερμοστάτης</span></div>
+      <p class="a l" style="font-size:29px;color:#cfdceb;margin-top:26px" data-en="It compares the inverter room with the air outside and runs the fans only when that air can really cool the room.">Συγκρίνει τον χώρο του inverter με τον αέρα έξω και ανάβει τους ανεμιστήρες μόνο όταν αυτός ο αέρας μπορεί πραγματικά να δροσίσει.</p>
+      <div class="a l" style="display:flex;flex-wrap:wrap;gap:12px;margin-top:26px">
+        <span class="card" style="--c:var(--sky);padding:10px 20px">Arduino Nano</span>
+        <span class="card" style="--c:var(--solar);padding:10px 20px" data-en="5 sensors">5 αισθητήρες</span>
+        <span class="card" style="--c:var(--batt);padding:10px 20px" data-en="Backup thermostat">Εφεδρικός θερμοστάτης</span>
+      </div>
+    </div>
+    <svg viewBox="0 0 860 760" class="a z">
+      <rect x="40" y="130" width="560" height="520" rx="10" fill="#0f223bcc" stroke="#3b8ebb" stroke-width="6"/>
+      <path d="M10 130 L320 30 L630 130 Z" fill="#16375e" stroke="#3b8ebb" stroke-width="6" stroke-linejoin="round"/>
+      <rect x="0" y="650" width="860" height="16" rx="6" fill="#334155"/>
+      <!-- inverter -->
+      <rect x="110" y="330" width="230" height="250" rx="14" fill="#235a99" stroke="#38bdf8" stroke-width="4"/>
+      <text x="225" y="400" text-anchor="middle" class="tx" style="font-size:30px">inverter</text>
+      <path d="M150 440h150M150 465h150M150 490h150" stroke="#16375e" stroke-width="8" stroke-linecap="round"/><circle cx="225" cy="540" r="10" fill="#10b981"/>
+      <path class="heat" d="M165 310c-14-18 14-30 0-50"/><path class="heat d2" d="M225 310c-14-18 14-30 0-50"/><path class="heat d3" d="M285 310c-14-18 14-30 0-50"/>
+      <!-- ανεμιστήρας στον τοίχο -->
+      <g id="fan1" transform="translate(600,430)"></g>
+      <path class="flw" stroke="#ff7420" d="M370 400 C430 380 470 400 520 420"/><path class="flw" stroke="#ff7420" d="M370 500 C430 510 470 480 520 460"/>
+      <path class="flw" stroke="#ff7420" d="M690 410 H820"/><path class="flw" stroke="#ff7420" d="M690 450 H820"/>
+      <!-- είσοδος δροσερού αέρα -->
+      <rect x="32" y="590" width="16" height="50" fill="#07121f"/><path class="flw" stroke="#38bdf8" d="M0 615 H190"/>
+      <text x="420" y="220" class="sm" data-en="Room">Χώρος</text><text x="420" y="268" class="tx" style="font-size:46px;fill:#fbbf24">31,5°C</text>
+      <text x="680" y="220" class="sm" data-en="Outside">Έξω</text><text x="680" y="268" class="tx" style="font-size:46px;fill:#38bdf8">24°C</text>
+      <text x="430" y="725" text-anchor="middle" class="tx" data-en="7.5°C difference: the fans run">Διαφορά 7,5°C: οι ανεμιστήρες δουλεύουν</text>
+    </svg>
+  </div>
+</section>
+
+<!-- 2 · γιατί διαφορά -->
+<section class="sl" data-t="Μετράει διαφορά, όχι μόνο ζέστη" data-t-en="It measures a difference, not just heat">
+  <div style="display:flex;flex-direction:column;justify-content:center;gap:30px;height:100%">
+    <div class="two vs">
+      <div class="card a l" style="--c:var(--batt)"><h2 data-en="Outside is cooler">Έξω είναι πιο δροσερά</h2>
+        <svg viewBox="0 0 700 250" style="width:100%"><rect x="30" y="50" width="230" height="150" rx="10" class="bx" style="stroke:#fbbf24"/><text x="145" y="110" text-anchor="middle" class="sm" data-en="Room">Χώρος</text><text x="145" y="160" text-anchor="middle" class="tx" style="font-size:42px;fill:#fbbf24">31,5°C</text>
+          <rect x="440" y="50" width="230" height="150" rx="10" class="bx"/><text x="555" y="110" text-anchor="middle" class="sm" data-en="Outside">Έξω</text><text x="555" y="160" text-anchor="middle" class="tx" style="font-size:42px;fill:#38bdf8">24°C</text><g class="fan" data-r="62" transform="translate(350,125)"></g></svg>
+        <div class="big" style="color:var(--batt)">+7,5°C</div><p data-en="<b>Fans on.</b> The incoming air cools the room."><b>Ανεμιστήρες ON.</b> Ο αέρας που μπαίνει δροσίζει.</p></div>
+      <div class="card a r" style="--c:var(--bad)"><h2 data-en="Outside is hotter">Έξω είναι πιο ζεστά</h2>
+        <svg viewBox="0 0 700 250" style="width:100%"><rect x="30" y="50" width="230" height="150" rx="10" class="bx" style="stroke:#fbbf24"/><text x="145" y="110" text-anchor="middle" class="sm" data-en="Room">Χώρος</text><text x="145" y="160" text-anchor="middle" class="tx" style="font-size:42px;fill:#fbbf24">36°C</text>
+          <rect x="440" y="50" width="230" height="150" rx="10" class="bx" style="stroke:#ef4444"/><text x="555" y="110" text-anchor="middle" class="sm" data-en="Outside">Έξω</text><text x="555" y="160" text-anchor="middle" class="tx" style="font-size:42px;fill:#fca5a5">38°C</text><g class="fan" data-r="62" data-off="1" transform="translate(350,125)"></g></svg>
+        <div class="big" style="color:#fca5a5">−2°C</div><p data-en="<b>Fans off.</b> The incoming air would heat the room."><b>Ανεμιστήρες OFF.</b> Ο αέρας που θα έμπαινε θα ζέσταινε.</p></div>
+    </div>
+    <div class="a" style="text-align:center;font-size:27px;color:#cfdceb" data-en="A plain thermostat sees only the room. This one also knows whether ventilation will help.">Ένας απλός θερμοστάτης βλέπει μόνο τον χώρο. Αυτός ξέρει και αν ο εξαερισμός θα βοηθήσει.</div>
+  </div>
+</section>
+
+<!-- 3 · υστέρηση -->
+<section class="sl" data-t="Ανάβει στους 5°C, σβήνει στους 2°C" data-t-en="On at 5°C, off at 2°C">
+  <div style="display:grid;grid-template-columns:1160px 1fr;gap:40px;height:100%;align-items:center">
+    <svg viewBox="0 0 1160 680" class="a z" id="hy"></svg>
+    <div class="grid">
+      <div class="card a r" style="--c:var(--batt)"><h3 data-en="On: 5°C difference">ON: διαφορά 5°C</h3><p style="margin:0" data-en="The room is 5 degrees warmer than outside.">Ο χώρος είναι 5 βαθμούς πιο ζεστός από έξω.</p></div>
+      <div class="card a r" style="--c:var(--sky)"><h3 data-en="Off: 2°C difference">OFF: διαφορά 2°C</h3><p style="margin:0" data-en="In between, it keeps doing what it was doing.">Ενδιάμεσα κρατά ό,τι έκανε πριν.</p></div>
+      <div class="card a r" style="--c:var(--orange)"><h3 data-en="At least 1 minute">Τουλάχιστον 1 λεπτό</h3><p style="margin:0" data-en="On or off, so the relay does not keep clicking.">Αναμμένοι ή σβηστοί, για να μην ανοιγοκλείνει συνέχεια το ρελέ.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 · κανόνες -->
+<section class="sl" data-t="Τέσσερις κανόνες, με σειρά προτεραιότητας" data-t-en="Four rules, in order of priority">
+  <div style="display:flex;flex-direction:column;justify-content:center;gap:30px;height:100%">
+    <div class="rules">
+      <div class="card a z" style="--c:#f87171"><b class="n">1</b><h3 data-en="Sensor fault">Βλάβη αισθητήρα</h3><div class="big">ON</div><p data-en="If a sensor is lost, the fans come on at once for safety.">Αν χαθεί αισθητήρας, οι ανεμιστήρες ανάβουν αμέσως για ασφάλεια.</p><div class="off" data-en="Until it reads again">Μέχρι να ξαναδώσει μέτρηση</div></div>
+      <div class="card a z" style="--c:var(--orange)"><b class="n">2</b><h3 data-en="Hot device">Ζεστή συσκευή</h3><div class="big">40°C</div><p data-en="One of the three devices reaches the limit, whatever it is like outside.">Μία από τις τρεις συσκευές φτάνει το όριο, ό,τι θερμοκρασία κι αν έχει έξω.</p><div class="off" data-en="Until all drop to 35°C">Μέχρι να πέσουν όλες στους 35°C</div></div>
+      <div class="card a z" style="--c:var(--solar)"><b class="n">3</b><h3 data-en="Hot room">Ζεστός χώρος</h3><div class="big">40°C</div><p data-en="A difference of just 1°C from outside is then enough.">Τότε αρκεί διαφορά μόλις 1°C από έξω.</p><div class="off" data-en="Until 37°C or no difference">Μέχρι τους 37°C ή μηδενική διαφορά</div></div>
+      <div class="card a z" style="--c:var(--batt)"><b class="n">4</b><h3 data-en="Normal operation">Κανονική λειτουργία</h3><div class="big">+5°C</div><p data-en="Room compared with outside.">Ο χώρος σε σύγκριση με έξω.</p><div class="off" data-en="Until a 2°C difference">Μέχρι τη διαφορά των 2°C</div></div>
+    </div>
+    <div class="a" style="text-align:center;font-size:25px;color:var(--mute)" data-en="Checked every 2 seconds. The limits can be changed from the computer and are kept after a power cut.">Έλεγχος κάθε 2 δευτερόλεπτα. Τα όρια αλλάζουν από τον υπολογιστή και μένουν αποθηκευμένα μετά από διακοπή ρεύματος.</div>
+  </div>
+</section>
+
+<!-- 5 · μια μέρα -->
+<section class="sl" data-t="Μια μέρα λειτουργίας" data-t-en="A day in operation">
+  <div style="display:grid;grid-template-columns:1140px 1fr;gap:40px;height:100%;align-items:center">
+    <svg viewBox="0 0 1140 720" class="a z" id="day"></svg>
+    <div style="display:flex;flex-direction:column;gap:26px;align-items:center">
+      <div class="a r" style="font-size:64px;font-weight:800" id="dh">00:00</div>
+      <div class="lcd a r" id="dl">&nbsp;</div>
+      <svg viewBox="-150 -150 300 300" width="270" class="a z"><g id="fan5"></g></svg>
+      <div class="a" id="dr" style="font-size:26px;font-weight:700;min-height:36px">&nbsp;</div>
+      <div class="note a" style="text-align:center" data-en="Simulated spring day, to show how it reacts. Not measurements.">Προσομοίωση ανοιξιάτικης μέρας, για να φανεί πώς αντιδρά. Δεν είναι μετρήσεις.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 · συνδεσμολογία -->
+<section class="sl" data-t="Πώς συνδέεται" data-t-en="How it is wired">
+  <svg viewBox="0 0 1680 842" style="width:100%;height:100%" class="a z" id="wr"></svg>
+</section>
+
+<!-- 7 · εφεδρεία -->
+<section class="sl" data-t="Αν σβήσει το Nano" data-t-en="If the Nano fails">
+  <div style="display:flex;flex-direction:column;justify-content:center;gap:24px;height:100%">
+    <div id="bt" style="text-align:center;font-size:34px;font-weight:700;min-height:46px">&nbsp;</div>
+    <svg viewBox="0 0 1680 480" class="a z" id="bk" style="width:100%"></svg>
+    <div class="two">
+      <div class="card a l" style="--c:var(--batt)"><h3 data-en="Second, independent thermostat">Δεύτερος, ανεξάρτητος θερμοστάτης</h3><p style="margin:0" data-en="The XH-W1209 has its own sensor and relay. It switches on at 45°C and off at 40°C, even without the Nano.">Το XH-W1209 έχει δικό του αισθητήρα και ρελέ. Ανάβει στους 45°C και σβήνει στους 40°C, ακόμα και χωρίς το Nano.</p></div>
+      <div class="card a r" style="--c:var(--bad)"><h3 data-en="What it does not cover">Τι δεν καλύπτει</h3><p style="margin:0" data-en="If the 12V supply fails, neither can run the fans.">Αν χαλάσει το τροφοδοτικό 12V, κανένας από τους δύο δεν μπορεί να ανάψει τους ανεμιστήρες.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 · οθόνη -->
+<section class="sl" data-t="Τι δείχνει η οθόνη" data-t-en="What the display shows">
+  <div class="scr">
+    <div class="card a z" style="--c:var(--batt)"><div class="lcd">IN 31.5 OUT 24.0
+dT:  7.5  ON    </div><p data-en="<b>ON</b><br>The room is 7.5°C warmer than outside."><b>ON</b><br>Ο χώρος είναι 7,5°C πιο ζεστός από έξω.</p></div>
+    <div class="card a z" style="--c:var(--sky)"><div class="lcd">1: 32.5  2: 28.0
+3: 31.0   OFF   </div><p data-en="<b>1, 2, 3</b><br>The temperatures of the three devices."><b>1, 2, 3</b><br>Οι θερμοκρασίες των τριών συσκευών.</p></div>
+    <div class="card a z" style="--c:var(--orange)"><div class="lcd">IN 29.0 OUT 26.0
+dT:  3.0  DEVHOT</div><p data-en="<b>DEVHOT</b><br>A device reached 40°C. Fans on."><b>DEVHOT</b><br>Μία συσκευή έφτασε στους 40°C. Ανεμιστήρες ON.</p></div>
+    <div class="card a z" style="--c:var(--bad)"><div class="lcd">IN  ERR OUT 24.0
+dT:  ---  SENSOR</div><p data-en="<b>SENSOR</b><br>A sensor was lost. Fans on."><b>SENSOR</b><br>Χάθηκε ένας αισθητήρας. Ανεμιστήρες ON.</p></div>
+  </div>
+</section>
+
+<!-- 9 · υλικά -->
+<section class="sl" data-t="Υλικά και εκτιμώμενο κόστος" data-t-en="Parts and estimated cost">
+  <div style="display:flex;flex-direction:column;justify-content:center;gap:20px;height:100%">
+    <div class="two" id="bom"></div>
+    <div class="note a" data-en="Shop prices incl. VAT (hellasdigital.gr, December 2026), without shipping. * Our estimate. The number and type of fans depend on the room.">Τιμές καταστήματος με ΦΠΑ (hellasdigital.gr, Δεκέμβριος 2026), χωρίς μεταφορικά. * Δική μας εκτίμηση. Ο αριθμός και ο τύπος των ανεμιστήρων εξαρτώνται από τον χώρο.</div>
+  </div>
+</section>
+
+<!-- 10 · σύνολο -->
+<section class="sl" data-t="Το κόστος συνολικά" data-t-en="Total cost">
+  <div style="display:grid;grid-template-columns:640px 1fr;gap:70px;height:100%;align-items:center;padding:0 40px">
+    <svg viewBox="0 0 400 400" class="a z" id="don"></svg>
+    <div><div class="card a r" style="--c:var(--orange);padding:26px 40px" id="leg"></div>
+      <p class="a r" style="font-size:25px;color:#cfdceb;margin:24px 0 0" id="own"></p></div>
+  </div>
+</section>
+
+<!-- 11 · έλεγχος -->
+<section class="sl" data-t="Έλεγχος πριν από την πρώτη χρήση" data-t-en="Checks before first use">
+  <div style="display:flex;flex-direction:column;justify-content:center;gap:40px;height:100%">
+    <div class="chk">
+      <div class="card a z" style="--c:var(--sky)"><b class="n">1</b><h3 data-en="USB only">Μόνο το USB</h3><p data-en="First power-up without the fans connected.">Πρώτη τροφοδοσία χωρίς συνδεδεμένους ανεμιστήρες.</p></div>
+      <div class="card a z" style="--c:var(--sky)"><b class="n">2</b><h3 data-en="Five readings">Πέντε μετρήσεις</h3><p data-en="All sensors show up. “--” means not connected.">Φαίνονται όλοι οι αισθητήρες. Το «--» σημαίνει ότι δεν έχει συνδεθεί.</p></div>
+      <div class="card a z" style="--c:var(--solar)"><b class="n">3</b><h3 data-en="Warm it by hand">Ζέσταμα με το χέρι</h3><p data-en="After 1 minute, at a 5°C difference, the relay closes.">Μετά από 1 λεπτό, στη διαφορά των 5°C, το ρελέ κλείνει.</p></div>
+      <div class="card a z" style="--c:var(--bad)"><b class="n">4</b><h3 data-en="Unplug a sensor">Βγάζω έναν αισθητήρα</h3><p data-en="The display shows SENSOR and the relay closes.">Η οθόνη γράφει SENSOR και το ρελέ κλείνει.</p></div>
+      <div class="card a z" style="--c:var(--batt)"><b class="n">5</b><h3 data-en="Fans last">Ανεμιστήρες στο τέλος</h3><p data-en="Connected with the power off.">Σύνδεση με κομμένο το ρεύμα.</p></div>
+    </div>
+    <div class="a" style="text-align:center;font-size:56px;font-weight:800;color:var(--solar)" data-en="Pending…">Σε αναμονή…</div>
+  </div>
+</section>
+</main>
+<footer>
+  <button class="fb" id="play">▶ Αυτόματα</button>
+  <div class="dots" id="dots"></div>
+  <button class="fb" id="fs">⛶ Πλήρης οθόνη</button>
+  <a href="https://apolloproject.tech/" target="_top">apolloproject.tech · @ApolloProject_tech</a>
+</footer>
+</div></div>
+<script src="/js/apollo-deck.js"></script>
+<script>
+(function () {
+'use strict';
+var L = APD.L, EN = APD.EN, $ = function (id) { return document.getElementById(id); };
+var STILL = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
+var n1 = function (v, d) { return v.toLocaleString(EN ? 'en-GB' : 'el-GR', { minimumFractionDigits: d, maximumFractionDigits: d }); };
+if (EN) document.title = 'Differential thermostat · apolloproject.tech';
+if (EN) document.querySelectorAll('.big, svg text').forEach(function (e) { if (!e.children.length) e.textContent = e.textContent.replace(/(\d),(\d)/g, '$1.$2'); });
+
+/* όρια του κώδικα στο Nano */
+var LIM = { on: 5, off: 2, hot: 40, hotOff: 37, dev: 40, devOff: 35 };
+
+function fan(r, off) {
+  var b = ''; for (var i = 0; i < 4; i++) b += '<path transform="rotate(' + i * 90 + ')" d="M0 0 C' + r * .1 + ' ' + -r * .5 + ' ' + r * .3 + ' ' + -r * .85 + ' ' + r * .55 + ' ' + -r * .62 + ' C' + r * .6 + ' ' + -r * .3 + ' ' + r * .3 + ' ' + -r * .1 + ' 0 0Z" fill="#38bdf8"/>';
+  return '<circle r="' + r + '" fill="#07121f" stroke="#3b8ebb" stroke-width="6"/><g class="spin' + (off ? ' off' : '') + '">' + b + '</g><circle r="' + r * .15 + '" fill="#f1f5f9"/>';
+}
+$('fan1').innerHTML = fan(88); $('fan5').innerHTML = fan(135, 1);
+document.querySelectorAll('.fan').forEach(function (g) { g.innerHTML = fan(+g.dataset.r, g.dataset.off); });
+
+/* 3 · υστέρηση */
+(function () {
+  var X = function (t) { return 60 + t * 1000; }, Y = function (v) { return 600 - v * 68; };
+  var f = function (t) { return t < .42 ? 1 + 6.2 * Math.pow(Math.sin(t / .42 * Math.PI / 2), 2) : t < .8 ? 7.2 - 5.8 * Math.pow(Math.sin((t - .42) / .38 * Math.PI / 2), 2) : 1.4 + 2.5 * Math.pow(Math.sin((t - .8) / .2 * Math.PI / 2), 2); };
+  var p = '', on = 0, a = 0, z = 0;
+  for (var i = 0; i <= 400; i++) { var t = i / 400, v = f(t); p += (i ? 'L' : 'M') + X(t).toFixed(1) + ' ' + Y(v).toFixed(1); if (!on && !a && v >= LIM.on) { on = 1; a = t; } if (on && v <= LIM.off) { on = 0; z = t; } }
+  $('hy').innerHTML = '<rect x="' + X(a) + '" y="60" width="' + (X(z) - X(a)) + '" height="540" fill="#10b981" opacity=".16"/>' +
+    '<line x1="60" y1="600" x2="1060" y2="600" stroke="#9fb6cc" stroke-width="3"/>' +
+    '<line x1="60" y1="' + Y(5) + '" x2="1060" y2="' + Y(5) + '" stroke="#10b981" stroke-width="3" stroke-dasharray="12 10"/><line x1="60" y1="' + Y(2) + '" x2="1060" y2="' + Y(2) + '" stroke="#38bdf8" stroke-width="3" stroke-dasharray="12 10"/>' +
+    '<text x="1074" y="' + (Y(5) + 9) + '" class="tx" style="fill:#34d399">5°C</text><text x="1074" y="' + (Y(2) + 9) + '" class="tx" style="fill:#38bdf8">2°C</text><text x="1074" y="608" class="sm">0°C</text>' +
+    '<text x="' + (X(a) + X(z)) / 2 + '" y="42" text-anchor="middle" class="tx" style="fill:#34d399">' + L('Ανεμιστήρες ON', 'Fans on') + '</text><text x="' + (60 + X(a)) / 2 + '" y="42" text-anchor="middle" class="sm">OFF</text><text x="' + (1060 + X(z)) / 2 + '" y="42" text-anchor="middle" class="sm">OFF</text>' +
+    '<path id="hyp" d="' + p + '" fill="none" stroke="#fbbf24" stroke-width="7" stroke-linecap="round"/>' +
+    '<circle cx="' + X(a) + '" cy="' + Y(5) + '" r="13" fill="#10b981"/><circle cx="' + X(z) + '" cy="' + Y(2) + '" r="13" fill="#38bdf8"/>' +
+    (STILL ? '' : '<circle r="15" fill="#fff" stroke="#ff7420" stroke-width="6"><animateMotion dur="8s" repeatCount="indefinite" path="' + p + '"/></circle>') +
+    '<text x="60" y="650" class="sm">' + L('Χρόνος → · διαφορά χώρου και έξω (ενδεικτικό παράδειγμα)', 'Time → · room minus outside (illustrative example)') + '</text>';
+})();
+
+/* 5 · προσομοίωση μιας μέρας με τους ίδιους κανόνες */
+var DAY = (function () {
+  var out = [], room = 18, on = false, dh = false, dt = .02;
+  for (var k = 0; k <= 1200; k++) {
+    var h = k * dt, o = 18 + 6 * Math.sin((h - 9) / 24 * 2 * Math.PI), ld = h > 7 && h < 20 ? Math.sin((h - 7) / 13 * Math.PI) : 0;
+    room += (9.5 * ld - (room - o) * (on ? 3 : .9)) * dt;
+    var d = room + 14.5 * ld, df = room - o;
+    if (d >= LIM.dev) dh = true; else if (d <= LIM.devOff) dh = false;
+    if (dh) on = true; else if (!on && df >= LIM.on) on = true; else if (on && df <= LIM.off) on = false;
+    out.push({ h: h, o: o, r: room, d: d, on: on, dh: dh });
+  }
+  return out;
+})();
+(function () {
+  var X = function (h) { return 70 + h / 24 * 1040; }, Y = function (v) { return 600 - (v - 5) * 13; }, s = '', st = -1;
+  for (var g = 10; g <= 45; g += 5) s += '<line x1="70" x2="1110" y1="' + Y(g) + '" y2="' + Y(g) + '" stroke="#1e3a5f" stroke-width="1.5"/><text x="58" y="' + (Y(g) + 7) + '" text-anchor="end" class="sm">' + g + '°</text>';
+  for (var h = 0; h <= 24; h += 4) s += '<text x="' + X(h) + '" y="640" text-anchor="middle" class="sm">' + ('0' + h).slice(-2) + ':00</text>';
+  var bands = ''; DAY.forEach(function (p, i) { if (p.on && st < 0) st = p.h; if (st >= 0 && (!p.on || i === DAY.length - 1)) { bands += '<rect x="' + X(st) + '" y="66" width="' + (X(p.h) - X(st)) + '" height="534" fill="#10b981" opacity=".17"/>'; st = -1; } });
+  var line = function (k, c) { return '<path d="' + DAY.filter(function (p, i) { return i % 4 === 0; }).map(function (p, i) { return (i ? 'L' : 'M') + X(p.h).toFixed(1) + ' ' + Y(p[k]).toFixed(1); }).join('') + '" fill="none" stroke="' + c + '" stroke-width="5"/>'; };
+  $('day').innerHTML = '<defs><clipPath id="dc"><rect id="dcr" x="70" y="0" width="1040" height="610"/></clipPath></defs>' + s +
+    '<line x1="70" x2="1110" y1="' + Y(40) + '" y2="' + Y(40) + '" stroke="#ff7420" stroke-width="3" stroke-dasharray="12 10"/>' +
+    '<g clip-path="url(#dc)">' + bands + line('d', '#ff7420') + line('r', '#fbbf24') + line('o', '#38bdf8') + '</g><line id="dcur" x1="70" x2="70" y1="66" y2="600" stroke="#f1f5f9" stroke-width="3"/>' +
+    '<g transform="translate(70,30)">' + [['#ff7420', L('Συσκευή', 'Device'), 0], ['#fbbf24', L('Χώρος', 'Room'), 190], ['#38bdf8', L('Έξω', 'Outside'), 350], ['#10b981', L('Ανεμιστήρες ON', 'Fans on'), 510]].map(function (l) { return '<rect x="' + l[2] + '" y="-14" width="34" height="14" rx="4" fill="' + l[0] + '"/><text x="' + (l[2] + 46) + '" y="0" class="sm" style="fill:#f1f5f9">' + l[1] + '</text>'; }).join('') + '</g>' +
+    '<text x="1110" y="' + (Y(40) - 12) + '" text-anchor="end" class="sm" style="fill:#fdba74">' + L('όριο συσκευών 40°C', 'device limit 40°C') + '</text>';
+  $('dcur').dataset.x0 = X(0);
+})();
+function f5(v) { return ('     ' + v.toFixed(1)).slice(-5); }
+var dayT = null;
+function dayAt(k) {
+  var p = DAY[k], x = 70 + p.h / 24 * 1040, m = Math.floor(p.h * 60) % 1440;
+  $('dcr').setAttribute('width', Math.max(0, x - 70)); $('dcur').setAttribute('x1', x); $('dcur').setAttribute('x2', x);
+  $('dh').textContent = ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + m % 60).slice(-2);
+  $('dl').textContent = 'IN' + f5(p.r) + ' OUT' + f5(p.o) + '\ndT:' + f5(p.r - p.o) + (p.dh ? '  DEVHOT' : p.on ? '  ON    ' : '  OFF   ');
+  $('fan5').querySelector('.spin').classList.toggle('off', !p.on);
+  $('dr').textContent = p.dh ? L('Κανόνας 2: ζεστή συσκευή', 'Rule 2: hot device') : p.on ? L('Κανόνας 4: διαφορά θερμοκρασίας', 'Rule 4: temperature difference') : L('Δεν χρειάζεται εξαερισμός', 'No ventilation needed');
+  $('dr').style.color = p.dh ? '#fdba74' : p.on ? '#34d399' : '#9fb6cc';
+}
+function day(on) {
+  clearInterval(dayT); if (!on) return;
+  if (STILL) { dayAt(700); $('dcr').setAttribute('width', 1040); return; }
+  var k = 0; dayAt(0); dayT = setInterval(function () { k += 5; if (k > 1200) k = 0; dayAt(k); }, 50);
+}
+
+/* 6 · συνδεσμολογία (λογικό σχέδιο: τα pin ομαδοποιημένα, όχι στη θέση τους πάνω στην πλακέτα) */
+(function () {
+  var S = [['S1', L('Χώρος', 'Room'), 'D2', '#fbbf24'], ['S2', L('Εξωτερικός', 'Outside'), 'D3', '#38bdf8'], ['S3', L('Συσκευή 1', 'Device 1'), 'D4', '#ff7420'], ['S4', L('Συσκευή 2', 'Device 2'), 'D5', '#ff7420'], ['S5', L('Συσκευή 3', 'Device 3'), 'D6', '#ff7420']], s = '';
+  var pw = function (x, y) { return '<text x="' + x + '" y="' + y + '" text-anchor="end" class="sm" style="font-size:18px"><tspan fill="#fca5a5">5V</tspan> · GND</text>'; };
+  S.forEach(function (q, i) {
+    var y = 40 + i * 150, m = y + 52;
+    s += '<rect x="10" y="' + y + '" width="350" height="104" rx="10" class="bx" style="stroke:' + q[3] + '"/><text x="32" y="' + (y + 44) + '" class="tx">' + q[0] + ' ' + q[1] + '</text><text x="32" y="' + (y + 80) + '" class="sm">DS18B20</text>' + pw(342, y + 80) +
+      '<path class="wire" d="M362 ' + m + 'H698"/><path class="flw" stroke="' + q[3] + '" d="M362 ' + m + 'H698"/>' +
+      '<path d="M530 ' + m + 'v-26" stroke="#9fb6cc" stroke-width="4"/><circle cx="530" cy="' + m + '" r="7" fill="#f1f5f9"/><rect x="440" y="' + (m - 62) + '" width="180" height="36" rx="6" fill="#3a2410" stroke="#ff7420" stroke-width="2"/><text x="530" y="' + (m - 37) + '" text-anchor="middle" style="font-size:19px;fill:#fdba74;font-weight:600">R' + (i + 1) + ' ' + L('4,7', '4.7') + ' kΩ → 5V</text>' +
+      '<text x="722" y="' + (m + 9) + '" class="tx">' + q[2] + '</text>';
+  });
+  var R = [[92, 'RL1 ' + L('Ρελέ 5V', 'Relay 5V'), L('ανοίγει τους ανεμιστήρες', 'switches the fans'), 'D7', '#ff7420', 0], [352, L('Οθόνη LCD 1602', 'LCD display 1602'), 'I2C · SDA, SCL', 'A4, A5', '#10b981', 0], [612, L('Φορτιστής USB', 'USB charger'), '5V / 1A', 'USB', '#a78bfa', 1]];
+  var rt = '';
+  R.forEach(function (q) {
+    var m = q[0] + 60;
+    rt += '<path class="wire" d="M982 ' + m + 'H1258"/><path class="flw" stroke="' + q[4] + '" d="' + (q[5] ? 'M1258 ' + m + 'H982' : 'M982 ' + m + 'H1258') + '"/><rect x="1260" y="' + q[0] + '" width="410" height="120" rx="10" class="bx" style="stroke:' + q[4] + '"/><text x="1284" y="' + (q[0] + 50) + '" class="tx">' + q[1] + '</text><text x="1284" y="' + (q[0] + 90) + '" class="sm">' + q[2] + '</text>' + (q[5] ? '' : pw(1652, q[0] + 90)) + '<text x="958" y="' + (m + 9) + '" text-anchor="end" class="tx">' + q[3] + '</text>';
+  });
+  $('wr').innerHTML = '<rect x="700" y="20" width="280" height="744" rx="16" fill="#235a99" stroke="#38bdf8" stroke-width="4"/>' + s + rt +
+    '<text x="840" y="478" text-anchor="middle" class="tx" style="font-size:32px">Arduino Nano</text><text x="840" y="510" text-anchor="middle" class="sm" style="fill:#cfdceb">ATmega168PA</text>' +
+    '<text x="840" y="826" text-anchor="middle" class="sm">' + L('Λογικό σχέδιο: πάνω στην πλακέτα ακολουθούμε τα τυπωμένα γράμματα. Κάθε αισθητήρας έχει δικό του pin και δική του αντίσταση.', 'Logical diagram: on the board, follow the printed labels. Each sensor has its own pin and its own resistor.') + '</text>';
+})();
+
+/* 7 · κύκλωμα 12V με εφεδρεία */
+(function () {
+  var box = function (x, y, w, h, a, b, c) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="10" class="bx" style="stroke:' + c + '"/><text x="' + (x + w / 2) + '" y="' + (y + 40) + '" text-anchor="middle" class="tx">' + a + '</text><text x="' + (x + w / 2) + '" y="' + (y + 70) + '" text-anchor="middle" class="sm">' + b + '</text>'; };
+  var sw = function (id, x, y) { return '<circle cx="' + x + '" cy="' + y + '" r="8" fill="#f1f5f9"/><circle cx="' + (x + 130) + '" cy="' + y + '" r="8" fill="#f1f5f9"/><line id="' + id + '" x1="' + x + '" y1="' + y + '" x2="' + (x + 130) + '" y2="' + y + '" stroke="#f1f5f9" stroke-width="7" stroke-linecap="round" class="sw"/>'; };
+  var top = 'M280 110H700M960 110H1340', bot = 'M560 110V350H700M960 350H1100V110', ret = 'M1450 290V445H150V280';
+  $('bk').innerHTML = '<path class="wire" d="' + top + '"/><path class="wire" d="' + bot + '"/><path class="wire" d="' + ret + '"/>' +
+    '<path class="flw" id="pa" stroke="#fbbf24" d="M280 110H700M960 110H1340"/><path class="flw" id="pb" stroke="#10b981" d="M280 110H560V350H700M960 350H1100V110H1340"/><path class="flw" stroke="#38bdf8" d="' + ret + '"/>' +
+    box(20, 40, 260, 240, 'PS1', '', '#a78bfa') + '<text x="150" y="190" text-anchor="middle" class="sm">' + L('Τροφοδοτικό 12V DC', '12V DC supply') + '</text>' + '<text x="256" y="122" text-anchor="end" class="tx" style="font-size:34px">+</text><text x="150" y="264" text-anchor="middle" class="tx" style="font-size:34px">−</text>' +
+    '<rect x="355" y="82" width="130" height="56" rx="8" fill="#3a2410" stroke="#ff7420" stroke-width="3"/><text x="420" y="118" text-anchor="middle" style="font-size:21px;fill:#fdba74;font-weight:700">F1 ' + L('Ασφ.', 'Fuse') + '</text>' +
+    '<circle cx="560" cy="110" r="9" fill="#f1f5f9"/><circle cx="1100" cy="110" r="9" fill="#f1f5f9"/>' +
+    '<rect x="700" y="20" width="260" height="170" rx="10" class="bx" style="stroke:#fbbf24"/><text x="830" y="56" text-anchor="middle" class="tx">' + L('RL1 Ρελέ του Nano', 'RL1 Nano relay') + '</text>' + sw('sa', 765, 110) + '<text x="830" y="166" text-anchor="middle" class="sm">COM – NO</text>' +
+    '<rect x="700" y="260" width="260" height="170" rx="10" class="bx" style="stroke:#10b981"/><text x="830" y="296" text-anchor="middle" class="tx">XH-W1209</text>' + sw('sb', 765, 350) + '<text x="830" y="406" text-anchor="middle" class="sm">K0 – K1 · 45°C</text>' +
+    '<g transform="translate(1450,180)">' + fan(110) + '</g><text x="1580" y="190" class="tx">+ / −</text><text x="1450" y="40" text-anchor="middle" class="tx">' + L('Ανεμιστήρες', 'Fans') + '</text>';
+})();
+var bkT = null;
+function backup(on) {
+  clearInterval(bkT); if (!on) return;
+  var b = false, set = function () {
+    $('pa').classList.toggle('idle', b); $('pb').classList.toggle('idle', !b);
+    $('sa').style.transform = b ? 'rotate(-15deg)' : 'none'; $('sb').style.transform = b ? 'none' : 'rotate(-15deg)';
+    $('bt').innerHTML = b ? '<span style="color:#34d399">' + L('Το Nano έσβησε: στους 45°C αναλαμβάνει το W1209', 'The Nano is down: at 45°C the W1209 takes over') + '</span>' : '<span style="color:var(--solar)">' + L('Το Nano δουλεύει: ανάβει τους ανεμιστήρες με το ρελέ του', 'The Nano is working: its relay runs the fans') + '</span>';
+  };
+  set(); bkT = setInterval(function () { b = !b; set(); }, 4500);
+}
+
+/* 9–10 · υλικά και κόστος (€ με ΦΠΑ): [όνομα, name, τεμ., τιμή μονάδας, ομάδα, εκτίμηση;] */
+var BOM = [
+  [L('Έλεγχος', 'Control'), [
+    ['Arduino Nano', 1, 9.99, 0], [L('DS18B20 αδιάβροχο, 1 m', 'DS18B20 waterproof, 1 m'), 4, 3.50, 1], [L('DS18B20 αδιάβροχο, 5 m (έξω)', 'DS18B20 waterproof, 5 m (outside)'), 1, 7.49, 1],
+    [L('Αντιστάσεις 4,7 kΩ', '4.7 kΩ resistors'), 5, 0.10, 0, 1], [L('Ρελέ 5V / 30A', '5V / 30A relay'), 1, 5.58, 0], [L('Οθόνη LCD 1602 I2C', 'LCD display 1602 I2C'), 1, 7.50, 0], [L('Φορτιστής USB 5V', '5V USB charger'), 1, 5.00, 0, 1]]],
+  [L('Ανεμιστήρες, εφεδρεία, κουτί', 'Fans, backup, enclosure'), [
+    [L('Ανεμιστήρες 120 mm, 12V', '120 mm fans, 12V'), 2, 4.96, 2], [L('Τροφοδοτικό 12V / 2A', '12V / 2A supply'), 1, 6.30, 2], [L('Ασφάλεια, θήκη, κλέμες', 'Fuse, holder, terminals'), 1, 5.00, 2, 1],
+    [L('Θερμοστάτης XH-W1209', 'XH-W1209 thermostat'), 1, 4.96, 3], [L('Κουτί 160 × 96 × 67 mm', 'Enclosure 160 × 96 × 67 mm'), 1, 9.99, 4], [L('Διάτρητη πλακέτα 5 × 7 cm', 'Prototype board 5 × 7 cm'), 1, 0.30, 4], [L('Καλώδια Dupont, 40 τεμ.', 'Dupont wires, 40 pcs'), 1, 3.50, 4]]]
+];
+var GR = [[L('Ηλεκτρονικά και οθόνη', 'Electronics and display'), '#38bdf8'], [L('Αισθητήρες', 'Sensors'), '#fbbf24'], [L('Ανεμιστήρες και 12V', 'Fans and 12V'), '#ff7420'], [L('Εφεδρικός θερμοστάτης', 'Backup thermostat'), '#10b981'], [L('Κουτί και καλώδια', 'Enclosure and wires'), '#a78bfa']];
+var sums = [0, 0, 0, 0, 0], total = 0;
+$('bom').innerHTML = BOM.map(function (b, bi) {
+  var t = 0, rows = b[1].map(function (r, i) { var v = r[1] * r[2]; t += v; sums[r[3]] += v; return '<tr style="--r:' + i + '"><td>' + r[0] + (r[4] ? ' *' : '') + '</td><td>' + r[1] + '</td><td>' + n1(r[2], 2) + ' €</td><td>' + n1(v, 2) + ' €</td></tr>'; }).join('');
+  total += t;
+  return '<div class="card a" style="--c:' + (bi ? 'var(--batt)' : 'var(--orange)') + '"><h3>' + b[0] + '</h3><table class="bom"><thead><tr><th>' + L('Υλικό', 'Part') + '</th><th>' + L('Τεμ.', 'Qty') + '</th><th>' + L('Τιμή μον.', 'Unit') + '</th><th>' + L('Σύνολο', 'Total') + '</th></tr></thead><tbody>' + rows + '<tr class="tot" style="--r:' + b[1].length + '"><td>' + L('Μερικό σύνολο', 'Subtotal') + '</td><td></td><td></td><td>' + n1(t, 2) + ' €</td></tr></tbody></table></div>';
+}).join('');
+(function () {
+  var C = 2 * Math.PI * 145, o = 0, s = '<circle cx="200" cy="200" r="145" fill="none" stroke="#1e3a5f" stroke-width="58"/>';
+  sums.forEach(function (v, i) { var l = v / total * C; s += '<circle class="arc" cx="200" cy="200" r="145" fill="none" stroke="' + GR[i][1] + '" stroke-width="58" data-l="' + (l - 3) + '" data-c="' + C + '" stroke-dasharray="0 ' + C + '" stroke-dashoffset="' + -o + '" transform="rotate(-90 200 200)" style="transition:stroke-dasharray 1s ' + i * .15 + 's"/>'; o += l; });
+  $('don').innerHTML = s + '<text x="200" y="206" text-anchor="middle" style="font-size:60px;font-weight:800;fill:#f1f5f9" id="tot">0 €</text><text x="200" y="240" text-anchor="middle" class="sm">' + L('εκτίμηση με ΦΠΑ', 'estimate incl. VAT') + '</text>';
+  $('leg').innerHTML = GR.map(function (g, i) { return '<div class="lg" style="--c:' + g[1] + '"><i></i><span>' + g[0] + '</span><b>' + n1(sums[i], 2) + ' €</b></div>'; }).join('');
+  $('own').textContent = L('Αν το Nano υπάρχει ήδη, μένουν περίπου ' + Math.round(total - 9.99) + ' €. Χωρίς μεταφορικά και εργαλεία.', 'If you already have the Nano, about €' + Math.round(total - 9.99) + ' remains. Shipping and tools not included.');
+})();
+var totT = null;
+function cost(on) {
+  clearInterval(totT); document.querySelectorAll('.arc').forEach(function (a) { a.setAttribute('stroke-dasharray', (on ? a.dataset.l : 0) + ' ' + a.dataset.c); });
+  if (!on) return; var k = STILL ? 30 : 0;
+  totT = setInterval(function () { k = Math.min(30, k + 1); $('tot').textContent = '~' + Math.round(total * (1 - Math.pow(1 - k / 30, 3))) + ' €'; if (k === 30) clearInterval(totT); }, 40);
+}
+
+APD.init({ ms: 12000, onStep: function (i) { day(i === 4); backup(i === 6); cost(i === 9); } });
+})();
+</script>
+</body>
+</html>

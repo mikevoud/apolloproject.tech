@@ -1,0 +1,16 @@
+---
+/* Κατηγορία «Διαφορικός Θερμοστάτης»: κινούμενη παρουσίαση (public/diff_thermostat.html) στο κύριο μέρος */
+import Base from '../../../layouts/Base.astro';
+import EmbedDeck from '../../../components/EmbedDeck.astro';
+import PartnerBanner from '../../../components/PartnerBanner.astro';
+import { langPaths, toLang } from '../../../i18n';
+
+export const getStaticPaths = langPaths;
+const lang = toLang(Astro.params.lang);
+const L = (a: string, b: string) => (lang === 'el' ? a : b);
+---
+<Base lang={lang} title={L('Σε αναμονή...', 'Pending...')}
+  subtitle={L('Διαφορικός Θερμοστάτης – αυτόματος εξαερισμός για τον χώρο του inverter με Arduino Nano', 'Differential thermostat – automatic ventilation for the inverter room with an Arduino Nano')}>
+  <EmbedDeck lang={lang} src="/diff_thermostat.html" title={L('Ο διαφορικός θερμοστάτης: λειτουργία, σύνδεση και κόστος', 'The differential thermostat: operation, wiring and cost')} />
+  <PartnerBanner lang={lang} />
+</Base>
