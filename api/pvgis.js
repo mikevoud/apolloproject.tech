@@ -43,6 +43,8 @@ export default async function handler(req, res) {
     try { json = JSON.parse(text); } catch (e) { /* PVGIS answers errors as text/JSON */ }
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
     if (!r.ok || !json || !json.outputs) {
+      // Σε διακοπή συντήρησης το JRC απαντά με σελίδα HTML αντί για JSON
+      if (/^\s*</.test(text)) return res.status(503).send(JSON.stringify({ error: 'PVGIS is temporarily unavailable' }));
       const msg = (json && json.message) || text.slice(0, 300);
       return res.status(r.status === 200 ? 502 : r.status).send(JSON.stringify({ error: 'PVGIS: ' + msg }));
     }

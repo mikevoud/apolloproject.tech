@@ -1,21 +1,26 @@
-// Στατιστικά ηλιοφάνειας ανά μήνα για το src/data/sun-stats.json (στρατηγική «Φ/Β + μπαταρία» στο /providers/).
-// node scripts/build-sun-stats.mjs [από] [έως] [μοντέλο]  → τυπώνει JSON· αντικαθιστά τα from, to, months του αρχείου.
+// Ηλιοφάνεια ανά πόλη για το src/data/sun-stats.json (στρατηγική «Φ/Β + μπαταρία» στο /providers/).
+// node scripts/build-sun-stats.mjs [από] [έως] > src/data/sun-stats.json   (θέλει internet· κρατά τις πόλεις και το _doc του αρχείου)
+// Ηλιοφάνεια: Open-Meteo Historical Weather, μοντέλο ECMWF IFS, νότια επιφάνεια 30°.
+import { readFileSync } from 'node:fs';
 import { toDays } from '../lib/greece-sun.js';
-async function stats(q) {
-  const y0 = Math.max(2010, +q.from || 2016), y1 = Math.min(2025, +q.to || 2025), m = /^[a-z0-9_]{1,20}$/.test(q.models || '') ? q.models : 'era5', D = Array.from({ length: 12 }, () => []);
-  for (let y = y0; y <= y1; y++) {
-    const r = await fetch(`https://archive-api.open-meteo.com/v1/archive?latitude=37.98&longitude=23.73&start_date=${y}-01-01&end_date=${y}-12-31&hourly=global_tilted_irradiance&tilt=30&azimuth=0&timezone=Europe%2FAthens&models=${m}`, { signal: AbortSignal.timeout(40e3) });
-    if (!r.ok) throw new Error(`open-meteo ${r.status} ${(await r.text()).slice(0, 120)}`);
-    const by = Array.from({ length: 12 }, () => []); toDays((await r.json()).hourly).forEach(x => by[+x.d.slice(5, 7) - 1].push(x.h.reduce((a, b) => a + b, 0)));
-    by.forEach((l, i) => D[i].push(l));
+const F = JSON.parse(readFileSync(new URL('../src/data/sun-stats.json', import.meta.url))), [y0 = F.from, y1 = F.to] = process.argv.slice(2).map(Number), wait = ms => new Promise(r => setTimeout(r, ms));
+async function get(u) {
+  for (let i = 0; ; i++) {
+    let e; try { const r = await fetch(u, { signal: AbortSignal.timeout(60e3) }); if (r.ok) return await r.json(); e = `${r.status} ${(await r.text()).slice(0, 120)}`; } catch (x) { e = x.message; }
+    if (i > 8) throw new Error(e); console.error('ξανά', e); await wait(i < 2 ? 20e3 : 70e3);
   }
-  const mean = l => l.reduce((a, b) => a + b, 0) / l.length, r1 = x => Math.round(x * 10) / 10;
-  return { from: y0, to: y1, models: m, months: D.map(ys => {
-    const all = ys.flat().sort((a, b) => a - b), c = all[Math.floor(all.length * 0.9)], run = l => { let b = 0, k = 0; for (const x of l) { k = x < c / 2 ? k + 1 : 0; b = Math.max(b, k); } return b; };
-    const n = Math.max(...ys.map(l => l.length));
-    return { dark: r1(mean(ys.map(l => l.filter(x => x < c / 4).length))), low: r1(mean(ys.map(l => l.filter(x => x >= c / 4 && x < c / 2).length))), run: r1(mean(ys.map(run))),
-      max: Math.max(...ys.map(l => l.filter(x => x < c / 4).length)), clear: c, q: Array.from({ length: n }, (_, i) => Math.round(all[Math.floor((i + 0.5) / n * all.length)] / 10)) };
+}
+const mean = l => l.reduce((a, b) => a + b, 0) / l.length, r1 = x => Math.round(x * 10) / 10;
+async function city(c) {
+  const D = Array.from({ length: 12 }, () => []);
+  for (let y = y0; y <= y1; y++) {
+    const by = Array.from({ length: 12 }, () => []), j = await get(`https://archive-api.open-meteo.com/v1/archive?latitude=${c.lat}&longitude=${c.lon}&start_date=${y}-01-01&end_date=${y}-12-31&hourly=global_tilted_irradiance&tilt=30&azimuth=0&timezone=Europe%2FAthens&models=ecmwf_ifs`);
+    toDays(j.hourly).forEach(x => by[+x.d.slice(5, 7) - 1].push(x.h.reduce((a, b) => a + b, 0))); by.forEach((l, i) => D[i].push(l)); await wait(1500);
+  }
+  return { el: c.el, en: c.en, lat: c.lat, lon: c.lon, sun: D.map(ys => r1(mean(ys.map(l => l.reduce((a, b) => a + b, 0))) / 1000)), months: D.map(ys => {
+    const all = ys.flat().sort((a, b) => a - b), k = all[Math.floor(all.length * 0.9)], run = l => { let b = 0, n = 0; for (const x of l) { n = x < k / 2 ? n + 1 : 0; b = Math.max(b, n); } return b; }, n = Math.max(...ys.map(l => l.length));
+    return { dark: r1(mean(ys.map(l => l.filter(x => x < k / 4).length))), low: r1(mean(ys.map(l => l.filter(x => x >= k / 4 && x < k / 2).length))), run: r1(mean(ys.map(run))), q: Array.from({ length: n }, (_, i) => Math.round(all[Math.floor((i + 0.5) / n * all.length)] / 10)) };
   }) };
 }
-const [from, to, models] = process.argv.slice(2);
-console.log(JSON.stringify(await stats({ from: from || 2017, to, models: models || 'ecmwf_ifs' })));
+const cities = []; for (const c of F.cities) { cities.push(await city(c)); console.error(c.el, cities.at(-1).sun.reduce((a, b) => a + b, 0)); }
+console.log(`{\n  "_doc": ${JSON.stringify(F._doc)},\n  "from": ${y0}, "to": ${y1}, "pr": ${F.pr},\n  "cities": [\n${cities.map(c => '    ' + JSON.stringify(c)).join(',\n')}\n  ]\n}`);

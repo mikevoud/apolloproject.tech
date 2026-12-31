@@ -33,7 +33,7 @@ async function build(hours) {
   let pts = [];
   for (const u of [URL_V2 + q, URL_V1 + q]) {
     try {
-      const r = await fetch(u, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(20e3) });
+      const r = await fetch(u, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(hours ? 20e3 : 8e3) });
       if (!r.ok) continue;
       pts = parse(await r.json());
       if (pts.length) break;
@@ -62,12 +62,14 @@ async function build(hours) {
 }
 
 // ?h=12 → τελευταίες 12 ώρες ανά λεπτό (cache 5 λεπτά)· χωρίς h → 30 λεπτά ανά 5 δευτ. (cache 60 δευτ.)
-const memos = {}, inflights = {};
+// Όταν το Energy-Charts δεν απαντά, ξαναδοκιμάζει μετά από 2 λεπτά, ώστε κάθε επισκέπτης να μην κρατά τη λειτουργία της Vercel ανοιχτή
+const memos = {}, inflights = {}, failed = {}, RETRY = 120e3;
 export default async function handler(req, res) {
   const h = Math.max(0, Math.min(48, parseInt((req.query && req.query.h) || '0', 10) || 0)), ttl = h ? 300 : CACHE_S, key = String(h);
   try {
     if (!memos[key] || Date.now() - memos[key].at > ttl * 1000) {
-      inflights[key] ||= build(h).then(d => (memos[key] = { at: Date.now(), d })).finally(() => (inflights[key] = null));
+      if (Date.now() - (failed[key] || 0) < RETRY) throw new Error('no frequency data');
+      inflights[key] ||= build(h).then(d => (memos[key] = { at: Date.now(), d }), e => { failed[key] = Date.now(); throw e; }).finally(() => (inflights[key] = null));
       await inflights[key];
     }
     res.setHeader('Cache-Control', `public, s-maxage=${ttl}, stale-while-revalidate=600`);
