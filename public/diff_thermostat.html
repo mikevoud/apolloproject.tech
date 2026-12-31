@@ -40,6 +40,12 @@ table.bom tr.tot td{border-top:2px solid var(--orange);border-bottom:0;font-weig
 .chk{display:grid;grid-template-columns:repeat(5,1fr);gap:20px}
 .chk .card{padding:26px 24px;min-height:300px}.chk b.n{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--c);color:#0a1729;font-size:26px;margin-bottom:16px}
 .chk p{margin:0;font-size:22px;color:#cfdceb}
+.dev{background:#0f223b;border:4px solid #3b8ebb;border-radius:26px;padding:44px 48px 36px;width:max-content;margin:0 auto}
+.dev .lcd{font-size:56px;padding:26px 36px}
+.keys{display:flex;justify-content:space-between;margin-top:38px;padding:0 24px;text-align:center}
+.key{width:112px;height:112px;border-radius:50%;border:5px solid #3b8ebb;background:#16375e;color:var(--ink);font:700 50px/1 "Commissioner Variable",sans-serif;cursor:pointer;display:grid;place-items:center;margin:0 auto 12px;transition:transform .12s,background .12s,border-color .12s}
+.key.m{font-size:26px}.key.dn,.key:active{transform:scale(.9);background:var(--orange);border-color:#ffb27a}
+.set{display:grid;grid-template-columns:1fr auto;gap:0 20px;font-size:24px}.set>*{padding:9px 12px;border-bottom:1px solid #1e3a5f99}.set b{text-align:right}.set .cur{background:#ff742030;color:#fdba74}
 .sw{transition:transform .5s;transform-box:fill-box;transform-origin:0% 50%}
 @media (prefers-reduced-motion:reduce){.spin,.heat,.sl.on table.bom tbody tr{animation:none}.heat{opacity:.8}}
 </style>
@@ -176,7 +182,28 @@ dT:  ---  SENSOR</div><p data-en="<b>SENSOR</b><br>A sensor was lost. Fans on.">
   </div>
 </section>
 
-<!-- 9 · υλικά -->
+<!-- 9 · κουμπιά (προαιρετικά: δεν υπάρχουν ακόμη στον κώδικα του Nano) -->
+<section class="sl" data-t="Προαιρετικά: κουμπιά για τις ρυθμίσεις" data-t-en="Optional: buttons for the settings">
+  <div style="display:grid;grid-template-columns:920px 1fr;gap:50px;height:100%;align-items:center">
+    <div class="a z">
+      <div class="dev"><div class="lcd" id="kl">&nbsp;</div>
+        <div class="keys">
+          <div><button class="key m" data-k="m" data-en="Menu">Μενού</button><span class="mute">D8</span></div>
+          <div><button class="key" data-k="-" aria-label="−">−</button><span class="mute">D10</span></div>
+          <div><button class="key" data-k="+" aria-label="+">+</button><span class="mute">D9</span></div>
+        </div></div>
+      <div class="note" style="text-align:center;margin-top:22px" data-en="Try it: press the buttons.">Δοκιμάστε το: πατήστε τα κουμπιά.</div>
+    </div>
+    <div class="grid">
+      <div class="card a r" style="--c:var(--orange)"><h3 data-en="Settings without a computer">Ρυθμίσεις χωρίς υπολογιστή</h3><div class="set" id="kset"></div></div>
+      <div class="card a r" style="--c:var(--sky)"><h3 data-en="Three plain push buttons">Τρία απλά κουμπιά</h3><p style="margin:0" data-en="Each one between its pin and GND, with no resistors. The other connections do not change.">Το καθένα ανάμεσα στο pin του και στο GND, χωρίς αντιστάσεις. Οι άλλες συνδέσεις δεν αλλάζουν.</p></div>
+      <div class="card a r" style="--c:var(--batt)"><h3 data-en="It keeps working">Συνεχίζει να δουλεύει</h3><p style="margin:0" data-en="The fans stay under control while the menu is open. After 10 seconds it saves and returns.">Οι ανεμιστήρες ελέγχονται και με ανοιχτό μενού. Μετά από 10 δευτερόλεπτα αποθηκεύει και επιστρέφει.</p></div>
+      <div class="note a" data-en="Optional addition. It is not included in the cost or in the current code.">Προαιρετική προσθήκη. Δεν περιλαμβάνεται στο κόστος ούτε στον τωρινό κώδικα.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 10 · υλικά -->
 <section class="sl" data-t="Υλικά και εκτιμώμενο κόστος" data-t-en="Parts and estimated cost">
   <div style="display:flex;flex-direction:column;justify-content:center;gap:20px;height:100%">
     <div class="two" id="bom"></div>
@@ -184,7 +211,7 @@ dT:  ---  SENSOR</div><p data-en="<b>SENSOR</b><br>A sensor was lost. Fans on.">
   </div>
 </section>
 
-<!-- 10 · σύνολο -->
+<!-- 11 · σύνολο -->
 <section class="sl" data-t="Το κόστος συνολικά" data-t-en="Total cost">
   <div style="display:grid;grid-template-columns:640px 1fr;gap:70px;height:100%;align-items:center;padding:0 40px">
     <svg viewBox="0 0 400 400" class="a z" id="don"></svg>
@@ -193,7 +220,7 @@ dT:  ---  SENSOR</div><p data-en="<b>SENSOR</b><br>A sensor was lost. Fans on.">
   </div>
 </section>
 
-<!-- 11 · έλεγχος -->
+<!-- 12 · έλεγχος -->
 <section class="sl" data-t="Έλεγχος πριν από την πρώτη χρήση" data-t-en="Checks before first use">
   <div style="display:flex;flex-direction:column;justify-content:center;gap:40px;height:100%">
     <div class="chk">
@@ -341,14 +368,42 @@ function backup(on) {
   set(); bkT = setInterval(function () { b = !b; set(); }, 4500);
 }
 
-/* 9–10 · υλικά και κόστος (€ με ΦΠΑ): [όνομα, name, τεμ., τιμή μονάδας, ομάδα, εκτίμηση;] */
+/* 9 · κουμπιά: επίδειξη του μενού· με το πρώτο πάτημα του επισκέπτη σταματά η αυτόματη επίδειξη */
+var SET = [['SET: dT ON', L('Διαφορά που ανάβει', 'Difference to switch on'), 5, .5], ['SET: dT OFF', L('Διαφορά που σβήνει', 'Difference to switch off'), 2, .5], ['SET: ROOM HOT', L('Όριο ζεστού χώρου', 'Hot room limit'), 40, 1], ['SET: DEVICES', L('Όριο συσκευών', 'Device limit'), 40, 1]];
+var kv, kc, kT = null, kW = null, kSaved = null;
+function kDraw(msg) {
+  $('kl').textContent = msg || (kc < 0 ? 'IN 31.5 OUT 24.0\ndT:  7.5  ON    ' : (SET[kc][0] + '                ').slice(0, 16) + '\n     ' + f5(kv[kc]) + ' C    ');
+  $('kset').innerHTML = SET.map(function (q, i) { var c = i === kc ? ' class="cur"' : ''; return '<span' + c + '>' + q[1] + '</span><b' + c + '>' + n1(kv[i], 1) + '°C</b>'; }).join('');
+}
+function kDone() { kc = -1; kDraw('SAVED           \n                '); kSaved = setTimeout(function () { kDraw(); }, 1300); }
+function kPress(k) {
+  clearTimeout(kSaved);
+  if (k === 'm') { kc++; if (kc >= SET.length) { kDone(); return; } }
+  else if (kc >= 0) {
+    var v = kv[kc] + (k === '+' ? 1 : -1) * SET[kc][3], lo = [kv[1] + 1, 1, 25, 30][kc], hi = [40, kv[0] - 1, 60, 80][kc];
+    kv[kc] = Math.max(lo, Math.min(hi, v));
+  }
+  kDraw();
+}
+document.querySelectorAll('.key').forEach(function (b) { b.addEventListener('click', function () { clearInterval(kT); kT = null; clearTimeout(kW); kPress(b.dataset.k); b.blur(); if (kc >= 0) kW = setTimeout(kDone, 10000); }); });
+function keys(on) {
+  clearInterval(kT); clearTimeout(kW); clearTimeout(kSaved); if (!on) return;
+  var seq = '  m ++ m m m +++++ m   ', i = 0, reset = function () { kv = SET.map(function (q) { return q[2]; }); kc = -1; kDraw(); };
+  reset(); if (STILL) { kPress('m'); return; }
+  kT = setInterval(function () {
+    var k = seq[i++ % seq.length]; if (i % seq.length === 1) reset(); if (k === ' ') return;
+    var b = document.querySelector('.key[data-k="' + k + '"]'); b.classList.add('dn'); setTimeout(function () { b.classList.remove('dn'); }, 260); kPress(k);
+  }, 520);
+}
+
+/* 10–11 · υλικά και κόστος (€ με ΦΠΑ): [όνομα, name, τεμ., τιμή μονάδας, ομάδα, εκτίμηση;] */
 var BOM = [
   [L('Έλεγχος', 'Control'), [
     ['Arduino Nano', 1, 9.99, 0], [L('DS18B20 αδιάβροχο, 1 m', 'DS18B20 waterproof, 1 m'), 4, 3.50, 1], [L('DS18B20 αδιάβροχο, 5 m (έξω)', 'DS18B20 waterproof, 5 m (outside)'), 1, 7.49, 1],
     [L('Αντιστάσεις 4,7 kΩ', '4.7 kΩ resistors'), 5, 0.10, 0, 1], [L('Ρελέ 5V / 30A', '5V / 30A relay'), 1, 5.58, 0], [L('Οθόνη LCD 1602 I2C', 'LCD display 1602 I2C'), 1, 7.50, 0], [L('Φορτιστής USB 5V', '5V USB charger'), 1, 5.00, 0, 1]]],
   [L('Τροφοδοσία 12V, εφεδρεία, κουτί', '12V supply, backup, enclosure'), [
     [L('Τροφοδοτικό 12V / 2A', '12V / 2A supply'), 1, 6.30, 2], [L('Ασφάλεια, θήκη, κλέμες', 'Fuse, holder, terminals'), 1, 5.00, 2, 1],
-    [L('Θερμοστάτης XH-W1209', 'XH-W1209 thermostat'), 1, 4.96, 3], [L('Κουτί 160 × 96 × 67 mm', 'Enclosure 160 × 96 × 67 mm'), 1, 9.99, 4], [L('Διάτρητη πλακέτα 5 × 7 cm', 'Prototype board 5 × 7 cm'), 1, 0.30, 4], [L('Καλώδια Dupont, 40 τεμ.', 'Dupont wires, 40 pcs'), 1, 3.50, 4]]]
+    [L('Θερμοστάτης XH-W1209', 'XH-W1209 thermostat'), 1, 4.96, 3], [L('Κουτί', 'Enclosure'), 1, 3.00, 4, 1], [L('Διάτρητη πλακέτα 5 × 7 cm', 'Prototype board 5 × 7 cm'), 1, 0.30, 4], [L('Καλώδια Dupont, 40 τεμ.', 'Dupont wires, 40 pcs'), 1, 3.50, 4]]]
 ];
 var GR = [[L('Ηλεκτρονικά και οθόνη', 'Electronics and display'), '#38bdf8'], [L('Αισθητήρες', 'Sensors'), '#fbbf24'], [L('Τροφοδοσία 12V', '12V supply'), '#ff7420'], [L('Εφεδρικός θερμοστάτης', 'Backup thermostat'), '#10b981'], [L('Κουτί και καλώδια', 'Enclosure and wires'), '#a78bfa']];
 var sums = [0, 0, 0, 0, 0], total = 0;
@@ -371,7 +426,7 @@ function cost(on) {
   totT = setInterval(function () { k = Math.min(30, k + 1); $('tot').textContent = '~' + Math.round(total * (1 - Math.pow(1 - k / 30, 3))) + ' €'; if (k === 30) clearInterval(totT); }, 40);
 }
 
-APD.init({ ms: 12000, onStep: function (i) { day(i === 4); backup(i === 6); cost(i === 9); } });
+APD.init({ ms: 12000, onStep: function (i) { day(i === 4); backup(i === 6); keys(i === 8); cost(i === 10); } });
 })();
 </script>
 </body>
