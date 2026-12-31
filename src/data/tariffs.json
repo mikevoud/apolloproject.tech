@@ -29,6 +29,7 @@
     {"name": "Protergia (TTF)", "url": "https://www.protergia.gr/spiti/fysiko-aerio-gia-spiti/prices-ttf/"}
   ],
   "changelog": [
+    {"date":"2026-12-31","el":"Στρατηγικές: το πάγιο κάθε προγράμματος φαίνεται σε δική του στήλη, ανά έτος και ανά μήνα.","en":"Strategies: each plan’s fixed fee has its own column, per year and per month."},
     {"date":"2026-12-31","el":"Φ/Β + μπαταρία: διαλέγετε την πόλη σας και η παραγωγή και οι ημέρες χωρίς ήλιο βγαίνουν από τα δικά της στοιχεία (30 πόλεις). Στο ΔΕΗ myHome HeatPump+ γράφεται ο όρος για την αντλία.","en":"Solar + battery: choose your town and output and days without sun come from its own data (30 towns). The heat pump condition is now stated on PPC myHome HeatPump+."},
     {"date":"2026-12-31","el":"Αφαιρέθηκε το Protergia Helios Value, γιατί δίνεται μόνο μαζί με εγκατάσταση Φ/Β και μπαταρίας από την Protergia.","en":"Protergia Helios Value was removed because it is only offered together with a solar and battery installation by Protergia."},
     {"date":"2026-12-31","el":"Protergia Dynamic One Home: υπολογίζεται πλέον με το πάγιο 9,90 €/μήνα, χωρίς την προσωρινή έκπτωση παγίου.","en":"Protergia Dynamic One Home: now calculated with the €9.90/month fee, without the temporary fee discount."},

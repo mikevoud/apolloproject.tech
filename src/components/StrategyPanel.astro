@@ -56,7 +56,7 @@ const prof = [['away', L('Λείπω το πρωί', 'Out in the morning')], ['h
 </div>
 
 <script>
-  import { best, esc, money, total, type Reg, type Tariff, type View } from '../lib/tariffs';
+  import { best, esc, money, supplyCost, total, type Reg, type Tariff, type View } from '../lib/tariffs';
   import { PROF, sum, type Day } from '../lib/dynamic';
   import { sun, year } from '../lib/prices';
   import { loadOf, simulate, sunMonths, typical, type Result, type Setup, type SunStats } from '../lib/strategy';
@@ -110,29 +110,29 @@ const prof = [['away', L('Λείπω το πρωί', 'Out in the morning')], ['h
     const cost = val('st-cost', 0), simple = total({ ...g1, fee: 0, rate: 0, base: 0, mode: undefined }, 0, view(grids(top.r)))! * 12 + y.supply * (1 + R.vat + R.special);
     $('st-tiles').innerHTML = tile(L('Θα πληρώνατε', 'You would pay'), money(y.total / 12, el), L('€/μήνα', '€/month'), `${nm(top.t)}<br>${money(y.total, el)} ${L('€/έτος, χωρίς ΕΡΤ και δημοτικά τέλη', '€/year, excl. ERT and municipal fees')}`) +
       tile(L('Με χρεώσεις απλού μετρητή', 'At standard-meter charges'), money(simple / 12, el), L('€/μήνα', '€/month'), L('αν η παροχή χρεωθεί με πάγιο ισχύος 8 kVA αντί για την ισχύ στις ώρες αιχμής', 'if billed on a fixed 8 kVA instead of power in peak hours')) +
-      tile(L('Προμήθεια / ρυθμιζόμενες', 'Supply / regulated'), `${money((y.supply * (1 + R.vat + R.special)) / 12, el)} / ${money(reg / 12, el)}`, L('€/μήνα', '€/month'), L('μαζί με τους φόρους', 'including taxes')) +
+      tile(L('Πάγιο / προμήθεια / ρυθμιζόμενες', 'Fixed fee / supply / regulated'), `${money(top.t.fee * (1 + R.vat + R.special), el)} / ${money((y.supply / 12 - top.t.fee) * (1 + R.vat + R.special), el)} / ${money(reg / 12, el)}`, L('€/μήνα', '€/month'), L('μαζί με τους φόρους', 'including taxes') + (top.t.fee ? '' : L('. Ο πάροχος δίνει μηδενικό πάγιο', '. The supplier charges no fixed fee'))) +
       tile(save >= 0 ? L('Κέρδος τον χρόνο', 'Saving per year') : L('Ακριβότερο τον χρόνο', 'Dearer per year'), money(Math.abs(save), el), '€', L(`από το φθηνότερο μπλε χωρίς στρατηγική (${money(bc, el)} €)`, `compared with the cheapest blue plan and no strategy (€${money(bc, el)})`), save >= 0 ? ' save' : '') +
       tile(L('Από το δίκτυο', 'From the grid'), int(y.grid), L('kWh/έτος', 'kWh/year'), L(`${int(top.r.inWin)} μέσα στο φθηνό τρίωρο. ${hasB ? `Από μπαταρία ή ήλιο ${dec(top.r.off / days.length)} ώρες την ημέρα` : ''}`, `${int(top.r.inWin)} in the cheap 3 hours. ${hasB ? `On battery or sun ${dec(top.r.off / days.length)} hours a day` : ''}`)) +
       (cost ? tile(L('Απόσβεση', 'Payback'), save > 0 ? dec(cost / save) : '–', L('έτη', 'years'), save > 0 ? L('με τις σημερινές τιμές, σε σχέση με το φθηνότερο μπλε', 'at today’s prices, against the cheapest blue plan') : L('δεν γίνεται απόσβεση', 'it does not pay back')) : '');
     // Προγράμματα
-    const row = (name: string, sub: string, c: string, grid: number, s: number | null, tot: number, ref = false, win = false) => `<tr${ref ? ' class="ref"' : ''}><th scope="row">${name}${c ? `<i class="tr-tag c-${c}">${{ blue: L('μπλε', 'blue'), green: L('πράσινο', 'green'), yellow: L('κίτρινο', 'yellow') }[c] || ''}</i>` : ''}<small>${sub}</small></th><td class="n">${int(grid)}</td><td class="n">${s === null ? '–' : money(s, el)}</td>${two(tot, win ? ' win' : '')}</tr>`;
+    const row = (name: string, sub: string, c: string, grid: number, fee: number, s: number, tot: number, ref = false, win = false) => `<tr${ref ? ' class="ref"' : ''}><th scope="row">${name}${c ? `<i class="tr-tag c-${c}">${{ blue: L('μπλε', 'blue'), green: L('πράσινο', 'green'), yellow: L('κίτρινο', 'yellow') }[c] || ''}</i>` : ''}<small>${sub}</small></th><td class="n">${int(grid)}</td><td class="n"><b>${money(fee, el)}</b></td><td class="n">${money(s - fee, el)}</td>${two(tot, win ? ' win' : '')}</tr>`;
     const T = (t: Tariff) => `<span class="tr-p">${esc(t.provider)}</span><span class="tr-n">${esc(t.name)}</span>`;
     let refs = ''; const cand: { n: string; y: number }[] = [{ n: nm(top.t), y: y.total }, { n: nm(blue.t) + ' ' + L('χωρίς στρατηγική', 'with no strategy'), y: bc }];
     if (cur === 'p-pv') {
       const n = simulate(days, null, S.noGrid, R), vn = view(grids(n)), b2 = best(pool('blue'), 0, vn)!, sub = L('ίδια Φ/Β και μπαταρία, φόρτιση μόνο από τον ήλιο', 'same panels and battery, charging only from the sun');
       cand.push({ n: nm(b2.t) + ' ' + L('με φόρτιση μόνο από τον ήλιο', 'charging only from the sun'), y: b2.c * 12 });
-      refs += row(T(b2.t), sub, 'blue', n.year.grid, null, b2.c * 12, true);
+      refs += row(T(b2.t), sub, 'blue', n.year.grid, b2.t.fee * 12, supplyCost(b2.t, 0, vn)!, b2.c * 12, true);
     }
     if (cur === 'p-ev') {
       // Διζωνικό: το αυτοκίνητο στις ώρες μειωμένης χρέωσης, το σπίτι όπως πριν
       const car = val('st-car', 0), v2 = { ...V, night: 1, use: { ...V.use!, night: V.use!.months.map((m) => (m ? Math.min(1, car / m) : 0)) } }, nt = best(D.electricity.filter((t) => t.night !== undefined && !t.dual), 0, v2);
       if (nt) cand.push({ n: nm(nt.t) + ' ' + L('με διζωνικό μετρητή', 'with a dual-zone meter'), y: nt.c * 12 });
-      if (nt) refs += row(T(nt.t), L('χωρίς έξυπνο μετρητή: διζωνικό, φόρτιση στις ώρες μειωμένης χρέωσης', 'no smart meter: dual-zone, charging in reduced-rate hours'), nt.t.cat, sum(V.use!.months), null, nt.c * 12, true);
+      if (nt) refs += row(T(nt.t), L('χωρίς έξυπνο μετρητή: διζωνικό, φόρτιση στις ώρες μειωμένης χρέωσης', 'no smart meter: dual-zone, charging in reduced-rate hours'), nt.t.cat, sum(V.use!.months), nt.t.fee * 12, supplyCost(nt.t, 0, v2)!, nt.c * 12, true);
     }
     const own = simulate(days, top.t, S.plain, R), none = L('χωρίς στρατηγική', 'no strategy');
-    refs += row(T(top.t), none, '', own.year.grid, own.year.supply, own.year.total, true) + row(T(blue.t), none + ', ' + L('το φθηνότερο μπλε', 'the cheapest blue'), 'blue', base.year.grid, null, bc, true) + row(T(g1), none, 'green', base.year.grid, null, gc, true);
-    $('st-plans').innerHTML = `<thead><tr><th scope="col">${L('Πάροχος και πρόγραμμα', 'Supplier and plan')}</th><th scope="col" class="n">${L('kWh δικτύου/έτος', 'Grid kWh/year')}</th><th scope="col" class="n">${L('Προμήθεια και πάγιο €/έτος, χωρίς ΦΠΑ', 'Supply and fee €/year, excl. VAT')}</th><th scope="col" class="n">${L('Σύνολο €/μήνα', 'Total €/month')}</th><th scope="col" class="n">${L('Σύνολο €/έτος', 'Total €/year')}</th></tr></thead><tbody>` +
-      sims.map(({ t, r }, i) => row(T(t), esc((el ? t.formula : t.formulaEn) || '') + ` · ${L('πάγιο', 'fee')} ${money(t.fee, el)} ${L('€/μήνα', '€/month')}` + (t.dyn!.free ? L(' · 3 ώρες την ημέρα με μηδενική χρέωση', ' · 3 hours a day at zero charge') : ''), '', r.year.grid, r.year.supply, r.year.total, false, !i)).join('') + refs + '</tbody>';
+    refs += row(T(top.t), none, '', own.year.grid, top.t.fee * 12, own.year.supply, own.year.total, true) + row(T(blue.t), none + ', ' + L('το φθηνότερο μπλε', 'the cheapest blue'), 'blue', base.year.grid, blue.t.fee * 12, supplyCost(blue.t, 0, V)!, bc, true) + row(T(g1), none, 'green', base.year.grid, g1.fee * 12, supplyCost(g1, 0, V)!, gc, true);
+    $('st-plans').innerHTML = `<thead><tr><th scope="col">${L('Πάροχος και πρόγραμμα', 'Supplier and plan')}</th><th scope="col" class="n">${L('kWh δικτύου/έτος', 'Grid kWh/year')}</th><th scope="col" class="n">${L('Πάγιο €/έτος, χωρίς ΦΠΑ', 'Fixed fee €/year, excl. VAT')}</th><th scope="col" class="n">${L('Προμήθεια €/έτος, χωρίς ΦΠΑ', 'Supply €/year, excl. VAT')}</th><th scope="col" class="n">${L('Σύνολο €/μήνα', 'Total €/month')}</th><th scope="col" class="n">${L('Σύνολο €/έτος', 'Total €/year')}</th></tr></thead><tbody>` +
+      sims.map(({ t, r }, i) => row(T(t), esc((el ? t.formula : t.formulaEn) || '') + ` · ${L('πάγιο', 'fee')} ${money(t.fee, el)} ${L('€/μήνα', '€/month')}` + (t.dyn!.free ? L(' · 3 ώρες την ημέρα με μηδενική χρέωση', ' · 3 hours a day at zero charge') : ''), '', r.year.grid, t.fee * 12, r.year.supply, r.year.total, false, !i)).join('') + refs + '</tbody>';
     const win = cand.sort((a, b) => a.y - b.y)[0]; const eq = hasB && win.y !== bc; $('st-win').innerHTML = L(`Φθηνότερος δρόμος με αυτά τα στοιχεία: <b>${win.n}</b>, ${money(win.y / 12, el)} €/μήνα${eq ? ', χωρίς το κόστος του εξοπλισμού' : ''}.`, `Cheapest route with these details: <b>${win.n}</b>, €${money(win.y / 12, el)}/month${eq ? ', not counting equipment' : ''}.`);
     // Μεγέθη μπαταρίας
     $('st-size-c').hidden = !hasB;
@@ -155,8 +155,8 @@ const prof = [['away', L('Λείπω το πρωί', 'Out in the morning')], ['h
     }
     // Μήνες
     $('st-plan').innerHTML = sims.map(({ t }) => `<option value="${t.id}"${t === pt.t ? ' selected' : ''}>${nm(t)}</option>`).join('');
-    const cell = (m: Result['year'], b = false) => [int(m.grid), money(m.supply, el), money(m.trans, el), money(m.dist, el), money(m.etmear + m.yko, el), money(m.efk + m.special + m.vat, el), `<b>${money(m.total, el)}</b>`].map((x) => `<td class="n">${b ? `<b>${x}</b>` : x}</td>`).join('');
-    $('st-month').innerHTML = `<thead><tr><th scope="col">${L('Μήνας', 'Month')}</th>${[L('kWh δικτύου', 'Grid kWh'), L('Προμήθεια €', 'Supply €'), L('Μεταφορά €', 'Transmission €'), L('Διανομή €', 'Distribution €'), L('ΕΤΜΕΑΡ, ΥΚΩ €', 'ETMEAR, YKO €'), L('Φόροι €', 'Taxes €'), L('Σύνολο €', 'Total €')].map((x) => `<th scope="col" class="n">${x}</th>`).join('')}</tr></thead><tbody>` + pt.r.months.map((m, i) => `<tr><th scope="row">${MONL[i]}</th>${cell(m)}</tr>`).join('') + `<tr class="sum"><th scope="row"><b>${L('Σύνολο έτους', 'Year total')}</b></th>${cell(pt.r.year, true)}</tr></tbody>`;
+    const cell = (m: Result['year'], b = false) => [int(m.grid), money(pt.t.fee * (b ? 12 : 1), el), money(m.supply - pt.t.fee * (b ? 12 : 1), el), money(m.trans, el), money(m.dist, el), money(m.etmear + m.yko, el), money(m.efk + m.special + m.vat, el), `<b>${money(m.total, el)}</b>`].map((x) => `<td class="n">${b ? `<b>${x}</b>` : x}</td>`).join('');
+    $('st-month').innerHTML = `<thead><tr><th scope="col">${L('Μήνας', 'Month')}</th>${[L('kWh δικτύου', 'Grid kWh'), L('Πάγιο €', 'Fixed fee €'), L('Προμήθεια €', 'Supply €'), L('Μεταφορά €', 'Transmission €'), L('Διανομή €', 'Distribution €'), L('ΕΤΜΕΑΡ, ΥΚΩ €', 'ETMEAR, YKO €'), L('Φόροι €', 'Taxes €'), L('Σύνολο €', 'Total €')].map((x) => `<th scope="col" class="n">${x}</th>`).join('')}</tr></thead><tbody>` + pt.r.months.map((m, i) => `<tr><th scope="row">${MONL[i]}</th>${cell(m)}</tr>`).join('') + `<tr class="sum"><th scope="row"><b>${L('Σύνολο έτους', 'Year total')}</b></th>${cell(pt.r.year, true)}</tr></tbody>`;
     day(top.r);
     const f = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString(loc, { day: 'numeric', month: 'numeric', year: 'numeric', timeZone: 'UTC' });
     $('st-note').textContent = L(`Ωριαία προσομοίωση με τις πραγματικές τιμές ${f(days[0].d)} έως ${f(days.at(-1)!.d)}. Τα πορτοκαλί έχουν τις ρυθμιζόμενες του έξυπνου μετρητή: η μεταφορά και η διανομή χρεώνονται με την ισχύ στις ώρες αιχμής των εργάσιμων. Αν χρεωθείτε με τις τιμές του απλού μετρητή, το πρώτο πρόγραμμα βγαίνει ${money(simple / 12, el)} €/μήνα. Παραδοχές: cosφ ${R.hourly.cosf.toLocaleString(loc)}, παροχή 8 kVA${hasB ? ', απώλειες μπαταρίας 10%, η φόρτιση στο τρίωρο υπολογίζει μόνο το 70% του αναμενόμενου ήλιου για ασφάλεια, το ρεύμα που περισσεύει δεν πωλείται' : ''}${cur === 'p-pv' ? `, νότια Φ/Β με κλίση 30° χωρίς σκιές, πόλη ${town()}, ${int(yld())} kWh ανά kWp τον χρόνο, με τη μέση ηλιοφάνεια κάθε μήνα ${ST?.from}–${ST?.to} (Open-Meteo, ECMWF IFS)${G ? ', μοιρασμένη στις ημέρες όπως τον τελευταίο χρόνο στην Αττική' : `, μοιρασμένη στις ημέρες κατά προσέγγιση, επειδή δεν φορτώθηκε το τελευταίο έτος (${sunErr})`}. Χωρίς ήλιο: παραγωγή κάτω από το 1/4 μιας ηλιόλουστης ημέρας του ίδιου μήνα. Λίγος ήλιος: από το 1/4 έως το 1/2` : ''}. Οι μελλοντικές τιμές μπορεί να διαφέρουν. Η απόσβεση υποθέτει ότι οι ίδιοι όροι προγράμματος συνεχίζονται κάθε χρόνο.`,
@@ -191,8 +191,8 @@ const prof = [['away', L('Λείπω το πρωί', 'Out in the morning')], ['h
   .st > .card, .st #st-out > .card { margin-top: 14px; } .st [hidden] { display: none !important; }
   .tr .st h3 { margin: 0 0 6px; font-size: 1.05rem; color: #fff; }
   .tr .st .tl-wrap.card { padding: 16px; } .tr .st .card .tl-wrap { padding: 0; margin: 0; }
-  .tr .st #st-plans { min-width: 720px; } .tr .st #st-month, .tr .st #st-sun { min-width: 720px; } .tr .st #st-month tbody th, .tr .st #st-sun tbody th { min-width: 0; } #st-sun-c .tl-note { margin: 0 0 10px; }
-  @media (max-width: 640px) { .tr .st #st-plans { min-width: 520px; } .tr .st #st-plans tbody th { min-width: 140px; } }
+  .tr .st #st-plans { min-width: 760px; } .tr .st #st-month, .tr .st #st-sun { min-width: 720px; } .tr .st #st-month tbody th, .tr .st #st-sun tbody th { min-width: 0; } #st-sun-c .tl-note { margin: 0 0 10px; }
+  @media (max-width: 640px) { .tr .st #st-plans { min-width: 640px; } .tr .st #st-plans tbody th { min-width: 140px; } }
   .tr .st h4 { margin: 14px 0 0; font-size: .95rem; color: #fff; } .tr .st ul.tr-steps { font-size: .86rem; margin-top: 6px; }
   .st .ref th, .st .ref td, .st .sum th, .st .sum td { background: #0f2846; }
   .st-key { display: flex; gap: 18px; margin: 0; font-size: .82rem; color: #dbe7f3; } .st-key i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 6px; } .st-key .u { background: #4f8fd6; } .st-key .g { background: #ff7420; }
