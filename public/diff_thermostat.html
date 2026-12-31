@@ -180,7 +180,7 @@ dT:  ---  SENSOR</div><p data-en="<b>SENSOR</b><br>A sensor was lost. Fans on.">
 <section class="sl" data-t="Υλικά και εκτιμώμενο κόστος" data-t-en="Parts and estimated cost">
   <div style="display:flex;flex-direction:column;justify-content:center;gap:20px;height:100%">
     <div class="two" id="bom"></div>
-    <div class="note a" data-en="Shop prices incl. VAT (hellasdigital.gr, December 2026), without shipping. * Our estimate. The number and type of fans depend on the room.">Τιμές καταστήματος με ΦΠΑ (hellasdigital.gr, Δεκέμβριος 2026), χωρίς μεταφορικά. * Δική μας εκτίμηση. Ο αριθμός και ο τύπος των ανεμιστήρων εξαρτώνται από τον χώρο.</div>
+    <div class="note a" data-en="Shop prices incl. VAT (hellasdigital.gr, December 2026), without shipping. * Our estimate. Fans are not included: they depend on the room.">Τιμές καταστήματος με ΦΠΑ (hellasdigital.gr, Δεκέμβριος 2026), χωρίς μεταφορικά. * Δική μας εκτίμηση. Δεν περιλαμβάνονται οι ανεμιστήρες: εξαρτώνται από τον χώρο.</div>
   </div>
 </section>
 
@@ -346,11 +346,11 @@ var BOM = [
   [L('Έλεγχος', 'Control'), [
     ['Arduino Nano', 1, 9.99, 0], [L('DS18B20 αδιάβροχο, 1 m', 'DS18B20 waterproof, 1 m'), 4, 3.50, 1], [L('DS18B20 αδιάβροχο, 5 m (έξω)', 'DS18B20 waterproof, 5 m (outside)'), 1, 7.49, 1],
     [L('Αντιστάσεις 4,7 kΩ', '4.7 kΩ resistors'), 5, 0.10, 0, 1], [L('Ρελέ 5V / 30A', '5V / 30A relay'), 1, 5.58, 0], [L('Οθόνη LCD 1602 I2C', 'LCD display 1602 I2C'), 1, 7.50, 0], [L('Φορτιστής USB 5V', '5V USB charger'), 1, 5.00, 0, 1]]],
-  [L('Ανεμιστήρες, εφεδρεία, κουτί', 'Fans, backup, enclosure'), [
-    [L('Ανεμιστήρες 120 mm, 12V', '120 mm fans, 12V'), 2, 4.96, 2], [L('Τροφοδοτικό 12V / 2A', '12V / 2A supply'), 1, 6.30, 2], [L('Ασφάλεια, θήκη, κλέμες', 'Fuse, holder, terminals'), 1, 5.00, 2, 1],
+  [L('Τροφοδοσία 12V, εφεδρεία, κουτί', '12V supply, backup, enclosure'), [
+    [L('Τροφοδοτικό 12V / 2A', '12V / 2A supply'), 1, 6.30, 2], [L('Ασφάλεια, θήκη, κλέμες', 'Fuse, holder, terminals'), 1, 5.00, 2, 1],
     [L('Θερμοστάτης XH-W1209', 'XH-W1209 thermostat'), 1, 4.96, 3], [L('Κουτί 160 × 96 × 67 mm', 'Enclosure 160 × 96 × 67 mm'), 1, 9.99, 4], [L('Διάτρητη πλακέτα 5 × 7 cm', 'Prototype board 5 × 7 cm'), 1, 0.30, 4], [L('Καλώδια Dupont, 40 τεμ.', 'Dupont wires, 40 pcs'), 1, 3.50, 4]]]
 ];
-var GR = [[L('Ηλεκτρονικά και οθόνη', 'Electronics and display'), '#38bdf8'], [L('Αισθητήρες', 'Sensors'), '#fbbf24'], [L('Ανεμιστήρες και 12V', 'Fans and 12V'), '#ff7420'], [L('Εφεδρικός θερμοστάτης', 'Backup thermostat'), '#10b981'], [L('Κουτί και καλώδια', 'Enclosure and wires'), '#a78bfa']];
+var GR = [[L('Ηλεκτρονικά και οθόνη', 'Electronics and display'), '#38bdf8'], [L('Αισθητήρες', 'Sensors'), '#fbbf24'], [L('Τροφοδοσία 12V', '12V supply'), '#ff7420'], [L('Εφεδρικός θερμοστάτης', 'Backup thermostat'), '#10b981'], [L('Κουτί και καλώδια', 'Enclosure and wires'), '#a78bfa']];
 var sums = [0, 0, 0, 0, 0], total = 0;
 $('bom').innerHTML = BOM.map(function (b, bi) {
   var t = 0, rows = b[1].map(function (r, i) { var v = r[1] * r[2]; t += v; sums[r[3]] += v; return '<tr style="--r:' + i + '"><td>' + r[0] + (r[4] ? ' *' : '') + '</td><td>' + r[1] + '</td><td>' + n1(r[2], 2) + ' €</td><td>' + n1(v, 2) + ' €</td></tr>'; }).join('');
@@ -362,7 +362,7 @@ $('bom').innerHTML = BOM.map(function (b, bi) {
   sums.forEach(function (v, i) { var l = v / total * C; s += '<circle class="arc" cx="200" cy="200" r="145" fill="none" stroke="' + GR[i][1] + '" stroke-width="58" data-l="' + (l - 3) + '" data-c="' + C + '" stroke-dasharray="0 ' + C + '" stroke-dashoffset="' + -o + '" transform="rotate(-90 200 200)" style="transition:stroke-dasharray 1s ' + i * .15 + 's"/>'; o += l; });
   $('don').innerHTML = s + '<text x="200" y="206" text-anchor="middle" style="font-size:60px;font-weight:800;fill:#f1f5f9" id="tot">0 €</text><text x="200" y="240" text-anchor="middle" class="sm">' + L('εκτίμηση με ΦΠΑ', 'estimate incl. VAT') + '</text>';
   $('leg').innerHTML = GR.map(function (g, i) { return '<div class="lg" style="--c:' + g[1] + '"><i></i><span>' + g[0] + '</span><b>' + n1(sums[i], 2) + ' €</b></div>'; }).join('');
-  $('own').textContent = L('Αν το Nano υπάρχει ήδη, μένουν περίπου ' + Math.round(total - 9.99) + ' €. Χωρίς μεταφορικά και εργαλεία.', 'If you already have the Nano, about €' + Math.round(total - 9.99) + ' remains. Shipping and tools not included.');
+  $('own').textContent = L('Αν το Nano υπάρχει ήδη, μένουν περίπου ' + Math.round(total - 9.99) + ' €. Χωρίς ανεμιστήρες, μεταφορικά και εργαλεία.', 'If you already have the Nano, about €' + Math.round(total - 9.99) + ' remains. Fans, shipping and tools not included.');
 })();
 var totT = null;
 function cost(on) {

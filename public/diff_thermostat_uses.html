@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Διαφορικός θερμοστάτης: άλλες χρήσεις · apolloproject.tech</title>
+<meta name="description" content="Πού αλλού χρησιμεύει ένας διαφορικός θερμοστάτης: ηλιακός βεβιασμένης κυκλοφορίας, πισίνα, μεταφορά θερμότητας μεταξύ δοχείων, θερμοκήπιο, σοφίτα.">
+<link rel="stylesheet" href="/fonts/commissioner.css">
+<link rel="stylesheet" href="/css/apollo-deck.css">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<!-- Κείμενα: ελληνικά στο HTML, αγγλικά στο data-en / data-t-en (και L('el','en') στη JS). Πίνακας χρήσεων: USES. Προσομοίωση ηλιακού: DAY. -->
+<style>
+.spin{transform-origin:0 0;animation:rot .9s linear infinite}.spin.off{animation-play-state:paused}
+@keyframes rot{to{transform:rotate(360deg)}}
+.flw{transition:opacity .5s}.flw.stop{opacity:0}
+.ray{stroke:#fbbf24;stroke-width:6;stroke-linecap:round;stroke-dasharray:10 16;animation:ry 1.2s linear infinite}
+@keyframes ry{to{stroke-dashoffset:-52}}
+.sm{font-size:20px;fill:#9fb6cc}.tx{font-size:24px;fill:#f1f5f9;font-weight:700}.bx{fill:#0f223b;stroke:#3b8ebb;stroke-width:3}
+.wire{fill:none;stroke:#1e3a5f;stroke-width:14;stroke-linecap:round;stroke-linejoin:round}
+.note{font-size:20px;color:var(--mute)}
+.uses{display:grid;grid-template-columns:repeat(3,1fr);gap:26px}
+.uses .card{padding:24px 28px;display:grid;grid-template-columns:104px 1fr;gap:22px;align-items:center;min-height:190px}
+.uses p{margin:0;font-size:23px;color:#cfdceb}.uses svg{width:104px;height:104px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:34px}
+.four{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+.four .card{padding:26px;min-height:330px}.four .big{font-size:70px;color:var(--c);margin:8px 0 16px}.four p{margin:0;font-size:23px;color:#e2e8f0}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:26px}.three p{margin:0 0 12px;font-size:23px;color:#e2e8f0}
+table.us{width:100%;border-collapse:collapse;font-size:25px}
+table.us th{font-size:19px;color:var(--mute);font-weight:500;text-align:left;padding:8px 14px;border-bottom:2px solid var(--orange)}
+table.us td{padding:17px 14px;border-bottom:1px solid #1e3a5f99}table.us td:first-child{font-weight:700}
+.sl.on table.us tbody tr{animation:up .5s both;animation-delay:calc(var(--r,0) * 90ms + 250ms)}
+.st{display:inline-block;font-weight:700;padding:3px 14px;border-radius:999px;border:2px solid var(--c);color:var(--c);font-size:21px}
+@media (prefers-reduced-motion:reduce){.spin,.ray,.sl.on table.us tbody tr{animation:none}}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+<header>
+  <a href="/" target="_top" rel="noopener"><img src="/logo-dark.svg" alt="apolloproject.tech" width="1135" height="301"></a>
+  <span class="tag" data-en="Other uses">Άλλες χρήσεις</span>
+  <h1 id="ttl">&nbsp;</h1><span id="cnt"></span>
+</header>
+<main id="deck">
+<button class="nav" id="prev" aria-label="‹">‹</button>
+<button class="nav" id="next" aria-label="›">›</button>
+
+<!-- 1 · η ιδέα -->
+<section class="sl" data-t="Μία ιδέα, πολλές χρήσεις" data-t-en="One idea, many uses">
+  <div style="display:flex;flex-direction:column;justify-content:center;gap:36px;height:100%">
+    <div class="a l" style="font-size:62px;font-weight:800;line-height:1.1;letter-spacing:-1px;text-align:center" data-en="Move heat only when <span style='color:var(--solar)'>it is worth it</span>">Μεταφορά θερμότητας μόνο όταν <span style="color:var(--solar)">αξίζει</span></div>
+    <svg viewBox="0 0 1680 420" class="a z" style="width:100%">
+      <path class="wire" d="M480 210H740M940 210H1200"/><path class="flw" stroke="#ff7420" d="M480 210H740M940 210H1200"/>
+      <rect x="60" y="70" width="420" height="280" rx="18" class="bx" style="stroke:#ff7420;stroke-width:5"/><text x="270" y="130" text-anchor="middle" class="tx" style="font-size:32px" data-en="Hot side">Ζεστή πλευρά</text><text x="270" y="235" text-anchor="middle" style="font-size:84px;font-weight:800;fill:#ff7420">T1</text><text x="270" y="305" text-anchor="middle" class="sm" style="font-size:23px" data-en="collector, tank, attic, room">συλλέκτης, δοχείο, σοφίτα, χώρος</text>
+      <g class="fan" data-r="96" transform="translate(840,210)"></g><text x="840" y="365" text-anchor="middle" class="tx" data-en="Circulator or fan">Κυκλοφορητής ή ανεμιστήρας</text>
+      <rect x="1200" y="70" width="420" height="280" rx="18" class="bx" style="stroke:#38bdf8;stroke-width:5"/><text x="1410" y="130" text-anchor="middle" class="tx" style="font-size:32px" data-en="Cold side">Κρύα πλευρά</text><text x="1410" y="235" text-anchor="middle" style="font-size:84px;font-weight:800;fill:#38bdf8">T2</text><text x="1410" y="305" text-anchor="middle" class="sm" style="font-size:23px" data-en="water, house, outside air">νερό, σπίτι, εξωτερικός αέρας</text>
+    </svg>
+    <div class="a" style="text-align:center;font-size:30px;color:#cfdceb" data-en="Two sensors and a relay: when T1 is enough above T2 it starts; when they come close it stops.">Δύο αισθητήρες και ένα ρελέ: όταν το T1 ξεπεράσει αρκετά το T2 ξεκινά, όταν πλησιάσουν σταματά.</div>
+  </div>
+</section>
+
+<!-- 2 · πού χρησιμεύει -->
+<section class="sl" data-t="Πού χρησιμεύει" data-t-en="Where it is useful">
+  <div style="display:flex;flex-direction:column;justify-content:center;height:100%"><div class="uses" id="uses"></div></div>
+</section>
+
+<!-- 3 · ηλιακός -->
+<section class="sl" data-t="Ηλιακός βεβιασμένης κυκλοφορίας" data-t-en="Forced-circulation solar water heating">
+  <div style="display:grid;grid-template-columns:1080px 1fr;gap:40px;height:100%;align-items:center">
+    <svg viewBox="0 0 1080 800" class="a z" id="sol"></svg>
+    <div class="grid">
+      <div class="card a r" id="sbox" style="--c:var(--batt);text-align:center;transition:border-color .4s"><div class="big" id="sd" style="font-size:80px">–</div><div class="mute" data-en="collector minus tank">συλλέκτης μείον δοχείο</div><div id="ss" style="font-size:27px;font-weight:700;margin-top:10px">&nbsp;</div></div>
+      <div class="card a r" style="--c:var(--solar)"><h3 data-en="How it works">Πώς λειτουργεί</h3><p style="margin:0" data-en="The tank stands low, inside the house. The circulator brings the heat down only when the collector is hotter.">Το δοχείο είναι χαμηλά, μέσα στο σπίτι. Ο κυκλοφορητής κατεβάζει τη θερμότητα μόνο όταν ο συλλέκτης είναι πιο ζεστός.</p></div>
+      <div class="note a" data-en="Illustrative values.">Ενδεικτικές τιμές.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 · όρια -->
+<section class="sl" data-t="Ηλιακός: όρια και προστασίες" data-t-en="Solar: limits and protection">
+  <div style="display:flex;flex-direction:column;justify-content:center;gap:28px;height:100%">
+    <div class="four">
+      <div class="card a z" style="--c:var(--batt)"><h3 data-en="Start">Εκκίνηση</h3><div class="big">+8°C</div><p data-en="Collector 8 degrees above the bottom of the tank.">Συλλέκτης 8 βαθμούς πάνω από το κάτω μέρος του δοχείου.</p></div>
+      <div class="card a z" style="--c:var(--sky)"><h3 data-en="Stop">Διακοπή</h3><div class="big">+4°C</div><p data-en="Below that, the circulator gains little.">Από εκεί και κάτω ο κυκλοφορητής κερδίζει λίγα.</p></div>
+      <div class="card a z" style="--c:var(--solar)"><h3 data-en="Tank full">Ζεστό δοχείο</h3><div class="big">65°C</div><p data-en="It stops, so the water does not overheat.">Σταματά, για να μην υπερθερμανθεί το νερό.</p></div>
+      <div class="card a z" style="--c:#f87171"><h3 data-en="Very hot collector">Καυτός συλλέκτης</h3><div class="big">110°C</div><p data-en="It does not start: there may be steam in the circuit.">Δεν ξεκινά: μπορεί να υπάρχει ατμός στο κύκλωμα.</p></div>
+    </div>
+    <div class="two">
+      <div class="card a l" style="--c:var(--orange)"><h3 data-en="Sensor fault: circulator off">Βλάβη αισθητήρα: κυκλοφορητής OFF</h3><p style="margin:0" data-en="The opposite of the inverter room. Without a reading it could cool the tank at night.">Το αντίθετο από τον χώρο του inverter. Χωρίς μέτρηση, θα μπορούσε να κρυώνει το δοχείο τη νύχτα.</p></div>
+      <div class="card a r" style="--c:var(--bad)"><h3 data-en="It does not replace">Δεν αντικαθιστά</h3><p style="margin:0" data-en="The safety valve, the expansion vessel, antifreeze, or the mixing valve that protects against scalding.">Τη βαλβίδα ασφαλείας, το δοχείο διαστολής, το αντιπηκτικό και τη βάνα ανάμιξης που προστατεύει από εγκαύματα.</p></div>
+    </div>
+    <div class="note a" style="text-align:center" data-en="Starting values. Each installation needs its own settings.">Τιμές εκκίνησης. Κάθε εγκατάσταση θέλει τη δική της ρύθμιση.</div>
+  </div>
+</section>
+
+<!-- 5 · ημέρα ηλιακού -->
+<section class="sl" data-t="Μια ηλιόλουστη μέρα στον ηλιακό" data-t-en="A sunny day for the solar heater">
+  <div style="display:grid;grid-template-columns:1140px 1fr;gap:40px;height:100%;align-items:center">
+    <svg viewBox="0 0 1140 720" class="a z" id="day"></svg>
+    <div style="display:flex;flex-direction:column;gap:22px;align-items:center">
+      <div class="a r" style="font-size:64px;font-weight:800" id="dh">00:00</div>
+      <svg viewBox="0 0 300 330" width="270" class="a z"><rect x="40" y="10" width="220" height="310" rx="36" fill="#0f223b" stroke="#3b8ebb" stroke-width="6"/><clipPath id="tk"><rect x="46" y="16" width="208" height="298" rx="31"/></clipPath><g clip-path="url(#tk)"><rect x="40" y="10" width="220" height="310" fill="#0369a1"/><rect id="tf" x="40" y="10" width="220" height="0" fill="#ea580c"/></g><text id="tt" x="150" y="182" text-anchor="middle" style="font-size:54px;font-weight:800;fill:#fff">–</text></svg>
+      <div class="a" id="dr" style="font-size:27px;font-weight:700">&nbsp;</div>
+      <div class="note a" style="text-align:center" data-en="Simulation without hot water use, to show how it reacts. Not measurements.">Προσομοίωση χωρίς κατανάλωση ζεστού νερού, για να φανεί πώς αντιδρά. Δεν είναι μετρήσεις.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 · πισίνα -->
+<section class="sl" data-t="Θέρμανση πισίνας με ήλιο" data-t-en="Solar pool heating">
+  <div style="display:grid;grid-template-columns:1040px 1fr;gap:40px;height:100%;align-items:center">
+    <svg viewBox="0 0 1040 720" class="a z">
+      <circle cx="120" cy="100" r="50" fill="#fbbf24"/><path class="ray" d="M170 130L300 200M185 95L340 140"/>
+      <polygon points="270,300 420,130 860,130 710,300" fill="#16375e" stroke="#fbbf24" stroke-width="5"/><path d="M345 215H785M320 300L470 130M400 300L550 130M480 300L630 130M560 300L710 130M640 300L790 130" stroke="#3b8ebb" stroke-width="4" fill="none"/>
+      <text x="575" y="110" text-anchor="middle" class="tx" data-en="Unglazed collectors · T1">Συλλέκτες χωρίς τζάμι · T1</text>
+      <path class="wire" d="M835 160H960V520H900M280 290H100V520H170M250 520H300"/><path class="flw" stroke="#ff7420" d="M835 160H960V520H900"/><path class="flw" stroke="#38bdf8" d="M300 520H100V290H280"/>
+      <g class="fan" data-r="46" transform="translate(205,520)"></g><text x="205" y="600" text-anchor="middle" class="sm" data-en="pump">αντλία</text>
+      <path d="M300 450H900V640Q900 680 860 680H340Q300 680 300 640Z" fill="#0f223b" stroke="#38bdf8" stroke-width="5"/>
+      <path d="M303 480 q37 -22 74 0 t74 0 t74 0 t74 0 t74 0 t74 0 t74 0 t75 0 V640Q897 677 860 677H340Q303 677 303 640Z" fill="#0284c7" opacity=".75"><animateTransform attributeName="transform" type="translate" values="0 0;0 7;0 0" dur="3s" repeatCount="indefinite"/></path>
+      <text x="600" y="600" text-anchor="middle" class="tx" style="font-size:34px" data-en="Pool water · T2">Νερό πισίνας · T2</text>
+    </svg>
+    <div class="grid">
+      <div class="card a r" style="--c:var(--batt)"><h3 data-en="Small difference, large flow">Μικρή διαφορά, μεγάλη ροή</h3><p style="margin:0" data-en="Starts at about 5°C and stops at 2°C.">Ξεκινά γύρω στους 5°C και σταματά στους 2°C.</p></div>
+      <div class="card a r" style="--c:var(--solar)"><h3 data-en="Pool limit">Όριο πισίνας</h3><p style="margin:0" data-en="It stops at the temperature you want, for example 28°C.">Σταματά στη θερμοκρασία που θέλουμε, για παράδειγμα 28°C.</p></div>
+      <div class="card a r" style="--c:var(--bad)"><h3 data-en="Water and electricity">Νερό και ρεύμα</h3><p style="margin:0" data-en="230V equipment by a pool needs an electrician, a residual current device and the required distances.">Ο εξοπλισμός 230V κοντά σε πισίνα θέλει ηλεκτρολόγο, ρελέ διαρροής και τις προβλεπόμενες αποστάσεις.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 · δοχεία και φωτιά -->
+<section class="sl" data-t="Δοχεία νερού, λέβητες και τζάκια" data-t-en="Water tanks, boilers and fireplaces">
+  <div class="two" style="height:100%;align-items:center">
+    <div class="card a l" style="--c:var(--batt);padding:30px 36px;min-height:700px"><h2 data-en="From tank to tank">Από δοχείο σε δοχείο</h2>
+      <svg viewBox="0 0 720 330" style="width:100%"><path class="wire" d="M230 110H490M490 240H230"/><path class="flw" stroke="#ff7420" d="M230 110H490"/><path class="flw" stroke="#38bdf8" d="M490 240H230"/>
+        <rect x="70" y="30" width="160" height="280" rx="30" class="bx" style="stroke:#ff7420;stroke-width:5"/><text x="150" y="185" text-anchor="middle" class="tx" style="font-size:40px;fill:#ff7420">60°C</text><rect x="490" y="30" width="160" height="280" rx="30" class="bx" style="stroke:#38bdf8;stroke-width:5"/><text x="570" y="185" text-anchor="middle" class="tx" style="font-size:40px;fill:#38bdf8">42°C</text><g class="fan" data-r="44" transform="translate(360,110)"></g></svg>
+      <p style="font-size:25px;margin:16px 0 0" data-en="It moves surplus heat from a buffer tank to the hot water tank. It starts at about 6°C and stops at 3°C.">Μεταφέρει την περίσσεια από το δοχείο αδρανείας στο μπόιλερ. Ξεκινά γύρω στους 6°C και σταματά στους 3°C.</p></div>
+    <div class="card a r" style="--c:var(--bad);padding:30px 36px;min-height:700px"><h2 style="color:#fca5a5" data-en="Fire: a special case">Φωτιά: ειδική περίπτωση</h2>
+      <svg viewBox="0 0 720 330" style="width:100%"><rect x="230" y="40" width="260" height="270" rx="14" class="bx" style="stroke:#ef4444;stroke-width:5"/><rect x="270" y="130" width="180" height="140" rx="10" fill="#07121f"/>
+        <path d="M360 150c50 50 40 100 0 112c-44-8-52-60-22-84c2 18 10 22 16 24c4-20-4-34 6-52z" fill="#ff7420"><animateTransform attributeName="transform" type="translate" values="0 0;0 -6;0 0" dur=".9s" repeatCount="indefinite"/></path>
+        <path d="M360 205c22 22 18 48 0 55c-20-5-24-28-10-40c2 8 8 6 10-15z" fill="#fbbf24"/></svg>
+      <p style="font-size:25px;margin:16px 0 12px" data-en="A wood boiler or water-jacket fireplace cannot be switched off like a lamp. If the circulator stops while it is hot, the water may boil.">Ένας λέβητας ξύλων ή ένα τζάκι με νερό δεν σβήνει με διακόπτη. Αν σταματήσει ο κυκλοφορητής ενώ είναι ζεστό, το νερό μπορεί να βράσει.</p>
+      <p style="font-size:25px;margin:0;font-weight:700" data-en="We do not use this thermostat there. It needs a suitable controller, mechanical safety devices and a qualified installer.">Εκεί δεν χρησιμοποιούμε αυτόν τον θερμοστάτη. Χρειάζονται κατάλληλος ελεγκτής, μηχανικές ασφάλειες και αδειούχος εγκαταστάτης.</p></div>
+  </div>
+</section>
+
+<!-- 8 · χώροι με αέρα -->
+<section class="sl" data-t="Χώροι που θέλουν αέρα" data-t-en="Spaces that need air">
+  <div style="display:flex;flex-direction:column;justify-content:center;gap:30px;height:100%">
+    <div class="three">
+      <div class="card a z" style="--c:var(--batt)"><h2 data-en="Greenhouse">Θερμοκήπιο</h2><svg viewBox="0 0 460 260" style="width:100%"><path d="M60 230V130Q230 10 400 130V230Z" fill="#0d2f2b" stroke="#10b981" stroke-width="5"/><path d="M145 82V230M230 70V230M315 82V230" stroke="#10b98166" stroke-width="3"/><path d="M110 230v-40m0 14c-22-4-26-20-24-28c18 2 26 12 24 28zm0-6c20-4 26-18 24-28c-18 2-26 12-24 28z" stroke="#34d399" stroke-width="4" fill="#10b981"/><g class="fan" data-r="40" transform="translate(400,170)"></g><path class="flw" stroke="#ff7420" d="M250 170H350"/></svg>
+        <p data-en="The sun overheats it even in winter. It opens the ventilation when outside is cooler.">Ο ήλιος το υπερθερμαίνει ακόμα και τον χειμώνα. Ανοίγει τον εξαερισμό όταν έξω είναι πιο δροσερά.</p></div>
+      <div class="card a z" style="--c:var(--solar)"><h2 data-en="Attic in winter">Σοφίτα τον χειμώνα</h2><svg viewBox="0 0 460 260" style="width:100%"><path d="M40 110L230 10L420 110Z" fill="#3a2410" stroke="#fbbf24" stroke-width="5" stroke-linejoin="round"/><rect x="70" y="110" width="320" height="130" fill="#0f223b" stroke="#3b8ebb" stroke-width="5"/><g class="fan" data-r="34" transform="translate(230,110)"></g><path class="flw" stroke="#ff7420" d="M205 150V222"/><path class="flw" stroke="#ff7420" d="M255 150V222"/><text x="230" y="58" text-anchor="middle" class="tx" style="font-size:22px;fill:#fbbf24">26°C</text><text x="120" y="190" text-anchor="middle" class="tx" style="font-size:22px">19°C</text></svg>
+        <p data-en="It sends the sun-warmed air of the attic down to the house, up to the temperature we want.">Στέλνει τον ζεστό από τον ήλιο αέρα της σοφίτας στο σπίτι, μέχρι τη θερμοκρασία που θέλουμε.</p></div>
+      <div class="card a z" style="--c:var(--sky)"><h2 data-en="Storeroom or cellar">Αποθήκη ή κελάρι</h2><svg viewBox="0 0 460 260" style="width:100%"><path d="M370 40a34 34 0 1 0 30 50a28 28 0 0 1-30-50z" fill="#f1f5f9"/><rect x="60" y="110" width="280" height="130" rx="6" fill="#0f223b" stroke="#38bdf8" stroke-width="5"/><g fill="none" stroke="#a78bfa" stroke-width="5"><circle cx="120" cy="205" r="22"/><circle cx="172" cy="205" r="22"/><circle cx="146" cy="162" r="22"/></g><g class="fan" data-r="38" transform="translate(340,175)"></g><path class="flw" stroke="#38bdf8" d="M450 175H385"/></svg>
+        <p data-en="It brings in the cool night air in summer. It does not measure humidity, so it does not protect from damp.">Φέρνει τον δροσερό αέρα της νύχτας το καλοκαίρι. Δεν μετράει υγρασία, άρα δεν προστατεύει από αυτήν.</p></div>
+    </div>
+    <div class="a" style="text-align:center;font-size:27px;color:#cfdceb" data-en="The greenhouse and the storeroom work like the inverter room: inside compared with outside.">Το θερμοκήπιο και η αποθήκη δουλεύουν όπως ο χώρος του inverter: μέσα σε σύγκριση με έξω.</div>
+  </div>
+</section>
+
+<!-- 9 · σύγκριση -->
+<section class="sl" data-t="Όλες οι χρήσεις σε έναν πίνακα" data-t-en="All the uses in one table">
+  <div style="display:flex;flex-direction:column;justify-content:center;gap:22px;height:100%"><div class="card a" style="--c:var(--orange)" id="tab"></div>
+    <div class="note a" data-en="Starting values. The last column says what is safer when a sensor fails.">Τιμές εκκίνησης. Η τελευταία στήλη λέει τι είναι πιο ασφαλές όταν χαλάσει ένας αισθητήρας.</div></div>
+</section>
+
+<!-- 10 · τι αλλάζει -->
+<section class="sl" data-t="Τι αλλάζει από την έκδοση για inverter" data-t-en="What changes from the inverter version">
+  <div style="display:flex;flex-direction:column;justify-content:center;gap:30px;height:100%">
+    <div class="two">
+      <div class="card a l" style="--c:var(--sky)"><h3 data-en="Stays the same">Μένουν ίδια</h3><ul class="li" style="--c:var(--sky)"><li>Arduino Nano</li><li data-en="LCD display 1602 I2C">Οθόνη LCD 1602 I2C</li><li data-en="The on and off logic with two limits">Η λογική ON και OFF με δύο όρια</li></ul></div>
+      <div class="card a r" style="--c:var(--orange)"><h3 data-en="Different code">Άλλος κώδικας</h3><ul class="li"><li data-en="Its own limits for each use">Δικά του όρια για κάθε χρήση</li><li data-en="On a fault: circulator off, not on">Σε βλάβη: κυκλοφορητής OFF, όχι ON</li><li data-en="Upper limit for the water">Ανώτατο όριο για το νερό</li></ul></div>
+      <div class="card a l" style="--c:var(--solar)"><h3 data-en="Collector sensor">Αισθητήρας συλλέκτη</h3><p style="margin:0" data-en="The DS18B20 reads up to 125°C. A collector without flow can go higher, so a PT1000 with a MAX31865 board suits it better.">Το DS18B20 μετράει έως 125°C. Ένας συλλέκτης χωρίς ροή μπορεί να τους ξεπεράσει, οπότε ταιριάζει καλύτερα PT1000 με πλακέτα MAX31865.</p></div>
+      <div class="card a r" style="--c:var(--bad)"><h3 data-en="230V circulator">Κυκλοφορητής 230V</h3><p style="margin:0" data-en="A relay with 250V AC contacts, a fuse, earthing and a closed box. The connection is a job for an electrician.">Ρελέ με επαφές 250V AC, ασφάλεια, γείωση και κλειστό κουτί. Η σύνδεση είναι δουλειά για ηλεκτρολόγο.</p></div>
+    </div>
+    <div class="a" style="text-align:center;font-size:56px;font-weight:800;color:var(--solar)" data-en="Pending…">Σε αναμονή…</div>
+  </div>
+</section>
+</main>
+<footer>
+  <button class="fb" id="play">▶ Αυτόματα</button>
+  <div class="dots" id="dots"></div>
+  <button class="fb" id="fs">⛶ Πλήρης οθόνη</button>
+  <a href="https://apolloproject.tech/" target="_top">apolloproject.tech · @ApolloProject_tech</a>
+</footer>
+</div></div>
+<script src="/js/apollo-deck.js"></script>
+<script>
+(function () {
+'use strict';
+var L = APD.L, EN = APD.EN, $ = function (id) { return document.getElementById(id); };
+var STILL = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
+if (EN) document.title = 'Differential thermostat: other uses · apolloproject.tech';
+function fan(r, off) {
+  var b = ''; for (var i = 0; i < 4; i++) b += '<path transform="rotate(' + i * 90 + ')" d="M0 0 C' + r * .1 + ' ' + -r * .5 + ' ' + r * .3 + ' ' + -r * .85 + ' ' + r * .55 + ' ' + -r * .62 + ' C' + r * .6 + ' ' + -r * .3 + ' ' + r * .3 + ' ' + -r * .1 + ' 0 0Z" fill="#38bdf8"/>';
+  return '<circle r="' + r + '" fill="#07121f" stroke="#3b8ebb" stroke-width="' + (r > 60 ? 6 : 4) + '"/><g class="spin' + (off ? ' off' : '') + '">' + b + '</g><circle r="' + r * .15 + '" fill="#f1f5f9"/>';
+}
+document.querySelectorAll('.fan').forEach(function (g) { g.innerHTML = fan(+g.dataset.r); });
+
+/* 2 · χρήσεις: εικονίδιο (viewBox 0 0 48 48), τίτλος, κείμενο, χρώμα */
+var ic = function (p) { return '<svg viewBox="0 0 48 48" fill="none" stroke="var(--c)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>'; };
+$('uses').innerHTML = [
+  ['var(--solar)', '<circle cx="11" cy="11" r="5"/><path d="M11 2v2M2 11h2M4.600 4.600l1.500 1.500M17.500 4.600l-1.500 1.500"/><path d="M8 34L22 16h20L28 34z"/><path d="M15 25h20M18 34l14-18"/><path d="M28 34v8h12"/>', L('Ηλιακός βεβιασμένης', 'Forced-circulation solar'), L('Ζεστό νερό με το δοχείο μέσα στο σπίτι.', 'Hot water with the tank inside the house.')],
+  ['var(--sky)', '<path d="M4 32q5-5 10 0t10 0t10 0t10 0M4 40q5-5 10 0t10 0t10 0t10 0"/><path d="M16 28V12a4 4 0 0 1 8 0M32 28V12a4 4 0 0 1 8 0M16 18h16"/>', L('Πισίνα', 'Pool'), L('Περισσότερες ζεστές εβδομάδες με ήλιο.', 'More warm weeks from the sun.')],
+  ['var(--orange)', '<rect x="5" y="8" width="13" height="32" rx="5"/><rect x="30" y="8" width="13" height="32" rx="5"/><path d="M18 17h12M26 13l4 4l-4 4M30 31H18"/>', L('Δοχείο σε δοχείο', 'Tank to tank'), L('Η περίσσεια θερμότητας πάει στο μπόιλερ.', 'Surplus heat goes to the hot water tank.')],
+  ['var(--batt)', '<path d="M6 40V24Q24 6 42 24v16z"/><path d="M24 15v25M15 18v22M33 18v22"/>', L('Θερμοκήπιο', 'Greenhouse'), L('Εξαερισμός πριν υπερθερμανθούν τα φυτά.', 'Ventilation before the plants overheat.')],
+  ['var(--grid)', '<path d="M4 22L24 6l20 16"/><path d="M10 20v22h28V20"/><path d="M24 20v14M19 29l5 5l5-5"/>', L('Σοφίτα', 'Attic'), L('Δωρεάν ζεστός αέρας για το σπίτι τον χειμώνα.', 'Free warm air for the house in winter.')],
+  ['var(--sky)', '<path d="M30 5a9 9 0 1 0 9 12a8 8 0 0 1-9-12z"/><path d="M6 42V24h28v18z"/><path d="M12 33h16M20 24v18"/>', L('Αποθήκη ή κελάρι', 'Storeroom or cellar'), L('Δροσερός νυχτερινός αέρας το καλοκαίρι.', 'Cool night air in summer.')]
+].map(function (u) { return '<div class="card a z" style="--c:' + u[0] + '">' + ic(u[1]) + '<div><h3>' + u[2] + '</h3><p>' + u[3] + '</p></div></div>'; }).join('');
+
+/* 3 · ηλιακός βεβιασμένης: ζωντανό σχέδιο */
+$('sol').innerHTML =
+  '<circle cx="110" cy="100" r="54" fill="#fbbf24"/><g id="sr"><path class="ray" d="M165 125L270 185M172 90L330 120"/></g>' +
+  '<path d="M150 400L560 130L970 400" fill="none" stroke="#3b8ebb" stroke-width="8" stroke-linejoin="round"/><rect x="210" y="400" width="700" height="370" fill="#0f223b99" stroke="#3b8ebb" stroke-width="6"/><rect x="60" y="770" width="960" height="14" rx="6" fill="#334155"/>' +
+  '<g transform="translate(355,238) rotate(-33.400)"><rect x="-150" y="-52" width="300" height="52" rx="6" fill="#16375e" stroke="#fbbf24" stroke-width="5"/><path d="M-110 -48V-4M-70 -48V-4M-30 -48V-4M10 -48V-4M50 -48V-4M90 -48V-4" stroke="#38bdf8" stroke-width="4"/></g>' +
+  '<path class="wire" d="M480 170V345H770V520"/><path class="wire" d="M770 690H340V322"/>' +
+  '<path class="flw" stroke="#ff7420" d="M480 170V345H770V520"/><path class="flw" stroke="#38bdf8" d="M770 690H340V322"/>' +
+  '<rect x="690" y="450" width="190" height="300" rx="38" fill="#0a1729" stroke="#f1f5f9" stroke-width="5"/><path d="M770 520c-60 12-60 34 0 40c60 6 60 30 0 38c-60 8-60 32 0 40c40 6 50 40 0 52" fill="none" stroke="#ff7420" stroke-width="7" stroke-linecap="round"/>' +
+  '<g transform="translate(500,690)">' + fan(48) + '</g><text x="500" y="625" text-anchor="middle" class="sm">' + L('κυκλοφορητής', 'circulator') + '</text>' +
+  '<text x="560" y="70" class="sm">' + L('Συλλέκτης T1', 'Collector T1') + '</text><text id="s1" x="560" y="112" class="tx" style="font-size:44px;fill:#ff7420">–</text><path d="M548 80L470 130" stroke="#9fb6cc" stroke-width="2" stroke-dasharray="5 6"/>' +
+  '<text x="940" y="600" class="sm">' + L('Δοχείο T2', 'Tank T2') + '</text><text id="s2" x="940" y="646" class="tx" style="font-size:44px;fill:#38bdf8">–</text>';
+var solT = null;
+function solar(on) {
+  clearInterval(solT); if (!on) return;
+  var k = STILL ? 60 : 0, c = 40, t = 42, pump = false;
+  var step = function () {
+    k++; var sun = Math.max(0, Math.sin(k / 70 * Math.PI)) > .25 && k % 140 < 70 ? 1 : 0;
+    c += sun ? (pump ? .35 * (t + 9.5 - c) : 1.1) : -(pump ? .7 : .35); if (pump) t += .04; else if (!sun) t = Math.max(42, t - .03); c = Math.max(36, c);
+    var d = c - t; if (!pump && d >= 8) pump = true; else if (pump && d <= 4) pump = false;
+    $('s1').textContent = Math.round(c) + '°C'; $('s2').textContent = Math.round(t) + '°C';
+    var dd = Math.round(c) - Math.round(t); $('sd').textContent = (dd > 0 ? '+' : dd < 0 ? '−' : '') + Math.abs(dd) + '°C';
+    $('sr').style.opacity = sun ? 1 : .15; $('sr').style.transition = 'opacity .6s';
+    $('sol').querySelectorAll('.flw').forEach(function (e) { e.classList.toggle('stop', !pump); }); $('sol').querySelector('.spin').classList.toggle('off', !pump);
+    $('ss').textContent = pump ? L('Ο κυκλοφορητής δουλεύει', 'The circulator is running') : L('Ο κυκλοφορητής περιμένει', 'The circulator is waiting');
+    $('ss').style.color = pump ? '#34d399' : '#9fb6cc'; $('sbox').style.setProperty('--c', pump ? 'var(--batt)' : 'var(--line)');
+  };
+  if (STILL) { c = 58; t = 46; pump = true; step(); return; }
+  step(); solT = setInterval(step, 160);
+}
+
+/* 5 · προσομοίωση ημέρας (8°C / 4°C, δοχείο έως 65°C) */
+var DAY = (function () {
+  var out = [], c = 15, t = 30, on = false, dt = .02, held = 0;
+  for (var k = 0; k <= 1200; k++) {
+    var h = k * dt, o = 20 + 6 * Math.sin((h - 9) / 24 * 2 * Math.PI), s = h > 7 && h < 19 ? Math.sin((h - 7) / 12 * Math.PI) : 0;
+    c += (95 * s - 1.4 * (c - o) - (on ? 8 * (c - t) : 0)) * dt; t += ((on ? .62 * (c - t) : 0) - .012 * (t - 20)) * dt; held += dt;
+    var d = c - t, was = on;
+    if (t >= 65) on = false; else if (!on && d >= 8 && held > .3) on = true; else if (on && d <= 4 && held > .3) on = false;
+    if (was !== on) held = 0;
+    out.push({ h: h, c: c, t: t, on: on });
+  }
+  return out;
+})();
+(function () {
+  var X = function (h) { return 70 + h / 24 * 1040; }, Y = function (v) { return 600 - (v - 10) * 8.8; }, s = '', st = -1, bands = '';
+  for (var g = 10; g <= 70; g += 10) s += '<line x1="70" x2="1110" y1="' + Y(g) + '" y2="' + Y(g) + '" stroke="#1e3a5f" stroke-width="1.5"/><text x="58" y="' + (Y(g) + 7) + '" text-anchor="end" class="sm">' + g + '°</text>';
+  for (var h = 0; h <= 24; h += 4) s += '<text x="' + X(h) + '" y="640" text-anchor="middle" class="sm">' + ('0' + h).slice(-2) + ':00</text>';
+  DAY.forEach(function (p, i) { if (p.on && st < 0) st = p.h; if (st >= 0 && (!p.on || i === DAY.length - 1)) { bands += '<rect x="' + X(st) + '" y="66" width="' + (X(p.h) - X(st)) + '" height="534" fill="#10b981" opacity=".17"/>'; st = -1; } });
+  var line = function (k, c) { return '<path d="' + DAY.filter(function (p, i) { return i % 3 === 0; }).map(function (p, i) { return (i ? 'L' : 'M') + X(p.h).toFixed(1) + ' ' + Y(p[k]).toFixed(1); }).join('') + '" fill="none" stroke="' + c + '" stroke-width="5" stroke-linejoin="round"/>'; };
+  $('day').innerHTML = '<defs><clipPath id="dc"><rect id="dcr" x="70" y="0" width="1040" height="610"/></clipPath></defs>' + s + '<g clip-path="url(#dc)">' + bands + line('c', '#ff7420') + line('t', '#38bdf8') + '</g><line id="dcur" x1="70" x2="70" y1="66" y2="600" stroke="#f1f5f9" stroke-width="3"/>' +
+    '<g transform="translate(70,30)">' + [['#ff7420', L('Συλλέκτης', 'Collector'), 0], ['#38bdf8', L('Δοχείο', 'Tank'), 220], ['#10b981', L('Κυκλοφορητής ON', 'Circulator on'), 400]].map(function (l) { return '<rect x="' + l[2] + '" y="-14" width="34" height="14" rx="4" fill="' + l[0] + '"/><text x="' + (l[2] + 46) + '" y="0" class="sm" style="fill:#f1f5f9">' + l[1] + '</text>'; }).join('') + '</g>';
+})();
+var dayT = null;
+function dayAt(k) {
+  var p = DAY[k], x = 70 + p.h / 24 * 1040, m = Math.floor(p.h * 60) % 1440, w = Math.max(0, Math.min(1, (p.t - 28) / 32));
+  $('dcr').setAttribute('width', Math.max(0, x - 70)); $('dcur').setAttribute('x1', x); $('dcur').setAttribute('x2', x);
+  $('dh').textContent = ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + m % 60).slice(-2);
+  $('tf').setAttribute('height', (310 * w).toFixed(0)); $('tt').textContent = Math.round(p.t) + '°C';
+  $('dr').textContent = p.on ? L('Κυκλοφορητής ON', 'Circulator on') : L('Κυκλοφορητής OFF', 'Circulator off'); $('dr').style.color = p.on ? '#34d399' : '#9fb6cc';
+}
+function day(on) {
+  clearInterval(dayT); if (!on) return;
+  if (STILL) { dayAt(900); $('dcr').setAttribute('width', 1040); return; }
+  var k = 0; dayAt(0); dayT = setInterval(function () { k += 5; if (k > 1200) k = 0; dayAt(k); }, 50);
+}
+
+/* 9 · πίνακας: χρήση, T1, T2, τι ανοίγει, ON/OFF, σε βλάβη */
+var USES = [
+  [L('Χώρος inverter', 'Inverter room'), L('Χώρος', 'Room'), L('Έξω', 'Outside'), L('Ανεμιστήρες', 'Fans'), '5 / 2°C', 1],
+  [L('Ηλιακός βεβιασμένης', 'Forced-circulation solar'), L('Συλλέκτης', 'Collector'), L('Κάτω μέρος δοχείου', 'Bottom of tank'), L('Κυκλοφορητής', 'Circulator'), '8 / 4°C', 0],
+  [L('Πισίνα', 'Pool'), L('Συλλέκτης', 'Collector'), L('Νερό πισίνας', 'Pool water'), L('Αντλία', 'Pump'), '5 / 2°C', 0],
+  [L('Δοχείο σε δοχείο', 'Tank to tank'), L('Δοχείο αδρανείας', 'Buffer tank'), L('Μπόιλερ', 'Hot water tank'), L('Κυκλοφορητής', 'Circulator'), '6 / 3°C', 0],
+  [L('Θερμοκήπιο', 'Greenhouse'), L('Μέσα', 'Inside'), L('Έξω', 'Outside'), L('Ανεμιστήρες', 'Fans'), '4 / 2°C', 1],
+  [L('Σοφίτα προς σπίτι', 'Attic to house'), L('Σοφίτα', 'Attic'), L('Δωμάτιο', 'Room'), L('Ανεμιστήρας', 'Fan'), '5 / 2°C', 0],
+  [L('Αποθήκη ή κελάρι', 'Storeroom or cellar'), L('Μέσα', 'Inside'), L('Έξω', 'Outside'), L('Ανεμιστήρας', 'Fan'), '4 / 2°C', 0]
+];
+$('tab').innerHTML = '<table class="us"><thead><tr>' + [L('Χρήση', 'Use'), L('Ζεστή πλευρά T1', 'Hot side T1'), L('Κρύα πλευρά T2', 'Cold side T2'), L('Τι ανοίγει', 'What it switches'), 'ON / OFF', L('Σε βλάβη', 'On a fault')].map(function (t) { return '<th>' + t + '</th>'; }).join('') + '</tr></thead><tbody>' +
+  USES.map(function (u, i) { return '<tr style="--r:' + i + '"><td>' + u.slice(0, 5).join('</td><td>') + '</td><td><span class="st" style="--c:' + (u[5] ? '#34d399' : '#fdba74') + '">' + (u[5] ? 'ON' : 'OFF') + '</span></td></tr>'; }).join('') + '</tbody></table>';
+
+APD.init({ ms: 12000, onStep: function (i) { solar(i === 2); day(i === 4); } });
+})();
+</script>
+</body>
+</html>
