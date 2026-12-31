@@ -45,6 +45,7 @@ export const UI = {
   sunCat: { el: 'Ο ήλιος της Ελλάδας', en: 'Sunshine in Greece' },
   powerS: { el: 'Apollo Power_S', en: 'Apollo Power_S' },
   weather: { el: 'Μετεωρολογικός σταθμός', en: 'Weather station' },
+  thermostat: { el: 'Διαφορικός Θερμοστάτης', en: 'Differential thermostat' },
   sitemap: { el: 'Χάρτης ιστότοπου', en: 'Site map' },
   contact: { el: 'Επικοινωνία', en: 'Contact' },
   pvMount: { el: 'Βάση φωτοβολταϊκού', en: 'PV mounting base' },

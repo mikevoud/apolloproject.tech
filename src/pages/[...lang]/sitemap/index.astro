@@ -12,7 +12,7 @@ const stages = (await getCollection('stages')).sort((a, b) => a.data.order - b.d
 const sections = [
   { h: L('Κύριες σελίδες', 'Main pages'), items: [
     [t(lang, 'home'), '/'], [t(lang, 'tools'), '/tools/'], [t(lang, 'greeceCat'), '/greece/'], [t(lang, 'europeCat'), '/europe/'], [t(lang, 'providers'), '/providers/'], [t(lang, 'contact'), '/contact/'], [t(lang, 'sunCat'), '/sun/'], [t(lang, 'systemLive'), '/live/'],
-    [t(lang, 'drawings'), '/drawings/'], [t(lang, 'pvMount'), '/pv-mount/'], [t(lang, 'shelly'), '/shelly/'], [t(lang, 'powerS'), '/powers/'], [t(lang, 'weather'), '/weather/'],
+    [t(lang, 'drawings'), '/drawings/'], [t(lang, 'pvMount'), '/pv-mount/'], [t(lang, 'shelly'), '/shelly/'], [t(lang, 'powerS'), '/powers/'], [t(lang, 'weather'), '/weather/'], [t(lang, 'thermostat'), '/thermostat/'],
     [t(lang, 'sysSettings'), '/settings/'], [t(lang, 'myProject'), '/project/'], [t(lang, 'components'), '/components/'], [t(lang, 'guides'), '/guides/'],
   ] },
   { h: t(lang, 'tools'), items: [
@@ -26,7 +26,7 @@ const screens = [
   ['apolloproject live', '/apollo_live.html'], [L('Η ενέργεια της Ελλάδας', 'Greece’s energy'), '/greece_energy.html'], [L('Ο ήλιος της Ελλάδας σήμερα', 'Sunshine in Greece today'), '/greece_sun.html'],
   [L('Το ρεύμα της Ελλάδας σε αριθμούς', 'Greece’s power in numbers'), '/greece_numbers.html'], [L('Η Ελλάδα στην Ευρώπη', 'Greece in Europe'), '/europe_energy.html'], [L('Ενέργεια στην Ευρώπη', 'Energy in Europe'), '/europe_grid.html'], [L('Τι κερδίζει το σύστημά μου', 'What my system earns'), '/apollo_savings.html'],
   ['Apollo_PowerS', '/apollo_powers.html'], [L('Διαχείριση ενέργειας με Shelly', 'Energy management with Shelly'), '/shelly_em.html'], [L('Κατασκευή βάσης PV', 'Building the PV frame'), '/pv_mount_build.html'],
-  [L('Το πολυγραμμικό σε κίνηση', 'The wiring diagram in motion'), '/apollo_system.html'], [L('Μετεωρολογικός σταθμός', 'Weather station'), '/weather_station.html'],
+  [L('Το πολυγραμμικό σε κίνηση', 'The wiring diagram in motion'), '/apollo_system.html'], [L('Μετεωρολογικός σταθμός', 'Weather station'), '/weather_station.html'], [L('Διαφορικός θερμοστάτης', 'Differential thermostat'), '/diff_thermostat.html'], [L('Διαφορικός θερμοστάτης: άλλες χρήσεις', 'Differential thermostat: other uses'), '/diff_thermostat_uses.html'],
 ];
 const q = lang === 'en' ? '?lang=en' : '';
 ---
